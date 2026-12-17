@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konchelga Radio — студия</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+          <defs>
+            <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff3d81"/><stop offset="1" stop-color="#ff8a3d"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#bg1)"/>
+          <path d="M13 11v18M20 8v24M27 13v14" stroke="#0a0b10" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">KONCHELGA <span>RADIO</span></div>
+        <div class="brand-sub">студия радиостанций для GTA VI</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="runtime-chip" class="chip" title="Статус окружения">проверяю окружение…</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span>Станции</span>
+        <button id="btn-new-station" class="btn btn-accent btn-sm" type="button">+ Новая</button>
+      </div>
+      <div id="station-list" class="station-list"></div>
+      <div class="sidebar-foot">
+        <button class="link-btn" data-open-folder="packs" type="button">Открыть папку packs</button>
+        <button class="link-btn" data-open-folder="dist" type="button">Открыть папку dist</button>
+        <button class="link-btn" data-open-folder="vodka" type="button">Открыть папку VODKA</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Пустое состояние: станций ещё нет -->
+      <section id="empty-state" class="empty-state hidden">
+        <div class="empty-art" aria-hidden="true">
+          <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="empty-note">♪</div>
+        </div>
+        <h1>Создайте первую станцию</h1>
+        <p>Название, картинка, плейлист — всё настраивается здесь, мышкой и перетаскиванием.<br>
+           Собранный пакет можно поставить в игру одной кнопкой.</p>
+        <form id="create-form" class="create-form" autocomplete="off">
+          <input id="create-name" maxlength="48" placeholder="Например: Konchelga FM" spellcheck="false" autofocus>
+          <button class="btn btn-accent" type="submit">Создать станцию</button>
+        </form>
+        <div class="empty-hint">Станция сохранится в <code>mods/konchelga radio/packs/</code></div>
+      </section>
+
+      <!-- Редактор станции -->
+      <section id="editor" class="editor hidden">
+        <div class="editor-head card">
+          <div id="icon-drop" class="icon-drop" title="Перетащите картинку станции или кликните, чтобы выбрать файл">
+            <img id="icon-img" alt="Картинка станции" draggable="false">
+            <div id="icon-empty" class="icon-empty">
+              <span class="plus">+</span>
+              <small>картинка станции<br>PNG · JPG · WEBP</small>
+            </div>
+            <div class="drop-veil">Отпустите, чтобы поставить картинку</div>
+          </div>
+          <div class="meta">
+            <div class="meta-top">
+              <input id="st-name" class="st-name" maxlength="48" placeholder="Название станции" spellcheck="false" autocomplete="off">
+              <span id="save-state" class="save-state"></span>
+            </div>
+            <input id="st-tagline" class="st-tagline" maxlength="120" placeholder="Слоган — например: ночные дороги Вице-Сити" spellcheck="false" autocomplete="off">
+            <div class="meta-row">
+              <label class="field"><span>Жанр</span><input id="st-genre" maxlength="60" placeholder="Synthwave" autocomplete="off"></label>
+              <div class="field">
+                <span>Цвет станции</span>
+                <div id="swatches" class="swatches"></div>
+              </div>
+              <label class="field grow"><span>Описание</span><input id="st-description" maxlength="1000" placeholder="Пара слов о станции (необязательно)" autocomplete="off"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat"><span class="stat-label">Треков</span><b id="stat-tracks">0</b></div>
+          <div class="stat"><span class="stat-label">Длительность</span><b id="stat-duration">0:00</b></div>
+          <div class="stat"><span class="stat-label">Пакет</span><b id="stat-build">не собран</b></div>
+          <div class="stat"><span class="stat-label">В игре</span><b id="stat-installed">не установлена</b></div>
+          <button id="btn-delete-station" class="btn btn-ghost btn-danger btn-sm stat-delete" type="button">Удалить станцию</button>
+        </div>
+
+        <section class="card playlist-card">
+          <div class="card-head">
+            <h2>Плейлист</h2>
+            <div class="card-head-actions">
+              <span class="hint">Порядок строк = порядок треков в эфире</span>
+              <button id="btn-add-files" class="btn btn-ghost btn-sm" type="button">Выбрать файлы</button>
+            </div>
+          </div>
+
+          <div id="music-drop" class="music-drop">
+            <div class="music-drop-inner">
+              <div class="drop-icon">♪</div>
+              <div class="drop-text">
+                <b>Перетащите сюда музыку</b>
+                <span>MP3 · WAV · FLAC · OGG · OPUS · M4A · AAC · WMA — можно сразу несколько файлов или папку</span>
+              </div>
+            </div>
+            <div id="upload-progress" class="upload-progress hidden">
+              <div class="up-bar"><i id="upload-bar"></i></div>
+              <span id="upload-label"></span>
+            </div>
+          </div>
+
+          <ul id="track-list" class="track-list"></ul>
+          <div id="track-empty" class="track-empty">Пока пусто. Перетащите треки в область выше — они появятся здесь в том же порядке.</div>
+        </section>
+
+        <section class="card build-card">
+          <div class="card-head">
+            <h2>Сборка и установка</h2>
+            <div class="seg" id="format-seg" role="tablist" title="Формат аудио в собранном пакете">
+              <button type="button" data-fmt="ogg" class="active">OGG Vorbis</button>
+              <button type="button" data-fmt="opus">OPUS</button>
+              <button type="button" data-fmt="mp3">MP3</button>
+            </div>
+          </div>
+          <div class="build-grid">
+            <div id="build-info" class="build-info">Пакет ещё не собирался. Нажмите «Собрать пакет».</div>
+            <div class="build-actions">
+              <button id="btn-build" class="btn btn-accent" type="button">Собрать пакет</button>
+              <button id="btn-install" class="btn btn-primary" type="button">Установить в игру</button>
+              <a id="btn-download" class="btn btn-ghost disabled" href="#" download>Скачать .zip</a>
+            </div>
+          </div>
+          <details class="how">
+            <summary>Как это работает и что уже работает в игре</summary>
+            <ol>
+              <li><b>Станция</b> хранится в <code>mods/konchelga radio/packs/&lt;slug&gt;/</code>: <code>station.json</code>, оригиналы треков в <code>audio/</code>, <code>icon.png</code> 512×512.</li>
+              <li><b>Сборка</b> конвертирует треки в игровой формат (по умолчанию OGG Vorbis 48 кГц, стерео), раскладывает их по порядку, делает <code>playlist.m3u8</code>, манифест <code>konchelga-radio.json</code> и zip в <code>dist/</code>.</li>
+              <li><b>Установка</b> копирует папку станции в <code>C:\unreal_project\VODKA\custom-radios\&lt;Название станции&gt;\</code>.</li>
+              <li><b>Честно про игру:</b> сейчас эти папки читает сторонний рантайм <i>Custom Radio</i> (мод bbc-mods), если он установлен в VODKA — тогда станция появляется в радиоколесе с вашей картинкой и названием. Собственный рантайм <code>konchelga_radio.dll</code> для Konchelga Radio ещё проектируется (см. <code>runtime/README.md</code>). Без рантайма файлы просто лежат в <code>custom-radios</code> и в игре не звучат.</li>
+            </ol>
+          </details>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <footer class="player" id="player">
+    <div class="player-now">
+      <div class="player-art" id="player-art">♪</div>
+      <div class="player-meta">
+        <div id="player-title" class="player-title">Ничего не играет</div>
+        <div id="player-artist" class="player-artist">Нажмите ▶ на треке в плейлисте</div>
+      </div>
+    </div>
+    <div class="player-controls">
+      <button id="pl-prev" class="icon-btn" type="button" title="Предыдущий трек">⏮</button>
+      <button id="pl-play" class="icon-btn play" type="button" title="Играть / пауза">▶</button>
+      <button id="pl-next" class="icon-btn" type="button" title="Следующий трек">⏭</button>
+    </div>
+    <div class="player-progress">
+      <span id="pl-cur">0:00</span>
+      <div class="progress" id="pl-progress" title="Перемотка"><div class="progress-fill" id="pl-fill"></div></div>
+      <span id="pl-dur">0:00</span>
+    </div>
+    <div class="player-vol">
+      <span aria-hidden="true">🔊</span>
+      <input type="range" id="pl-vol" min="0" max="1" step="0.01" value="0.85" title="Громкость">
+    </div>
+  </footer>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3 id="modal-title"></h3>
+    <div id="modal-text" class="modal-text"></div>
+    <input id="modal-input" class="modal-input hidden" maxlength="48" autocomplete="off" spellcheck="false">
+    <div class="modal-actions">
+      <button id="modal-cancel" class="btn btn-ghost" type="button">Отмена</button>
+      <button id="modal-ok" class="btn btn-accent" type="button">OK</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-input-music" multiple accept="audio/*,.mp3,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.wma,.aiff,.aif" hidden>
+<input type="file" id="file-input-icon" accept="image/*,.png,.jpg,.jpeg,.webp,.bmp,.gif" hidden>
+<audio id="audio" preload="metadata"></audio>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "format": "konchelga-radio/1",
+  "slug": "konchelga-fm",
+  "name": "Konchelga FM",
+  "tagline": "Ночные дороги, неон и синтвейв",
+  "description": "Стартовая станция-пример. Перетащите сюда свою музыку и картинку — или переименуйте станцию под себя.",
+  "genre": "Synthwave",
+  "color": "#ff3d81",
+  "icon": "icon.png",
+  "icon_version": 1797544853,
+  "tracks": [],
+  "created": "2026-12-17T22:00:52+00:00",
+  "updated": "2026-12-17T22:00:53+00:00",
+  "last_build": null
+}

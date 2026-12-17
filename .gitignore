@@ -1,0 +1,43 @@
+# --- Internal assistant data (not part of the project) ---
+.workbuddy-ai/
+
+# --- Scratch / working data: extracted game files, indexes, caches ---
+work/
+**/work/
+tmp/
+*.tmp
+*.partial
+
+# --- Third-party tools downloaded locally (binaries are not ours to redistribute) ---
+tools/bin/
+
+# --- Build outputs ---
+**/dist/
+**/build/
+**/__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# --- Game files: NEVER commit (copyrighted, huge) ---
+game_files/
+extracted/
+*.rpf
+*.rpf9
+*.awc
+*.ttpf
+*.bik
+*.bk2
+*.xvd
+*.zft
+*.zdd
+*.zdr
+*.ztd
+*.ymt
+*.zmap
+
+# --- OS / editor noise ---
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
