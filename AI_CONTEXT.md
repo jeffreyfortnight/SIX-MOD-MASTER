@@ -39,10 +39,11 @@ Facts about the game folder (verified by listing on 2026-12-17):
 
 1. **Never write into the game folder.** Read from it, copy what you need into `work/` or into a mod's `packs/`.
 2. **Never commit game files** (`.rpf`, extracted models/textures/audio, executables, keys). `.gitignore` blocks the main patterns. Only our own code, docs and our own assets (e.g. music/icons the owner dropped into `packs/`) go to git.
-3. **No invented facts.** Keep "verified by running" and "read in code / docs" clearly apart. If something is unknown, write "unknown" and what would verify it. This is the owner's #1 rule.
-4. **One repo, clear structure.** New mod → `mods/<mod name>/` with `README.md`, `packs/` (assets), code, `docs/`. New shared tool → `tools/`. Research → `docs/`.
-5. **Update state.** Every session updates `PROJECT_STATE.md` (what is done / verified / next) and `CHANGELOG.md`.
-6. **Third-party tools** are referenced, not vendored: download scripts put binaries into `tools/bin/` (gitignored). Always pin a version and check SHA-256 from the official release page.
+3. **Work assets are committed temporarily.** Incoming materials (external AI archives, test files, drafts, intermediate assets) may be pushed while work is in progress; once integrated/processed they are removed and only what is needed for work (code, final mod assets, docs) stays in the repository.
+4. **No invented facts.** Keep "verified by running" and "read in code / docs" clearly apart. If something is unknown, write "unknown" and what would verify it. This is the owner's #1 rule.
+5. **One repo, clear structure.** New mod → `mods/<mod name>/` with `README.md`, `packs/` (assets), code, `docs/`. New shared tool → `tools/`. Research → `docs/`.
+6. **Update state.** Every session updates `PROJECT_STATE.md` (what is done / verified / next) and `CHANGELOG.md`.
+7. **Third-party tools** are referenced, not vendored: download scripts put binaries into `tools/bin/` or `work/downloads/` (gitignored). Always pin a version and check SHA-256 from the official release page.
 
 ## Repo map
 
@@ -67,12 +68,20 @@ all authoring through a drag & drop UI (music files and station images dropped i
 
 What exists now (see `mods/konchelga radio/README.md` for the honest status):
 
-- `studio/` — local desktop app (Python 3 stdlib HTTP server + browser UI, RU): stations, drag & drop
-  music/icon, track order, preview player, build, install.
+- `studio/` — local desktop app (Python 3 stdlib HTTP server + browser UI, RU). UI v2 (refactored after an
+  external AI design pass, integrated 18.12.2026): three steps (Оформление → Плейлист → Сборка и игра),
+  station/track search, readiness panel (3 checks + warnings), autosave with states, drag & drop
+  music/cover, upload queue with cancel, preview player, hotkeys (Ctrl+K, `/`, Space, Esc), accessible
+  modals, and an explicitly labelled browser demo mode when the Python API is unavailable. No duplicate
+  controls (one "Новая станция" button; hidden while the empty-state form is shown).
 - `packs/` — station packs: `station.json` + `audio/` + `icon.png` (sources of truth, in git).
-- `runtime/` — `install.py` + backends. Working today: compatibility layout for the third-party
-  *Custom Radio* runtime (bbc-mods) — `VODKA\custom-radios\<Station>\*.ogg + icon.png`.
-  Our own native runtime (`konchelga_radio.dll`) is designed, not implemented yet.
+  `konchelga-fm` is the starter station with two original synthesized demo tracks (ours);
+  `poshlaya-molly` is an empty station created by the owner.
+- `runtime/` — `install.py` + backends. The third-party **Custom Radio** runtime (bbc-mods v0.7.52, GPL-3.0,
+  only the `custom_radio` module) is installed into `C:\unreal_project\VODKA` via
+  `tools/install-bbc-runtime.ps1`; `Konchelga FM` is installed into `VODKA\custom-radios\Konchelga FM\`.
+  **Not yet verified in the running game.** Our own native runtime (`konchelga_radio.dll`) is designed,
+  not implemented.
 
 ## Environment / tooling available on the owner's machine
 

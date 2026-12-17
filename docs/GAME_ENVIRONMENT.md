@@ -52,6 +52,21 @@
 | Custom Radio (bbc-mods) | `C:\unreal_project\VODKA\custom-radios\` (папки станций + `stations.ini`) | README bbc-mods |
 | Наш `konchelga radio` (мост) | туда же: `C:\unreal_project\VODKA\custom-radios\<Станция>\` | этот репозиторий |
 
+### Что сейчас установлено в VODKA (18.12.2026)
+
+- **Custom Radio runtime** (сторонний мод bbc-mods v0.7.52, GPL-3.0, установлен `tools/install-bbc-runtime.ps1`,
+  SHA-256 сверен с `catalog.json` релиза):
+  - `C:\unreal_project\VODKA\xinput1_4.dll` (145 408 Б) — универсальный загрузчик DLL;
+  - `C:\unreal_project\VODKA\bbc_mods.dll` (2 257 920 Б) — хост Mod Settings;
+  - `C:\unreal_project\VODKA\mods\custom_radio.dll` (5 123 584 Б) — плагин Custom Radio;
+  - `C:\unreal_project\VODKA\mods.ini` — создан: `custom_radio.on = 1` (другие модули bbc-mods не ставились);
+  - `C:\unreal_project\VODKA\custom-radios\` — доки bbc-mods + папка станции.
+- **Станция «Konchelga FM»**: `C:\unreal_project\VODKA\custom-radios\Konchelga FM\` —
+  `01 - Konchelga Studio - Neon Drift (demo).ogg`, `02 - Konchelga Studio - Midnight Coast (demo).ogg`,
+  `icon.png` (собрана из `mods\konchelga radio\packs\konchelga-fm\`).
+- **В игре ещё не запускалось**: загрузка рантайма VODKA и появление станции в радиоколесе не проверены.
+- Снять DLL рантайма (станции останутся): `tools\install-bbc-runtime.ps1 -Uninstall`.
+
 ## Полезные команды
 
 ```powershell

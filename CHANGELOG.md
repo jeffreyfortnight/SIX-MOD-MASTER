@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-12-18 — сессия 2: интеграция внешнего UI v2, рантайм Custom Radio, демо-треки
+
+### Добавлено
+- `tools/install-bbc-runtime.ps1` — установка стороннего рантайма Custom Radio (bbc-mods v0.7.52, только
+  модуль `custom_radio`) в `C:\unreal_project\VODKA` с проверкой SHA-256 каждого файла по `catalog.json`
+  релиза; `-DryRun`, `-Uninstall`.
+- `mods/konchelga radio/docs/UI_REFACTOR_RU.md` — ТЗ и чеклист UI v2 от внешнего ИИ (интегрировано).
+- Два оригинальных демо-трека для `packs/konchelga-fm/` (синтезированы программно, OGG Vorbis 48 кГц):
+  «Neon Drift (demo)» (20 с), «Midnight Coast (demo)» (25 с); исполнитель — Konchelga Studio.
+- Станция «Konchelga FM» собрана и установлена в `VODKA\custom-radios\Konchelga FM\` (2 OGG + `icon.png`).
+- В `VODKA` установлен рантайм: `xinput1_4.dll`, `bbc_mods.dll`, `mods\custom_radio.dll`, `mods.ini`
+  (`custom_radio.on = 1`), доки bbc-mods в `custom-radios\`.
+- Правило про временные ассеты в `README.md` и `AI_CONTEXT.md`.
+
+### Изменено
+- `studio/web/` заменён на UI v2 от внешнего ИИ (index.html, style.css, app.js, favicon.svg);
+  Python API, формат `station.json`, сборщик и тесты не менялись.
+- При интеграции убраны дубли и мелочи: удалена вторая кнопка создания станции («+» в шапке списка),
+  кнопка «Новая станция» скрыта при пустом списке (единственный CTA — форма пустого состояния), тосты
+  ограничены 3 одновременно, подсказка `Ctrl K` вместо `⌘K`.
+- Обновлены `README.md`, `AI_CONTEXT.md`, `docs/TOOLS.md`, `docs/GAME_ENVIRONMENT.md`,
+  `mods/konchelga radio/README.md`, `runtime/README.md`, `PROJECT_STATE.md`.
+- `new-chat.zip` после интеграции перенесён из репозитория в `work/external/` (gitignored).
+
+### Проверено
+- `python studio/tests/test_api.py` — 13/13 OK (Python 3.13 и 3.10).
+- Браузерный e2e UI v2 (Edge headless + CDP) — 29/29 PASS, 0 ошибок консоли.
+- Демо-режим при заблокированном API — бейдж «ДЕМО», 3 станции, 0 ошибок.
+- `tools/install-bbc-runtime.ps1` — dry-run и реальная установка, SHA-256 OK (zip и все файлы).
+- `runtime/install.py --status` — `runtime_present: true`, `installed: ["Konchelga FM"]`.
+
+### Не проверено
+- Запуск игры с новым рантаймом и появление станции в радиоколесе.
+
 ## 2026-12-18 — сессия 1: фундамент репозитория + Konchelga Radio
 
 ### Добавлено

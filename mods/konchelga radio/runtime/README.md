@@ -7,8 +7,20 @@
 
 | Слой | Состояние |
 |---|---|
-| `install.py` — раскладка станции для Custom Radio (bbc-mods): `<VODKA>/custom-radios/<Станция>/` | **Работает, проверено** тестами на временной папке VODKA |
+| Сторонний рантайм **Custom Radio** (bbc-mods v0.7.52, GPL-3.0, только модуль `custom_radio`) в VODKA | **Установлен 18.12.2026** в `C:\unreal_project\VODKA` скриптом `tools/install-bbc-runtime.ps1` (SHA-256 сверены с `catalog.json`): `xinput1_4.dll`, `bbc_mods.dll`, `mods\custom_radio.dll`, `mods.ini` (`custom_radio.on = 1`), доки в `custom-radios\`. **Загрузка игрой не проверена** |
+| `install.py` — раскладка станции для Custom Radio: `<VODKA>/custom-radios/<Станция>/` | **Работает, проверено** тестами на временной папке VODKA |
+| Станция «Konchelga FM» | **Установлена** в `C:\unreal_project\VODKA\custom-radios\Konchelga FM\` (2 демо-трека OGG + `icon.png`); в игре **не проверялась** |
 | Свой рантайм `konchelga_radio.dll` — нативная регистрация станций в радиоколесе игры | **Не реализован.** Ниже — что известно и план |
+
+### Как проверить в игре
+
+1. Запустить игру через `C:\unreal_project\VODKA\vodka-launcher.exe`.
+2. Сесть в машину, открыть радиоколесо — среди станций должна появиться **Konchelga FM** с нашей иконкой
+   (станции Custom Radio добавляются в колесо; по данным bbc-mods — до 32 штук).
+3. Если станции нет: смотреть `C:\unreal_project\VODKA\logs\launcher.log` и логи bbc-mods рядом с
+   `vodka.exe`; проверить, что `mods.ini` содержит `custom_radio.on = 1`, а папка
+   `VODKA\custom-radios\Konchelga FM\` — плоская (`*.ogg` + `icon.png` без вложенных папок).
+4. Снять рантайм (станции останутся): `tools\install-bbc-runtime.ps1 -Uninstall`.
 
 ## Как это работает сейчас (мост)
 
