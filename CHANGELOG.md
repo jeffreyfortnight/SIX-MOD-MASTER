@@ -21,6 +21,8 @@
 - HTTP keep-alive: сервер не дочитывал тело POST без JSON (`/install`, `/uninstall`) → следующий
   запрос на соединении получал 501; добавлено `_drain_body()` перед ответом.
 - Веб-интерфейс: несовпадение id элементов (kebab-case) и ключей в JS; id `color-swatches` → `swatches`.
+- `Konchelga Radio.cmd`: на машине сломан `py -3` (указывает на несуществующий Python 3.14) — лаунчер
+  теперь сначала проверяет `python` из PATH (реальный запуск + версия ≥ 3.10), потом `py -3`.
 
 ### Проверено
 - `python studio/tests/test_api.py` — 13/13 OK.
