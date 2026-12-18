@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 22).
+Обновлено: **18.12.2026** (сессия 23).
 
 ## Сделано и проверено
 
@@ -223,11 +223,24 @@
       `work/runtime-register/konchelga_native_register.dll` SHA-256 `ed716c92…f32746`, тесты 2/2 OK.
       Dry-run DLL установлена в `VODKA\mods\konchelga_probe.dll`, лог очищен.
 
+### Сессия 23: расшифрован ID реестра, точечный патч списка в памяти
+- [x] Dry-run `ed716c92…f32746` загрузился нормально, игра дошла до мира, но лог показал
+      `scan budget exhausted mid-region` / `FAILED to find ...`: resource в памяти нет одним
+      contiguous-блобом. Лог сохранён в `work/backup/konchelga-probe-dryrun.log`.
+- [x] Расшифрован формат ID в `RegisterRadioList`: это **(bank<<24) | external row index**
+      schema-86. Проверено по первым 10 элементам: `0x0020263d` → ext row 9789 → Flash FM
+      class-16; остальные 9 тоже class-16. Наша станция в v0.5.0 имеет ext row `98222 = 0x17faE`.
+- [x] Переписан runtime DLL: больше нет сканирования памяти и ручного ctor. До оригинального
+      `RegisterRadioList` добавляется один ID `0x00017fae` в конец списка и счётчик 141 → 142;
+      игровая функция сама создаёт станцию из нашего class-16 объекта. Тесты 2/2 OK,
+      сборка `work/runtime-register/konchelga_native_register.dll` SHA-256 `2b142bda…edc`,
+      установлена в `VODKA\mods\konchelga_probe.dll`, лог очищен. README обновлён.
+
 ## Не проверено (честно)
 
-- **Прежняя DLL с регистрацией провалилась (чёрный экран) и откачена.** Сейчас стоит bounded
-  dry-run (`ed716c92…f32746`), который должен только найти meta-указатель и не трогать игру.
-  Его запуск ещё не проверялся; `native registration: OK`, колесо и звук не подтверждены.
+- **Патч списка в памяти ещё не проверялся в игре.** Ожидается `list patch: OK`, 142 станции,
+  KONCHELGA FM в колесе; запись ID основана на проверенном соответствии ext row → class-16,
+  но результат запуска неизвестен. Звук/нативное воспроизведение не подтверждены.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
   G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
@@ -237,14 +250,13 @@
 
 ## Следующие шаги
 
-1. Владелец один раз запускает игру с текущим модом v0.5.0, `vicerpf_mods.dll` и **dry-run** DLL
-   (`VODKA\mods\konchelga_probe.dll`, SHA-256 `ed716c92…f32746`; Custom Radio выключен), затем
-   сообщает, дошло ли до обычного экрана. Никаких станций от этой DLL ожидать не надо.
-2. Снять `VODKA\logs\konchelga-probe.log`: нужны строки `bounded metadata scan start/end` и
-   `native registration: DRY RUN found meta=0x…`. Если meta найден быстро и игра не зависла —
-   включить `DO_REGISTER = true`, пересобрать, установить и повторить уже полноценный тест
-   (`native registration: OK`, колесо, звук). Если not found — искать resource pointer через
-   другой хук, не сканируя память. Стоковые станции/расписания не трогать.
+1. Владелец один раз запускает игру с модом v0.5.0, `vicerpf_mods.dll` и новой DLL
+   (`VODKA\mods\konchelga_probe.dll`, SHA-256 `2b142bda…edc`; Custom Radio выключен), затем
+   сообщает, появилась ли KONCHELGA FM в колесе.
+2. Снять `VODKA\logs\konchelga-probe.log`: ожидается `list patch: OK ...`, `m_TotalStations=142`,
+   `konchelga_station=true`, `STATION MATCH` с `WheelPosition=24000`. После этого проверить
+   нативное воспроизведение двух треков. Если патч не сработал — по логу смотреть, что именно
+   не так; стоковые станции/расписания не трогать.
 3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
@@ -263,7 +275,7 @@
   `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
   станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
-  `konchelga_probe.dll` (SHA-256 `ed716c92…f32746`, bounded dry-run без вызова ctor; удалить после контрольного запуска) и установленный мод
+  `konchelga_probe.dll` (SHA-256 `2b142bda…edc`, патч списка станций в памяти; удалить после контрольного запуска) и установленный мод
   «Konchelga FM native demo» v0.5.0 (8 файлов):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш

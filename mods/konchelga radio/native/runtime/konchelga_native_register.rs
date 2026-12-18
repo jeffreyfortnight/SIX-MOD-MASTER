@@ -36,7 +36,14 @@ const RVA_GAME_NEW: usize = 0x04F9_7130;
 const RVA_STATION_CTOR: usize = 0x0198_4410;
 const MUSIC_MAGIC: [u8; 8] = [0xEA, 0x88, 0x5A, 0x04, 56, 0, 0, 0]; // magic + schema 86
 const STATION_SIZE: usize = 0x660;
-// Diagnostic first run: find the metadata pointer but do not call the constructor.
+// The radio list stores packed external-reference indices, not joaat hashes:
+// stock Flash FM is ext row 0x263d and the list's first ID is 0x0020263d.
+// Our v0.5.0 station owns ext row 98222 = 0x17FAE (bank 0).
+const STATION_LIST_ID: u32 = 0x0001_7FAE;
+// Append our ID to the in-memory list before the game iterates it; no memory scan,
+// no manual constructor call. The game creates the station through its own path.
+const PATCH_LIST: bool = true;
+// Legacy scanner is intentionally disabled; kept only so the old diagnostic function compiles.
 const DO_REGISTER: bool = false;
 // Never scan more than this much committed memory, and never walk a huge heap region:
 // the first build scanned ~25 GB from DllMain and stalled the title on a black screen.
@@ -625,6 +632,32 @@ unsafe fn register_native_station(mgr: usize) {
     ));
 }
 
+unsafe fn patch_station_list(list: usize) {
+    let count = read_u8(list + 5).unwrap_or(0) as usize;
+    if list < 0x10000 || count == 0 || count >= 200 {
+        log_line(&format!("list patch: SKIP invalid list={list:#x} count={count}"));
+        return;
+    }
+    for i in 0..count {
+        if read_u32(list + 8 + i * 4) == Some(STATION_LIST_ID) {
+            log_line(&format!("list patch: station ID already present at index {i}"));
+            return;
+        }
+    }
+    if !PATCH_LIST {
+        log_line("list patch: disabled (dry run)");
+        return;
+    }
+    unsafe {
+        std::ptr::write_volatile((list + 8 + count * 4) as *mut u32, STATION_LIST_ID);
+        std::ptr::write_volatile((list + 5) as *mut u8, (count + 1) as u8);
+    }
+    log_line(&format!(
+        "list patch: OK appended ID={STATION_LIST_ID:#010x} at index {count}; count {count} -> {}",
+        count + 1
+    ));
+}
+
 /// The game calls RegisterRadioList(manager, list) with `list[5] = count` and
 /// `list[8 + 4*i] = station hash`. Log the full list read-only so the missing
 /// entry can be added to the actual resource instead of guessing.
@@ -654,6 +687,7 @@ unsafe extern "system" fn hook_register_list(mgr: usize, list: usize) {
             hex(&raw)
         ));
     }
+    unsafe { patch_station_list(list) };
     let tramp = REG_TRAMP.load(Ordering::SeqCst);
     if tramp == 0 {
         log_line("RegisterRadioList: no trampoline; original not called");
@@ -661,7 +695,6 @@ unsafe extern "system" fn hook_register_list(mgr: usize, list: usize) {
     }
     let orig: unsafe extern "system" fn(usize, usize) = unsafe { std::mem::transmute(tramp) };
     unsafe { orig(mgr, list) };
-    unsafe { register_native_station(mgr) };
 }
 
 unsafe fn log_state(tag: &str, mgr: usize, base: usize, call_ui: bool) {

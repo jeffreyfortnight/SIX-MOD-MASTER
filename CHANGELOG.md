@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-18 — сессия 23: расшифровка ID реестра и патч списка в памяти
+
+### Проверено
+- Dry-run загрузился в мир, но `scan budget exhausted mid-region`: contiguous-блоба
+  `music_common` в памяти нет (`work/backup/konchelga-probe-dryrun.log`).
+- ID в `RegisterRadioList` — не хеши, а `(bank<<24) | ext row` schema-86: первые 10 значений
+  дают ext rows class-16 станций, `0x0020263d` = Flash FM (ext row `0x263d`).
+
+### Изменено
+- `native/runtime/konchelga_native_register.rs` больше не сканирует память и не вызывает ctor
+  вручную: до оригинального `RegisterRadioList` append-ит `0x00017FAE` (ext row нашей станции)
+  и увеличивает счётчик 141 → 142. Игра сама создаёт станцию своим путём.
+- Сборка `2b142bda76c929b5595387771359bad14dde926ffd50e945b38dc93916104edc`, тесты 2/2 OK,
+  установлена в `VODKA\mods\konchelga_probe.dll`, лог очищен; README обновлён.
+
+### Не проверено
+- Патч в игре ещё не запускался: `list patch: OK`, 142-я станция и колесо не подтверждены.
+
 ## 2026-12-18 — сессия 22: откат чёрного экрана, bounded dry-run поиска метаданных
 
 ### Проверено

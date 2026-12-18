@@ -5,23 +5,20 @@ This DLL registers our authored `radio_konchelga_fm` station through the game's 
 audio outside the game: our AWC banks stay inside the game's audio-config graph.
 
 Why it exists: data-only registration failed. The game creates stations from a separate
-`RADIO_STATIONS_01/02` list (`RegisterRadioList`, RVA `0x01984310`). Our class-16 object and
-its external row are loaded, but that list still has 141 stock IDs only (runtime probe,
-18.12.2026). Until the offline resource behind that list is found, this DLL adds one native
-station object at runtime using the same game functions the stock path uses.
+`RADIO_STATIONS_01/02` list (`RegisterRadioList`, RVA `0x01984310`). The runtime dump proved
+that list holds **packed external-reference row indices**, not joaat hashes: stock Flash FM
+is ext row `0x263D` and the first list ID is exactly `0x0020263D`; the next nine IDs likewise
+resolve to class-16 station rows. Our v0.5.0 station owns ext row `98222 = 0x17FAE`.
 
-What it does:
+What it does now (no memory scan, no manual constructor):
 
 - in `DllMain`, registers `LdrRegisterDllNotification` and waits for the title image;
-- detours `InitStations` (RVA `0x01DFF060`) and `RegisterRadioList` (RVA `0x01984310`)
-  before the game entry point; logs the same read-only state as `native/probe/`;
-- after the original `RegisterRadioList`, scans committed readable memory for the schema-86
-  music resource signature (`0x045A88EA` + schema `86`), walks its index, and takes the
-  loaded class-16 object with `NameHash == 0xEC536D31` and `WheelPosition == 24000`;
-- allocates `0x660` with the game allocator (`RVA 0x04F97130`), calls the game's station
-  constructor (`RVA 0x01984410`) with that real metadata pointer, appends the station to
-  `g_RadioStationManager` (`+0x40`, count `+0x840`, wheel count `+0x964`, dirty `+0x978`);
-- logs `native registration: OK ...` or the exact failure reason to
+- detours `RegisterRadioList` (RVA `0x01984310`) before the game entry point;
+- before the original function iterates the list, appends `0x00017FAE` at `list+8+141*4`
+  and increments the u8 count at `list+5` from 141 to 142;
+- the game's **own** `RegisterRadioList` then resolves that row to our class-16 object,
+  calls its own constructor and adds the station to the manager;
+- logs `list patch: OK ...` plus the existing read-only probe state to
   `C:\unreal_project\VODKA\logs\konchelga-probe.log`; never writes to game files.
 
 The DLL must be named `konchelga_probe.dll` in `C:\unreal_project\VODKA\mods` because VODKA
@@ -40,17 +37,17 @@ rustc --edition=2021 --test $Src -o "$Out\register_tests.exe"
 ```
 
 **Incident and fix.** The first build (`a8f53492…cb1bb8`) scanned about 25 GB of committed
-memory from the loader notification and stalled the title on a black screen twice; no constructor
-was ever reached. The current build is bounded to private read/write regions up to 64 MiB each,
-256 MiB total, and has `DO_REGISTER = false`: it only finds and logs the metadata pointer.
-Expected build SHA-256 (18.12.2026): `ed716c929e7d3e97d8635baca53eac5459ebf2542656131aaceebfa186f32746`.
-Only after a clean dry-run log may `DO_REGISTER` be switched to `true` and rebuilt.
+memory from the loader notification and stalled the title on a black screen twice. The bounded
+dry-run (`ed716c92…f32746`) loaded normally but exhausted its 256 MiB budget without finding a
+contiguous resource — the resource is not kept in memory as one blob. The current build drops
+the scan entirely and patches the already-located runtime list in place.
+Expected build SHA-256 (18.12.2026): `2b142bda76c929b5595387771359bad14dde926ffd50e945b38dc93916104edc`.
 
 ## Verification gate
 
 Launch the game once with the installed mod and this DLL. Require all of:
 
-1. `native registration: OK ...` in the log;
+1. `list patch: OK appended ID=0x00017fae at index 141; count 141 -> 142` in the log;
 2. `konchelga_station=true` and `STATION MATCH` with `WheelPosition=24000`;
 3. KONCHELGA FM visible in the wheel;
 4. tuning it plays our two owner tracks through the game's audio engine, with native
