@@ -1,8 +1,0 @@
-=== C:/unreal_project/VODKA/mods/rpf/audio.rpf ===
-audio.rpf/854b3f0cd21c8679.rpf: note: signature does not match (TOC in the clear: an archive vicerpf wrote, which the game loads only with the mod loader's signature switch)
-105 archives, 7286 entries decoded and read: 0 problems, 3 notes
-=== C:/unreal_project/VODKA/mods/rpf/data.rpf ===
-data.rpf/data/lang/german_final.rpf: note: signature does not match (TOC in the clear: an archive vicerpf wrote, which the game loads only with the mod loader's signature switch)
-42 archives, 23075 entries decoded and read: 0 problems, 14 notes
-=== C:/unreal_project/VODKA/mods/rpf/data/ttdb/ui/ttdb_ui.ttpf ===
-1 texture store: 0 problems

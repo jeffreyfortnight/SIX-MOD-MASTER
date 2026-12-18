@@ -1,3 +1,0 @@
-window=7 tag=w local=2026-12-18T22:27:02.553
-total_hits=29033 unique_hashes=436 recorded_events=29033 retained_events=4096 enabled=1 game_hook_active=1
-ticks=52 elapsed_ms=10100 avg_frame_ms=194.23 avg_fps=5.15 max_frame_ms=250

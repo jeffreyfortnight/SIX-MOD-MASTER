@@ -1,7 +1,0 @@
-{
-  "source": "mods/konchelga radio/packs/poshlaya-molly/icon.png",
-  "source_sha256": "21e1e254a0c84a9e2c62fdb8ce552e3342bc51c8c093f5fc59f72d67bc5a80d6",
-  "installed_texture_png": "resources/icon-installed-v07.png",
-  "installed_png_sha256": "358dbb2867f1cafe1e9e0b26fad14c3f3b3635a56bc43dd1b5793512695d8c92",
-  "note": "Same texture name radio_konchelga_fm (name64 0x0F1BD6BE66F3A428); UI hash and radiostationmetadata patch unchanged. Texture store re-encoded the PNG; visual content is the owner album art."
-}

@@ -1,8 +1,0 @@
-{
-  "result": "PASS",
-  "station": "KONCHELGA FM",
-  "tracks_verified": 2,
-  "music_sha256": "ea3a75dca3ce19ffb2aaecfd2427ca44daf46ebba085524597821387a8976a14",
-  "sounds_sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad",
-  "mount_status": "not tested by this command"
-}
