@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-18 — сессия 10: временные ассеты audio-config для второго раунда внешнего ИИ
+
+### Добавлено (ВРЕМЕННО)
+- `mods/konchelga radio/external-native-radio/game-assets-round2/` — temporary набор для разбора
+  главного блокера: `audio_config_region.bin` (19 МБ, raw-участок `audio.rpf` между индексом и первым
+  AWC-банком), `audio_config_blob.bin` (54 МБ, 835 carve-нутых zlib-страниц), отчёт по страницам
+  и `radiosim-schedule.json` (665 КБ, нативный граф station/category/track/sound от RadioSim).
+- `SOURCE_REF.txt` с точным коммитом публичного RadioSim и ключевыми файлами парсера.
+
+### Проверено
+- RadioSim собран из исходников locally и запущен с `--rescan --export`: 23 станции, граф прочитан.
+- Blob восстановлен из `audio.rpf`: index size `0x1350`, первый AWC-банк `0x129B000`, 835 страниц,
+  SHA-256 blob'а `35b55a1d…356d87`.
+- Обновлён `BRIEF_FOR_EXTERNAL_AI.md`: статус второго раунда, ссылка на новые ассеты.
+
+### Уборка
+- После результата внешнего ИИ удалить `game-assets-round2/` из git. Игровая папка не изменялась.
+
 ## 2026-12-18 — сессия 9: интеграция ответа внешнего ИИ, уборка временных ассетов
 
 ### Интегрировано

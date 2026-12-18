@@ -1,6 +1,6 @@
 # Task for external AI — native RPF9 radio station for Konchelga Radio
 
-**Status: result received 18.12.2026.** The external AI returned a research candidate, not an installable station; it is integrated in `../native/`. This brief is kept for context. The temporary `game-assets/` folder has been removed from git after integration.
+**Status: round 2, 18.12.2026.** The first result is integrated in `../native/`; it identified the remaining blocker as the native audio-config station/category/track/sound graph and new-pack mounting. Temporary `game-assets/` was removed from git; a new temporary `game-assets-round2/` folder now contains the audio-config region/blob plus RadioSim's exported graph. Follow the new message in the conversation for the exact round-2 task; this brief is kept for context.
 
 You are receiving this repository as the full context. Please work from the repo only; you probably do not have the game installed locally. We have added a **temporary** `game-assets/` folder next to this brief with the raw and converted native radio files you need (station metadata, schedule, language table, one small AWC pack, and the vicerpf name index). It will be removed after your result is integrated. Mark every conclusion as **verified by files/docs** or **hypothesis needing local test**. We will integrate and test your result locally.
 
