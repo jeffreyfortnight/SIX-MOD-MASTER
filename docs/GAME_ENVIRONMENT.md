@@ -57,14 +57,27 @@
 - **Custom Radio runtime** (сторонний мод bbc-mods v0.7.52, GPL-3.0, установлен `tools/install-bbc-runtime.ps1`,
   SHA-256 сверен с `catalog.json` релиза):
   - `C:\unreal_project\VODKA\xinput1_4.dll` (145 408 Б) — универсальный загрузчик DLL;
-  - `C:\unreal_project\VODKA\bbc_mods.dll` (2 257 920 Б) — хост Mod Settings;
-  - `C:\unreal_project\VODKA\mods\custom_radio.dll` (5 123 584 Б) — плагин Custom Radio;
-  - `C:\unreal_project\VODKA\mods.ini` — создан: `custom_radio.on = 1` (другие модули bbc-mods не ставились);
-  - `C:\unreal_project\VODKA\custom-radios\` — доки bbc-mods + папка станции.
-- **Станция «Konchelga FM»**: `C:\unreal_project\VODKA\custom-radios\Konchelga FM\` —
-  `01 - Konchelga Studio - Neon Drift (demo).ogg`, `02 - Konchelga Studio - Midnight Coast (demo).ogg`,
-  `icon.png` (собрана из `mods\konchelga radio\packs\konchelga-fm\`).
-- **В игре ещё не запускалось**: загрузка рантайма VODKA и появление станции в радиоколесе не проверены.
+  - `C:\unreal_project\VODKA\bbc_mods.dll` (2 257 920 Б) — хост Mod Settings и встроенных модулей;
+  - `C:\unreal_project\VODKA\mods\custom_radio.dll` (5 123 584 Б) — плагин Custom Radio (v0.2.6);
+  - `C:\unreal_project\VODKA\mods.ini` — `custom_radio.on = 1`;
+  - `C:\unreal_project\VODKA\custom-radios\` — `stations.ini` (создан модом при первом запуске; нами изменено
+    `play_on_foot = 1`), доки bbc-mods, пустая папка-пример `My Custom Station`, папки станций.
+  - Мод при первом запуске создал также `VODKA\character-swap.ini`, `VODKA\intimacy-keys.ini` и логи
+    `VODKA\logs\bbc-loader.log`, `bbc-mods.log`, `custom-radio.log`, `character-swap.log`, `undress-log.txt`.
+- **Станции в `custom-radios\`**:
+  - `Konchelga FM\` — 2 наших демо-трека (OGG) + `icon.png`;
+  - `POSHLAYA MOLLY\` — 2 трека (OGG, собранные из `packs\poshlaya-molly\*.mp3`) + `icon.png`.
+- **Проверено в игре 18.12.2026 (запуск 01:37–01:44):**
+  - `bbc-loader.log`: загружены `bbc_mods.dll` и `mods\custom_radio.dll`;
+  - `custom-radio.log`: иконка `Konchelga FM` загружена, зарегистрировано 2 нативных станции, выбор станции
+    в колесе, `now playing [Konchelga Studio - Neon Drift (demo)]`;
+  - на скриншоте владельца: в радиоколесе «РАДИО ПО ЗАПРОСУ» есть **KONCHELGA FM** с нашей иконкой.
+  - **Звука не было, потому что игрок был пешком** (`play_on_foot = 0` по умолчанию; в логе для Spotify:
+    `playing while it must be paused (radio off / on foot)`). В машине радио играет; для пешего режима
+    включено `play_on_foot = 1` (Headphones mode).
+- **Побочные модули `bbc_mods.dll`** (он грузит их сам, даже если установлен только `custom_radio.dll`):
+  Undress / Character Swap / Wardrobe (`undress: on = true`), Classic Mode (выключен), First Person
+  (выключен), VISF/Intimacy (выключен, без паков). Отключаются в `mods.ini` (например, `undress.on = 0`).
 - Снять DLL рантайма (станции останутся): `tools\install-bbc-runtime.ps1 -Uninstall`.
 
 ## Полезные команды

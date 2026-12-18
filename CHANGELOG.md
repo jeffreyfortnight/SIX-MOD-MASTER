@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-18 — сессия 3: первый запуск в игре, разбор тишины и оверлея NVIDIA, вторая станция
+
+### Проверено в игре
+- Первый запуск с рантаймом Custom Radio (VODKA v0.7.7, 01:37–01:44): `bbc_mods.dll` и
+  `mods\custom_radio.dll` загрузились; `Konchelga FM` появилась в радиоколесе с нашей иконкой и названием;
+  в `custom-radio.log` — `now playing [Konchelga Studio - Neon Drift (demo)]`.
+- Причина тишины: игрок был пешком, `play_on_foot = 0` (в логе `playing while it must be paused
+  (radio off / on foot)`; в исходнике `radio.rs` звук на пешем ходу только при `play_on_foot`).
+
+### Изменено
+- `VODKA\custom-radios\stations.ini`: `play_on_foot = 1` (Headphones mode — радио играет и пешком).
+- `packs/poshlaya-molly/`: станция владельца (2 трека + иконка) собрана и установлена в
+  `VODKA\custom-radios\POSHLAYA MOLLY\`; дубликаты исходных mp3 без префикса (точные копии) убраны
+  в `work/duplicates/poshlaya-molly-audio/`.
+- `.gitignore`: аудио и иконки паков не коммитятся, кроме нашей стартовой `konchelga-fm`
+  (чужая музыка/обложки остаются локально — публичный репозиторий).
+- Обновлены `docs/GAME_ENVIRONMENT.md`, `mods/konchelga radio/runtime/README.md`, `PROJECT_STATE.md`.
+
+### Разобрано
+- NVIDIA Overlay (Alt+F1) в игре не срабатывает: по логам NVIDIA (`NVIDIA Overlay/debug.log`) оверлей
+  работает в режиме захвата рабочего стола (`Starting DT`, `fullscreen check: 0 0 0 0 0`) и не
+  подключается к игре внутри `vodka.exe`. Рабочие альтернативы: `Win+PrtScn` (у владельца уже работает —
+  скриншот в OneDrive\Pictures\Screenshots), `Win+Alt+PrtScn` (Xbox Game Bar), фоторежим VODKA
+  (`screenshots` в data-папке VODKA), OBS.
+- `bbc_mods.dll` грузит и встроенные модули (Undress/Character Swap/Wardrobe — вкл; Classic Mode и
+  First Person — выкл; VISF/Intimacy — выкл без паков); отключаются в `mods.ini` (`undress.on = 0` и т.п.).
+
 ## 2026-12-18 — сессия 2: интеграция внешнего UI v2, рантайм Custom Radio, демо-треки
 
 ### Добавлено

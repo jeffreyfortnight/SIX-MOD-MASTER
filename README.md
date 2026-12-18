@@ -56,9 +56,11 @@ SIX MOD MASTER/
 [`mods/konchelga radio/README.md`](mods/konchelga%20radio/README.md).
 
 > Сейчас в `C:\unreal_project\VODKA` установлен сторонний рантайм **Custom Radio** (bbc-mods v0.7.52:
-> `xinput1_4.dll`, `bbc_mods.dll`, `mods\custom_radio.dll`, `mods.ini` → `custom_radio.on = 1`) и станция
-> **Konchelga FM** с двумя нашими демо-треками (`VODKA\custom-radios\Konchelga FM\`). Запуск игры и
-> проверка радиоколеса — за владельцем; в игре звучание ещё не проверялось.
+> `xinput1_4.dll`, `bbc_mods.dll`, `mods\custom_radio.dll`, `mods.ini` → `custom_radio.on = 1`) и две станции
+> в `VODKA\custom-radios\`: **Konchelga FM** (2 наших демо-трека) и **POSHLAYA MOLLY** (треки владельца).
+> Проверено в игре 18.12.2026: станция видна в радиоколесе с названием и иконкой. Звук на пешем ходу
+> требует Headphones mode (`play_on_foot = 1` уже включён в `custom-radios\stations.ini`) — в машине радио
+> играет сразу.
 
 ## Инструменты
 

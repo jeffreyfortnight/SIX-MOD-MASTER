@@ -1,84 +1,77 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 2).
+Обновлено: **18.12.2026** (сессия 3).
 
 ## Сделано и проверено
 
 ### Репозиторий и документация
 - [x] Репозиторий опубликован: <https://github.com/jeffreyfortnight/SIX-MOD-MASTER> (публичный, ветка `main`).
 - [x] Структура монорепозитория: `docs/`, `tools/`, `mods/`, `work/` (gitignored).
-- [x] Правило про временные ассеты добавлено в `README.md` и `AI_CONTEXT.md`: рабочие материалы (архивы
-      от внешнего ИИ, тестовые файлы, черновики) можно пушить временно; после интеграции вычищаются,
-      в репо остаётся только необходимое для работы.
-- [x] `README.md`, `AI_CONTEXT.md` (EN), `PROJECT_STATE.md`, `CHANGELOG.md`.
-- [x] `docs/TOOLS.md` — каталог инструментов GTA VI (bbc-mods обновлён до v0.7.52).
-- [x] `docs/GAME_ENVIRONMENT.md` — игра, VODKA, папки модов + что сейчас установлено в VODKA.
-- [x] `docs/MODDING_NOTES.md`, `docs/RADIO_RESEARCH.md`, `docs/ROADMAP.md`.
-- [x] `tools/fetch-tools.ps1` — vicerpf v0.4.0 с проверкой SHA-256 (проверено запуском).
-- [x] `tools/install-bbc-runtime.ps1` — установка стороннего рантайма Custom Radio (bbc-mods v0.7.52,
-      только модуль `custom_radio`) в VODKA; SHA-256 каждого файла сверяется с `catalog.json` релиза;
-      `-DryRun`, `-Uninstall` (проверено запуском: dry-run и реальная установка).
-- [x] Индекс имён vicerpf построен: 1 255 039 записей, 95.3 % с именами (`%LOCALAPPDATA%\vicerpf\names.txt`).
+- [x] Правила: игра только для чтения; файлы игры не коммитим; рабочие ассеты пушим временно и вычищаем
+      после интеграции; в git не пушим чужую музыку/обложки из паков (`.gitignore`: аудио и иконки паков,
+      кроме нашей стартовой `konchelga-fm`).
+- [x] `README.md`, `AI_CONTEXT.md` (EN), `PROJECT_STATE.md`, `CHANGELOG.md`, `docs/TOOLS.md`,
+      `docs/GAME_ENVIRONMENT.md`, `docs/MODDING_NOTES.md`, `docs/RADIO_RESEARCH.md`, `docs/ROADMAP.md`.
+- [x] `tools/fetch-tools.ps1` (vicerpf v0.4.0, SHA-256), `tools/install-bbc-runtime.ps1` (bbc-mods v0.7.52,
+      только плагин `custom_radio`, SHA-256 по `catalog.json`, `-DryRun`, `-Uninstall`).
+- [x] Индекс имён vicerpf построен (1 255 039 записей, 95.3 % с именами).
 
 ### Konchelga Radio (`mods/konchelga radio/`)
-- [x] **Интегрирована работа внешнего ИИ** (`new-chat.zip` от arena.ai, kimi-k3.1-pro-max): новый UI v2
-      (`studio/web/index.html`, `style.css`, `app.js`, `favicon.svg`) — тёмная минималистичная тема,
+- [x] Студия: Python stdlib HTTP + UI v2 (интегрирована 18.12.2026 из `new-chat.zip` внешнего ИИ):
       шаги Оформление → Плейлист → Сборка и игра, поиск станций/треков, панель готовности, автосохранение,
-      очередь загрузки с отменой, плеер с перемоткой/громкостью, горячие клавиши, доступные модальные окна,
-      демо-режим без API. Python API и формат данных не менялись. ТЗ и чеклист — `docs/UI_REFACTOR_RU.md`.
-      Архив `new-chat.zip` после интеграции убран из репозитория (лежит в `work/external/`, gitignored).
-- [x] **Проверка на дубли и ошибки при интеграции** (запрос владельца):
-      - убрана дублирующая кнопка «+» в шапке списка станций (делала то же, что «Новая станция»);
-        осталась одна кнопка «Новая станция»;
-      - когда станций нет, кнопка «Новая станция» в сайдбаре скрыта — единственный способ создать
-        первую станцию — форма в пустом состоянии (без двух одинаковых CTA на экране);
-      - тосты ограничены 3 одновременно (не перекрывают панель готовности);
-      - подсказка поиска `Ctrl K` вместо `⌘K` (Windows);
-      - проверены остальные панели: «Удалить станцию» (меню ⋮) и «Удалить из игры» (панель установки) —
-        разные действия; «Выбрать файлы» + drag & drop — разные способы одного действия (норма).
-- [x] Автотесты API: `studio/tests/test_api.py` — **13/13 OK** (Python 3.13 и 3.10; временные папки).
-- [x] Браузерный сквозной тест UI v2 (Edge headless + CDP, скрипт вне репозитория): **29/29 PASS**,
-      0 ошибок консоли: пустое состояние, одна кнопка новой станции, создание станции, drop двух WAV,
-      drop обложки → удаление → повторная загрузка, перестановка, правка исполнителя, поиск по трекам,
-      сборка, предпросмотр (currentTime растёт), установка (предупреждение об отсутствии Custom Radio →
-      честная заметка), «Удалить из игры», вторая станция, поиск станций, удаление станций, пустое состояние.
-- [x] Проверен демо-режим (API заблокирован): бейдж «ДЕМО», 3 демо-станции, установка не имитируется,
-      0 ошибок.
-- [x] Стартовая станция `packs/konchelga-fm/`: добавлены **2 наших оригинальных демо-трека** (синтезированы
-      программно на чистом Python: «Neon Drift (demo)» 20 с, «Midnight Coast (demo)» 25 с; OGG Vorbis
-      48 кГц, ~0.6 МБ вместе). Станция собрана и **установлена** в `VODKA\custom-radios\Konchelga FM\`
-      (2 OGG + `icon.png`).
-- [x] В `packs/` есть пустая станция `poshlaya-molly`, созданная владельцем (не тронута, в git).
-- [x] **Сторонний рантайм Custom Radio установлен** в `C:\unreal_project\VODKA` (bbc-mods v0.7.52, GPL-3.0):
-      `xinput1_4.dll` (loader), `bbc_mods.dll`, `mods\custom_radio.dll`, `mods.ini` (`custom_radio.on = 1`),
-      доки bbc-mods в `custom-radios\`. Другие модули bbc-mods (chainsaw, vi_body, intimacy и т.д.) не ставились.
-      Студия теперь показывает «VODKA · Custom Radio готов», станция — «Установлена».
+      очередь загрузки с отменой, плеер, горячие клавиши, демо-режим. Дубли убраны (одна кнопка
+      «Новая станция»; при пустом списке скрыта — CTA только форма пустого состояния).
+- [x] Автотесты API: `studio/tests/test_api.py` — 13/13 OK (Python 3.13 и 3.10).
+- [x] Браузерный сквозной тест UI v2 (Edge headless + CDP) — 29/29 PASS, 0 ошибок консоли; демо-режим
+      проверен отдельно.
+- [x] Стартовая `packs/konchelga-fm/`: иконка + 2 наших синтезированных демо-трека (Neon Drift, Midnight
+      Coast); собрана и установлена в `VODKA\custom-radios\Konchelga FM\`.
+- [x] `packs/poshlaya-molly/` (станция владельца): 2 трека (Райские цветы, Буду твоим пёсиком) + иконка;
+      **собрана и установлена** в `VODKA\custom-radios\POSHLAYA MOLLY\` (2 OGG + `icon.png`).
+      Дубликаты исходных mp3 без префикса (точные копии) убраны из пака в `work/duplicates/`.
+      Сама музыка и обложка в публичный git не пушатся (`.gitignore`), в git — только `station.json`.
+- [x] **Первый запуск в игре (18.12.2026, 01:37–01:44) — рантайм работает:**
+      `bbc-loader.log` — загружены `bbc_mods.dll` и `mods\custom_radio.dll` (v0.2.6);
+      `custom-radio.log` — иконка `Konchelga FM` загружена, зарегистрировано 2 нативных станции,
+      выбор станции в колесе, `now playing [Konchelga Studio - Neon Drift (demo)]`;
+      на скриншоте владельца в радиоколесе «РАДИО ПО ЗАПРОСУ» есть **KONCHELGA FM** с нашей иконкой.
+- [x] **Причина тишины найдена:** игрок был пешком, а `play_on_foot = 0` по умолчанию (в логе для Spotify:
+      `playing while it must be paused (radio off / on foot)`; в исходнике `radio.rs` звук на пешем ходу
+      идёт только при `play_on_foot`). В `VODKA\custom-radios\stations.ini` выставлено `play_on_foot = 1`
+      (Headphones mode). В машине радио играет и при `0`.
+- [x] Выяснено, что `bbc_mods.dll` — хост со встроенными модулями (даже если установлен только
+      `custom_radio.dll`): Undress / Character Swap / Wardrobe (вкл), Classic Mode (выкл), First Person
+      (выкл), VISF / Intimacy (выкл, без паков), пункт Mod Settings в меню паузы. Отключаются в `mods.ini`.
 
 ## Не проверено (честно)
 
-- **Запуск игры с новым рантаймом**: загрузится ли `xinput1_4.dll`/`bbc_mods.dll` под VODKA v0.7.7 и
-  появится ли «Konchelga FM» в радиоколесе — **не проверялось** (игра не запускалась).
+- Звук станций **в машине** после включения `play_on_foot = 1` (и вторая станция POSHLAYA MOLLY) — ещё не
+  прослушаны в игре; следующий запуск должен это показать.
 - Собственный рантайм `konchelga_radio.dll` — не реализован (план в `mods/konchelga radio/runtime/README.md`).
 
 ## Следующие шаги
 
-1. Запустить игру через `vodka-launcher.exe`, сесть в машину, открыть радиоколесо: проверить «Konchelga FM»
-   (иконка + звук двух демо-треков). Если станции нет — `VODKA\logs\launcher.log` и логи bbc-mods.
-2. Если рантайм не загрузится под VODKA v0.7.7 — разобрать лог, при необходимости попробовать установку
-   через BBC Mod Manager или откатить (`tools\install-bbc-runtime.ps1 -Uninstall`).
-3. Рантайм M0–M1: прототип на VISE/ViceHook SDK — чтение `g_RadioStationManager`, регистрация пустой
+1. Запустить игру, сесть в машину, выбрать KONCHELGA FM и POSHLAYA MOLLY — проверить звук (или пешком с
+   `play_on_foot = 1` / RB + D-Pad Down).
+2. Если звука нет и в машине — смотреть `VODKA\logs\custom-radio.log` (нет ли ошибок декодера/вывода),
+   проверить `custom-radios\radio-output.txt`, громкость в Mod Settings → Custom Radio.
+3. Решить, оставлять ли встроенные модули `bbc_mods.dll` (Undress/Wardrobe/Character Swap включены) или
+   отключить в `mods.ini` (`undress.on = 0`).
+4. Рантайм M0–M1: прототип на VISE/ViceHook SDK — чтение `g_RadioStationManager`, регистрация пустой
    станции с иконкой.
-4. Поиск иконок/меток станций в texture stores и языковых таблицах; сопоставить 24 записи
-   `radiostationmetadata.zmt` с 78 паками.
 
 ## Открытые вопросы к владельцу
 
-- Проверить станцию в игре (см. шаг 1) и сообщить результат: появилась ли в колесе, играет ли звук.
-- Лимит на размер музыки в git (репозиторий публичный; большие FLAC лучше не коммитить или использовать LFS)?
+- Результат теста звука в машине (и пешком).
+- Нужно ли выкладывать музыку владельца (Пошлая Молли) в публичный репозиторий? Сейчас нет (авторские
+  права, риск DMCA); в git только метаданные `station.json`.
+- NVIDIA Overlay (Alt+F1) в игре не работает: по логам NVIDIA оверлей сидит в режиме захвата рабочего стола
+  (`Starting DT`, `fullscreen check: 0 0 0 0 0`) и не подключается к игре внутри `vodka.exe`. Рабочие
+  варианты: Win+PrtScn, Win+Alt+PrtScn (Game Bar), фоторежим VODKA (PNG в `screenshots`), OBS.
 
 ## Окружение (кратко)
 
 - Игра: `C:\unreal_project\jeff_alpha_project` (Xbox Series 1.0.2.1, RPF9) — только чтение.
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`, слой `vodka.exe` v0.7.7.
-- В VODKA установлены: Custom Radio runtime (bbc-mods v0.7.52) + станция «Konchelga FM».
+- В VODKA установлены: Custom Radio runtime (bbc-mods v0.7.52) + станции «Konchelga FM», «POSHLAYA MOLLY».
 - Python 3.13 (WorkBuddy) / 3.10 (системный, с PIL 11.3), Node 22, ffmpeg/ffprobe (`C:\ffmpeg\bin`).

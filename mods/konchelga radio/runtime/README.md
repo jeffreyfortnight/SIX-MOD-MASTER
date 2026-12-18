@@ -7,33 +7,50 @@
 
 | Слой | Состояние |
 |---|---|
-| Сторонний рантайм **Custom Radio** (bbc-mods v0.7.52, GPL-3.0, только модуль `custom_radio`) в VODKA | **Установлен 18.12.2026** в `C:\unreal_project\VODKA` скриптом `tools/install-bbc-runtime.ps1` (SHA-256 сверены с `catalog.json`): `xinput1_4.dll`, `bbc_mods.dll`, `mods\custom_radio.dll`, `mods.ini` (`custom_radio.on = 1`), доки в `custom-radios\`. **Загрузка игрой не проверена** |
-| `install.py` — раскладка станции для Custom Radio: `<VODKA>/custom-radios/<Станция>/` | **Работает, проверено** тестами на временной папке VODKA |
-| Станция «Konchelga FM» | **Установлена** в `C:\unreal_project\VODKA\custom-radios\Konchelga FM\` (2 демо-трека OGG + `icon.png`); в игре **не проверялась** |
+| Сторонний рантайм **Custom Radio** (bbc-mods v0.7.52, GPL-3.0, только плагин `custom_radio.dll` v0.2.6) в VODKA | **Установлен и проверен в игре 18.12.2026** (VODKA v0.7.7): `bbc-loader.log` — загружены `bbc_mods.dll` и `custom_radio.dll`; `custom-radio.log` — иконка загружена, зарегистрировано 2 нативных станции, выбор в колесе, `now playing [Konchelga Studio - Neon Drift (demo)]`; в радиоколесе видна **KONCHELGA FM** с нашей иконкой |
+| `install.py` — раскладка станции для Custom Radio: `<VODKA>/custom-radios/<Станция>/` | **Работает, проверено** тестами и в игре |
+| Станции «Konchelga FM» (2 демо-трека) и «POSHLAYA MOLLY» (2 трека владельца) | **Установлены** в `VODKA\custom-radios\`; обе в игре ещё не прослушаны в машине (см. ниже про звук) |
 | Свой рантайм `konchelga_radio.dll` — нативная регистрация станций в радиоколесе игры | **Не реализован.** Ниже — что известно и план |
 
-### Как проверить в игре
+### Что выяснилось в первом запуске в игре (18.12.2026, 01:37–01:44)
+
+- Название и иконка станции в колесе есть, но **музыки не было слышно, потому что игрок был пешком**.
+  В логе `custom-radio.log`: для Spotify — `playing while it must be paused (radio off / on foot): pausing`,
+  а для папки — `now playing [...]` (трек выбран, но на пешем ходу звук глушится: в исходнике
+  `radio.rs` условие `vehicle_ok = player_ready && (in_vehicle || on_foot_ok || set_gain.is_some())`,
+  где `on_foot_ok = play_on_foot`).
+- В `custom-radios\stations.ini` по умолчанию `play_on_foot = 0`. Мы поставили `play_on_foot = 1`
+  (Headphones mode — радио играет и пешком). В машине радио играет и при `0`.
+  Переключается в игре: **Pause Menu → Mod Settings → Custom Radio → Headphones (Play on Foot)**,
+  либо на пешем ходу **RB + D-Pad Down** / play в приложении Radio на телефоне.
+- `bbc_mods.dll` — это хост с встроенными модулями, он грузит их сам, даже если установлен только
+  `custom_radio.dll`: **Undress / Character Swap / Wardrobe** (`on = true`), **Classic Mode** (выкл),
+  **First Person** (выкл), **VISF / Intimacy** (выкл, без паков), плюс пункт **Mod Settings** в меню паузы.
+  Ненужные отключаются в `VODKA\mods.ini` (например, `undress.on = 0`).
+- Мод при первом запуске сам создал `custom-radios\stations.ini`, пустую папку `custom-radios\My Custom Station\`
+  и `VODKA\character-swap.ini`, `VODKA\intimacy-keys.ini`.
+
+### Как проверить звук в игре
 
 1. Запустить игру через `C:\unreal_project\VODKA\vodka-launcher.exe`.
-2. Сесть в машину, открыть радиоколесо — среди станций должна появиться **Konchelga FM** с нашей иконкой
-   (станции Custom Radio добавляются в колесо; по данным bbc-mods — до 32 штук).
-3. Если станции нет: смотреть `C:\unreal_project\VODKA\logs\launcher.log` и логи bbc-mods рядом с
-   `vodka.exe`; проверить, что `mods.ini` содержит `custom_radio.on = 1`, а папка
-   `VODKA\custom-radios\Konchelga FM\` — плоская (`*.ogg` + `icon.png` без вложенных папок).
+2. **Сесть в машину** (или включить Headphones на пешем ходу: `RB + D-Pad Down`), открыть радиоколесо —
+   выбрать **KONCHELGA FM** или **POSHLAYA MOLLY** (в колесе теперь две наши станции).
+3. Если станции нет: смотреть `VODKA\logs\custom-radio.log` (там же `bbc-loader.log`, `bbc-mods.log`) и
+   `VODKA\logs\launcher.log`; проверить `mods.ini` (`custom_radio.on = 1`) и плоские папки
+   `VODKA\custom-radios\<Станция>\` (`*.ogg` + `icon.png`).
 4. Снять рантайм (станции останутся): `tools\install-bbc-runtime.ps1 -Uninstall`.
 
 ## Как это работает сейчас (мост)
 
 Сторонний мод **Custom Radio** (в составе [bbc-mods](https://github.com/fxceless/bbc-mods), GPL-3.0,
-v0.7.51) добавляет станции в игру так (по README и исходникам мода — **прочитано в коде, нами в игре
-не проверялось**):
+v0.7.52) добавляет станции в игру так (проверено в игре 18.12.2026 и по исходникам мода):
 
 - каждая папка внутри `<папка запуска VODKA>/custom-radios/`, в которой есть аудиофайлы, становится
   станцией; **имя папки = название станции**;
 - `icon.png` / `icon.jpg` внутри папки становится иконкой станции в радиоколесе;
 - поддерживаются MP3, WAV, FLAC, M4A, AAC, OGG (OPUS/WMA — только с ffmpeg);
 - станции регистрируются нативно в `g_RadioStationManager` (до 32 штук), звук играет собственный
-  декодер мода.
+  декодер мода; на пешем ходу без Headphones mode звук приглушается.
 
 Поэтому `install.py` просто копирует `dist/<slug>/bbc-custom-radio/<Станция>/` (плоская папка:
 `*.ogg` + `icon.png`) в `C:\unreal_project\VODKA\custom-radios\<Станция>\`.
