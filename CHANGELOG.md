@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-18 — сессия 27: эталон звука, v0.9.0, Прогон 1 из 1 — тишина
+
+### Проверено офлайн ДО прогонов
+- `native/evidence/stock-radio-sound-template.json`: полная цепочка Flash FM от class-16 через
+  class-17/class-2/class-15 и schema-166 class-8 header-форму (`08 0B 00 01 02`, 25 Б, duration
+  `+0x0F`, `0C 01` + sref-индекс `+0x15`) к 21-байтовому class-12 с container/wave sref-индексами
+  и AWC. Сняты полные hex всех объектов. У стока 0/3048 class-8 с byte1=0; у v0.7.0 — 2/3050.
+- `native/evidence/schedule-linkage.json`: 40 080 хешей `_0xA734530E`, 0 совпадений с hash_a/hash_b
+  звуковых class-12 и stream hash_b RadioSim; `_0x6098A50E` не разрешён. Строка расписания не добавлена.
+- `native/evidence/EXPERIMENT_PLAN.md`: ровно N=1 прогон, одно изменение, критерии и откат.
+
+### Изменено и проверено офлайн
+- `native/tools/native_author.py`: class-8 header-форма, 6 новых sound-reference rows по hash,
+  class-12 звуковой leaf на 21 Б; `verify_graph` проверяет форму и sref-цепочку. Тесты 6/6 OK.
+- Мод v0.9.0 собран из оригинальных base: `readback` PASS, +7 music/+4 sound, стоки байт-в-байт.
+  Новый `sounds_common` SHA-256 `71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad`;
+  `music_common` не менялся. `mod check` — 0 ошибок, `verify --deep` — 0 проблем.
+
+### Проверено запуском
+- Прогон 1 из 1: владелец — «Тишина». Registration/имя/иконка не сломаны (142 станции,
+  `UI[24] match=true`). В `pack-region-reads.txt` только `0x6A556F000` (rel `0x9000`); чтений
+  AWC за пределами заголовка (rel > `0xA000`) — 0. Вывод: звуковой граф приведён к эталону,
+  но планировщик не выбирает треки. Прогон 2 не проводился. Стоки/расписания/WASAPI не трогались.
+
+### Документация
+- Добавлены `native/runtime/SESSION27_CONTROL_RUN.md`, `capture-session27.ps1` и временный
+  `external-native-radio/round7/` (ресурсы, evidence, логи, MANIFEST, отчёт ревьюеру).
+
 ## 2026-12-18 — сессия 26: тела станции/треклиста исправлены, v0.8.0, звук всё ещё тихий
 
 ### Проверено офлайн

@@ -31,6 +31,10 @@ MASK_29 = 0x1FFFFFFF
 SHARED_CLASS21 = 0x52286504
 SHARED_CLASS30 = 0x3A273640
 SHARED_KIND32 = 0xC76F5BDA
+# Stock radio music (measured on Flash FM in schema-166): 25-byte class-8 header form,
+# duration u32 at +0x0F, marker 0C 01 at +0x13, sound-reference index at +0x15.
+SOUND_CLASS8_HEADER = bytes.fromhex("080b000102aaaaaaaaaaa8aaaa0000")
+SOUND_REF_TYPES = {1, 2, 4, 32, 64, 66, 256}
 EXPECTED_BLOB_SIZE = 54_143_351
 EXPECTED_BLOB_SHA256 = "35b55a1d6df41d1c9997145238fb4315b14cb3db80259f358d86d6b053356d87"
 
@@ -240,6 +244,32 @@ def existing_ext_index(base: Meta, target_hash: int, kind: int) -> int:
     return matches[0]
 
 
+def sound_ref_table(meta: Meta) -> tuple[int, list[tuple[int, int]]]:
+    """Locate the schema-166 (hash, type) table in the tail, exactly by its shape."""
+    if meta.schema != SCHEMA_SOUNDS:
+        raise NativeError(f"{meta.name}: sound reference table requested for schema {meta.schema}")
+    b = meta.tail
+    p = 0
+    for _ in range(16):
+        n = u32(b, p)
+        ok = n > 0 and p + 4 + 8 * n <= len(b)
+        if ok:
+            for k in range(min(n, 16)):
+                if u32(b, p + 8 + 8 * k) not in SOUND_REF_TYPES:
+                    ok = False
+                    break
+        if ok:
+            end = p + 4 + 8 * n
+            if end > len(b):
+                raise NativeError(f"{meta.name}: sound reference table extends past tail")
+            rows = [(u32(b, p + 4 + 8 * i), u32(b, p + 8 + 8 * i)) for i in range(n)]
+            return p, rows
+        p += 4 + 4 * n
+        if p + 4 > len(b):
+            break
+    raise NativeError(f"{meta.name}: sound reference table not found")
+
+
 def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, Any]]) -> list[NewObj]:
     station = cfg["station"]
     slug = station["slug"]
@@ -439,9 +469,23 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
 
 
 def build_sound_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, Any]]) -> list[NewObj]:
+    """Author stock-shaped class-8/class-12 sounds and their sound-reference rows."""
     out: list[NewObj] = []
-    old_count = len(base.objects)
-    for i, t in enumerate(tracks):
+    ref_at, base_rows = sound_ref_table(base)
+    initial_count = len(base_rows)
+    by_row = {(h, k): i for i, (h, k) in enumerate(base_rows)}
+    added_rows: list[tuple[int, int]] = []
+
+    def sref_row(target_hash: int, kind: int = 2) -> int:
+        key = (target_hash, kind)
+        if key in by_row:
+            return by_row[key]
+        idx = initial_count + len(added_rows)
+        added_rows.append(key)
+        by_row[key] = idx
+        return idx
+
+    for t in tracks:
         stream_name = t["sound_name"]
         leaf_name = f"{stream_name}__wave"
         stream_hash = joaat(stream_name)
@@ -450,22 +494,34 @@ def build_sound_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
             if h in base.by_hash or any(x.hash == h for x in out):
                 raise NativeError(f"sound object hash collision: {name} / 0x{h:08x}")
 
-        # Class 8 StreamingSound. The 0c 01 bytes are part of its tail-list encoding;
-        # the following class-12 leaf gives RadioSim's [0c 01][id][0c 00][a][b] view.
-        streaming = bytearray(12)
-        streaming[0:2] = bytes([8, 0])
-        streaming[2:6] = p32(t["duration_ms"])
-        streaming[6:8] = bytes([12, 1])
-        streaming[8:12] = p32(old_count + i * 2 + 1)
+        # Stock class-8 header form: 08 0B 00 01 02 AA AA AA AA AA A8 AA AA 00 00,
+        # duration u32 at +0x0F, 0C 01 at +0x13, sound-reference row index at +0x15.
+        # The row names our class-12 leaf; the object index is NOT used here.
+        leaf_row = sref_row(leaf_hash, 2)
+        container_row = sref_row(t["container_hash"], 2)
+        wave_row = sref_row(t["wave_hash"], 2)
+        streaming = bytearray(25)
+        streaming[0:15] = SOUND_CLASS8_HEADER
+        streaming[15:19] = p32(t["duration_ms"])
+        streaming[19:21] = b"\x0c\x01"
+        streaming[21:25] = p32(leaf_row)
         out.append(NewObj(stream_name, stream_hash, streaming, []))
 
-        # Class 12 SimpleSound: hash_a is container, hash_b is the full wave hash.
-        leaf = bytearray(13)
-        leaf[0:2] = bytes([12, 0])
+        # Stock schema-166 sound leaf: 21 bytes. hash_a is the container name hash,
+        # hash_b is the full wave name hash; the two trailing u32s are sound-reference
+        # row indices for those hashes (measured on Flash FM's good_4_u chain).
+        leaf = bytearray(21)
+        leaf[0:2] = b"\x0c\x00"
         leaf[2:6] = p32(t["container_hash"])
         leaf[6:10] = p32(t["wave_hash"])
-        leaf[10:13] = bytes(3)
+        leaf[10:13] = b"\x00\x00\x02"
+        leaf[13:17] = p32(container_row)
+        leaf[17:21] = p32(wave_row)
         out.append(NewObj(leaf_name, leaf_hash, leaf, []))
+
+    build_sound_objects.sref_rows = added_rows  # type: ignore[attr-defined]
+    build_sound_objects.sref_base_count = initial_count  # type: ignore[attr-defined]
+    build_sound_objects.sref_base_offset = ref_at  # type: ignore[attr-defined]
     return out
 
 
@@ -507,9 +563,27 @@ def append_objects(base: Meta, additions: list[NewObj], music_tail: bool = False
         for file_off in rel:
             out.extend(p32(file_off))
     else:
-        out.extend(base.tail)
+        tail = base.tail
+        added = getattr(build_sound_objects, "sref_rows", [])
+        if base.schema == SCHEMA_SOUNDS and added:
+            ref_at, base_rows = sound_ref_table(base)
+            rows = base_rows + added
+            rebuilt = bytearray(tail[:ref_at])
+            rebuilt.extend(p32(len(rows)))
+            for h, kind in rows:
+                rebuilt.extend(p32(h) + p32(kind))
+            rebuilt.extend(tail[ref_at + 4 + 8 * len(base_rows):])
+            tail = bytes(rebuilt)
+        out.extend(tail)
     result = bytes(out)
-    Meta(result, "read-back")  # structural read-back before returning
+    check = Meta(result, "read-back")  # structural read-back before returning
+    if base.schema == SCHEMA_SOUNDS and getattr(build_sound_objects, "sref_rows", []):
+        _, rows = sound_ref_table(check)
+        expected = getattr(build_sound_objects, "sref_base_count", 0) + len(
+            getattr(build_sound_objects, "sref_rows", [])
+        )
+        if len(rows) != expected:
+            raise NativeError(f"sound reference table read-back count {len(rows)} != {expected}")
     return result
 
 
@@ -798,17 +872,38 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
         if snd_hash != joaat(expected["sound_name"]):
             raise NativeError(f"read-back: track {i} points at the wrong sound")
         snd = sounds.objects[sounds.by_hash[snd_hash]]
-        if snd.cls != 8 or u32(sounds.data, snd.off + 2) != expected["duration_ms"]:
-            raise NativeError(f"read-back: track {i} has wrong streaming class/duration")
-        child = u32(sounds.data, snd.off + 8)
-        if child >= len(sounds.objects):
-            raise NativeError(f"read-back: track {i} child reference is out of range")
-        leaf = sounds.objects[child]
-        if leaf.cls != 12:
-            raise NativeError(f"read-back: track {i} child is not a class-12 simple sound")
-        if u32(sounds.data, leaf.off + 2) != expected["container_hash"]:
-            raise NativeError(f"read-back: track {i} container hash mismatch")
-        wave = u32(sounds.data, leaf.off + 6)
+        if snd.cls != 8 or snd.size != 25:
+            raise NativeError(f"read-back: track {i} class-8 is not the 25-byte stock header form")
+        if bytes(sounds.data[snd.off:snd.off + 15]) != SOUND_CLASS8_HEADER:
+            raise NativeError(f"read-back: track {i} class-8 header does not match stock radio music")
+        if u32(sounds.data, snd.off + 0x0F) != expected["duration_ms"]:
+            raise NativeError(f"read-back: track {i} has wrong streaming duration")
+        if bytes(sounds.data[snd.off + 0x13:snd.off + 0x15]) != b"\x0c\x01":
+            raise NativeError(f"read-back: track {i} class-8 marker 0C01 is missing")
+        _, sref = sound_ref_table(sounds)
+        child = u32(sounds.data, snd.off + 0x15)
+        if child >= len(sref):
+            raise NativeError(f"read-back: track {i} sound-reference index is out of range")
+        leaf_hash_from_row, kind = sref[child]
+        expected_leaf = joaat(f"{expected['sound_name']}__wave")
+        if kind != 2 or leaf_hash_from_row != expected_leaf:
+            raise NativeError(f"read-back: track {i} class-8 does not point at its class-12 leaf")
+        if sum(1 for h, k in sref if h == expected_leaf and k == 2) != 1:
+            raise NativeError(f"read-back: track {i} class-12 sound-reference row was duplicated")
+        leaf = sounds.objects[sounds.by_hash[leaf_hash_from_row]]
+        if leaf.cls != 12 or leaf.size != 21:
+            raise NativeError(f"read-back: track {i} class-12 leaf is not the 21-byte stock form")
+        body = sounds.obj_bytes(leaf)
+        if bytes(body[10:13]) != b"\x00\x00\x02":
+            raise NativeError(f"read-back: track {i} class-12 flags are wrong")
+        for field, expected_hash in ((0x02, expected["container_hash"]), (0x06, expected["wave_hash"])):
+            if u32(body, field) != expected_hash:
+                raise NativeError(f"read-back: track {i} class-12 +0x{field:02x} hash mismatch")
+        for field, expected_hash in ((0x0D, expected["container_hash"]), (0x11, expected["wave_hash"])):
+            idx = u32(body, field)
+            if idx >= len(sref) or sref[idx] != (expected_hash, 2):
+                raise NativeError(f"read-back: track {i} class-12 +0x{field:02x} has wrong sound reference")
+        wave = u32(body, 0x06)
         if wave != expected["wave_hash"] or wave & MASK_29 != expected["stream_id"]:
             raise NativeError(f"read-back: track {i} full hash_b / low-29-bit ID mismatch")
         if expected.get("title_key"):

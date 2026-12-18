@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 26).
+Обновлено: **18.12.2026** (сессия 27).
 
 ## Сделано и проверено
 
@@ -300,12 +300,34 @@
   нормально. Логи — `external-native-radio/round6/logs/`. Вывод: исправление тел необходимо,
   но недостаточно. Со стоками, расписаниями и WASAPI ничего не делалось.
 
+### Сессия 27: эталон звука, v0.9.0, Прогон 1 из 1 — тишина
+
+- [x] **Проверено офлайн до прогонов:** `stock-radio-sound-template.json` прослеживает Flash FM
+  от class-16 до AWC. Звуковая музыка использует class-8 header-форму `08 0B 00 01 02` (25 Б,
+  duration `+0x0F`, `0C 01` + sref-индекс `+0x15`), class-12 звуковой leaf на 21Б с container/wave
+  hash и двумя sref-индексами. У стока 0/3048 class-8 с byte1=0; у v0.7.0 — 2/3050, оба наши.
+  Sound-reference table: 198193 строк в base и в v0.7.0 — writer не добавил ни одной.
+- [x] **Проверено офлайн:** `schedule-linkage.json` — 0 совпадений `_0xA734530E` с hash_a/hash_b
+  звуковых class-12 и stream hash_b RadioSim; `_0x6098A50E` не разрешён. Строка расписания
+  **не добавлена**. План `EXPERIMENT_PLAN.md` зафиксировал ровно N=1 прогон.
+- [x] **Исправлено и проверено офлайн:** `native_author.py` пишет header-форму class-8, 6 новых
+  sound-reference rows по hash, class-12 на 21 Б; тесты 6/6, readback PASS, стоки байт-в-байт.
+  Новый `sounds_common` `71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad`,
+  `music_common` не менялся; мод v0.9.0 (20 файлов) установлен, `mod check` 0 ошибок,
+  `verify --deep` 0 проблем.
+- [x] **Проверено запуском, Прогон 1 из 1:** владелец сообщил «Тишина». Registration/имя/иконка
+  не сломаны (142 станции, `UI[24] match=true`). В `pack-region-reads.txt` только чтения
+  `0x6A556F000` (rel `0x9000`); чтений данных AWC за пределами заголовка (rel > `0xA000`) — **0**.
+  Вывод: граф звука приведён к эталону, но планировщик по-прежнему не выбирает треки. Прогон 2
+  не запрашивался; стоки/расписания/WASAPI не трогались. Логи — `external-native-radio/round7/logs/`.
+
 ## Не проверено (честно)
 
-- **Причина тишины не найдена.** Два найденных дефекта тела устранены и подтверждены офлайн,
-  но в игре звук так и не появился. DirectStorage-лога нет, факта запроса или отказа AWC нет.
-  Следующий шаг — read-only хук на выбор трека/открытие аудиопотока с проверкой сигнатуры,
-  только чтение, без WASAPI.
+- **Причина тишины не найдена.** Исправлены тела class-16/17 и под эталон переписан звуковой граф
+  (class-8 + sref + class-12), но в игре звук так и не появился. По логам Прогона 1 данные AWC
+  внутри нашего пака не читаются (только rel `0x9000`). DirectStorage-лога нет, факта запроса
+  или отказа AWC нет. Следующий шаг — read-only хук на выбор трека/открытие аудиопотока с проверкой
+  сигнатуры, только чтение, без WASAPI.
 - Ресурс `RADIO_STATIONS_01/02` не найден; постоянного data-only патча нет.
 - Старый патч в памяти (`2b142bda…edc`) в игре тоже не запускался.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
@@ -320,8 +342,8 @@
 1. По указанию владельца ждём следующее ТЗ. Без него — только read-only хук на `audRadioStation`
    / открытие аудиопотока с точной проверкой сигнатуры, чтобы узнать, запрашивает ли игра наши AWC
    (`budu_tvoim_pesikom`, `rayskiye_tsvety`). Никаких правок расписаний/стоков, WASAPI и внешних плееров.
-2. После ответа ревьюера временные `external-native-radio/round4/`, `round5/` и `round6/` удалить
-   из git одним коммитом, оставив только код, документы и наши ассеты.
+2. После ответа ревьюера временные `external-native-radio/round4/`, `round5/`, `round6/` и `round7/`
+   удалить из git одним коммитом, оставив только код, документы и наши ассеты.
 3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
@@ -342,14 +364,14 @@
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
   `konchelga_probe.dll` (SHA-256 `2984b976…38c3`, copy-on-write патч списка + guard на 141 ID;
   удалить после диагностики) и установленный мод
-  «Konchelga FM native demo» v0.8.0 (20 файлов: граф `2d65cf22…f3`, метки POSHLAYA MOLLY
-  во всех 13 локалях, обложка владельца):
+  «Konchelga FM native demo» v0.9.0 (20 файлов: music `2d65cf22…f3`, sounds `71a940ca…ad`,
+  метки POSHLAYA MOLLY во всех 13 локалях, обложка владельца):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
   патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —
   `native/round3-result/patches/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe`
   (режимы `new|mod|cat`); `native/tools/native_author.py` (пишет `WheelPosition`, корневую external row,
-  тело class-16/17 и переиспользует общие external-строки);
+  тело class-16/17, переиспользует общие external-строки, header-форму class-8 и sound-reference rows);
   `native/tools/fix_registration.py` (v0.4.0 → v0.5.0); `native/round3-result/tools/round3_patch.py`
   (сборка/проверка v0.4.0). Релизный
   `tools/bin/vicerpf/.../vicerpf.exe` 0.4.0 не умеет patch.json и пишет TOC с новой записью в конце.

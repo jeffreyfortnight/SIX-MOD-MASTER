@@ -50,6 +50,12 @@ def empty_meta(schema: int, category: bool = False, stock_station: bool = False)
         for h, kind in shared_rows:
             out.extend(nr.p32(h) + nr.p32(kind))
         out.extend(nr.p32(0))      # external relocations
+    elif schema == nr.SCHEMA_SOUNDS:
+        # Minimal synthetic sound-reference table: two empty sections, then one row.
+        out.extend(nr.p32(0))
+        out.extend(nr.p32(0))
+        out.extend(nr.p32(1))
+        out.extend(nr.p32(0xDEADBEEF) + nr.p32(2))
     return bytes(out)
 
 
@@ -130,6 +136,7 @@ class NativeRoundTrip(unittest.TestCase):
         out = self.build()
         old_music = nr.Meta.load(self.music_path)
         old_sounds = nr.Meta.load(self.sounds_path)
+        _, old_sref = nr.sound_ref_table(old_sounds)
         music_raw = (out / "config/music_common.dat86.rel").read_bytes()
         sounds_raw = (out / "config/sounds_common.dat166.rel").read_bytes()
         nr.prove_original_objects_unchanged(old_music, music_raw)
@@ -181,13 +188,27 @@ class NativeRoundTrip(unittest.TestCase):
         self.assertEqual(kind, 2)
         snd = sounds.objects[sounds.by_hash[snd_hash]]
         self.assertEqual(snd.cls, 8)
-        self.assertEqual(nr.u32(sounds.data, snd.off + 2), 40)
-        child_index = nr.u32(sounds.data, snd.off + 8)
-        leaf = sounds.objects[child_index]
+        self.assertEqual(snd.size, 25)
+        self.assertEqual(bytes(sounds.data[snd.off:snd.off + 15]), nr.SOUND_CLASS8_HEADER)
+        self.assertEqual(nr.u32(sounds.data, snd.off + 0x0F), 40)
+        self.assertEqual(bytes(sounds.data[snd.off + 0x13:snd.off + 0x15]), b"\x0c\x01")
+        _, sref = nr.sound_ref_table(sounds)
+        self.assertEqual(len(sref), len(old_sref) + 3)
+        child_index = nr.u32(sounds.data, snd.off + 0x15)
+        leaf_hash, kind = sref[child_index]
+        self.assertEqual(kind, 2)
+        self.assertEqual(leaf_hash, nr.joaat("konchelga_fm_sound_test__wave"))
+        leaf = sounds.objects[sounds.by_hash[leaf_hash]]
         self.assertEqual(leaf.cls, 12)
-        self.assertEqual(nr.u32(sounds.data, leaf.off + 2), nr.joaat("core.radiostation.konchelga_fm/original"))
-        wave = nr.u32(sounds.data, leaf.off + 6)
+        self.assertEqual(leaf.size, 21)
+        body = sounds.obj_bytes(leaf)
+        self.assertEqual(bytes(body[10:13]), b"\x00\x00\x02")
+        container = nr.u32(body, 2)
+        wave = nr.u32(body, 6)
+        self.assertEqual(container, nr.joaat("core.radiostation.konchelga_fm/original"))
         self.assertEqual(wave, nr.joaat("konchelga_wave_test"))
+        self.assertEqual(sref[nr.u32(body, 0x0D)], (container, 2))
+        self.assertEqual(sref[nr.u32(body, 0x11)], (wave, 2))
         self.assertEqual(wave & nr.MASK_29, nr.parse_awc(self.awc_path.read_bytes(), "awc")[0].sid)
 
         report = json.loads((out / "readback.json").read_text(encoding="utf-8"))
