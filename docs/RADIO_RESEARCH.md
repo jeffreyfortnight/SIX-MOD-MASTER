@@ -71,8 +71,23 @@ vcrr_unlockables, vice_city_fm, vice_city_fm_unlockables, wktt, wwfm, wwfm_hidde
 | Путь | Суть | Плюсы | Минусы | Статус у нас |
 |---|---|---|---|---|
 | **A. Рантайм-регистрация** | DLL в процессе игры регистрирует свой `audRadioStation` в менеджере радио, играет своё аудио, рисует свои иконки | Не трогает архивы и подпись; работает без пересборки RPF9; проверено сторонним модом bbc-mods Custom Radio | Нужны RVA/структуры под 1.0.2.1, свой декодер и вывод звука, синхронизация с игрой | Выбран для собственного рантайма; референс — bbc-mods (`mods/custom-radio/src/native_stations.rs`: `MAX_NATIVE_STATIONS = 32`, `g_RadioStationManager` RVA `0x0AB5CDF8`, хуки `InitStations`, `GetUIData`, `StationUpdate`, …) |
-| **B. Данные (RPF9-мод)** | Дописать запись в `radiostationmetadata.zmt`, добавить AWC-пак, метки, иконку; пересобрать `data.rpf`/`audio.rpf`/`textures.rpf` через `vicerpf mod` | «Нативно» для игры | Формат метаданных и расписания не документирован; музыкальные паки — AWC со своими id и метаданными; расписание 14.5 МБ; в игре не проверено | Исследование |
-| **C. Совместимость** | Папка `<VODKA>/custom-radios/<Название станции>/` с аудио и `icon.png` | Работает уже сейчас, если в VODKA установлен рантайм Custom Radio (bbc-mods) | Зависимость от стороннего мода; лимит 32 станции; папка = название станции | **Реализовано** (`runtime/install.py`, кнопка «Установить в игру») |
+| **B. Данные (RPF9-мод)** | Дописать запись в `radiostationmetadata.zmt`, добавить AWC-пак, метки, иконку; пересобрать `data.rpf`/`audio.rpf`/`textures.rpf` через `vicerpf mod` | «Нативно» для игры | Формат метаданных и расписания не документирован; музыкальные паки — AWC со своими id и метаданными; расписание 14.5 МБ | **Тест 18.12.2026:** замена 20 треков Flash FM нашими Opus-потоками установлена как `konchelga-native-radio-test` (0 ошибок `mod check`, пересобран `audio.rpf`, чтение архива подтвердило наш трек); в игре ещё не проверено |
+| **C. Совместимость** | Папка `<VODKA>/custom-radios/<Название станции>/` с аудио и `icon.png` | Работает уже сейчас, если в VODKA установлен рантайм Custom Radio (bbc-mods) | Зависимость от стороннего мода; лимит 32 станции; папка = название станции | **Реализовано** (`runtime/install.py`, кнопка «Установить в игру»), но звук идёт через WASAPI-плеер мода и **не является нативным мировым** |
+
+### B1. Замена трека внутри существующей станции [проверено инструментом 18.12.2026]
+
+1. `vicerpf --exe <game.exe> convert <game>/audio.rpf/sfx/core.radiostation.flash_fm.rpf -o work/flash_fm`
+   — AWC → `<имя>.awc.opus` (48 кГц, stereo; один файл на звук/поток).
+2. Своё аудио → Ogg Opus: `ffmpeg -i in.ogg -ar 48000 -ac 2 -c:a libopus -b:a 128k -frame_duration 20 -application audio <имя>.awc.opus`.
+   Нельзя использовать 2.5 мс кадры/low-delay: pre-skip должен быть 312, иначе vicerpf откажет.
+3. Папка мода повторяет путь архива (`audio.rpf/sfx/core.radiostation.flash_fm.rpf/<имя>.awc.opus`),
+   `vicerpf --layer vodka mod init <папка> --name ... --game <game>`, затем `mod check`, `mod install`.
+   20 замен прошли: `0 errors, 0 warnings`; пересобранный `audio.rpf` (27 ГБ) прочитан обратно —
+   `good_4_u.awc` декодируется как наш трек длительностью 20.068 с. Хеш `.opus` после сборки отличается
+   от входного: vicerpf перекладывает пакеты в страницы с новым seek-table (ожидаемо).
+4. Откат: `vicerpf --layer vodka mod uninstall <game> <name> --mods C:\unreal_project\VODKA\mods`.
+5. Ограничение: это **замена треков существующей станции**, не новая станция. Для своих станций нужно
+   ещё разбор `radiostationmetadata.zmt`, языковых меток и иконок — пункт 4 ниже.
 
 ## 3. Что делает Konchelga Radio
 
