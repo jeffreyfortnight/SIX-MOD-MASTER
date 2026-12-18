@@ -10,6 +10,10 @@
 # Every file is verified against the SHA-256 from the release catalog.json.
 # Source: https://github.com/fxceless/bbc-mods/releases/tag/v0.7.52
 #
+# NOTE: this script installs the STOCK release plugin. Konchelga Radio runs a patched custom_radio.dll
+# (see "mods\konchelga radio\runtime\patches\README.md"): after re-running this script, rebuild and copy
+# the patched plugin over <VODKA>\mods\custom_radio.dll again.
+#
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File tools\install-bbc-runtime.ps1
 #   powershell -ExecutionPolicy Bypass -File tools\install-bbc-runtime.ps1 -DryRun

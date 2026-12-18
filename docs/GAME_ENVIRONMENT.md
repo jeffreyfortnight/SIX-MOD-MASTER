@@ -58,10 +58,13 @@
   SHA-256 сверен с `catalog.json` релиза):
   - `C:\unreal_project\VODKA\xinput1_4.dll` (145 408 Б) — универсальный загрузчик DLL;
   - `C:\unreal_project\VODKA\bbc_mods.dll` (2 257 920 Б) — хост Mod Settings и встроенных модулей;
-  - `C:\unreal_project\VODKA\mods\custom_radio.dll` (5 123 584 Б) — плагин Custom Radio (v0.2.6);
+  - `C:\unreal_project\VODKA\mods\custom_radio.dll` (5 104 128 Б) — плагин Custom Radio (v0.2.6), **наш патч**
+    от 18.12.2026 (SHA-256 `655e9dbc…3bd8e8`); оригинал релиза v0.7.52 (`9a077721…672362`) — в
+    `work\backup\custom_radio-v0.7.52-release.dll`. Патч и сборка — `mods\konchelga radio\runtime\patches\`;
   - `C:\unreal_project\VODKA\mods.ini` — `custom_radio.on = 1`;
-  - `C:\unreal_project\VODKA\custom-radios\` — `stations.ini` (создан модом при первом запуске; нами изменено
-    `play_on_foot = 1`), доки bbc-mods, пустая папка-пример `My Custom Station`, папки станций.
+  - `C:\unreal_project\VODKA\custom-radios\` — `stations.ini` (создан модом при первом запуске;
+    `play_on_foot = 0` — штатное значение), доки bbc-mods, пустая папка-пример `My Custom Station`,
+    папки станций.
   - Мод при первом запуске создал также `VODKA\character-swap.ini`, `VODKA\intimacy-keys.ini` и логи
     `VODKA\logs\bbc-loader.log`, `bbc-mods.log`, `custom-radio.log`, `character-swap.log`, `undress-log.txt`.
 - **Станции в `custom-radios\`**:
