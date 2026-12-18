@@ -58,9 +58,10 @@
   SHA-256 сверен с `catalog.json` релиза):
   - `C:\unreal_project\VODKA\xinput1_4.dll` (145 408 Б) — универсальный загрузчик DLL;
   - `C:\unreal_project\VODKA\bbc_mods.dll` (2 257 920 Б) — хост Mod Settings и встроенных модулей;
-  - `C:\unreal_project\VODKA\mods\custom_radio.dll` (5 104 128 Б) — плагин Custom Radio (v0.2.6), **наш патч**
-    от 18.12.2026 (SHA-256 `655e9dbc…3bd8e8`); оригинал релиза v0.7.52 (`9a077721…672362`) — в
-    `work\backup\custom_radio-v0.7.52-release.dll`. Патч и сборка — `mods\konchelga radio\runtime\patches\`;
+  - `C:\unreal_project\VODKA\mods\custom_radio.dll` (5 106 176 Б) — плагин Custom Radio (v0.2.6), **наш патч**
+    от 18.12.2026, сессия 5 (SHA-256 `681bc7de…d668f`); оригинал релиза v0.7.52 (`9a077721…672362`) — в
+    `work\backup\custom_radio-v0.7.52-release.dll`, предыдущая версия патча — в
+    `work\backup\custom_radio-v0.7.52-onfoot-v1.dll`. Патч и сборка — `mods\konchelga radio\runtime\patches\`;
   - `C:\unreal_project\VODKA\mods.ini` — `custom_radio.on = 1`;
   - `C:\unreal_project\VODKA\custom-radios\` — `stations.ini` (создан модом при первом запуске;
     `play_on_foot = 0` — штатное значение), доки bbc-mods, пустая папка-пример `My Custom Station`,
@@ -76,8 +77,9 @@
     в колесе, `now playing [Konchelga Studio - Neon Drift (demo)]`;
   - на скриншоте владельца: в радиоколесе «РАДИО ПО ЗАПРОСУ» есть **KONCHELGA FM** с нашей иконкой.
   - **Звука не было, потому что игрок был пешком** (`play_on_foot = 0` по умолчанию; в логе для Spotify:
-    `playing while it must be paused (radio off / on foot)`). В машине радио играет; для пешего режима
-    включено `play_on_foot = 1` (Headphones mode).
+    `playing while it must be paused (radio off / on foot)`). В машине радио играет; с нашим патчом при
+    выходе из заведённой машины звук продолжается из точки выхода и затухает с расстоянием.
+    `play_on_foot = 0` оставлено штатным; Headphones mode включается в колесе на пешем ходу.
 - **Побочные модули `bbc_mods.dll`** (он грузит их сам, даже если установлен только `custom_radio.dll`):
   Undress / Character Swap / Wardrobe (`undress: on = true`), Classic Mode (выключен), First Person
   (выключен), VISF/Intimacy (выключен, без паков). Отключаются в `mods.ini` (например, `undress.on = 0`).

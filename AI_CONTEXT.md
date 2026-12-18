@@ -81,8 +81,9 @@ What exists now (see `mods/konchelga radio/README.md` for the honest status):
   only the `custom_radio` plugin) is installed into `C:\unreal_project\VODKA` via
   `tools/install-bbc-runtime.ps1`. Verified in the running game on 18.12.2026 (VODKA v0.7.7): the runtime
   loads, `Konchelga FM` appears in the radio wheel with our icon and name (`VODKA\logs\custom-radio.log`).
-  Audio on foot is muted unless Headphones mode is on (`play_on_foot = 1` set in `custom-radios\stations.ini`);
-  in a vehicle it plays by default. Two stations are installed: `Konchelga FM` (our demo tracks) and
+  Our patched DLL is installed (see `patches/README.md`): `play_on_foot = 0` (stock value); in a vehicle it
+  plays by default and, after leaving a running vehicle, fades with distance instead of cutting out;
+  Headphones mode can be switched on from the wheel on foot or in Mod Settings. Two stations are installed: `Konchelga FM` (our demo tracks) and
   `POSHLAYA MOLLY` (owner's tracks, not committed — see `.gitignore`). Note: `bbc_mods.dll` also loads its
   built-in modules (Undress/Character Swap/Wardrobe on; Classic Mode & First Person off; VISF off without
   packs); they can be disabled in `VODKA\mods.ini`. Our own native runtime (`konchelga_radio.dll`) is

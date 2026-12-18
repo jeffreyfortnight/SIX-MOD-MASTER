@@ -1,41 +1,44 @@
 diff --git a/mods/custom-radio/src/radio.rs b/mods/custom-radio/src/radio.rs
-index 1486c27..de84b33 100644
+index 1486c27..4d031d9 100644
 --- a/mods/custom-radio/src/radio.rs
 +++ b/mods/custom-radio/src/radio.rs
-@@ -501,6 +501,17 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
+@@ -501,6 +501,19 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
      // The active station was picked by a world radio set, not by a vehicle radio: getting into a vehicle
      // must not carry it in (the vehicle plays its own radio, or nothing when that one is off).
      let mut active_from_set = false;
 +    // A vehicle left running with its radio still on our station: vehicle emitters carry no world position of
 +    // their own, so the car's place is taken as the player's position at the moment of leaving. The station
-+    // then keeps sounding from there and fades with distance (as a world radio set does) until the car radio
-+    // stops or the player walks out of earshot.
++    // then keeps sounding from there and fades with distance (as a world radio set does) until the player
++    // walks out of earshot or changes the station. Whether the car radio was on is captured at the exit tick:
++    // after the exit the game may drop its emitter / on flag even though the car radio still plays, so polling
++    // it again here would cut the sound immediately (the bug this fixes).
 +    let mut car_emitter_pos: Option<[f32; 3]> = None;
-+    // Consecutive 200 ms checks that saw no vehicle emitter on our station (guards against a transient miss
-+    // right at the exit tick).
-+    let mut car_off_ticks: u8 = 0;
 +    // When the player got into a vehicle: the vehicle's own radio taking over (stock station or off) must not
 +    // clear the station remembered for Headphones mode on foot.
 +    let mut entered_vehicle_at: Option<Instant> = None;
++    // Right after getting out, `GetPlayerRadioStation` on foot reports "off": don't mistake that for the
++    // player deliberately switching our station off in the radio wheel.
++    let mut left_vehicle_at: Option<Instant> = None;
      let mut folder_cache: HashMap<String, Arc<Mutex<FolderPlaylist>>> = HashMap::new();
      let mut yt_cache: HashMap<String, Arc<Mutex<YtStationCache>>> = HashMap::new();
      let mut worker_handle: Option<std::thread::JoinHandle<()>> = None;
-@@ -671,7 +682,10 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
+@@ -671,7 +684,10 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
              last_in_vehicle = snap.in_vehicle;
              let headphones = PLAY_ON_FOOT.load(Ordering::Relaxed);
              if snap.in_vehicle {
 +                entered_vehicle_at = Some(Instant::now());
++                left_vehicle_at = None;
                  foot_station = if headphones && !active_from_set { active_idx } else { 0 };
 +                car_emitter_pos = None;
-+                car_off_ticks = 0;
              } else {
                  if headphones && active_idx == 0 && foot_station != 0 {
                      tracing::info!("custom-radio: out of the vehicle, back to the station played on foot (#{foot_station})");
-@@ -679,6 +693,19 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
+@@ -679,6 +695,24 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
                      PHONE_PICK.store(true, Ordering::Release);
                  }
                  foot_station = 0;
 +                entered_vehicle_at = None;
++                left_vehicle_at = Some(Instant::now());
 +                // Left a vehicle: a radio switched off in it stays off on foot (Headphones mode too), while a
 +                // radio still on our station keeps playing from where the car was left (fades with distance).
 +                let car_off = active_idx != 0 && CAR_RADIO_OFF.load(Ordering::Acquire);
@@ -43,46 +46,45 @@ index 1486c27..de84b33 100644
 +                    tracing::info!("custom-radio: out of the vehicle with its radio off: stopping the station");
 +                    switch_to = Some(0);
 +                    car_emitter_pos = None;
-+                    car_off_ticks = 0;
++                } else if active_idx != 0 {
++                    car_emitter_pos = game_bridge::player_position();
++                    tracing::info!(
++                        "custom-radio: left running vehicle on station #{active_idx}, fading from {:?}",
++                        car_emitter_pos
++                    );
 +                } else {
-+                    car_emitter_pos = if active_idx != 0 { game_bridge::player_position() } else { None };
-+                    car_off_ticks = 0;
++                    car_emitter_pos = None;
 +                }
              }
              if snap.in_vehicle && active_from_set && active_idx != 0 {
                  let own = native_stations::lookup_by_ptr(snap.game_station_ptr).unwrap_or(0);
-@@ -728,6 +755,30 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
+@@ -728,6 +762,25 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
                          nearest_set = Some((idx, d));
                      }
                  }
 +                // A vehicle left running with its radio on our station plays from where it was left: vehicle
 +                // emitters have no world position, so the car's place is the player's position at the exit.
++                // Do NOT re-read the car radio's on flag here: once the player is on foot the game can drop the
++                // emitter even while the car radio keeps playing, which made the station cut out instantly.
 +                if active_set_dist.is_none() && active_idx != 0 {
 +                    if let Some(car_pos) = car_emitter_pos {
-+                        let car_on = native_stations::station_ptr(active_idx).and_then(game_bridge::vehicle_radio_on);
-+                        if car_on == Some(true) {
-+                            car_off_ticks = 0;
-+                            let d = ((car_pos[0] - me[0]).powi(2)
-+                                + (car_pos[1] - me[1]).powi(2)
-+                                + (car_pos[2] - me[2]).powi(2))
-+                            .sqrt();
-+                            if d < WORLD_SET_FAR_M {
-+                                active_set_dist = Some(d);
-+                                active_set_vol = 1.0;
-+                            }
-+                        } else if car_on == Some(false) {
-+                            // Car radio switched off, engine stopped or the emitter is gone: stop fading it in.
-+                            car_off_ticks = car_off_ticks.saturating_add(1);
-+                            if car_off_ticks >= 3 {
-+                                car_emitter_pos = None;
-+                            }
++                        let d = ((car_pos[0] - me[0]).powi(2)
++                            + (car_pos[1] - me[1]).powi(2)
++                            + (car_pos[2] - me[2]).powi(2))
++                        .sqrt();
++                        if d < WORLD_SET_FAR_M {
++                            active_set_dist = Some(d);
++                            active_set_vol = 1.0;
++                        } else {
++                            // Out of earshot: forget the car so a later re-entry cannot resurrect this fade.
++                            car_emitter_pos = None;
 +                        }
 +                    }
 +                }
              }
          }
          // The menu open on foot is the set the player stands at: ours only if a set playing ours is right there
-@@ -760,9 +811,25 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
+@@ -760,9 +813,26 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
                          PHONE_PICK.store(false, Ordering::Release);
                          tracing::info!("custom-radio: native wheel/emitter selected station #{native_1based}");
                          switch_to = Some(native_1based);
@@ -103,6 +105,7 @@ index 1486c27..de84b33 100644
                      }
 -                } else if active_idx != 0 && snap.in_vehicle {
 +                } else if active_idx != 0
++                    && !left_vehicle_at.is_some_and(|t| t.elapsed() < Duration::from_millis(1200))
 +                    && (snap.in_vehicle || (PLAY_ON_FOOT.load(Ordering::Relaxed) && !active_from_set))
 +                {
 +                    // Switched to a stock station or "off" in the wheel: in a vehicle, and on foot in
@@ -110,7 +113,18 @@ index 1486c27..de84b33 100644
                      tracing::info!("custom-radio: native wheel/emitter switched to stock radio / off");
                      switch_to = Some(0);
                      active_from_set = false;
-@@ -800,6 +867,15 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
+@@ -781,6 +851,10 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
+                 }
+             };
+ 
++            // Any station change (including the automatic "off" from the native wheel) ends the remembered
++            // car emitter: the fading audio belongs to the station that was on when the player left the car.
++            car_emitter_pos = None;
++
+             stop_current_worker(&rt, &mut worker_handle);
+             if active_is_spotify && station_opt.as_ref().is_none_or(|s| !is_spotify_station(&s.kind)) {
+                 if spotify_was_playing_by_us {
+@@ -800,6 +874,14 @@ fn coordinator_thread(rt: Arc<Runtime>, mut volume: volume::VolumeMemory) {
              match station_opt {
                  None => {
                      active_is_spotify = false;
@@ -122,7 +136,6 @@ index 1486c27..de84b33 100644
 +                        foot_station = 0;
 +                    }
 +                    car_emitter_pos = None;
-+                    car_off_ticks = 0;
                      ACTIVE_POS_MS.store(0, Ordering::Relaxed);
                      ACTIVE_DUR_MS.store(0, Ordering::Relaxed);
                      game_bridge::set_mute_game_radio(false);
