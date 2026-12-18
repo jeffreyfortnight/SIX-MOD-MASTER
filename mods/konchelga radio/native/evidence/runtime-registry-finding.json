@@ -1,0 +1,60 @@
+{
+  "schema": "konchelga-runtime-registry/1",
+  "date": "2026-12-18",
+  "session": 20,
+  "status": {
+    "v0_5_in_game": "TESTED: station still absent from runtime array and wheel",
+    "static_analysis": "REGISTER LIST FUNCTION IDENTIFIED",
+    "next_probe_run": "NOT DONE"
+  },
+  "failed_expectation": {
+    "change": "v0.5.0 added (0xEC536D31, kind 4) to the schema-86 external reference table",
+    "result": "no change in runtime: m_TotalStations=141, m_NumWheelStations=22, konchelga_station=false, UI item still present",
+    "conclusion": "an external row is necessary for stock parity but not sufficient for registration"
+  },
+  "static_evidence": {
+    "method": "Capstone disassembly of game_scarlett_master.exe build 1.0.2.1, read only",
+    "init_stations_rva": "0x01DFF060",
+    "format_string_rva": "0x0677972c",
+    "format_string": "RADIO_STATIONS_%02u",
+    "lookup_sequence": [
+      "format RADIO_STATIONS_01 (first vararg 1) and find a resource",
+      "format RADIO_STATIONS_02 (edi=2) and find a resource",
+      "pass the found list pointer to RVA 0x0198_4310"
+    ],
+    "register_function_rva": "0x01984310",
+    "register_function_contract": {
+      "rcx": "audRadioStationManager",
+      "rdx": "station list",
+      "count_offset": 5,
+      "hash_array_offset": 8,
+      "hash_stride": 4,
+      "per_entry": "look up object by hash, require kind 4 and class-16 metadata, allocate 0x660, call audRadioStation ctor, append to manager+0x40 and increment +0x840"
+    },
+    "confidence": "high from disassembly; the exact source resource for the list is not yet identified"
+  },
+  "offline_search": {
+    "searched": [
+      "audio.rpf/core.metadata.rpf (18 extracted entries)",
+      "data.rpf (23034 extracted entries)",
+      "script.rpf (1014 extracted entries)",
+      "common.rpf + appdata0.rpf",
+      "audio.rpf/sfx/core.script.rpf (136 extracted entries)"
+    ],
+    "method": "look for 4 consecutive u32 values from the 143 stock class-16 station hashes",
+    "result": "no list found in those archives"
+  },
+  "probe_v2": {
+    "source": "native/probe/konchelga_probe.rs",
+    "build": "work/probe/konchelga_probe.dll",
+    "sha256": "2b2c058244d2e38f38e7376c08925273cf63b05c3b6897426cde4139df44ac94",
+    "installed": "C:/unreal_project/VODKA/mods/konchelga_probe.dll",
+    "log_rotated_to": "work/backup/konchelga-probe-runE2-v05.log",
+    "new_hooks": [
+      "InitStations RVA 0x01DFF060 (existing state log)",
+      "RegisterRadioList RVA 0x01984310 (list count, all hashes, konchelga_present)"
+    ],
+    "read_only": true,
+    "tests": "2/2 OK"
+  }
+}

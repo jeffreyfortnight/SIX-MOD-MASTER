@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-18 — сессия 20: v0.5.0 не помог, найдена точка регистрации RADIO_STATIONS
+
+### Проверено в игре
+- Владелец запустил v0.5.0: `konchelga-probe.log`, вторая секция идентична E2 —
+  `m_TotalStations=141`, `m_NumWheelStations=22`, `konchelga_station=false`, UI item на месте.
+  Добавленная external row в `music_common` не sufficient для регистрации.
+
+### Найдено статическим разбором (Capstone, только чтение)
+- `InitStations` (RVA `0x01DFF060`) форматирует `RADIO_STATIONS_01` и `RADIO_STATIONS_02`
+  (формат по RVA `0x0677972C`), ищет ресурсы и передаёт список в `RegisterRadioList`
+  (RVA `0x01984310`).
+- `RegisterRadioList` читает `count` из `list+5` (u8), хеши из `list+8` (u32, stride 4);
+  для каждого хеша создаёт `audRadioStation` (0x660) и добавляет в `manager+0x40`, `+0x840`.
+  Это и есть настоящий реестр создаваемых станций.
+- Поиск 4 подряд идущих хешей стоковых class-16 в `core.metadata.rpf`, `data.rpf`,
+  `script.rpf`, `common.rpf`, `appdata0.rpf` и `audio.rpf/sfx/core.script.rpf` — 0 совпадений.
+  Отчёт: `native/evidence/runtime-registry-finding.json`.
+
+### Добавлено
+- Второй read-only хук в `native/probe/konchelga_probe.rs` на `RegisterRadioList`: логирует
+  `count`, все хеши и наличие `0xEC536D31`. Тесты 2/2 OK; новая DLL
+  `work/probe/konchelga_probe.dll` SHA-256 `2b2c058244d2e38f38e7376c08925273cf63b05c3b6897426cde4139df44ac94`
+  установлена в `VODKA\mods`. Предыдущий лог сохранён в `work/backup/konchelga-probe-runE2-v05.log`,
+  live-лог очищен.
+
+### Не проверено
+- Запуск с расширенным probe не выполнялся; содержимое списка `RADIO_STATIONS_01/02` и его
+  ресурс пока неизвестны.
+
 ## 2026-12-18 — сессия 19: диагноз по probe, корневая external row, мод v0.5.0
 
 ### Проверено по логу пробы (прогон E2) и в офлайн-инструментах

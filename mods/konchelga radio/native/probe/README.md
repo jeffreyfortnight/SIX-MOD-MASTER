@@ -13,7 +13,12 @@ What it does:
   `ntdll.dll`, same mechanism as `vicerpf_mods.dll`) and waits for the title image load notification;
 - once the title image is mapped, installs one in-memory detour on `InitStations`
   (RVA `0x01DFF060`, verified 14 stock bytes) before the game entry point runs;
-- calls the original and logs to `C:\unreal_project\VODKA\logs\konchelga-probe.log`:
+- also installs a second detour on `audRadioStationManager::RegisterRadioList`
+  (RVA `0x0198_4310`, verified 16 stock bytes) before the game entry point runs;
+- for every `RegisterRadioList(manager, list)` call it logs `list+5` (station count) and all
+  `list[8 + 4*i]` station hashes, plus whether `0xEC536D31` is in that list — this is the
+  registry the game actually uses to create `audRadioStation` objects;
+- calls the originals and logs to `C:\unreal_project\VODKA\logs\konchelga-probe.log`:
   - `m_TotalStations` (`+0x840`) and `m_NumWheelStations` (`+0x964`) before/after;
   - every station whose `m_Settings->NameHash == 0xEC536D31` (with `WheelPosition`, flags,
     visibility), plus visible station count and max visible wheel position;

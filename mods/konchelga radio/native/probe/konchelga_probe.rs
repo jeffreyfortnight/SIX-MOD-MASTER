@@ -17,6 +17,12 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const INIT_STATIONS_RVA: usize = 0x01DF_F060;
+// audRadioStationManager::RegisterRadioList: rcx = manager, rdx = station list.
+const REGISTER_LIST_RVA: usize = 0x0198_4310;
+const REGISTER_BYTES: [u8; 16] = [
+    0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83,
+    0xEC, 0x58,
+];
 const GET_UI_DATA_RVA: usize = 0x04C0_7E20;
 // `mov rax, [rip+0x05F54FD1]` at GET_UI_DATA_RVA: global audRadioAudioEntity pointer.
 const GET_UI_GLOBAL_RVA: usize = 0x0AB5_CDF8;
@@ -42,7 +48,9 @@ const PAGE_EXECUTE_READWRITE: u32 = 0x40;
 
 static GAME_BASE: AtomicUsize = AtomicUsize::new(0);
 static ORIG_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static REG_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static HOOK_CALLS: AtomicUsize = AtomicUsize::new(0);
+static REG_CALLS: AtomicUsize = AtomicUsize::new(0);
 static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
 
 #[repr(C)]
@@ -119,6 +127,17 @@ fn jump_stub(dest: usize) -> [u8; 14] {
     let mut stub = [0u8; 14];
     stub[..6].copy_from_slice(&[0xFF, 0x25, 0x00, 0x00, 0x00, 0x00]);
     stub[6..].copy_from_slice(&(dest as u64).to_le_bytes());
+    stub
+}
+
+/// `mov rax, imm64; jmp rax` plus NOPs, for a 16-byte function prologue.
+fn jump_stub16(dest: usize) -> [u8; 16] {
+    let mut stub = [0x90u8; 16];
+    stub[0] = 0x48;
+    stub[1] = 0xB8;
+    stub[2..10].copy_from_slice(&(dest as u64).to_le_bytes());
+    stub[10] = 0xFF;
+    stub[11] = 0xE0;
     stub
 }
 
@@ -265,6 +284,14 @@ unsafe fn attach_to_title(base: usize) {
         )),
         Err(e) => log_line(&format!("InitStations hook FAILED: {e}")),
     }
+    match unsafe { install_hook16(base) } {
+        Ok(()) => log_line(&format!(
+            "RegisterRadioList hook armed at {:#x}, trampoline={:#x}",
+            base + REGISTER_LIST_RVA,
+            REG_TRAMP.load(Ordering::SeqCst)
+        )),
+        Err(e) => log_line(&format!("RegisterRadioList hook FAILED: {e}")),
+    }
 }
 
 unsafe extern "system" fn ldr_notification(
@@ -351,6 +378,89 @@ unsafe fn install_hook(base: usize) -> Result<(), String> {
         FlushInstructionCache(GetCurrentProcess(), target as *const c_void, 14);
     }
     Ok(())
+}
+
+unsafe fn install_hook16(base: usize) -> Result<(), String> {
+    let target = base + REGISTER_LIST_RVA;
+    let mut current = [0u8; 16];
+    if !unsafe { read_bytes(target, &mut current) } {
+        return Err(format!("RegisterRadioList unreadable at {target:#x}"));
+    }
+    if current != REGISTER_BYTES {
+        return Err(format!(
+            "RegisterRadioList bytes differ at {target:#x}: {}",
+            hex(&current)
+        ));
+    }
+
+    let tramp = unsafe {
+        VirtualAlloc(
+            std::ptr::null_mut(),
+            64,
+            MEM_COMMIT | 0x2000,
+            PAGE_EXECUTE_READWRITE,
+        )
+    } as usize;
+    if tramp == 0 {
+        return Err("VirtualAlloc RegisterRadioList trampoline failed".into());
+    }
+    unsafe {
+        std::ptr::copy_nonoverlapping(REGISTER_BYTES.as_ptr(), tramp as *mut u8, 16);
+        let back = jump_stub16(target + 16);
+        std::ptr::copy_nonoverlapping(back.as_ptr(), (tramp + 16) as *mut u8, 16);
+    }
+    REG_TRAMP.store(tramp, Ordering::SeqCst);
+
+    let mut old = 0u32;
+    if unsafe { VirtualProtect(target as *mut c_void, 16, PAGE_EXECUTE_READWRITE, &mut old) } == 0 {
+        return Err("VirtualProtect(RegisterRadioList) failed".into());
+    }
+    let stub = jump_stub16(hook_register_list as *const () as usize);
+    unsafe {
+        std::ptr::copy_nonoverlapping(stub.as_ptr(), target as *mut u8, 16);
+        let mut ign = 0u32;
+        VirtualProtect(target as *mut c_void, 16, old, &mut ign);
+        FlushInstructionCache(GetCurrentProcess(), target as *const c_void, 16);
+    }
+    Ok(())
+}
+
+/// The game calls RegisterRadioList(manager, list) with `list[5] = count` and
+/// `list[8 + 4*i] = station hash`. Log the full list read-only so the missing
+/// entry can be added to the actual resource instead of guessing.
+unsafe extern "system" fn hook_register_list(mgr: usize, list: usize) {
+    let seq = REG_CALLS.fetch_add(1, Ordering::SeqCst) + 1;
+    if list < 0x10000 {
+        log_line(&format!("RegisterRadioList #{seq}: invalid list={list:#x}"));
+    } else {
+        let count = read_u8(list + 5).unwrap_or(0) as usize;
+        let mut raw = [0u8; 16];
+        unsafe { read_bytes(list, &mut raw) };
+        let mut found = false;
+        let mut hashes = String::with_capacity(count * 11);
+        for i in 0..count.min(512) {
+            let h = read_u32(list + 8 + i * 4).unwrap_or(0);
+            if h == STATION_HASH {
+                found = true;
+            }
+            if i > 0 {
+                hashes.push(',');
+            }
+            hashes.push_str(&format!("{h:#010x}"));
+        }
+        log_line(&format!(
+            "RegisterRadioList #{seq}: mgr={mgr:#x} list={list:#x} count={count} \
+             konchelga_present={found} raw={} hashes={hashes}",
+            hex(&raw)
+        ));
+    }
+    let tramp = REG_TRAMP.load(Ordering::SeqCst);
+    if tramp == 0 {
+        log_line("RegisterRadioList: no trampoline; original not called");
+        return;
+    }
+    let orig: unsafe extern "system" fn(usize, usize) = unsafe { std::mem::transmute(tramp) };
+    unsafe { orig(mgr, list) };
 }
 
 unsafe fn log_state(tag: &str, mgr: usize, base: usize, call_ui: bool) {
@@ -564,5 +674,14 @@ mod tests {
             &INIT_BYTES[..],
             &[0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x81, 0xEC, 0xE0, 0, 0, 0]
         );
+        let stub16 = jump_stub16(0x1122_3344_5566_7788);
+        assert_eq!(stub16[0], 0x48);
+        assert_eq!(stub16[1], 0xB8);
+        assert_eq!(
+            u64::from_le_bytes(stub16[2..10].try_into().unwrap()),
+            0x1122_3344_5566_7788
+        );
+        assert_eq!(&stub16[10..12], &[0xFF, 0xE0]);
+        assert_eq!(&REGISTER_BYTES[..], b"\x41\x57\x41\x56\x41\x55\x41\x54\x56\x57\x55\x53\x48\x83\xec\x58");
     }
 }
