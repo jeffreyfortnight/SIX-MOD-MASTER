@@ -174,9 +174,21 @@ Only after G0–G8 pass:
 
 ## Current stop point
 
-**Integration status (18.12.2026):** G0 and G1 pass. G2 partially passes: the real named
-schema-86/166 base resources were parsed, the class-28 anchor was found, and all manifest
-object hashes were checked for collisions, but real KONCHELGA AWCs do not exist yet, so their
-stream IDs and full `hash_b` values have not been checked. A G3-style build/read-back probe
-passed against the real base using a synthetic AWC; that is a mechanics result, not a G3 pass
-for the real station. G4–G10 have not been performed and are not claimed.
+**Integration status (18.12.2026, session 11):** G0 and G1 pass. G2 partially passes: the real
+named schema-86/166 base resources were parsed, the class-28 anchor was found, and all manifest
+object hashes were checked for collisions, but real KONCHELGA AWCs did not exist yet. A
+G3-style build/read-back probe passed against the real base using a synthetic AWC.
+
+**Session 12 update:** real AWC banks for the two owner demo tracks were built with
+`tools/make_awc.py` (music layout, flags 0xFF250001) and round-tripped through `vicerpf convert`
+(PCM identical). G2 and G3 now pass on the real station: `build` and independent `readback`
+report PASS for two tracks (full `hash_b`, low-29-bit stream IDs, durations, category anchor,
+original-object preservation; see `evidence/authoring-demo-build.json`). The new nested pack
+was built from a stock radio pack's column layout with all template entries removed and deep
+verified, `vicerpf mod check` reported 0 errors, and a mod (variant A: rebuilt
+`core.metadata.rpf` entries + new nested pack, **no** packlist registration) was installed into
+`VODKA/mods` (rebuilt `audio.rpf`; `vicerpf verify`: 0 problems). G6 launch has **not** been
+run yet; G4, G7–G10 are not performed and are not claimed. A variant B with
+`Core.RadioStation.konchelga_fm` added to `config/packlist_rel.txt` is prepared for the positive
+mount experiment. Stock radio banks were found listed in the BankSizes resource, so G7 is
+expected to be required.

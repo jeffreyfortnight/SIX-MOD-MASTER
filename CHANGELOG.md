@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-18 — сессия 12: демо-станция KONCHELGA FM на реальных AWC, сборка и установка мода (гейт G6)
+
+### Добавлено
+- `native/tools/make_awc.py` — сборка нового streamed music AWC-банка (flags 0xFF250001, теги
+  0x48/0x55/0xA3, блоки 0x80000) из нашего Ogg Opus (stdlib).
+- `native/audio/budu_tvoim_pesikom.awc` (4 325 504 Б, stream id `0x1da1805c`, 196 341 мс) и
+  `native/audio/rayskiye_tsvety.awc` (2 879 616 Б, stream id `0x177c8c51`, 138 513 мс) — из треков
+  владельца «Буду твоим пёсиком» и «Райские цветы» (пак poshlaya-molly; исходники и AWC в git не пушатся).
+- `native/konchelga.json` обновлён под эти два трека (id/stream/bank/title/artist).
+- `native/evidence/authoring-demo-build.json` — хеши и результаты build/readback/pack/mod check/verify.
+
+### Проверено
+- `make_awc.py` + round-trip `vicerpf convert` (пак → Ogg Opus): длительности 196.347/138.519 с,
+  декодированный PCM md5 совпадает с исходным Opus для обоих треков.
+- `native_author.py build` на реальных base (хеши закреплены): music +7 объектов (11 031 455 Б, sha256
+  `3b4cc801…3826`), sounds +4 объекта (15 574 545 Б, sha256 `85f36cfb…ceac`); `readback` — PASS, 2 трека,
+  все старые объекты байт-в-байт.
+- Новый вложенный пак `core.radiostation.konchelga_fm.rpf` (2 наших AWC; колонки от радио-пака-шаблона,
+  все шаблонные записи удалены): `vicerpf verify --deep` — 0 проблем; `mod check` — 0 ошибок.
+- Мод «Konchelga FM native demo» (вариант A: 2 пересобранных config-ресурса + новый пак, без packlist)
+  установлен в `VODKA/mods` (`--layer vodka`): `VODKA/mods/rpf/audio.rpf` 28.55 ГБ; `vicerpf verify` —
+  105 архивов, 7286 записей, 0 проблем; config-ресурсы и новый пак в пересобранном архиве совпадают с
+  нашими файлами; `mod list` — 1 мод.
+- Найдено: стоковые банки радио-песен (`good_4_u` `0x819ecf49`, `angel_of_the_morning` `0x435c4f33`) есть в
+  BankSizes (`core.metadata.rpf/85428c98e5b4a8a6`) — G7 (записи BankSizes) скорее всего нужен.
+- Подготовлен вариант B мода со строкой `Core.RadioStation.konchelga_fm` в `config/packlist_rel.txt`
+  (CRLF сохранён), `mod check` — 0 ошибок; не установлен.
+
+### Не проверено
+- Запуск игры с пересобранным audio.rpf (негативный контроль A гейта G6) не выполнялся; радиоколесо,
+  метка, иконка и нативное воспроизведение не проверялись.
+
 ## 2026-12-18 — сессия 11: интеграция второго раунда (writer audio-config графа), уборка game-assets-round2
 
 ### Интегрировано

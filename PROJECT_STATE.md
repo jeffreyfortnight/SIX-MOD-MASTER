@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 11).
+Обновлено: **18.12.2026** (сессия 12).
 
 ## Сделано и проверено
 
@@ -78,12 +78,24 @@
       audio-config (schema 86/166) и read-back. Проверено: тесты 5/5 OK; probe на реальных
       `music_common.dat86.rel` / `sounds_common.dat166.rel` (только чтение, синтетический AWC) — PASS
       read-back, все старые объекты байт-в-байт. Временный `game-assets-round2/` удалён из git.
+- [x] Сессия 12: демо-станция KONCHELGA FM на двух треках владельца («Буду твоим пёсиком», «Райские
+      цветы»): `native/tools/make_awc.py` собирает streamed music AWC (flags 0xFF250001) из нашего Ogg
+      Opus; банки `budu_tvoim_pesikom.awc` (stream `0x1da1805c`, 196.341 с) и `rayskiye_tsvety.awc`
+      (`0x177c8c51`, 138.513 с) в `native/audio/` (gitignored). Round-trip `vicerpf convert` — PCM
+      совпадает. `native_author.py build`/`readback` — PASS (music +7 объектов, sounds +4). Новый пак
+      `core.radiostation.konchelga_fm.rpf` (2 AWC, шаблонные записи удалены) — `verify --deep` 0 проблем.
+      Мод «Konchelga FM native demo» (вариант A: rebuilt `music_common`/`sounds_common` + новый пак, без
+      packlist) установлен в `VODKA\mods`: `VODKA\mods\rpf\audio.rpf` 28.55 ГБ, `verify` 0 проблем,
+      config и пак в архиве совпадают с нашими. Подготовлен вариант B (+строка в `config/packlist_rel.txt`),
+      `mod check` 0 ошибок, не установлен. Найдено: стоковые радио-банки есть в BankSizes.
 
 ## Не проверено (честно)
 
-- Новая станция через RPF9 ещё **не создана**: writer графа объектов готов и проверен офлайн, но
-  настоящих AWC нет (G2 частично, G3–G10 не выполнялись), не доказано монтирование нового пака и
-  регистрация станции в радиоколесе. Заменять существующие станции/треки больше не планируется.
+- Запуск игры с пересобранным `audio.rpf` и новым паком (негативный контроль A гейта G6) **не выполнялся**:
+  не доказано, что игра открывает новый пак, видит станцию в радиоколесе и играет её нативно.
+  Заменять существующие станции/треки больше не планируется.
+- G4 (сверка стоковых станций вторым читателем), G7 (BankSizes: стоковые радио-банки в таблице есть,
+  наши — нет), G8 (радиоколесо/метка/иконка), G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
   как «в голове» — это доказало, что WASAPI-плеер не даёт нативного звучания. Патч остаётся временным
   обходом для bbc-mods, не финальным трактом.
@@ -91,14 +103,17 @@
 
 ## Следующие шаги
 
-1. Сделать настоящие AWC для демо-треков (Opus 48 кГц/stereo/20 мс → ADAT-банк с `stream_id =
-   joaat(stream_name) & 0x1FFFFFFF`) и прогнать `native_author.py build` на реальных
-   `music_common.dat86.rel` / `sounds_common.dat166.rel` (G2/G3).
-2. Собрать RPF9-мод: вложенный `sfx/core.radiostation.konchelga_fm.rpf` + пересобранные
-   `core.metadata.rpf` / `audio.rpf` через vicerpf, `mod check` и `verify --deep` (G5).
-3. Доказать правило монтирования нового пака (G6: mount-list / pack-list / TOC), затем BankSizes (G7),
-   радиоколесо/метка/иконка (G8) и нативное воспроизведение в игре (G9).
-4. Встроенные модули `bbc_mods.dll` (Undress/Wardrobe/Character Swap) можно отключить в `mods.ini`;
+1. Владельцу запустить игру с установленным модом (вариант A): проверить, что игра стартует, затем посмотреть
+   `vicerpf --layer vodka mod reads` / `VODKA\mods\vicerpf_mods.log` — читает ли игра пересобранный
+   `audio.rpf` и открывает ли новый пак (G6, негативный контроль A).
+2. Если пак не открывается — установить вариант B (добавлена строка `Core.RadioStation.konchelga_fm` в
+   `config/packlist_rel.txt`) и повторить проверку логов (G6, положительный опыт B).
+3. G7: добавить записи BankSizes для новых банков (по образцу стоковых радио-банков в
+   `core.metadata.rpf/85428c98e5b4a8a6`) и проверить чтение банков.
+4. G8: запись в `radiostationmetadata.zmt` (шаблон `native/templates/radiostationmetadata.zmt.patch.json`),
+   метка `KONCHELGA FM` в `global.zldbmt.json`, иконка `radio_konchelga_fm` в `ttdb_ui.ttpf`; затем G9 —
+   нативное воспроизведение в игре.
+5. Встроенные модули `bbc_mods.dll` (Undress/Wardrobe/Character Swap) можно отключить в `mods.ini`;
    на финальном нативном тракте bbc-mods уже не нужен.
 
 ## Открытые вопросы к владельцу
@@ -113,5 +128,11 @@
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`, слой `vodka.exe` v0.7.7.
 - В VODKA: Custom Radio runtime (bbc-mods v0.7.52) с **нашим патчем** `custom_radio.dll`; станции
   «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
+- В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1 и установленный мод «Konchelga FM native demo»
+  v0.1.0 (вариант A) — пересобранный `VODKA\mods\rpf\audio.rpf` (28.55 ГБ) с нашими config-ресурсами
+  и новым паком `sfx/core.radiostation.konchelga_fm.rpf`. Снятие: `vicerpf --exe <exe> --layer vodka
+  mod uninstall C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
+- Рабочие сборки/исходники: `work/konchelga-native/` (`demo/opus`, `demo-mod`, `demo-mod-b`, `build`,
+  `newpack`), `work/tools-src/mkpack` (Rust-хелпер на `vicerpf-core` для сборки нового пака).
 - Python 3.13 (WorkBuddy) / 3.10 (системный, с PIL 11.3), Node 22, ffmpeg/ffprobe (`C:\ffmpeg\bin`),
   Rust 1.98 (stable MSVC).
