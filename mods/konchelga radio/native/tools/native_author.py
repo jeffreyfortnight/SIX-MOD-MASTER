@@ -35,6 +35,17 @@ SHARED_KIND32 = 0xC76F5BDA
 # duration u32 at +0x0F, marker 0C 01 at +0x13, sound-reference index at +0x15.
 SOUND_CLASS8_HEADER = bytes.fromhex("080b000102aaaaaaaaaaa8aaaa0000")
 SOUND_REF_TYPES = {1, 2, 4, 32, 64, 66, 256}
+# Stock schema-166 radio sound definitions. Measured on 2289 class-8 radio chains: every
+# 21-byte class-12 leaf resolves its two sound-reference rows to these same two class-17
+# objects. The bank/wave name hashes stay in class-12 +0x02/+0x06; the definition hashes
+# are constants and are NOT joaat of our bank or stream names. See
+# ../evidence/class17-wave-def-reverse.json. Never invent per-name definitions.
+SHARED_RADIO_CONTAINER_DEF = 0xB301223E
+SHARED_RADIO_WAVE_DEF = 0x20E07DFF
+SHARED_RADIO_DEFS = {
+    SHARED_RADIO_CONTAINER_DEF: bytes.fromhex("111100400100000000000000000000000000"),
+    SHARED_RADIO_WAVE_DEF: bytes.fromhex("111100400201000000000000000000000000"),
+}
 EXPECTED_BLOB_SIZE = 54_143_351
 EXPECTED_BLOB_SHA256 = "35b55a1d6df41d1c9997145238fb4315b14cb3db80259f358d86d6b053356d87"
 
@@ -485,6 +496,24 @@ def build_sound_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
         by_row[key] = idx
         return idx
 
+    def definition_row(target_hash: int) -> int:
+        """Reuse the stock class-17 definition; fail closed instead of inventing one."""
+        idx = by_row.get((target_hash, 2))
+        if idx is None:
+            raise NativeError(
+                f"stock class-17 definition 0x{target_hash:08x} has no type-2 sound-reference "
+                f"row in {base.name}; refusing to invent one"
+            )
+        j = base.by_hash.get(target_hash)
+        if j is None:
+            raise NativeError(f"stock class-17 definition 0x{target_hash:08x} is absent from {base.name}")
+        obj = base.objects[j]
+        if obj.cls != 17 or obj.size != 18 or base.obj_bytes(obj) != SHARED_RADIO_DEFS[target_hash]:
+            raise NativeError(
+                f"stock class-17 definition 0x{target_hash:08x} changed shape; refusing to guess bytes"
+            )
+        return idx
+
     for t in tracks:
         stream_name = t["sound_name"]
         leaf_name = f"{stream_name}__wave"
@@ -498,8 +527,10 @@ def build_sound_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
         # duration u32 at +0x0F, 0C 01 at +0x13, sound-reference row index at +0x15.
         # The row names our class-12 leaf; the object index is NOT used here.
         leaf_row = sref_row(leaf_hash, 2)
-        container_row = sref_row(t["container_hash"], 2)
-        wave_row = sref_row(t["wave_hash"], 2)
+        # Stock radio resolves these two rows to shared class-17 definitions, not to the
+        # bank/wave name hashes stored in the leaf's +0x02/+0x06 fields.
+        container_row = definition_row(SHARED_RADIO_CONTAINER_DEF)
+        wave_row = definition_row(SHARED_RADIO_WAVE_DEF)
         streaming = bytearray(25)
         streaming[0:15] = SOUND_CLASS8_HEADER
         streaming[15:19] = p32(t["duration_ms"])
@@ -509,7 +540,8 @@ def build_sound_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
 
         # Stock schema-166 sound leaf: 21 bytes. hash_a is the container name hash,
         # hash_b is the full wave name hash; the two trailing u32s are sound-reference
-        # row indices for those hashes (measured on Flash FM's good_4_u chain).
+        # row indices for the shared class-17 container/wave definitions (measured on
+        # 2289 stock radio chains, including Flash FM's good_4_u).
         leaf = bytearray(21)
         leaf[0:2] = b"\x0c\x00"
         leaf[2:6] = p32(t["container_hash"])
@@ -899,10 +931,21 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
         for field, expected_hash in ((0x02, expected["container_hash"]), (0x06, expected["wave_hash"])):
             if u32(body, field) != expected_hash:
                 raise NativeError(f"read-back: track {i} class-12 +0x{field:02x} hash mismatch")
-        for field, expected_hash in ((0x0D, expected["container_hash"]), (0x11, expected["wave_hash"])):
+        for field, expected_hash in (
+            (0x0D, SHARED_RADIO_CONTAINER_DEF),
+            (0x11, SHARED_RADIO_WAVE_DEF),
+        ):
             idx = u32(body, field)
             if idx >= len(sref) or sref[idx] != (expected_hash, 2):
                 raise NativeError(f"read-back: track {i} class-12 +0x{field:02x} has wrong sound reference")
+            j = sounds.by_hash.get(expected_hash)
+            if j is None:
+                raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} is absent")
+            definition = sounds.objects[j]
+            if definition.cls != 17 or definition.size != 18:
+                raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} has wrong shape")
+            if sounds.obj_bytes(definition) != SHARED_RADIO_DEFS[expected_hash]:
+                raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} bytes changed")
         wave = u32(body, 0x06)
         if wave != expected["wave_hash"] or wave & MASK_29 != expected["stream_id"]:
             raise NativeError(f"read-back: track {i} full hash_b / low-29-bit ID mismatch")
@@ -972,7 +1015,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             "sounds": {"sha256": sha256(sounds_raw), "bytes": len(sounds_raw), "added_objects": len(sound_add)},
         },
         "preservation": "every original indexed object is byte-identical at its original data offset",
-        "graph_readback": "station -> tracklist -> every track -> sound -> leaf -> full hash_b / low-29-bit AWC ID passed",
+        "graph_readback": "station -> tracklist -> every track -> sound -> leaf -> shared class-17 container/wave definitions -> full hash_b / low-29-bit AWC ID passed",
         "tracks": [{k: (f"0x{v:08x}" if k in {"container_hash", "wave_hash", "stream_id"} else v)
                     for k, v in t.items() if k != "awc"} for t in tracks],
         "required_next_gates": [

@@ -1,0 +1,7 @@
+warning: audio.rpf/sfx/core.radiostation.konchelga_fm.rpf: no such entry, so it is added; the game reads it only where something names it
+warning: data.rpf/data/audio/radiostationmetadata.zmt.patch.json: no such entry, so it is added; the game reads it only where something names it
+warning: data/ttdb/ui/ttdb_ui.ttpf/radio_konchelga_fm.png: no such texture, so it is added as 0f1bd6be66f3a428; the game reads it only where something names it
+audio.rpf: 5 files -> C:/unreal_project/VODKA/mods\rpf\audio.rpf
+data.rpf: 14 files -> C:/unreal_project/VODKA/mods\rpf\data.rpf
+data/ttdb/ui/ttdb_ui.ttpf: 1 files -> C:/unreal_project/VODKA/mods\rpf\data/ttdb/ui/ttdb_ui.ttpf
+installed Konchelga FM native demo (1 of 1 in load order)

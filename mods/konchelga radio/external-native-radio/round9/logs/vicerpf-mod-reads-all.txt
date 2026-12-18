@@ -1,0 +1,7 @@
+audio.rpf: 550 reads, 13 entries read, 4 of them changed by mods
+  changed, read: audio.rpf/core.metadata.rpf/721304c4e3b39fd6
+  changed, read: audio.rpf/core.metadata.rpf/config/packlist_rel.txt
+  changed, read: audio.rpf/core.metadata.rpf/eea904bacae41bbe
+  changed, read: audio.rpf/core.metadata.rpf/85428c98e5b4a8a6
+data.rpf: 612 reads, 496 entries read, 0 of them changed by mods
+data/ttdb/ui/ttdb_ui.ttpf: 2 reads (a texture store: which textures the game read is not logged)

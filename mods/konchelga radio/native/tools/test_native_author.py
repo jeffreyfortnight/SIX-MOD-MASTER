@@ -18,7 +18,8 @@ sys.modules[SPEC.name] = nr
 SPEC.loader.exec_module(nr)
 
 
-def empty_meta(schema: int, category: bool = False, stock_station: bool = False) -> bytes:
+def empty_meta(schema: int, category: bool = False, stock_station: bool = False,
+               definitions: bool = True) -> bytes:
     data = bytearray(nr.p32(nr.MAGIC))
     index = [(0, 0)]
     if category:
@@ -51,11 +52,28 @@ def empty_meta(schema: int, category: bool = False, stock_station: bool = False)
             out.extend(nr.p32(h) + nr.p32(kind))
         out.extend(nr.p32(0))      # external relocations
     elif schema == nr.SCHEMA_SOUNDS:
-        # Minimal synthetic sound-reference table: two empty sections, then one row.
-        out.extend(nr.p32(0))
-        out.extend(nr.p32(0))
-        out.extend(nr.p32(1))
-        out.extend(nr.p32(0xDEADBEEF) + nr.p32(2))
+        if definitions:
+            for h, form in nr.SHARED_RADIO_DEFS.items():
+                off = len(data)
+                data.extend(form)
+                index.append((h, off))
+        rebuild = bytearray(nr.p32(schema) + nr.p32(len(data)) + data)
+        rebuild.extend(nr.p32(4) + nr.p32(0))
+        rebuild.extend(nr.p32(4) + nr.p32(0))
+        rebuild.extend(nr.p32(len(index)))
+        # The index is sorted by low byte and then numerically, as in the real resource.
+        index.sort(key=lambda pair: (pair[0] & 0xFF, pair[0]))
+        for h, off in index:
+            rebuild.extend(nr.p32(h) + nr.p32(off))
+        rows = [(0xDEADBEEF, 2)]
+        if definitions:
+            rows += [(nr.SHARED_RADIO_CONTAINER_DEF, 2), (nr.SHARED_RADIO_WAVE_DEF, 2)]
+        rebuild.extend(nr.p32(0))
+        rebuild.extend(nr.p32(0))
+        rebuild.extend(nr.p32(len(rows)))
+        for h, kind in rows:
+            rebuild.extend(nr.p32(h) + nr.p32(kind))
+        return bytes(rebuild)
     return bytes(out)
 
 
@@ -193,7 +211,8 @@ class NativeRoundTrip(unittest.TestCase):
         self.assertEqual(nr.u32(sounds.data, snd.off + 0x0F), 40)
         self.assertEqual(bytes(sounds.data[snd.off + 0x13:snd.off + 0x15]), b"\x0c\x01")
         _, sref = nr.sound_ref_table(sounds)
-        self.assertEqual(len(sref), len(old_sref) + 3)
+        # Only the class-12 leaf row is new; both definition rows are reused from the base.
+        self.assertEqual(len(sref), len(old_sref) + 1)
         child_index = nr.u32(sounds.data, snd.off + 0x15)
         leaf_hash, kind = sref[child_index]
         self.assertEqual(kind, 2)
@@ -207,14 +226,29 @@ class NativeRoundTrip(unittest.TestCase):
         wave = nr.u32(body, 6)
         self.assertEqual(container, nr.joaat("core.radiostation.konchelga_fm/original"))
         self.assertEqual(wave, nr.joaat("konchelga_wave_test"))
-        self.assertEqual(sref[nr.u32(body, 0x0D)], (container, 2))
-        self.assertEqual(sref[nr.u32(body, 0x11)], (wave, 2))
+        self.assertEqual(sref[nr.u32(body, 0x0D)], (nr.SHARED_RADIO_CONTAINER_DEF, 2))
+        self.assertEqual(sref[nr.u32(body, 0x11)], (nr.SHARED_RADIO_WAVE_DEF, 2))
+        for field, def_hash in ((0x0D, nr.SHARED_RADIO_CONTAINER_DEF),
+                                (0x11, nr.SHARED_RADIO_WAVE_DEF)):
+            d = sounds.objects[sounds.by_hash[sref[nr.u32(body, field)][0]]]
+            self.assertEqual(d.cls, 17)
+            self.assertEqual(d.size, 18)
+            self.assertEqual(sounds.obj_bytes(d), nr.SHARED_RADIO_DEFS[def_hash])
         self.assertEqual(wave & nr.MASK_29, nr.parse_awc(self.awc_path.read_bytes(), "awc")[0].sid)
 
         report = json.loads((out / "readback.json").read_text(encoding="utf-8"))
         self.assertEqual(report["status"], "object-graph-built; mount-not-proven")
         self.assertEqual(report["tracks"][0]["duration_ms"], 40)
         self.assertTrue((out / "pack/core.radiostation.konchelga_fm/original.awc").exists())
+
+    def test_missing_class17_definitions_fail_closed(self):
+        self.sounds_path.write_bytes(empty_meta(nr.SCHEMA_SOUNDS, definitions=False))
+        rc = nr.main([
+            "build", "--manifest", str(self.manifest), "--music", str(self.music_path),
+            "--sounds", str(self.sounds_path), "--out", str(self.root / "no-definitions"),
+        ])
+        self.assertEqual(rc, 2)
+        self.assertFalse((self.root / "no-definitions/readback.json").exists())
 
     def test_missing_stream_fails_closed(self):
         self.awc_path.write_bytes(awc("some_other_wave"))
