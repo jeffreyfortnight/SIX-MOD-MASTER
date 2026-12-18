@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 20).
+Обновлено: **18.12.2026** (сессия 21).
 
 ## Сделано и проверено
 
@@ -190,12 +190,31 @@
       `2b2c0582…ac94`, тесты 2/2 OK; live-лог очищен после бэкапа, новая DLL установлена в
       `VODKA\mods`. Старая DLL из сессии 19 больше не используется.
 
+### Сессия 21: дамп реестра, нативный runtime-register вместо data-only
+- [x] Владелец запустил игру с расширенным probe. `RegisterRadioList #1`: `count=141`,
+      `konchelga_present=false`, список содержит не joaat-хеши станций, а внутренние ID
+      вида `0x0020263d`, `0x00202644`, …; вызовов #2 нет. Лог сохранён в
+      `work/backup/konchelga-probe-register-list.log`.
+- [x] Поиск точной последовательности ID в уже извлечённых `data.rpf`, `script.rpf`,
+      `common.rpf`, `appdata0.rpf`, `audio.rpf/sfx/core.{script,system,streams}.rpf`,
+      `core.metadata.rpf` и `packs.rpf` — 0 совпадений. Ресурс, из которого строится список,
+      пока не найден; data-only путь остаётся заблокированным.
+- [x] Сделан **нативный runtime-register** `native/runtime/konchelga_native_register.rs`:
+      после оригинального `RegisterRadioList` ищет загруженный schema-86 music resource по
+      сигнатуре `0x045A88EA + schema 86`, по индексу находит наш class-16 объект
+      (`0xEC536D31`, `WheelPosition=24000`), создаёт `audRadioStation` размера `0x660`
+      **игровым** аллокатором и **игровым** конструктором (`RVA 0x01984410`), добавляет в
+      `g_RadioStationManager` и обновляет счётчики/флаг сортировки. Это не WASAPI: звук идёт
+      из наших AWC через граф audio-config и игровой аудиодвижок.
+- [x] DLL собрана (`work/runtime-register/konchelga_native_register.dll`, SHA-256
+      `a8f53492…cb1bb8`), тесты 2/2 OK, установлена в `VODKA\mods\konchelga_probe.dll`;
+      live-лог очищен после бэкапа. Инструкция и гейты — `native/runtime/README.md`.
+
 ## Не проверено (честно)
 
-- **Прогон v0.5.0 выполнен и не дал станции.** External row не является достаточным: список
-  `RADIO_STATIONS_01/02`, из которого игра создаёт станции, ещё не найден/не пропатчен.
-  Расширенный probe ждёт одного запуска, чтобы показать реальные хеши в этом списке.
-  Чтение банков и нативное воспроизведение не подтверждены.
+- **Runtime-register в игре ещё не проверялся.** Probe показал, что реестр содержит 141
+  внутренний ID без нашей станции; ресурс списка не найден. DLL с нативной регистрацией
+  установлена, но ни `native registration: OK`, ни появление в колесе, ни звук не подтверждены.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
   G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
@@ -205,13 +224,15 @@
 
 ## Следующие шаги
 
-1. Владелец один раз запускает игру с модом v0.5.0, `vicerpf_mods.dll` и **новым**
-   `VODKA\mods\konchelga_probe.dll` (SHA-256 `2b2c0582…ac94`; Custom Radio выключен), затем
-   сообщает результат. Live-лог очищен, поэтому новая секция будет первой.
-2. Снять `VODKA\logs\konchelga-probe.log`: строки `RegisterRadioList #1/#2` с `count` и всеми
-   хешами. По ним найти ресурс `RADIO_STATIONS_01/02`, добавить только `0xEC536D31` и счётчик
-   (без правки стоковых хешей/расписаний), собрать v0.6.0, прогнать `verify --deep`, установить
-   и повторить запуск. Если `RegisterRadioList` не вызвался — искать другую точку входа.
+1. Владелец один раз запускает игру с модом v0.5.0, `vicerpf_mods.dll` и DLL из
+   `VODKA\mods\konchelga_probe.dll` (SHA-256 `a8f53492…cb1bb8`; Custom Radio выключен), затем
+   сообщает, появилась ли KONCHELGA FM в колесе. Live-лог очищен — первая же секция будет новой.
+2. Снять `VODKA\logs\konchelga-probe.log`: ожидается `native registration: OK ...`,
+   `konchelga_station=true`, `STATION MATCH` с `WheelPosition=24000`, `_NumWheelStations=23`.
+   Если registration failed — по причине в логе искать другой способ получить meta-указатель.
+   После успеха проверить нативное воспроизведение наших двух треков; только потом решать,
+   нужен ли permanent data-only fix через найденный ресурс `RADIO_STATIONS_02`. Стоковые
+   станции/расписания не трогать.
 3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
@@ -230,7 +251,7 @@
   `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
   станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
-  `konchelga_probe.dll` (SHA-256 `2b2c0582…ac94`, расширен до RegisterRadioList; удалить после контрольного запуска) и установленный мод
+  `konchelga_probe.dll` (SHA-256 `a8f53492…cb1bb8`, нативная регистрация через игровой ctor; удалить после контрольного запуска) и установленный мод
   «Konchelga FM native demo» v0.5.0 (8 файлов):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш

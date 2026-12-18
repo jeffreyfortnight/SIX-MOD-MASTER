@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-18 — сессия 21: дамп реестра и нативная runtime-регистрация станции
+
+### Проверено по логу
+- `work/backup/konchelga-probe-register-list.log`: `RegisterRadioList #1` вызван один раз,
+  `count=141`, `konchelga_present=false`. Список содержит внутренние ID (`0x0020263d`, …),
+  а не joaat-хеши станций; второго вызова нет.
+- Точная последовательность ID не найдена в извлечённых `data.rpf`, `script.rpf`, `common.rpf`,
+  `appdata0.rpf`, `audio.rpf/sfx/core.{script,system,streams}.rpf`, `core.metadata.rpf`
+  и `packs.rpf`. Data-only путь остаётся заблокированным.
+
+### Добавлено
+- `native/runtime/konchelga_native_register.rs` + `native/runtime/README.md`: DLL ищет
+  загруженный schema-86 music resource по сигнатуре `0x045A88EA + schema 86`, находит наш
+  class-16 объект (`0xEC536D31`, `WheelPosition=24000`) по индексу, создаёт `audRadioStation`
+  игровыми аллокатором/конструктором (`RVA 0x04F97130` / `0x01984410`) и добавляет в
+  `g_RadioStationManager`. Звук остаётся нативным: наши AWC через граф audio-config,
+  без WASAPI/внешнего плеера.
+- Сборка `work/runtime-register/konchelga_native_register.dll`, SHA-256
+  `a8f53492919211b0b1c8396e8936b4dbff9b870bd79c5150730e842929cb1bb8`, тесты 2/2 OK.
+  Файл установлен как `VODKA\mods\konchelga_probe.dll`, предыдущий лог сбэкапен, live-лог очищен.
+
+### Не проверено
+- Запуск с runtime-register не выполнялся: `native registration: OK`, появление в колесе
+  и нативное воспроизведение подтверждаются только следующим прогоном.
+
 ## 2026-12-18 — сессия 20: v0.5.0 не помог, найдена точка регистрации RADIO_STATIONS
 
 ### Проверено в игре
