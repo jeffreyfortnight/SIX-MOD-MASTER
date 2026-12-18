@@ -500,6 +500,15 @@
   0.11.0, music `ea3a75dc…` (11031507 Б), sounds `71a940ca…`, metadata 2416 Б `bf5482c6…`, пакет
   равен бэкапу v0.11.0, `verify --deep` 0 проблем. Второй эксперимент без согласования не запускался.
   Отчёт: `external-native-radio/round13/REPORT_FOR_REVIEWER.md`.
+- [x] **Исправление пробы (без второго прогона до фикса):** `konchelga_stream_diag.rs` теперь динамически
+  вычисляет ID реестра из загруженного music-ресурса (`station_ext_row`: строка external-таблицы с
+  hash `0xEC536D31`, kind 4 → `0x200000 | row`), fallback — прежняя константа. Rust-тесты 7/7 OK;
+  новая DLL `e01a8791…9addf` установлена в `VODKA\mods\konchelga_probe.dll` (старая `e5c32e33…` — в
+  `work/session34/backup/`). Офлайн-проверка парсера: A → row 98222 / `0x00217FAE`, B → row 98223 /
+  `0x00217FAF`. B (v0.12.0) переустановлен: `mod list` 0.12.0, deployed music `9c88d107…`
+  (11031539 Б), sounds `71a940ca…`, metadata `bf5482c6…` 2416 Б, `verify --deep` 0 проблем; логи
+  очищены для нового прогона. Доказательства: `native/evidence/probe-dynamic-id.json`. Прогон с
+  исправленной пробой ещё не выполнялся.
 
 ## Не проверено (честно)
 
@@ -531,10 +540,10 @@
 
 ## Следующие шаги
 
-1. Ждём ответа ревьюера по `round12/` и `round13/`. Для повторного прогона Round 13 нужно согласие
-   владельца на исправление ID пробы (динамический `0x200000 | external_row` станции или
-   `0x00217FAF` для B; либо сборка B с сохранением строки станции 98222) — второй эксперимент без
-   согласования не запускается.
+1. Ждём ответа ревьюера по `round12/` и `round13/`. **Готов новый прогон Round 13 с исправленной
+   пробой** (динамический ID реестра): мод v0.12.0 (B) и probe `e01a8791…` установлены, логи очищены;
+   сценарий — `external-native-radio/round13/EXPERIMENT_PLAN.md` (Flash FM 20 с → наша 45 с →
+   Flash FM 20 с). При регрессе — откат на A из `work/session33/backup/konchelga-native-v11-package`.
 2. **Всегда** устанавливать/передеплоить только патченным `work/vicerpf-src/target/release/vicerpf.exe`
    (поддерживает `.patch.json` и сортировку TOC); релизный 0.4.0 молча кладёт `.patch.json` файлом.
 3. Офлайн (Path A, следующий кандидат): сравнить цепочку дескриптора стоковой Flash FM
@@ -569,10 +578,10 @@
   141 ID + read-only дампы 0x660 + playlist-дампы; прежние DLL `1ad11875…5544` и `2984b976…38c3`
   в `work/backup/`; удалить после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.11.0** (после отката Round 13; 20 файлов: music `ea3a75dc…a8976a14` —
-  дескриптор видимой формы 100 Б, sounds `71a940ca…ad` — v0.9.0 без изменений, метки POSHLAYA MOLLY
-  во всех 13 локалях, обложка владельца; пакет v0.11.0 — `work/session33/backup/konchelga-native-v11-package`,
-  B v0.12.0 откатан):
+  «Konchelga FM native demo» **v0.12.0** (B переустановлен с исправленной пробой; 20 файлов:
+  music `9c88d107…09a03497` — Round 13 sound-set B, sounds `71a940ca…ad` — v0.9.0 без изменений,
+  метки POSHLAYA MOLLY во всех 13 локалях, обложка владельца; пакет A v0.11.0 для отката —
+  `work/session33/backup/konchelga-native-v11-package`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (хуки на конструкторы
   class-208 A/B через VISE `register_hook`, лог `VODKA\konchelga_c208_hook.log`); трейсер VISE
