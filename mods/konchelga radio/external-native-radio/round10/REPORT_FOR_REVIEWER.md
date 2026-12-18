@@ -210,4 +210,4 @@ All verified still tracked in git at the time of this commit.
 
 ## 9. Commit confirmation
 Bundle commit (round10 files + evidence + docs): `97058d7708cc9689aeddd595c285a70fef53ff9b`
-Report/docs follow-up commit: `__FOLLOWUP_SHA__`
+Follow-up commits after the bundle commit only refresh this report's commit line and `MANIFEST.sha256.tsv` (see `git log -- mods/konchelga radio/external-native-radio/round10/REPORT_FOR_REVIEWER.md`).
