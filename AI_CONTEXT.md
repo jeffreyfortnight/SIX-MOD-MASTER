@@ -60,30 +60,33 @@ docs/MODDING_NOTES.md     RPF9, mod loaders, audio/AWC, textures, PSIN
 docs/RADIO_RESEARCH.md    how radio works in GTA VI + native approach
 docs/ROADMAP.md      future mods: clothing, cars, props, city with traffic & peds
 tools/               fetch-tools.ps1, local tool wrappers
-mods/konchelga radio/     first mod (see its README.md)
+mods/konchelga_radio/     first mod (see its README.md)
 ```
 
-## Current work: `mods/konchelga radio`
+## Current work: `mods/konchelga_radio`
 
 Goal: add a **new** radio station (not replace existing ones) with sound through the game's own audio
 engine — world emitter, `audRadioStation`, AWC/audio-config. No external player, no WASAPI.
 
-What exists now (see `mods/konchelga radio/README.md` and `native/README.md` for the honest status):
+What exists now (see `mods/konchelga_radio/README.md` for the honest status):
 
-- `native/` — the native path: `tools/native_author.py` (audio-config graph writer schema 86/166),
-  `tools/make_awc.py` (Ogg Opus → streamed music AWC), `tools/test_native_author.py`,
-  `probe/` (read-only runtime probe), `vise/` (VISE plugins: `konchelga_c208_hook.c`,
-  `konchelga_tracer_ctl.c`), `runtime/konchelga_native_register.rs`, `evidence/` (JSON facts),
-  `AUTHORING.md`, `RESEARCH.md`, `round3-result/`.
-- `external-native-radio/` — brief for external AI, our Opus demo assets, temporary reviewer bundles
-  `round4…round12/` (to be removed after review).
-- Installed in VODKA: mod **«Konchelga FM native demo» v0.11.0** (patched `vicerpf` CLI, rebuilt
-  `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`), `vicerpf_mods.dll` v0.1.1, read-only probe
-  `konchelga_probe.dll`, VISE v0.8.0 with `konchelga_c208_hook.asi` v0.1.0.
+- `tools/` — `native_author.py` (audio-config graph writer schema 86/166), `build_c.py` (offline build
+  of candidate C), `build_ab.py` (archived Round 13 A/B), `make_awc.py` (Ogg Opus → streamed music AWC),
+  `test_native_author.py`, `fix_registration.py`, `decode_registry.py`.
+- `vise/` — read-only hook `konchelga_c208_hook.c`, `konchelga_tracer_ctl.c`, SDK.
+- `probe/` — read-only runtime probe (Rust); `runtime/konchelga_native_register.rs`.
+- `evidence/` — JSON facts (`build-c-offline.json`, `SESSION35_CANDIDATE_C.md`), `AUTHORING.md`,
+  `RESEARCH.md`, `round3-result/`.
+- `assets/` — temporary owner assets for `build_c.py` (`audio/*.awc`, `icons/`, `demo/`).
+- Installed in VODKA: mod **«Konchelga FM native demo» v0.13.0** (candidate C; patched `vicerpf` CLI,
+  rebuilt `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`), `vicerpf_mods.dll` v0.1.1, read-only probe
+  `konchelga_probe.dll` (`4728cf60…`, `STATION_LIST_ID = 0x00217FAF`), VISE v0.8.0 with
+  `konchelga_c208_hook.asi` v0.1.0.
 - Status: station registers in the radio wheel (142 stations, `UI[24] match=true`, name, icon,
   category, tracklist; class-13 appears on selection). **Sound is not open yet**: class-208 stream/voice
-  objects are not created and AWC data is never read. The session-32 run refuted the hypothesis that
-  the 84-byte descriptor shape alone was the gate.
+  objects are not created and AWC data is never read. Candidate C (v0.13.0: Round 13 sound-set music +
+  stock-shaped sounds with shared class-17 definitions) is installed and awaits one owner run
+  (`evidence/SESSION35_CANDIDATE_C.md`).
 
 ## Environment / tooling available on the owner's machine
 

@@ -10,3 +10,6 @@ work/
 *.asi
 vicerpf-mod.json
 !vicerpf-mod.json.example
+# Owner's AWC assets used by build_c.py (temporary, owner-approved rule 3)
+!assets/
+!assets/**

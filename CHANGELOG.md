@@ -1,6 +1,53 @@
 # Changelog
 
-# Changelog
+## 2026-12-19 — сессия 35: рефактор репозитория (e735238), Round 14 (кандидат C, v0.13.0), офлайн-сборка и установка
+
+### Рефактор репозитория (e735238, 01:08, пришёл из origin/main)
+- `mods/konchelga radio/native/` → `mods/konchelga_radio/`; временные бандлы `external-native-radio/`
+  (round4–13) удалены из репозитория; добавлены новый `mods/konchelga_radio/README.md` и
+  `vise/konchelga_stream.c` («VISE stream plugin»).
+- **Проверено чтением кода:** `konchelga_stream.c` — пустышка (хук только логирует `triggering stream...`
+  и вызывает оригинал, стрим не запускает); заявление README о решённом звуке неверно. Плагин удалён
+  (`git rm`), README переписан честно; ссылки на пути в активных доках обновлены на `mods/konchelga_radio/`.
+
+### Контекст: прогон B с исправленной пробой (после коммита 3f03bb3, 00:34–00:36)
+- Владелец прогнал B (v0.12.0) с пробой `4728cf60…` (`STATION_LIST_ID = 0x00217FAF`): станция
+  зарегистрировалась — `list patch OK appended ID=0x00217faf`, `m_TotalStations=142`,
+  `konchelga_station=true`, `visible_stations=23`, `UI[24] match=true`; class-13 на `+0x1A8` появился
+  (t=40 с, 26 замеров). **Class-208 на `+0x030/+0x038` не создались, чтений AWC 0** (в `vicerpf_mods.log`
+  только 4 чтения TOC пака `0x6A556F000 +0x1000`), звука нет; хук 239 событий (A 119/B 120),
+  `class16`-подсказок 0. В 00:37 откат на A (v0.11.0) + старая проба `e5c32e33…` (`0x00217FAE`).
+  Логи: `work/session34/run2/`.
+
+### Интегрировано (Round 14, кандидат C)
+- `mods/konchelga_radio/tools/build_c.py` (оригинальный скрипт внешнего ИИ под новую раскладку),
+  `mods/konchelga_radio/konchelga.json` (`playlist_sound_set=true`, `awc=assets/audio/...`), ассеты
+  владельца восстановлены из коммита `3f03bb3` в `mods/konchelga_radio/assets/` (`audio/*.awc`,
+  `icons/*.png`, `demo/*`); в `mods/konchelga_radio/.gitignore` добавлены `!assets/` и `!assets/**`.
+  План и доказательства: `mods/konchelga_radio/evidence/SESSION35_CANDIDATE_C.md`,
+  `evidence/build-c-offline.json`.
+
+### Проверено офлайн
+- `test_native_author.py` 7/7 OK. `build_c.py` → `work/konchelga-build-c/`: music
+  `9c88d107…09a03497` (11031539 Б, тот же, что B), sounds `d38c1444…4593be3fbe` (15574603 Б),
+  `byte_identical=true`; readback PASS (`station -> tracklist -> set -> tracks -> sound -> leaf -> AWC ID`).
+  C относительно B меняет только sounds: 4 новых объекта, +2 sref-строки (в B/v0.9 было +6); class-12
+  листья `0x3a80d69f`/`0x70af47e1` ссылаются на стоковые общие class-17 definition-строки 177187
+  (`0xb301223e`) и 177188 (`0x20e07dff`); class-8 заголовки как у стоковых (у `0xd1449318` leaf-row
+  198196 → 198194).
+
+### Собрано и установлено (мод v0.13.0)
+- Пакет `work/konchelga-native/staging-v0.13.0` = пакет B v0.12.0 с заменённым
+  `audio.rpf/core.metadata.rpf/eea904bacae41bbe` (sounds `d38c1444…`) и версией `0.13.0`; 20 файлов,
+  `mod check` 0 ошибок (2 ожидаемых warning). Установка патченным `work/vicerpf-src/target/release/vicerpf.exe`
+  (слой vodka). Проверено: `mod list` 0.13.0 (20 файлов), `verify --deep` 0 проблем (audio 105/7286,
+  data 42/23075, ttdb 0); извлечено из слоя: music `9c88d107…` (11031539 Б), sounds `d38c1444…`
+  (15574603 Б). TOC: пак `audio.rpf/854b3f0cd21c8679.rpf` на `0x6A556F000` (7213184 Б), AWC rel
+  `0x1000` (2879616 Б) и `0x2C1000` (4325504 Б).
+- Проба `VODKA\mods\konchelga_probe.dll` переустановлена на `4728cf60…0018ac`
+  (`STATION_LIST_ID = 0x00217FAF`): после отката 00:37 на диске была старая `e5c32e33…` (`0x00217FAE`).
+  Логи очищены; бэкапы — `work/session35/`. Прогон C в игре ещё не выполнялся; план —
+  `mods/konchelga_radio/evidence/SESSION35_CANDIDATE_C.md`.
 
 ## 2026-12-19 — сессия 34: интеграция Round 13 (sound-set class-2), офлайн A/B, установка B v0.12.0
 

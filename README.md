@@ -35,22 +35,26 @@ SIX MOD MASTER/
 │  └─ fetch-tools.ps1     скачать vicerpf в tools/bin (в git не хранится)
 ├─ mods/
 │  ├─ README.md           список модов и правила оформления
-│  └─ konchelga radio/    ★ мод: новая радиостанция нативным путём
-│     ├─ native/          авторство audio-config, probe, VISE-плагин, доказательства
-│     └─ external-native-radio/  брифы, временные бандлы для ревьюера, наши ассеты
+│  └─ konchelga_radio/    ★ мод: новая радиостанция нативным путём
+│     ├─ tools/           авторство audio-config (native_author.py, build_c.py), тесты, AWC
+│     ├─ vise/            read-only хук class-208 (konchelga_c208_hook.c), SDK
+│     ├─ probe/           read-only диагностика (Rust)
+│     ├─ evidence/        JSON-доказательства сессий
+│     └─ assets/          временные ассеты владельца (AWC, иконки, демо)
 └─ work/                  временная папка для извлечённых файлов игры (в git не хранится)
 ```
 
 ## Текущее состояние
 
-- Мод **«Konchelga FM native demo» v0.11.0** установлен в `C:\unreal_project\VODKA\mods` (патченый
-  `vicerpf`, `vicerpf_mods.dll`, rebuilt `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`).
+- Мод **«Konchelga FM native demo» v0.13.0 (кандидат C)** установлен в `C:\unreal_project\VODKA\mods`
+  (патченый `vicerpf`, `vicerpf_mods.dll`, rebuilt `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`); прогон ещё
+  не выполнялся.
 - В VODKA установлен VISE v0.8.0; read-only плагин `konchelga_c208_hook.asi` наблюдает конструкторы
   class-208.
-- Станция регистрируется в радиоколесе (имя, иконка, категория, треклист), но **звука пока нет**:
-  class-208 stream/voice объекты не создаются, данные AWC не читаются. Подробности, что проверено
-  запуском и что дальше — в [`PROJECT_STATE.md`](PROJECT_STATE.md) и
-  [`mods/konchelga radio/README.md`](mods/konchelga%20radio/README.md).
+- Станция регистрируется в радиоколесе (имя, иконка, категория, треклист, class-13), но **звука пока
+  нет**: class-208 stream/voice объекты не создаются, данные AWC не читаются. Подробности, что
+  проверено запуском и что дальше — в [`PROJECT_STATE.md`](PROJECT_STATE.md) и
+  [`mods/konchelga_radio/README.md`](mods/konchelga_radio/README.md).
 
 ## Инструменты
 

@@ -6,11 +6,12 @@
     "pack": "core.radiostation.konchelga_fm"
   },
   "category": "radio_track_category_music",
+  "playlist_sound_set": true,
   "tracks": [
     {
       "id": "budu_tvoim_pesikom",
       "stream": "konchelga_fm_budu_tvoim_pesikom",
-      "awc": "audio/budu_tvoim_pesikom.awc",
+      "awc": "assets/audio/budu_tvoim_pesikom.awc",
       "bank": "budu_tvoim_pesikom",
       "title_key": "BUDU TVOIM PESIKOM",
       "artist_key": "POSHLAYA MOLLY"
@@ -18,7 +19,7 @@
     {
       "id": "rayskiye_tsvety",
       "stream": "konchelga_fm_rayskiye_tsvety",
-      "awc": "audio/rayskiye_tsvety.awc",
+      "awc": "assets/audio/rayskiye_tsvety.awc",
       "bank": "rayskiye_tsvety",
       "title_key": "RAYSKIYE TSVETY",
       "artist_key": "POSHLAYA MOLLY"

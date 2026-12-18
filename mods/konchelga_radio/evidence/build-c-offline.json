@@ -1,0 +1,216 @@
+{
+  "schema": "konchelga-build-c/1",
+  "date": "2026-12-19",
+  "session": 35,
+  "candidate": "C",
+  "version": "0.13.0",
+  "source": "external AI handoff (round 14): C = music B + sounds_common built with stock sref convention",
+  "inputs": {
+    "music_base": {
+      "path": "work/konchelga-native/base/config/music_common.dat86.rel",
+      "sha256": "2400fd0e19b1638d4762c53d0869b1c071c1356586077810979b19f81862ae08",
+      "bytes": 11030779
+    },
+    "sounds_base": {
+      "path": "work/konchelga-native/base/config/sounds_common.dat166.rel",
+      "sha256": "6ee6638ac7f5b1ad308a6f6971500434b1f03272a02cf14daa3efe2ebd236a7d",
+      "bytes": 15574463
+    },
+    "awc": [
+      {
+        "bank": "budu_tvoim_pesikom",
+        "sha256": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7",
+        "bytes": 4325504
+      },
+      {
+        "bank": "rayskiye_tsvety",
+        "sha256": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2",
+        "bytes": 2879616
+      }
+    ]
+  },
+  "build": {
+    "script": "mods/konchelga_radio/tools/build_c.py",
+    "manifest": "work/konchelga-build-c/C.json",
+    "out_dir": "work/konchelga-build-c/C",
+    "music": {
+      "sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497",
+      "bytes": 11031539,
+      "added_objects": 8,
+      "expected_sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497",
+      "match": true
+    },
+    "sounds": {
+      "sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe",
+      "bytes": 15574603,
+      "added_objects": 4,
+      "expected_sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe",
+      "match": true
+    },
+    "byte_identical": true,
+    "readback": "PASS",
+    "tests": "7/7 OK"
+  },
+  "sounds_diff_vs_b_v09": {
+    "b_sounds_sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad",
+    "class8_streaming": [
+      {
+        "hash": "0x852bf263",
+        "size": 25,
+        "bytes_c": "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c0131060300",
+        "bytes_b": "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c0131060300",
+        "diff": "identical"
+      },
+      {
+        "hash": "0xd1449318",
+        "size": 25,
+        "bytes_c": "080b000102aaaaaaaaaaa8aaaa0000111d02000c0132060300",
+        "bytes_b": "080b000102aaaaaaaaaaa8aaaa0000111d02000c0134060300",
+        "diff": "leaf-row index +0x15: 198196 (0x30634) in B -> 198194 (0x30632) in C"
+      }
+    ],
+    "class12_leaves": [
+      {
+        "hash": "0x3a80d69f",
+        "size": 21,
+        "bytes_c": "0c00730934cd5c80a11d00000223b4020024b40200",
+        "bytes_b": "0c00730934cd5c80a11d0000023206030033060300",
+        "rows_c": {
+          "container": 177187,
+          "wave": 177188
+        },
+        "rows_b": {
+          "container": 198194,
+          "wave": 198195
+        }
+      },
+      {
+        "hash": "0x70af47e1",
+        "size": 21,
+        "bytes_c": "0c008f9ca77c518c7c9700000223b4020024b40200",
+        "bytes_b": "0c008f9ca77c518c7c970000023506030036060300",
+        "rows_c": {
+          "container": 177187,
+          "wave": 177188
+        },
+        "rows_b": {
+          "container": 198197,
+          "wave": 198198
+        }
+      }
+    ],
+    "shared_defs": {
+      "container": {
+        "row": 177187,
+        "hash": "0xb301223e",
+        "class": 17,
+        "size": 18,
+        "bytes": "111100400100000000000000000000000000"
+      },
+      "wave": {
+        "row": 177188,
+        "hash": "0x20e07dff",
+        "class": 17,
+        "size": 18,
+        "bytes": "111100400201000000000000000000000000"
+      }
+    },
+    "sref_rows": {
+      "base": 198193,
+      "c": 198195,
+      "c_added": 2,
+      "c_added_hashes": [
+        "0x3a80d69f",
+        "0x70af47e1"
+      ],
+      "b": 198199,
+      "b_added": 6,
+      "b_added_hashes": [
+        "0x3a80d69f",
+        "0xcd340973",
+        "0x1da1805c",
+        "0x70af47e1",
+        "0x7ca79c8f",
+        "0x977c8c51"
+      ]
+    },
+    "summary": "C keeps B's music graph unchanged; sounds leaves now point at the two stock shared class-17 definition rows (container 0xb301223e, wave 0x20e07dff) instead of inventing container/wave name-hash rows as v0.9 did."
+  },
+  "package": {
+    "dir": "work/konchelga-native/staging-v0.13.0",
+    "base": "work/konchelga-native/staging-v0.12.0",
+    "changed_files": [
+      "audio.rpf/core.metadata.rpf/eea904bacae41bbe",
+      "vicerpf-mod.json"
+    ],
+    "music_entry_sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497",
+    "sounds_entry_sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe",
+    "banksizes_sha256": "a1dd1faed9eb94cc6e7b04dd0f5f1b0a6b5d8f7718de996e545a6e8de1b9472c",
+    "files": 20,
+    "mod_check": "20 files: 0 errors, 2 warnings"
+  },
+  "install": {
+    "installed": true,
+    "cli": "work/vicerpf-src/target/release/vicerpf.exe",
+    "layer": "vodka",
+    "mod_list": "1 Konchelga FM native demo 0.13.0 (game 1.0.2.1, 20 files)",
+    "extracted_music": {
+      "sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497",
+      "bytes": 11031539
+    },
+    "extracted_sounds": {
+      "sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe",
+      "bytes": 15574603
+    },
+    "verify_deep": {
+      "audio": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+      "data": "42 archives, 23075 entries decoded and read: 0 problems, 14 notes",
+      "ttdb": "1 texture store: 0 problems"
+    },
+    "probe": {
+      "installed_sha256": "4728cf60c1b67ff83567a999002348017ac4d7bd4a6639ab0510822cfa0018ac",
+      "station_list_id": "0x00217FAF",
+      "note": "after the session 34 rollback the old probe e5c32e33 (0x00217FAE) was on disk; the B/C-specific probe 4728cf60 was reinstalled before this run"
+    },
+    "logs_cleared": true,
+    "install_log": "work/session35/install-v13.log",
+    "verify_logs": "work/session35/verify-deep-*.txt"
+  },
+  "prior_run_b_fixed_probe": {
+    "when": "2026-12-19 00:34-00:36 (after commit 3f03bb3, rollback at 00:37)",
+    "mod": "v0.12.0 (B: music 9c88d107..., sounds 71a940ca...)",
+    "probe": "4728cf60 (STATION_LIST_ID=0x00217FAF)",
+    "probe_log": {
+      "list_patch": "OK appended ID=0x00217faf at index 141; count 141 -> 142",
+      "m_TotalStations": 142,
+      "konchelga_station": true,
+      "visible_stations": 23,
+      "ui24_match": true,
+      "class13_at_1a8": "appeared at t=40s (class=13, 26 periodic samples)",
+      "class208_at_030_038": "absent",
+      "awc_reads": 0,
+      "pack_reads": "4 reads at pack offset 0x6A556F000 rel 0x0 (+0x1000 TOC) only"
+    },
+    "hook_log": {
+      "events": 239,
+      "A": 119,
+      "B": 120,
+      "class16_hints": 0
+    },
+    "outcome": "station registered in the wheel, still no sound; rolled back to v0.11.0 at 00:37; logs in work/session34/run2"
+  },
+  "in_game_run_c": "not yet performed",
+  "rollback": "work/session33/backup/konchelga-native-v11-package (v0.11.0) via the patched CLI",
+  "repo_layout": "mods/konchelga_radio/ (refactor e735238; external-native-radio removed; fake vise/konchelga_stream.c removed)",
+  "assets_restored_from_commit": "3f03bb3",
+  "assets": {
+    "audio/budu_tvoim_pesikom.awc": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7",
+    "audio/rayskiye_tsvety.awc": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2",
+    "icons/icon-poshlaya-molly.png": "21e1e254a0c84a9e2c62fdb8ce552e3342bc51c8c093f5fc59f72d67bc5a80d6",
+    "icons/radio_konchelga_fm.png": "5a15e4cc3443fa1e757799107188b04ed0ad08445f6f3ab3bb0f7c648044228d",
+    "demo/konchelga-fm-icon.png": "a06adccf61b90be87d33790a94e38660514fda683e1d25f4c00461dc92d5a722",
+    "demo/midnight-coast-demo.opus": "021b6f98488bfa05976fd8d528af585e3cf7f605c3ffade24e0e79990b6cc9b9",
+    "demo/neon-drift-demo.opus": "2c1ee97de27db717cd2a4142f9292cbcc94a40892f606304b72ab625b444f927"
+  },
+  "removed_fake_plugin": "mods/konchelga_radio/vise/konchelga_stream.c"
+}

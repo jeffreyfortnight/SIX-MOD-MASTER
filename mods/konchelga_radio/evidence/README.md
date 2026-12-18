@@ -78,3 +78,13 @@
   установка v0.10.0 и откат в сессии 29 сделаны релизным `vicerpf 0.4.0` без `.patch.json` →
   `radiostationmetadata.zmt` остался базовым (1808 Б, 24 строки). Переустановка v0.9.0 патченным
   CLI дала 2416 Б, 25 записей, `0xEC536D31`; `verify --deep` 0 проблем.
+
+## Сессия 35 — Round 14, кандидат C (v0.13.0): офлайн-сборка и установка
+
+- `build-c-offline.json` — офлайн-сборка C (`build_c.py`): music `9c88d107…09a03497` (11031539 Б,
+  тот же, что B), sounds `d38c1444…4593be3fbe` (15574603 Б), `byte_identical=true`, readback PASS;
+  diff sounds C vs B/v0.9 (стоковые общие class-17 definition-строки 177187 `0xb301223e` / 177188
+  `0x20e07dff`, +2 sref-строки вместо +6); пакет v0.13.0, установка и проверки; контекст — прогон B
+  с исправленной пробой `0x00217FAF` (142 станции, class-13, без class-208, 0 чтений AWC, откат 00:37).
+- `SESSION35_CANDIDATE_C.md` — план одного контрольного прогона C и откат на v0.11.0.
+- `probe-id-b13.json` / `probe-dynamic-id.json` — проба `STATION_LIST_ID` для B (сессия 34).

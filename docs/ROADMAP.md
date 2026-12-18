@@ -61,4 +61,4 @@ VODKA, RPF9). Оценки сложности — предварительные
 - `tools/` — скрипты установки инструментов и общие обёртки (vicerpf уже есть).
 - Шаблон мода `mods/_template/` (README, packs, docs) — когда появится второй мод.
 - Общие ассеты (иконки, шрифты) — `shared/` (по мере надобности).
-- CI-проверки: `python "mods/konchelga radio/native/tools/test_native_author.py"`, проверка ссылок в docs.
+- CI-проверки: `python "mods/konchelga_radio/tools/test_native_author.py"`, проверка ссылок в docs.

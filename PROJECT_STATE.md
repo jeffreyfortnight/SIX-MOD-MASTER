@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **19.12.2026** (сессия 34).
+Обновлено: **19.12.2026** (сессия 35).
 
 ## Сделано и проверено
 
@@ -21,12 +21,14 @@
       (bbc-mods), `custom-radios\`, `mods.ini`, WASAPI-плеер, его DLL/логи/конфиги; внешний архив
       `implement-game-radio-audio.zip` (не нативное приложение + патч `install.py`) удалён. Активные
       документы переписаны под нативный путь. Звук — строго через аудиодвижок игры.
-- [x] Нативный путь: `native/` (авторство audio-config `native_author.py`, AWC `make_awc.py`, probe,
-      VISE-плагины `konchelga_c208_hook.c`/`konchelga_tracer_ctl.c`, runtime-register, evidence),
-      `external-native-radio/` (брифы, наши ассеты, временные бандлы round4–round12).
-- [x] Текущий мод: **v0.11.0** установлен в VODKA (см. «Окружение»); станция регистрируется в радиоколесе
-      (имя, иконка, категория, треклист, class-13), но звук пока не открыт (class-208 не создаётся, AWC не
-      читается). Подробности — в разделах сессий 19–32 ниже.
+- [x] Нативный путь: `mods/konchelga_radio/` (рефактор `e735238` от 19.12.2026: `mods/konchelga radio/native/`
+      перенесён в `mods/konchelga_radio/`, временные бандлы `external-native-radio/round4–13` удалены из
+      репозитория; структура: `tools/`, `vise/`, `probe/`, `runtime/`, `evidence/`, `assets/`, `templates/`,
+      `round3-result/`).
+- [x] Текущий мод: **v0.13.0 (кандидат C)** установлен в VODKA (см. «Окружение»), прогон ещё не
+      выполнялся; станция регистрируется в радиоколесе (имя, иконка, категория, треклист, class-13),
+      но звук пока не открыт (class-208 не создаётся, AWC не читается). Подробности — в разделах
+      сессий 19–35 ниже.
 
 ### Нативный звук — единственное направление (с сессии 6)
 - [x] Требование владельца: **не имитация**, а нативное воспроизведение игровым аудиодвижком (мировой
@@ -518,6 +520,49 @@
   `mod list` 0.12.0); логи очищены для нового прогона. Доказательства: `native/evidence/probe-id-b13.json`.
   Прогон с этой пробой ещё не выполнялся.
 
+### Сессия 35: рефактор репозитория (e735238), Round 14 — кандидат C (v0.13.0), офлайн-сборка и установка
+
+- [x] **Рефактор репозитория `e735238` (19.12.2026 01:08, запушен владельцем/другим агентом):**
+  `mods/konchelga radio/native/` → `mods/konchelga_radio/`, временные бандлы `external-native-radio/`
+  (round4–13) удалены из репозитория, добавлены `mods/konchelga_radio/README.md` и
+  `vise/konchelga_stream.c` («VISE stream plugin», якобы решающий звук). **Проверено чтением кода:**
+  `konchelga_stream.c` — пустышка (хук только пишет в лог `triggering stream...` и вызывает оригинал,
+  никакого стрима не запускает); утверждение README о решённом звуке неверно. Плагин удалён
+  (`git rm`), README переписан честно. Пути в активных доках обновлены на `mods/konchelga_radio/`.
+- [x] **Прогон B с исправленной пробой `0x00217FAF` (выполнен владельцем после коммита `3f03bb3`,
+  00:34–00:36; в отчётах сессии 34 ещё не был отражён):** станция зарегистрировалась и появилась в
+  колесе — `list patch: OK appended ID=0x00217faf at index 141; count 141 -> 142`,
+  `post#1 m_TotalStations=142 m_NumWheelStations=23`, `konchelga_station=true`, `visible_stations=23`,
+  `max_visible_wheel_pos=24000`, `UI[24] match=true`; у нашей станции появился class-13 на `+0x1A8`
+  (t=40 с, 26 замеров). **Но class-208 на `+0x030/+0x038` не создались, чтений AWC 0** (в
+  `vicerpf_mods.log` только 4 чтения TOC пака `0x6A556F000 +0x1000`), звука нет; хук 239 событий
+  (A 119/B 120), `class16`-подсказок 0. В 00:37 выполнен откат на A (v0.11.0) + старая проба
+  `e5c32e33…` (`0x00217FAE`). Логи: `work/session34/run2/`. Вывод: регистрация sound-set B работает,
+  гейт дальше; следующий кандидат меняет только sounds.
+- [x] **Интегрирован ответ внешнего ИИ (Round 14, кандидат C) в новую раскладку:** сохранён
+  `mods/konchelga_radio/tools/build_c.py`; `mods/konchelga_radio/konchelga.json` —
+  `playlist_sound_set=true`, `awc=assets/audio/...`; ассеты владельца восстановлены из коммита
+  `3f03bb3` в `mods/konchelga_radio/assets/` (`audio/*.awc` — AWC треков, `icons/*.png` — иконки,
+  `demo/*` — демо-ассеты); в `mods/konchelga_radio/.gitignore` добавлены `!assets/` и `!assets/**`.
+  Файла `vise/konchelga_stream.c` после рефактора — удалён (см. выше).
+- [x] **Проверено офлайн:** `python "mods/konchelga_radio/tools/test_native_author.py"` 7/7 OK;
+  `python "mods/konchelga_radio/tools/build_c.py"` собрал C в `work/konchelga-build-c/` и воспроизвёл
+  эталон байт-в-байт: music `9c88d107…09a03497` (11031539 Б, тот же, что B), sounds
+  `d38c1444…4593be3fbe` (15574603 Б), `byte_identical=true`; readback PASS. Отличие C от B только в
+  sounds: 4 новых объекта, +2 sref-строки (в B/v0.9 было +6); class-12 листья `0x3a80d69f`/`0x70af47e1`
+  ссылаются на стоковые общие class-17 definition-строки 177187 (`0xb301223e`) и 177188 (`0x20e07dff`),
+  class-8 заголовки как у стоковых (у `0xd1449318` leaf-row 198196 → 198194). Доказательства:
+  `mods/konchelga_radio/evidence/build-c-offline.json`, план — `evidence/SESSION35_CANDIDATE_C.md`.
+- [x] **Собран и установлен пакет C (v0.13.0):** `work/konchelga-native/staging-v0.13.0` = пакет B
+  v0.12.0 с заменённым `audio.rpf/core.metadata.rpf/eea904bacae41bbe` (sounds `d38c1444…`) и версией
+  0.13.0. `mod check` 0 ошибок (2 ожидаемых warning); установка патченным CLI (слой vodka); `mod list`
+  0.13.0 (20 файлов); извлечено из слоя: music `9c88d107…` (11031539 Б), sounds `d38c1444…`
+  (15574603 Б); `verify --deep` 0 проблем (audio 105/7286, data 42/23075, ttdb 0); TOC: пак
+  `audio.rpf/854b3f0cd21c8679.rpf` на `0x6A556F000` (7213184 Б), AWC rel `0x1000` (2879616 Б) и
+  `0x2C1000` (4325504 Б). **Проба переустановлена:** `4728cf60…0018ac` (`STATION_LIST_ID=0x00217FAF`),
+  т.к. после отката 00:37 на диске была старая `e5c32e33…` (`0x00217FAE`). Логи очищены; бэкапы —
+  `work/session35/`. Прогон C в игре ещё не выполнялся; сценарий — `evidence/SESSION35_CANDIDATE_C.md`.
+
 ## Не проверено (честно)
 
 - **Причина тишины до конца не найдена, но гейт локализован (сессия 28).** Граф приведён к эталону,
@@ -548,18 +593,20 @@
 
 ## Следующие шаги
 
-1. Ждём ответа ревьюера по `round12/` и `round13/`. **Готов новый прогон Round 13 с исправленной
-   пробой** (динамический ID реестра): мод v0.12.0 (B) и probe `e01a8791…` установлены, логи очищены;
-   сценарий — `external-native-radio/round13/EXPERIMENT_PLAN.md` (Flash FM 20 с → наша 45 с →
-   Flash FM 20 с). При регрессе — откат на A из `work/session33/backup/konchelga-native-v11-package`.
+1. **Готов новый прогон Round 14 (кандидат C):** мод v0.13.0 (music B + sounds по стоковой
+   sref-конвенции) и проба `4728cf60…` (`0x00217FAF`) установлены, логи очищены; сценарий —
+   `mods/konchelga_radio/evidence/SESSION35_CANDIDATE_C.md` (Flash FM 20 с → наша 45 с → Flash FM 20 с).
+   При регрессе/тишине — откат на A из `work/session33/backup/konchelga-native-v11-package`.
+   Доказательства — `mods/konchelga_radio/evidence/build-c-offline.json`.
 2. **Всегда** устанавливать/передеплоить только патченным `work/vicerpf-src/target/release/vicerpf.exe`
    (поддерживает `.patch.json` и сортировку TOC); релизный 0.4.0 молча кладёт `.patch.json` файлом.
-3. Офлайн (Path A, следующий кандидат): сравнить цепочку дескриптора стоковой Flash FM
-   (class-16 → class-21 → class-98/89/79/68/28/23, class-56/3/31, sound-set треклист class-2) с нашей
-   видимой формой; найти недостающую зависимость (20/22 видимых стоковых — sound-set tracklist, у нас
-   direct-track). Новый номерной прогон — только после согласия владельца и с одной переменной.
-4. После ответа ревьюера временные `external-native-radio/round4/`–`round12/`
-   удалить из git одним коммитом, оставив только код, документы и наши ассеты.
+3. Если C не даст звука — следующий офлайн-шаг: сравнить цепочку дескриптора и зависимостей стоковой
+   Flash FM (class-16 → class-21 → class-98/89/79/68/28/23, class-56/3/31, class-2 set) с нашей
+   (B: music sound-set уже зарегистрировался; C: sounds по стоковой sref-конвенции) и найти
+   недостающую зависимость между class-13 и созданием class-208. Новый номерной прогон — только после
+   согласия владельца и с одной переменной.
+4. Временные `external-native-radio/` (round4–13) уже удалены из git рефактором `e735238`; временные
+   `mods/konchelga_radio/assets/` (ассеты владельца) вычистить из git после завершения раунда (rule 3).
 5. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
@@ -582,14 +629,15 @@
   `custom-radios\`, `mods.ini`, `character-swap.ini`, `intimacy-keys.ini`, `xinput1_4.dll.pre-vise.bak` и
   bbc-логов; в репозитории нет `studio/`, `packs/`, `runtime/`, `tools/install-bbc-runtime.ps1`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
-  `konchelga_probe.dll` (сессия 30, SHA-256 `e5c32e33…c13c`: copy-on-write патч списка + guard на
-  141 ID + read-only дампы 0x660 + playlist-дампы; прежние DLL `1ad11875…5544` и `2984b976…38c3`
-  в `work/backup/`; удалить после диагностики)
+  `konchelga_probe.dll` (сессия 34, SHA-256 `4728cf60…0018ac`: `STATION_LIST_ID = 0x00217FAF` —
+  `0x200000 | 98223`, верен для B и C; copy-on-write патч списка + guard на 141 ID + read-only дампы
+  0x660 + playlist-дампы; прежние DLL `e5c32e33…c13c`, `e01a8791…9addf`, `1ad11875…5544`,
+  `2984b976…38c3` — в `work/session34/backup/`, `work/session35/backup/`, `work/backup/`; удалить
+  после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.12.0** (B переустановлен с исправленной пробой; 20 файлов:
-  music `9c88d107…09a03497` — Round 13 sound-set B, sounds `71a940ca…ad` — v0.9.0 без изменений,
-  метки POSHLAYA MOLLY во всех 13 локалях, обложка владельца; пакет A v0.11.0 для отката —
-  `work/session33/backup/konchelga-native-v11-package`):
+  «Konchelga FM native demo» **v0.13.0** (кандидат C; 20 файлов: music `9c88d107…09a03497` — Round 13
+  sound-set B, sounds `d38c1444…4593be3fbe` — стоковая sref-конвенция, метки POSHLAYA MOLLY во всех
+  13 локалях, обложка владельца; пакет A v0.11.0 для отката — `work/session33/backup/konchelga-native-v11-package`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (хуки на конструкторы
   class-208 A/B через VISE `register_hook`, лог `VODKA\konchelga_c208_hook.log`); трейсер VISE
