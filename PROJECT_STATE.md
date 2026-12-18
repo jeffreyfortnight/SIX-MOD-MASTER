@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 25).
+Обновлено: **18.12.2026** (сессия 26).
 
 ## Сделано и проверено
 
@@ -280,9 +280,30 @@
 - [x] Временный `external-native-radio/round5/` (48 файлов + MANIFEST) запушен для ревьюера;
   round4 с треками владельца оставлен. Удалён отработавший `work/konchelga-native/build-c/audio.rpf`.
 
+### Сессия 26: тела class-16/17 исправлены, мод v0.8.0, звук по-прежнему тихий
+
+- [x] **Проверено офлайн** (`native/evidence/station-body-fix.json`): 494 class-17 — 493 с `+0x10=0x0A00`
+  и единственный ноль у нашего TL; 144 class-16 — наша станция единственная с `+0x14=0`.
+  Сняты полные тела шаблонов `0x23F2399C` (84 Б) и `0x1C9B892D` (92 Б). Общие объекты
+  `0x52286504` (class-21), `0x3A273640` (class-30), `0xC76F5BDA` (kind-32, только external row),
+  `0xDA766FFD` (class-22), `0x2BE42A81` (class-28) определены по частоте использования полей
+  как разделяемая инфраструктура; новые объекты и дубли строк не создаются.
+- [x] **Исправлено в writer'е**: class-16 `+0x10 = -2.0`, refs `+0x14/+0x18/+0x30` переиспользуют
+  существующие стоковые external-строки по hash, `+0x1C..+0x2C = 0xFFFFFFFF`; class-17
+  `+0x10 = 0x0A00`. `verify_graph` отказывает при дубле/не-базовой строке. Тесты 6/6 OK.
+- [x] **Проверено офлайн**: сборка из оригинальных base — `readback` PASS, +7 music/+4 sound,
+  стоковые объекты байт-в-байт. Новый `music_common` `2d65cf224697f0bbef4f1b8dfba16b696175eaf831a2ca925798fbb6d403b5f3`,
+  `sounds_common` не менялся. Мод v0.8.0 (20 файлов) установлен, music внутри `audio.rpf` совпадает;
+  `mod check` 0 ошибок, `verify --deep` 0 проблем.
+- [x] **Проверено запуском (владелец, 18.12.2026)**: после v0.8.0 имя/иконка на месте, registration
+  142 станции, `UI[24] match=true`; **звук нашей станции отсутствует**, стоковые станции играют
+  нормально. Логи — `external-native-radio/round6/logs/`. Вывод: исправление тел необходимо,
+  но недостаточно. Со стоками, расписаниями и WASAPI ничего не делалось.
+
 ## Не проверено (честно)
 
-- **Причина тишины не найдена.** Нет DirectStorage-лога, нет факта запроса или отказа AWC.
+- **Причина тишины не найдена.** Два найденных дефекта тела устранены и подтверждены офлайн,
+  но в игре звук так и не появился. DirectStorage-лога нет, факта запроса или отказа AWC нет.
   Следующий шаг — read-only хук на выбор трека/открытие аудиопотока с проверкой сигнатуры,
   только чтение, без WASAPI.
 - Ресурс `RADIO_STATIONS_01/02` не найден; постоянного data-only патча нет.
@@ -296,11 +317,11 @@
 
 ## Следующие шаги
 
-1. Следующая сессия: read-only хук на `audRadioStation` / открытие аудиопотока с точной проверкой
-   сигнатуры, чтобы узнать, запрашивает ли игра наши AWC (`budu_tvoim_pesikom`, `rayskiye_tsvety`).
-   Никаких правок расписаний/стоков, WASAPI и внешних плееров.
-2. После ответа ревьюера временные `external-native-radio/round4/` и `round5/` удалить из git
-   одним коммитом, оставив только код, документы и наши ассеты.
+1. По указанию владельца ждём следующее ТЗ. Без него — только read-only хук на `audRadioStation`
+   / открытие аудиопотока с точной проверкой сигнатуры, чтобы узнать, запрашивает ли игра наши AWC
+   (`budu_tvoim_pesikom`, `rayskiye_tsvety`). Никаких правок расписаний/стоков, WASAPI и внешних плееров.
+2. После ответа ревьюера временные `external-native-radio/round4/`, `round5/` и `round6/` удалить
+   из git одним коммитом, оставив только код, документы и наши ассеты.
 3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
@@ -321,13 +342,14 @@
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
   `konchelga_probe.dll` (SHA-256 `2984b976…38c3`, copy-on-write патч списка + guard на 141 ID;
   удалить после диагностики) и установленный мод
-  «Konchelga FM native demo» v0.7.0 (20 файлов: граф `bed87f29…957c`, метки POSHLAYA MOLLY
+  «Konchelga FM native demo» v0.8.0 (20 файлов: граф `2d65cf22…f3`, метки POSHLAYA MOLLY
   во всех 13 локалях, обложка владельца):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
   патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —
   `native/round3-result/patches/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe`
-  (режимы `new|mod|cat`); `native/tools/native_author.py` (пишет `WheelPosition` и корневую external row);
+  (режимы `new|mod|cat`); `native/tools/native_author.py` (пишет `WheelPosition`, корневую external row,
+  тело class-16/17 и переиспользует общие external-строки);
   `native/tools/fix_registration.py` (v0.4.0 → v0.5.0); `native/round3-result/tools/round3_patch.py`
   (сборка/проверка v0.4.0). Релизный
   `tools/bin/vicerpf/.../vicerpf.exe` 0.4.0 не умеет patch.json и пишет TOC с новой записью в конце.

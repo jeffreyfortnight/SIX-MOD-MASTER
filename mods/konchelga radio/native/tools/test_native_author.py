@@ -40,7 +40,15 @@ def empty_meta(schema: int, category: bool = False, stock_station: bool = False)
     for h, off in index:
         out.extend(nr.p32(h) + nr.p32(off))
     if schema == nr.SCHEMA_MUSIC:
-        out.extend(nr.p32(0) * 4)  # Sec0, Sec1, Sec2, external table
+        shared_rows = [
+            (nr.SHARED_CLASS21, 4),
+            (nr.SHARED_CLASS30, 4),
+            (nr.SHARED_KIND32, 32),
+        ]
+        out.extend(nr.p32(0) * 3)  # Sec0, Sec1, Sec2
+        out.extend(nr.p32(len(shared_rows)))
+        for h, kind in shared_rows:
+            out.extend(nr.p32(h) + nr.p32(kind))
         out.extend(nr.p32(0))      # external relocations
     return bytes(out)
 
@@ -144,10 +152,27 @@ class NativeRoundTrip(unittest.TestCase):
         self.assertIn((st_hash, 4), music.ext)
         self.assertEqual(nr.u32(music.data, st.off + 0x0C), 24000)
         self.assertEqual(nr.u32(music.data, st.off + 0x3C), 1)
+        self.assertEqual(struct.unpack_from("<f", music.data, st.off + 0x10)[0], -2.0)
+        for field in (0x1C, 0x20, 0x24, 0x28, 0x2C):
+            self.assertEqual(nr.u32(music.data, st.off + field), 0xFFFFFFFF)
+        for field, expected_hash, kind in (
+            (0x14, nr.SHARED_CLASS21, 4),
+            (0x18, nr.SHARED_CLASS30, 4),
+            (0x30, nr.SHARED_KIND32, 32),
+        ):
+            ref = ext_at(music, st.off + field)
+            self.assertEqual(ref, (expected_hash, kind))
+            row = nr.u32(music.data, st.off + field)
+            self.assertLess(row, len(old_music.ext))
+            self.assertEqual(
+                sum(1 for h, k in music.ext if h == expected_hash and k == kind),
+                sum(1 for h, k in old_music.ext if h == expected_hash and k == kind),
+            )
         tl_hash, kind = ext_at(music, st.off + 0x40)
         self.assertEqual(kind, 4)
         tl = music.objects[music.by_hash[tl_hash]]
         self.assertEqual(tl.cls, 17)
+        self.assertEqual(nr.u32(music.data, tl.off + 0x10), 0x0A00)
         self.assertEqual(nr.u32(music.data, tl.off + 0x48), 1)
         tr_hash, _ = ext_at(music, tl.off + 0x4C)
         tr = music.objects[music.by_hash[tr_hash]]

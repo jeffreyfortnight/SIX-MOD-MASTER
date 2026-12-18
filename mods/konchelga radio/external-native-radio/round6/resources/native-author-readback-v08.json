@@ -1,0 +1,76 @@
+{
+  "graph_readback": "station -> tracklist -> every track -> sound -> leaf -> full hash_b / low-29-bit AWC ID passed",
+  "inputs": {
+    "music": {
+      "objects": 86715,
+      "path": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\base\\config\\music_common.dat86.rel",
+      "sha256": "2400fd0e19b1638d4762c53d0869b1c071c1356586077810979b19f81862ae08"
+    },
+    "sounds": {
+      "objects": 241999,
+      "path": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\base\\config\\sounds_common.dat166.rel",
+      "sha256": "6ee6638ac7f5b1ad308a6f6971500434b1f03272a02cf14daa3efe2ebd236a7d"
+    }
+  },
+  "outputs": {
+    "music": {
+      "added_objects": 7,
+      "bytes": 11031475,
+      "sha256": "2d65cf224697f0bbef4f1b8dfba16b696175eaf831a2ca925798fbb6d403b5f3"
+    },
+    "sounds": {
+      "added_objects": 4,
+      "bytes": 15574545,
+      "sha256": "85f36cfbaf72d1e576cee9d3cf06403bb272f8e44327aa870b0552e12e5bceac"
+    }
+  },
+  "preservation": "every original indexed object is byte-identical at its original data offset",
+  "required_next_gates": [
+    "replace the base config entries in a copy through an RPF9 writer; do not install loose .rel files",
+    "register and mount the new nested pack; a file named core.radiostation.konchelga_fm.rpf is not itself registration",
+    "add exact new bank records to BankSizes or prove the target banks are streamed/unlisted",
+    "verify all existing stations and tracks against the pre-build catalog",
+    "run the gated loader/read tests before any in-game playback test"
+  ],
+  "station": {
+    "display_name": "KONCHELGA FM",
+    "label": "radio_konchelga_fm",
+    "pack": "core.radiostation.konchelga_fm",
+    "slug": "konchelga_fm"
+  },
+  "status": "object-graph-built; mount-not-proven",
+  "tracks": [
+    {
+      "artist_key": "POSHLAYA MOLLY",
+      "awc_sha256": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7",
+      "awc_size": 4325504,
+      "bank": "budu_tvoim_pesikom",
+      "container_hash": "0xcd340973",
+      "container_name": "core.radiostation.konchelga_fm/budu_tvoim_pesikom",
+      "duration_ms": 196341,
+      "id": "budu_tvoim_pesikom",
+      "layout": "music",
+      "sound_name": "konchelga_fm_sound_budu_tvoim_pesikom",
+      "stream_id": "0x1da1805c",
+      "stream_name": "konchelga_fm_budu_tvoim_pesikom",
+      "title_key": "BUDU TVOIM PESIKOM",
+      "wave_hash": "0x1da1805c"
+    },
+    {
+      "artist_key": "POSHLAYA MOLLY",
+      "awc_sha256": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2",
+      "awc_size": 2879616,
+      "bank": "rayskiye_tsvety",
+      "container_hash": "0x7ca79c8f",
+      "container_name": "core.radiostation.konchelga_fm/rayskiye_tsvety",
+      "duration_ms": 138513,
+      "id": "rayskiye_tsvety",
+      "layout": "music",
+      "sound_name": "konchelga_fm_sound_rayskiye_tsvety",
+      "stream_id": "0x177c8c51",
+      "stream_name": "konchelga_fm_rayskiye_tsvety",
+      "title_key": "RAYSKIYE TSVETY",
+      "wave_hash": "0x977c8c51"
+    }
+  ]
+}

@@ -26,6 +26,11 @@ MAGIC = 0x045A88EA
 SCHEMA_MUSIC = 86
 SCHEMA_SOUNDS = 166
 MASK_29 = 0x1FFFFFFF
+# Shared stock infrastructure referenced by class-16 stations. These rows already
+# exist in schema-86; the writer must reuse them by hash instead of appending copies.
+SHARED_CLASS21 = 0x52286504
+SHARED_CLASS30 = 0x3A273640
+SHARED_KIND32 = 0xC76F5BDA
 EXPECTED_BLOB_SIZE = 54_143_351
 EXPECTED_BLOB_SHA256 = "35b55a1d6df41d1c9997145238fb4315b14cb3db80259f358d86d6b053356d87"
 
@@ -224,6 +229,17 @@ def _external(obj: bytearray, data_off: int, ext_index: int, relocs: list[int]) 
     relocs.append(data_off)
 
 
+def existing_ext_index(base: Meta, target_hash: int, kind: int) -> int:
+    """Return the single pre-existing external row for shared stock infrastructure."""
+    matches = [i for i, (h, k) in enumerate(base.ext) if h == target_hash and k == kind]
+    if len(matches) != 1:
+        raise NativeError(
+            f"expected exactly one existing external row (0x{target_hash:08x}, kind {kind}) "
+            f"in {base.name}, found {len(matches)}; refusing to invent or duplicate it"
+        )
+    return matches[0]
+
+
 def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, Any]]) -> list[NewObj]:
     station = cfg["station"]
     slug = station["slug"]
@@ -310,6 +326,11 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
         _external(obj.data, field, idx, obj.relocs)
         rel_file_offsets.append(obj_at + field + 8)
 
+    def reuse_shared(obj: NewObj, obj_at: int, field: int, target_hash: int, kind: int) -> None:
+        idx = existing_ext_index(base, target_hash, kind)
+        _external(obj.data, field, idx, obj.relocs)
+        rel_file_offsets.append(obj_at + field + 8)
+
     # Artist objects are shared by exact artist key, but remain newly authored objects.
     artists: dict[str, int] = {}
     for t in tracks:
@@ -371,6 +392,9 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     # 11 00 80 AA AA 00 00 00. Our all-zero header was the only one in the resource.
     # See ../evidence/station-graph-compare.json.
     tl.data[1:8] = b"\x00\x80\xaa\xaa\x00\x00\x00"
+    # 493/494 stock tracklists in the real schema-86 resource carry 0x0A00 here;
+    # our all-zero value was the only exception (see ../evidence/station-body-fix.json).
+    tl.data[0x10:0x14] = p32(0x0A00)
     ref(tl, tl_at, 0x08, category_hash)
     tl.data[0x44:0x48] = p32(0xFFFFFFFF)  # no optional class-2 sound-set
     tl.data[0x48:0x4C] = p32(len(track_hashes))
@@ -378,9 +402,22 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
         ref(tl, tl_at, 0x4C + 4 * i, h)
 
     st, st_at = add(station_label, 16, 0x54)
+    # Keep the stock header byte1=0x00 (same as Flash FM). The 84-byte template
+    # 0x23F2399C uses 0x12, but changing our header is a separate unproven test.
     st.data[1:8] = bytes([0x00, 0xA0, 0xAA, 0xAA, 0x00, 0x00, 0x00])
     st.data[8:12] = p32(st.hash)
     st.data[0x0C:0x10] = p32(wheel_position)
+    struct.pack_into("<f", st.data, 0x10, -2.0)
+    # Shared stock infrastructure: reuse existing external rows by hash, add only
+    # the relocation offsets for our new object. Never append duplicate rows or
+    # author these infrastructure objects again.
+    reuse_shared(st, st_at, 0x14, SHARED_CLASS21, 4)
+    reuse_shared(st, st_at, 0x18, SHARED_CLASS30, 4)
+    for field in (0x1C, 0x20, 0x24, 0x28, 0x2C):
+        st.data[field:field + 4] = p32(0xFFFFFFFF)
+    reuse_shared(st, st_at, 0x30, SHARED_KIND32, 32)
+    st.data[0x34:0x38] = p32(0)
+    st.data[0x38:0x3C] = p32(0)
     st.data[0x3C:0x40] = p32(1)
     ref(st, st_at, 0x40, tl.hash)
     st.data[0x44:0x48] = p32(0xFFFFFFFF)
@@ -683,12 +720,13 @@ def prove_original_objects_unchanged(before: Meta, after_raw: bytes) -> None:
             )
 
 
-def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[dict[str, Any]]) -> None:
+def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[dict[str, Any]],
+                 base_ext_count: int | None = None) -> None:
     """Independently walk every newly authored reference after serialization."""
     if music.schema != SCHEMA_MUSIC or sounds.schema != SCHEMA_SOUNDS:
         raise NativeError("read-back schema mismatch")
 
-    def resolve(meta: Meta, data_off: int, want_kind: int) -> int:
+    def resolve_row(meta: Meta, data_off: int, want_kind: int) -> tuple[int, int, int]:
         if data_off + 8 not in meta.ext_rel:
             raise NativeError(f"read-back: data 0x{data_off:x} is not marked as an external relocation")
         row = u32(meta.data, data_off)
@@ -697,7 +735,10 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
         h, kind = meta.ext[row]
         if kind != want_kind:
             raise NativeError(f"read-back: external row {row} has kind {kind}, expected {want_kind}")
-        return h
+        return row, h, kind
+
+    def resolve(meta: Meta, data_off: int, want_kind: int) -> int:
+        return resolve_row(meta, data_off, want_kind)[1]
 
     station_label = cfg["station"].get("label", f"radio_{cfg['station']['slug']}")
     st_hash = joaat(station_label)
@@ -715,10 +756,33 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
     new_flags = u32(music.data, st.off + 1)
     if (new_flags & 0x0C) == 0x04 or (new_flags & 0x30) == 0x10:
         raise NativeError("read-back: new station is locked or hidden")
-    tl_hash = resolve(music, st.off + 0x40, 4)
+    if struct.unpack_from("<f", music.data, st.off + 0x10)[0] != -2.0:
+        raise NativeError("read-back: class-16 +0x10 is not float -2.0")
+    for field in (0x1C, 0x20, 0x24, 0x28, 0x2C):
+        if u32(music.data, st.off + field) != 0xFFFFFFFF:
+            raise NativeError(f"read-back: class-16 +0x{field:02x} is not 0xFFFFFFFF")
+    for field, expected_hash, kind in (
+        (0x14, SHARED_CLASS21, 4),
+        (0x18, SHARED_CLASS30, 4),
+        (0x30, SHARED_KIND32, 32),
+    ):
+        row, h, _ = resolve_row(music, st.off + field, kind)
+        if h != expected_hash:
+            raise NativeError(
+                f"read-back: class-16 +0x{field:02x} points at 0x{h:08x}, expected 0x{expected_hash:08x}"
+            )
+        if sum(1 for rh, rk in music.ext if rh == expected_hash and rk == kind) != 1:
+            raise NativeError(f"read-back: shared row 0x{expected_hash:08x} was duplicated")
+        if base_ext_count is not None and row >= base_ext_count:
+            raise NativeError(f"read-back: shared 0x{expected_hash:08x} did not reuse a base row")
+    tl_row, tl_hash, _ = resolve_row(music, st.off + 0x40, 4)
+    if base_ext_count is not None and tl_row < base_ext_count:
+        raise NativeError("read-back: tracklist did not get a new external row")
     tl = music.objects[music.by_hash[tl_hash]]
     if tl.cls != 17 or u32(music.data, tl.off + 0x48) != len(tracks):
         raise NativeError("read-back: malformed class-17 tracklist or wrong track count")
+    if u32(music.data, tl.off + 0x10) != 0x0A00:
+        raise NativeError("read-back: class-17 +0x10 is not 0x0A00")
     category_hash = resolve(music, tl.off + 8, 4)
     if category_hash != joaat(cfg.get("category", "radio_track_category_music")):
         raise NativeError("read-back: wrong music category")
@@ -785,7 +849,8 @@ def cmd_build(args: argparse.Namespace) -> int:
     sounds_raw = append_objects(sounds, sound_add)
     prove_original_objects_unchanged(music, music_raw)
     prove_original_objects_unchanged(sounds, sounds_raw)
-    verify_graph(Meta(music_raw, "music read-back"), Meta(sounds_raw, "sounds read-back"), cfg, tracks)
+    verify_graph(Meta(music_raw, "music read-back"), Meta(sounds_raw, "sounds read-back"), cfg, tracks,
+                 base_ext_count=len(music.ext))
 
     out = Path(args.out)
     if out.exists() and any(out.iterdir()) and not args.force:
@@ -884,9 +949,11 @@ def cmd_readback(args: argparse.Namespace) -> int:
     tracks = collect_tracks(cfg, cfg_path.parent)
     music = Meta.load(Path(args.music))
     sounds = Meta.load(Path(args.sounds))
-    verify_graph(music, sounds, cfg, tracks)
-    if args.music_base:
-        prove_original_objects_unchanged(Meta.load(Path(args.music_base)), music.raw)
+    music_base = Meta.load(Path(args.music_base)) if args.music_base else None
+    verify_graph(music, sounds, cfg, tracks,
+                 base_ext_count=len(music_base.ext) if music_base else None)
+    if music_base:
+        prove_original_objects_unchanged(music_base, music.raw)
     if args.sounds_base:
         prove_original_objects_unchanged(Meta.load(Path(args.sounds_base)), sounds.raw)
     print(json.dumps({
