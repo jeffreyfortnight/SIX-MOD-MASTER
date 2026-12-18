@@ -184,5 +184,5 @@ Plan: `evidence/EXPERIMENT_PLAN.md`. Owner scenario: load world → car → our 
   the exact stream-open call is still not identified.
 
 ## 8. Commit confirmation
-Bundle commit: `__COMMIT_SHA__`
+Bundle commit: `884450fe1558c9ee1f8099b60114703fe9d8f918`
 (Follow-up commits after the bundle commit refresh only this line and `MANIFEST.sha256.tsv`.)
