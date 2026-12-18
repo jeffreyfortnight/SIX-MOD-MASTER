@@ -508,7 +508,15 @@
   `0x00217FAF`. B (v0.12.0) переустановлен: `mod list` 0.12.0, deployed music `9c88d107…`
   (11031539 Б), sounds `71a940ca…`, metadata `bf5482c6…` 2416 Б, `verify --deep` 0 проблем; логи
   очищены для нового прогона. Доказательства: `native/evidence/probe-dynamic-id.json`. Прогон с
-  исправленной пробой ещё не выполнялся.
+- [x] **Повторный прогон с динамической пробой — снова регресс:** `native registration: scan budget
+  exhausted mid-region` (скан 256 МиБ на хуке `RegisterRadioList` не нашёл music-ресурс), динамический ID
+  остался 0, сработал fallback `0x00217FAE` → снова `m_TotalStations=141`, `konchelga_station=false`,
+  станции нет в колесе. **Решение:** откатить динамический скан; собрать пробу с константой под B:
+  `STATION_LIST_ID = 0x00217FAF` (`0x200000 | 98223`), Rust-тесты 7/7 OK, DLL `4728cf60…0018ac`
+  установлена в `VODKA\mods\konchelga_probe.dll` (динамическая `e01a8791…` — в
+  `work/session34/backup/`). B v0.12.0 остаётся установленным (music `9c88d107…`, 11031539 Б,
+  `mod list` 0.12.0); логи очищены для нового прогона. Доказательства: `native/evidence/probe-id-b13.json`.
+  Прогон с этой пробой ещё не выполнялся.
 
 ## Не проверено (честно)
 

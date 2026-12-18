@@ -1,0 +1,28 @@
+{
+  "schema": "session34-probe-id-b13/1",
+  "date": "2026-12-19",
+  "problem": "Round 13 B (v0.12.0) adds one external row (class-2 set): our station external row shifted 98222 -> 98223. Old probe (e5c32e33, constant 0x00217FAE=row 98222) appended a stale id pointing to the class-17 tracklist, so InitStations created only 141 stations and the wheel had no slot for our station.",
+  "attempt1_dynamic_scan": {
+    "source": "konchelga_stream_diag.rs with station_ext_row() parsing the loaded music resource at RegisterRadioList",
+    "result": "FAILED in game run 2: probe log shows 'native registration: bounded metadata scan start (budget 256 MiB)' then 'native registration: scan budget exhausted mid-region'; dynamic id stayed 0 and fallback constant 0x00217FAE was used -> same regression (m_TotalStations=141, konchelga_station=false).",
+    "dll_sha256": "e01a879111d31aee7a560741c3f15cce5817024d8e80ee97a609d79849a9addf",
+    "backup": "work/session34/backup/konchelga_probe-e01a8791-dynamic-scan.dll",
+    "note": "the 256 MiB scan budget was already exhausted in session 24; the music resource is not found reliably by this scan at RegisterRadioList time"
+  },
+  "attempt2_b_specific_constant": {
+    "source": "original konchelga_stream_diag.rs (commit 4b40e43) with STATION_LIST_ID = 0x0021_7FAF (0x200000 | 98223 = row of 0xEC536D31 kind 4 in B)",
+    "offline_check": {
+      "A_row": 98222,
+      "A_id": "0x00217fae",
+      "B_row": 98223,
+      "B_id": "0x00217faf"
+    },
+    "rust_tests": "7 passed, 0 failed",
+    "dll_sha256": "4728cf60c1b67ff83567a999002348017ac4d7bd4a6639ab0510822cfa0018ac",
+    "installed": "C:/unreal_project/VODKA/mods/konchelga_probe.dll",
+    "installed_sha256": "4728cf60c1b67ff83567a999002348017ac4d7bd4a6639ab0510822cfa0018ac",
+    "note": "read-only probe, only the appended registry id constant differs from the session-30 probe; for A runs use e5c32e33 (0x00217FAE) or rollback package"
+  },
+  "installed_mod": "Konchelga FM native demo v0.12.0 (B), deployed music 9c88d107…09a03497 (11031539 B), sounds 71a940ca…, verify --deep 0 problems",
+  "status": "ready for the next control run; not yet verified in game"
+}

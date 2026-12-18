@@ -42,8 +42,14 @@
   `e5c32e33…` в `work/session34/backup/`). Офлайн: A → row 98222 / `0x00217FAE`, B → row 98223 /
   `0x00217FAF`. B v0.12.0 переустановлен: `mod list` 0.12.0, deployed music `9c88d107…` (11031539 Б),
   sounds `71a940ca…`, metadata 2416 Б `bf5482c6…`, `verify --deep` 0 проблем; логи очищены. Доказательства:
-  `native/evidence/probe-dynamic-id.json`. Прогон с исправленной пробой ещё не выполнялся. Второй
-  эксперимент без исправления не запускался. Отчёт и логи: `external-native-radio/round13/`.
+- **Повторный прогон с динамической пробой — снова регресс:** лог пробы `native registration: scan
+  budget exhausted mid-region` (скан 256 МиБ на `RegisterRadioList` не нашёл music-ресурс), динамический
+  ID остался 0, fallback `0x00217FAE` → `m_TotalStations=141`, `konchelga_station=false`, станции нет.
+  **Исправлено:** динамический скан убран, проба собрана с константой под B
+  `STATION_LIST_ID = 0x00217FAF` (`0x200000 | 98223`), Rust-тесты 7/7 OK, DLL `4728cf60…0018ac`
+  установлена в `VODKA\mods\konchelga_probe.dll`; B v0.12.0 остаётся установленным (music `9c88d107…`,
+  11031539 Б); логи очищены. Доказательства: `native/evidence/probe-id-b13.json`. Прогон с этой пробой
+  ещё не выполнялся. Отчёт и логи: `external-native-radio/round13/`.
 
 ## 2026-12-18 — сессия 33: не нативный путь радио полностью удалён; проверка внешнего материала
 

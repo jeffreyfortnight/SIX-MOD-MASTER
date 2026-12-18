@@ -27,7 +27,7 @@ use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::OnceLock;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 const INIT_STATIONS_RVA: usize = 0x01DF_F060;
 // audRadioStationManager::RegisterRadioList: rcx = manager, rdx = station list.
@@ -48,7 +48,9 @@ const STATION_SIZE: usize = 0x660;
 //    prefix 0x00200000 (0-based). 1-based resolves only 136/141, (bank<<24)|row
 //    resolves 0/141. Our station owns ext row 98222 = 0x17FAE.
 // Row 0x17FAE is 17 bits; 0x00200000 | 0x17FAE = 0x00217FAE (no bit overlap).
-const STATION_LIST_ID: u32 = 0x0021_7FAE;
+// Round 13 B (v0.12.0, sound-set) adds one external row: our station row is 98223
+// (0x17FAF), so the registry id is 0x00200000 | 98223 = 0x00217FAF.
+const STATION_LIST_ID: u32 = 0x0021_7FAF;
 // Exact 141 IDs dumped from RegisterRadioList #1 (work/backup/konchelga-probe-register-list.log).
 // decode_registry.py proved offline that every one resolves 0-based into a class-16 station
 // of the installed music_v05 resource. The guard below refuses to touch any other list
@@ -127,7 +129,6 @@ static HOOK_CALLS: AtomicUsize = AtomicUsize::new(0);
 static REG_CALLS: AtomicUsize = AtomicUsize::new(0);
 static NATIVE_REGISTERED: AtomicBool = AtomicBool::new(false);
 static SCAN_BYTES: AtomicUsize = AtomicUsize::new(0);
-static DYNAMIC_LIST_ID: AtomicU32 = AtomicU32::new(0);
 static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
 static DIAG_MGR: AtomicUsize = AtomicUsize::new(0);
 static DIAG_STARTED: AtomicBool = AtomicBool::new(false);
@@ -693,64 +694,9 @@ unsafe fn parse_music_index(raw: usize) -> Option<usize> {
         log_line(&format!(
             "native registration: found schema-86 music resource at {raw:#x}, station meta={meta:#x}"
         ));
-        if let Some(row) = unsafe { station_ext_row(raw) } {
-            let id = 0x0020_0000 | row;
-            DYNAMIC_LIST_ID.store(id, Ordering::SeqCst);
-            log_line(&format!(
-                "native registration: station ext row={row} registry_id={id:#010x}"
-            ));
-        }
         return Some(meta);
     }
     None
-}
-
-/// Read the station's external-row index from the loaded schema-86 music resource.
-/// Registry IDs are 0x00200000 | row (row 0-based); adding authored objects can shift
-/// our row, so the ID is derived at runtime instead of hardcoding 98222 / 0x00217FAE.
-unsafe fn station_ext_row(raw: usize) -> Option<u32> {
-    let data_len = read_u32(raw + 4)? as usize;
-    if data_len < 32 || data_len > 0x1000_0000 {
-        return None;
-    }
-    let mut p = raw.checked_add(8 + data_len)?;
-    for _ in 0..2 {
-        let len = read_u32(p)? as usize;
-        if len > 0x1000_0000 {
-            return None;
-        }
-        p = p.checked_add(4 + len)?;
-    }
-    let n = read_u32(p)? as usize;
-    if n > 1_500_000 {
-        return None;
-    }
-    p = p.checked_add(4 + n * 8)?;
-    for _ in 0..3 {
-        let n = read_u32(p)? as usize;
-        if n > 10_000_000 {
-            return None;
-        }
-        p = p.checked_add(4 + n * 4)?;
-    }
-    let n_ext = read_u32(p)? as usize;
-    if n_ext > 10_000_000 {
-        return None;
-    }
-    p = p.checked_add(4)?;
-    for i in 0..n_ext {
-        let h = read_u32(p + i * 8)?;
-        let k = read_u32(p + i * 8 + 4)?;
-        if h == STATION_HASH && k == 4 {
-            return Some(i as u32);
-        }
-    }
-    None
-}
-
-fn station_list_id() -> u32 {
-    let dynamic = DYNAMIC_LIST_ID.load(Ordering::SeqCst);
-    if dynamic != 0 { dynamic } else { STATION_LIST_ID }
 }
 
 unsafe fn register_native_station(mgr: usize) {
@@ -814,10 +760,6 @@ unsafe fn register_native_station(mgr: usize) {
 /// copy to the original RegisterRadioList. The original resource is never written,
 /// so an unknown capacity can no longer be overrun.
 unsafe fn patch_station_list(list: usize) -> usize {
-    if DYNAMIC_LIST_ID.load(Ordering::SeqCst) == 0 {
-        let _ = unsafe { find_music_meta() };
-    }
-    let list_id = station_list_id();
     let base = GAME_BASE.load(Ordering::SeqCst);
     let image_size = if base != 0 { pe_image_size(base) } else { None };
     let inside_image = match (base != 0, image_size) {
@@ -865,7 +807,7 @@ unsafe fn patch_station_list(list: usize) -> usize {
         log_line(&format!("list patch: SKIP guard failed: {reason}"));
         return list;
     }
-    if let Some(index) = ids.iter().position(|&id| id == list_id) {
+    if let Some(index) = ids.iter().position(|&id| id == STATION_LIST_ID) {
         log_line(&format!("list patch: station ID already present at index {index}"));
         return list;
     }
@@ -873,7 +815,7 @@ unsafe fn patch_station_list(list: usize) -> usize {
         log_line("list patch: disabled (dry run)");
         return list;
     }
-    let Some(patched) = build_patched_list(&original, count, list_id) else {
+    let Some(patched) = build_patched_list(&original, count, STATION_LIST_ID) else {
         log_line("list patch: SKIP copy builder rejected the list");
         return list;
     };
@@ -894,7 +836,7 @@ unsafe fn patch_station_list(list: usize) -> usize {
     }
     let copy = buffer as usize;
     log_line(&format!(
-        "list patch: OK appended ID={list_id:#010x} at index {count}; count {count} -> {}; \
+        "list patch: OK appended ID={STATION_LIST_ID:#010x} at index {count}; count {count} -> {}; \
          buffer={copy:#x} copied={} bytes; original list at {list:#x} untouched",
         count + 1,
         patched.len()
@@ -1537,7 +1479,7 @@ mod tests {
         );
         assert_eq!(list_guard(&EXPECTED_IDS[..140]), Err("count is not the verified 141"));
         assert_eq!(EXPECTED_IDS.len(), 141);
-        assert_eq!(STATION_LIST_ID, 0x0021_7fae);
+        assert_eq!(STATION_LIST_ID, 0x0021_7faf);
     }
 
     #[test]
