@@ -108,5 +108,5 @@ B: `native_author.py` добавляет class-2 set и его external-row в �
 - VISE-бинарники и игровые файлы не коммитятся.
 
 ## 7. Commit confirmation
-Bundle commit: `__COMMIT_SHA__`
+Bundle commit: `ad1ee0774ca5df5ac37746fbce83e4283c18409d`
 (Follow-up commits after the bundle commit refresh only this line and `MANIFEST.sha256.tsv`.)
