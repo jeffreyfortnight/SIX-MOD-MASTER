@@ -1,0 +1,69 @@
+{
+  "schema": "session31-vise-install/1",
+  "vise_version": "0.8.0",
+  "bundle_sha256": "307b6ffc63b6cdb5e80cef568051075104ba65164b2d52c5b6fd64345b084982",
+  "installer": "Install-VISE.cmd /install C://unreal_project//VODKA -Menu none",
+  "log": "work/session31/vise-install.log",
+  "files": {
+    "xinput1_4.dll": {
+      "size": 141312,
+      "sha256": "75fbb1acec2aa0dab9c27313a90a9026c0c532eeaee69655ecfc7967ab0b712d"
+    },
+    "xinput1_4.dll.pre-vise.bak": {
+      "size": 145408,
+      "sha256": "64098378020f31dc41067b7abd2858a6524dbbdc6a4b82fc3d6ee19457a80d4b"
+    },
+    "vise_core.dll": {
+      "size": 3348480,
+      "sha256": "422a5fc3c852a1b271ede894f50059dee176d9a27e4011a2076d772f9ff51820"
+    },
+    "ViceHook.dll": {
+      "size": 398336,
+      "sha256": "9a56c60fe01df787cb75cd68497ae23b1b31f69ba86c021b03f5092748bacc50"
+    },
+    "ViceHook.ini": {
+      "size": 24,
+      "sha256": "81dd70afdc0bc023f21855eb94646c3ab2a63f7d913b15e1157f169df3de2d89"
+    },
+    "vise-bundle.json": {
+      "size": 587,
+      "sha256": "c24deaab54b522e05110d335b4261bee41f321dca6b0b721516fce0151b4201e"
+    },
+    "vise.ini": {
+      "size": 211,
+      "sha256": "19b664a8929ad127c0bf03f0c1539b2931fcdc992bebeba466bb6914a25c36e7"
+    },
+    ".vise-install-manifest.json": {
+      "size": 27131,
+      "sha256": "aa8c4a2f9f33d2b8bd06d5bdd5bf2edc0fab281b32d3542e96194f3bed52b636"
+    }
+  },
+  "profiles": {
+    "1.0.2.1.json": {
+      "size": 16974,
+      "sha256": "4716aff968e8541f5920d983673c901961a6a1db96353110e928ff70d6bdfa22"
+    },
+    "natives.1.0.2.1.json": {
+      "size": 910645,
+      "sha256": "2ae5631f14f1c71ba3309ec6371226841128af288c10c6068c3819b2e24e15fd"
+    }
+  },
+  "plugins_active": [
+    "konchelga_tracer_ctl.asi"
+  ],
+  "plugins_disabled": [
+    "hello.asi",
+    "vise-console.asi",
+    "vise-luau.asi",
+    "vise-mnk.asi",
+    "vise-vfs.asi"
+  ],
+  "scripts_entries": [],
+  "vise_ini_text": "[vise]\ntick_hz = 60\ngame_tick = frame\nlog_level = info\nenable_luau_watch = false\nenable_overlay = false\n\n[tracer]\nenabled = true\nunnamed_only = false\ndump_on_shutdown = true\nlog_file = \"vise_native_trace.jsonl\"\n",
+  "notes": [
+    "optional first-party plugins vise-luau/vise-mnk/vise-vfs moved to plugins/.disabled (minimal footprint; no trainer/menu, no Luau)",
+    "scripts/ emptied (examples/lib moved to work/session31/vise-disabled/scripts)",
+    "konchelga_tracer_ctl.asi (our read-only VISE plugin, source native/vise/konchelga_tracer_ctl.c) uses VISE tracer bridge only",
+    "bbc xinput1_4.dll replaced by VISE proxy; original backed up by installer as xinput1_4.dll.pre-vise.bak (sha256 64098378...0d4b == work/session31/backup/xinput1_4.dll.bbc-before-vise)"
+  ]
+}

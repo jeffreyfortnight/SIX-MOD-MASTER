@@ -52,3 +52,6 @@ desktop.ini
 
 # --- Session 30 round10 temporary evidence bundle (rule 3: temporary, owner-approved) ---
 !mods/konchelga radio/external-native-radio/round10/**
+
+# --- Session 31 round11 temporary evidence bundle (rule 3: temporary, owner-approved) ---
+!mods/konchelga radio/external-native-radio/round11/**

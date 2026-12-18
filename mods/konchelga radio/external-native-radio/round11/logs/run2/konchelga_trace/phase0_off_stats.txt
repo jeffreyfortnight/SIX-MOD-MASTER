@@ -1,0 +1,2 @@
+phase=0 (tracer OFF, VISE core loaded) local=2026-12-18T22:25:38.102
+ticks=1244 elapsed_ms=30015 avg_frame_ms=24.13 avg_fps=41.45 max_frame_ms=250

@@ -1,0 +1,61 @@
+{
+  "schema": "audio-path-decision/1",
+  "session": 31,
+  "date": "2026-12-18",
+  "status": "decision proposed; facts verified by running / offline as marked; hypothesis for the cause",
+  "goal": "native game-engine sound for a NEW station; no WASAPI, no stock/schedule edits, game folder read-only",
+  "facts": {
+    "verified_by_running": [
+      "VISE 0.8.0 coexists with the mod: UI[24] match=true, 142 stations, vicerpf_mods + probe load (runs 1 and 2)",
+      "VISE native tracer (all script calls) drops the game from 41.45 fps (tracer off) to ~4.6-5.2 fps; tracer is now disabled",
+      "script-native trace of station selection is identical for our station and a stock station (w7 vs w10); no script native opens a bank/wave/stream",
+      "our station gets class-32 playlist objects at +0x020/+0x028; it never gets class-208 objects (+0x030/+0x038/+0x190) or class-13 (+0x1A8); stock Flash FM gets them (INITIAL / t=14 s / t=26 s)",
+      "engine reads our pack TOC (audio.rpf 0x6A556F000 +0x1000 x4) and never the AWC data (>= +0x9000: 0 reads)"
+    ],
+    "verified_offline": [
+      "base music_common: 143 class-16 objects; 22 visible broadcast (flags & 0x3C == 0), all 100-1260 bytes; 121 non-visible, mostly 80-116 bytes",
+      "our class-16 descriptor: 84 bytes, built from the only 84-byte stock template 0x23F2399C (non-visible, flags 0xAAA0A012), byte1 changed to 0x00 for visibility; +0x14 -> 16-byte shared class-21 stub 0x52286504 (no refs); +0x18 -> shared class-30 0x3A273640; +0x1C..+0x2C = 0xFFFFFFFF; +0x30 -> kind32 0xC76F5BDA (not in base music_common/sounds_common); +0x40 -> direct-track class-17 0x0F1BFFD1 (2 tracks, no sound-set)",
+      "all 22 visible stock stations reference a class-21 object at +0x14 with its own refs; 20/22 have extra class-17 lists (+0x4C/+0x58/...); 18/22 have class-31 at +0x24/+0x28; 16/22 have class-56 at +0x1C and class-3 at +0x20; 20/22 use the sound-set primary tracklist (class-2), 2/22 direct-track (46 and 15 tracks)",
+      "VISE docs/ui/radio.md: VISE's own radio.station_add replaces a stock slot and does not implement audio; ViceRadio appends stations and 'plays one endless track that ViceRadio fills from its own decoder' (reference src/larp/radio.rs, sound.rs - not public)",
+      "public VODKA audio module (crates/larp-hle/src/modules/audio.rs) emulates the console APU (AcpHal, XMA decoder, voices); no public radio.rs/sound.rs"
+    ],
+    "hypothesis": "the engine creates the class-208 stream/voice objects (and class-13) at station init from the station's audio-config descriptor chain; our 84-byte descriptor is a non-broadcast template shape with stub class-21/30 and no class-56/3/31 and no sound-set tracklist, so the stream object is never built and the AWC bank is never opened. The separate 'global streaming registry' wave registration is NOT supported by the evidence: the sound graph is stock-shaped and the engine never reaches the stream object."
+  },
+  "path_a": {
+    "name": "fix native stream-open (continue the AWC / audio-config route)",
+    "what_is_known_now": "the missing runtime object is class-208 (vtable 0x61DA2D0; constructors 0x11746D0 / 0x807D40, byte-verified in session 28) and class-13 at +0x1A8; the stock station creates class-208 at t=14 s (and +0x190 at INITIAL); the station descriptor shape differs from every visible stock station (84 B vs 100-1260 B)",
+    "next_steps": [
+      "1) read-only, byte-guarded VISE register_hook on class-208 constructors (0x11746D0 / 0x807D40) and their callers to log caller + arguments for stock vs our station (needs a new session / new numbered run; no hook was installed in session 31)",
+      "2) offline: author the station descriptor in a visible-stock shape - clone the smallest visible stock station's config chain (e.g. 0xACBC6409 100 B: class-21 0xEAECC0F3 -> class-98 0xFE76F01B; class-30 0x3A273640; class-79 0x5ACDFE63; class-68 0xE4BE6330; class-28 0x2BE42A81 / 0x949F37D0; class-23 0xE5297253 / 0x2C638F55) or a sound-set tracklist (class 17 -> class 2), reusing only stock objects, and test whether class-208 appears",
+      "3) only after a class-208 appears: look at the AWC/bank open for our pack (stream-open call still not identified)"
+    ],
+    "risk": "descriptor-clone may still not be enough (sound-set tracklist or class-31/class-3/class-56 may be required); the exact stream-open call remains unidentified; unknown cost"
+  },
+  "path_b": {
+    "name": "ViceRadio-style feeding (our decoder feeds the game audio entity)",
+    "what_is_known": "VISE docs/ui/radio.md says ViceRadio adds stations after stock and fills one endless track from its own decoder; source src/larp/radio.rs and sound.rs is not public (404)",
+    "blockers": [
+      "which call/field feeds the audio is unknown; docs do not say whether it is a game voice/stream buffer or external output",
+      "public VODKA exposes console APU emulation (audio.rs) but no documented radio/sound injection API",
+      "differs from the original requirement 'clean AWC streaming' -> needs the owner's explicit consent"
+    ],
+    "next_step_if_chosen": "obtain ViceRadio 2.2.0 binary or source (Fluxer community / owner) and observe it read-only in a separate session; do not guess calls"
+  },
+  "recommendation": {
+    "primary": "Path A",
+    "why": "the AWC/audio-config route is already 90% working (registration, name, icon, playlists, counters, pack TOC read); the remaining gap is concrete and local (class-208 stream/voice objects never created; descriptor shape differs from all visible stock stations). Path B has no available reference (ViceRadio source closed) and changes the original requirement.",
+    "fallback": "Path B only if the Path A descriptor test does not produce class-208, and only with the owner's explicit approval",
+    "needed_from_owner": [
+      "approval for the next session: one numbered run with a byte-guarded read-only hook on the class-208 ctor (VISE register_hook) + a new mod build with the visible-shape descriptor",
+      "decision whether Path B is acceptable as a fallback (it is not the original 'clean AWC streaming')",
+      "optional: ask the VISE Fluxer community for the ViceRadio source/author (research/vice-radio-NOT_FOUND.md)"
+    ]
+  },
+  "not_done": [
+    "no mod changes",
+    "no stock/schedule edits",
+    "no WASAPI",
+    "no hooks installed on game functions",
+    "no speculative calls"
+  ]
+}

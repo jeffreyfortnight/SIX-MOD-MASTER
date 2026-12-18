@@ -1,0 +1,44 @@
+2026-12-18T01:11:53.089321Z  INFO custom_radio.dll v0.2.6 initializing (base=0x7fffe02d0000, tls_index=18)
+2026-12-18T01:11:53.094160Z  INFO custom-radio icons: loaded icon for [Konchelga FM] from C:\unreal_project\VODKA\custom-radios\Konchelga FM\icon.png
+2026-12-18T01:11:53.097163Z  INFO custom-radio icons: loaded icon for [POSHLAYA MOLLY] from C:\unreal_project\VODKA\custom-radios\POSHLAYA MOLLY\icon.png
+2026-12-18T01:11:53.108748Z  INFO custom-radio tile store: destructor hook placed = true
+2026-12-18T01:11:53.108758Z  INFO custom-radio icons: 2/2 native Scaleform icon hooks placed (YouTube + Spotify + Custom)
+2026-12-18T01:11:53.108779Z  INFO custom-radio text: cached text handle hook placed = true
+2026-12-18T01:11:53.108800Z  INFO custom-radio: 1/1 audio submix hook placed (ped_veh=true, radio_getter=true, conv_getter=true)
+2026-12-18T01:11:53.108869Z  INFO custom-radio: native audRadioStation hooks placed (init=true, update=true, ui=true, timing=3/3)
+2026-12-18T01:11:53.108889Z  INFO custom-radio wheel: hooks placed (ui_event=true, ui_reply=true, natives_lock=true, refresh=true)
+2026-12-18T01:11:53.108962Z  INFO custom-radio phone: OnFullRefresh (+0x100c570) chained onto the detour already there
+2026-12-18T01:11:53.108982Z  INFO custom-radio phone: UIDataModelPath::Canonicalize (+0x1911cb0) chained onto the detour already there
+2026-12-18T01:11:53.108992Z  INFO custom-radio phone: PushPropertyToTarget (+0x100ae30) chained onto the detour already there
+2026-12-18T01:11:53.109001Z  INFO custom-radio phone: UIScriptEventMgr::PushEvent (+0x1b96760) chained onto the detour already there
+2026-12-18T01:11:53.109004Z  INFO custom-radio phone: 4/4 hooks placed
+2026-12-18T01:11:53.109064Z  INFO custom-radio screen: parRbfReader ctor hook placed = true (our screen 3022 bytes)
+2026-12-18T01:11:53.109131Z  INFO custom-radio feed: the game's help texts are followed (ours wait for them)
+2026-12-18T01:11:53.109681Z  INFO custom-radio plugin v0.2.6: installed (dir=C:\unreal_project\VODKA\custom-radios, stations=3, on=true)
+2026-12-18T01:11:54.198350Z  INFO custom-radio audio: resolved radio category chain (depth=4, static_base=-19.0dB, live_dyn=0.0dB)
+2026-12-18T01:11:54.198402Z  INFO custom-radio dynamic ducking: 0.0dB -> gain=1.000
+2026-12-18T01:12:04.871927Z  INFO custom-radio icons: stock tile 0xa9f0c7e3951a62e2 is the custom stations' tile record template
+2026-12-18T01:12:04.871970Z  INFO custom-radio: registered 3 native audRadioStation entries (stock=141/22, total=144/25, custom_icons=true)
+2026-12-18T01:12:40.235226Z  INFO custom-radio: native wheel/emitter selected station #3
+2026-12-18T01:12:40.235479Z  INFO custom-radio: tuned to [POSHLAYA MOLLY] (Folder { path: "C:\\unreal_project\\VODKA\\custom-radios\\POSHLAYA MOLLY", shuffle: true })
+2026-12-18T01:12:40.242937Z  INFO custom-radio: game language = 0xcf079985, mod texts in ru
+2026-12-18T01:12:40.242972Z  INFO custom-radio folder (POSHLAYA MOLLY): now playing [Пошлая Молли - Райские цветы]
+2026-12-18T01:12:40.724063Z  INFO custom-radio text: station name 0xbebe3102 served to the radio menu
+2026-12-18T01:12:40.773709Z  INFO custom-radio icons: player image template = stock card 0x8fbeedb25a26278b (512x1024)
+2026-12-18T01:12:40.773745Z  INFO custom-radio tile store: registered store #57 at 0x1395fee40 (83 records at 0x13be1d760, template record 0x0448000000000010 from store #0 slot 6586, page 0x362e4)
+2026-12-18T01:12:40.823558Z  INFO custom-radio icons: served native 128x128 Spotify Scaleform RawImage (0x27492ff70)
+2026-12-18T01:12:40.823625Z  INFO custom-radio icons: served native 128x128 station Scaleform RawImage (0x13bf7dd20)
+2026-12-18T01:12:40.823670Z  INFO custom-radio icons: served native 128x128 station Scaleform RawImage (0x132431200)
+2026-12-18T01:12:41.827713Z  INFO custom-radio wheel: discovered WeaponWheelRoot at 0x16f050730 (via song_artist_pair)
+2026-12-18T01:12:41.827929Z  INFO custom-radio wheel: applied song/artist override (Пошлая Молли - Райские цветы)
+2026-12-18T01:12:41.827964Z  INFO custom-radio wheel: pushed full Radio Wheel redraw (Пошлая Молли - Райские цветы)
+2026-12-18T01:12:45.049143Z  INFO custom-radio: left running vehicle on station #3, fading from Some([-953.37354, 1278.9785, 3.8281205])
+2026-12-18T01:14:46.642897Z  INFO custom-radio text: station name 0xbebe3102 served to the radio menu
+2026-12-18T01:14:47.800913Z  INFO custom-radio: native wheel/emitter switched to stock radio / off
+2026-12-18T01:14:47.800997Z  INFO custom-radio: switched to Stock Radio
+2026-12-18T01:15:01.035730Z  INFO custom-radio text: station name 0xbebe3102 served to the radio menu
+2026-12-18T01:15:01.140345Z  INFO custom-radio: native wheel/emitter selected station #3
+2026-12-18T01:15:01.140377Z  INFO custom-radio: tuned to [POSHLAYA MOLLY] (Folder { path: "C:\\unreal_project\\VODKA\\custom-radios\\POSHLAYA MOLLY", shuffle: true })
+2026-12-18T01:15:01.141835Z  INFO custom-radio folder (POSHLAYA MOLLY): now playing [Пошлая Молли - Райские цветы]
+2026-12-18T01:15:03.685328Z  INFO custom-radio: left running vehicle on station #3, fading from Some([-953.3085, 1278.817, 3.824246])
+2026-12-18T01:15:25.267331Z  INFO custom-radio: left running vehicle on station #3, fading from Some([-952.8015, 1278.7511, 3.8136907])
