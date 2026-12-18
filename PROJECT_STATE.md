@@ -486,8 +486,20 @@
   sounds `71a940ca…`, BankSizes/packlist/AWC/`radiostationmetadata.zmt` (2416 Б `bf5482c6…`)/локали —
   без изменений. TOC заново: пак `0x6A556F000` (7213184 Б), AWC rel `0x1000` (2879616 Б) и
   `0x2C1000` (4325504 Б). Бэкап A (v0.11.0) — `work/session33/backup/konchelga-native-v11-package`.
-- [ ] **Прогон 1 из 1 (Round 13, контроль):** сценарий Flash FM 20 с → наша 45 с → Flash FM 20 с;
-  ждём запуск владельца. Логи подготовлены к чистому снятию (`work/session33/pre-run-logs/` — старые).
+- [x] **Прогон 1 из 1 (Round 13, контроль) — регресс UI, откат на A:** владелец сообщил, что наша
+  станция исчезла из радиоколеса (нет слота/иконки/названия), стоковые в порядке; звук оценить не
+  удалось. Проба: `list patch OK appended ID=0x00217fae`, но `post#1 m_TotalStations=141`,
+  `konchelga_station=false`, `INITIAL ours: station not found in manager`; `UI[24]` в UI-таблице есть
+  (`match=true`), но колесо рисует станции из менеджера. **Причина (проверено офлайн):** в probe DLL
+  зашит `STATION_LIST_ID = 0x00217FAE` (`0x200000 | 98222`) — верен для A, где строка станции 98222;
+  B добавляет external-строку class-2 set, строки сдвигаются: B 98221 set, 98222 tracklist,
+  **98223 station** → правильный ID `0x00217FAF`; проба добавила старый ID, указывающий на class-17
+  tracklist, поэтому `InitStations` создал 141 станцию без нашей. Это регресс ID пробы, а не отказ
+  движка от class-2 sound-set; B в игре фактически не проверен. Чтений AWC 0, хук 160 событий
+  (A 82/B 78), `class16` подсказок 0. **Откат на A (v0.11.0) выполнен** патченным CLI: `mod list`
+  0.11.0, music `ea3a75dc…` (11031507 Б), sounds `71a940ca…`, metadata 2416 Б `bf5482c6…`, пакет
+  равен бэкапу v0.11.0, `verify --deep` 0 проблем. Второй эксперимент без согласования не запускался.
+  Отчёт: `external-native-radio/round13/REPORT_FOR_REVIEWER.md`.
 
 ## Не проверено (честно)
 
@@ -519,8 +531,10 @@
 
 ## Следующие шаги
 
-1. Ждём ответа ревьюера по `round12/` (и `round10/`–`round11/`); ждём один контрольный прогон
-   владельца по Round 13 (v0.12.0, сценарий в `external-native-radio/round13/EXPERIMENT_PLAN.md`).
+1. Ждём ответа ревьюера по `round12/` и `round13/`. Для повторного прогона Round 13 нужно согласие
+   владельца на исправление ID пробы (динамический `0x200000 | external_row` станции или
+   `0x00217FAF` для B; либо сборка B с сохранением строки станции 98222) — второй эксперимент без
+   согласования не запускается.
 2. **Всегда** устанавливать/передеплоить только патченным `work/vicerpf-src/target/release/vicerpf.exe`
    (поддерживает `.patch.json` и сортировку TOC); релизный 0.4.0 молча кладёт `.patch.json` файлом.
 3. Офлайн (Path A, следующий кандидат): сравнить цепочку дескриптора стоковой Flash FM
@@ -555,9 +569,10 @@
   141 ID + read-only дампы 0x660 + playlist-дампы; прежние DLL `1ad11875…5544` и `2984b976…38c3`
   в `work/backup/`; удалить после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.12.0** (20 файлов: music `9c88d107…09a03497` — Round 13 sound-set
-  B, sounds `71a940ca…ad` — v0.9.0 без изменений, метки POSHLAYA MOLLY во всех 13 локалях,
-  обложка владельца; пакет v0.11.0 для отката — `work/session33/backup/konchelga-native-v11-package`):
+  «Konchelga FM native demo» **v0.11.0** (после отката Round 13; 20 файлов: music `ea3a75dc…a8976a14` —
+  дескриптор видимой формы 100 Б, sounds `71a940ca…ad` — v0.9.0 без изменений, метки POSHLAYA MOLLY
+  во всех 13 локалях, обложка владельца; пакет v0.11.0 — `work/session33/backup/konchelga-native-v11-package`,
+  B v0.12.0 откатан):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (хуки на конструкторы
   class-208 A/B через VISE `register_hook`, лог `VODKA\konchelga_c208_hook.log`); трейсер VISE
