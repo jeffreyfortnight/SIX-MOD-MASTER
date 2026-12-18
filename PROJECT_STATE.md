@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 21).
+Обновлено: **18.12.2026** (сессия 22).
 
 ## Сделано и проверено
 
@@ -210,11 +210,24 @@
       `a8f53492…cb1bb8`), тесты 2/2 OK, установлена в `VODKA\mods\konchelga_probe.dll`;
       live-лог очищен после бэкапа. Инструкция и гейты — `native/runtime/README.md`.
 
+### Сессия 22: откат зависшего runtime-register, безопасный dry-run
+- [x] Две попытки владельца запустить игру с DLL `a8f53492…cb1bb8` закончились чёрным экраном:
+      `work/backup/konchelga-probe-runtime-register-hang.log` обрывается сразу после дампа
+      `RegisterRadioList #1`; строки `native registration:` нет ни разу. Причина — поиск ресурса
+      сканировал ~25 ГБ committed-памяти в потоке загрузки, до вызова игрового конструктора.
+- [x] Немедленный откат: в `VODKA\mods` восстановлен read-only probe `2b2c0582…ac94`, после чего
+      игра снова запускается штатно (подтверждено владельцем до установки dry-run).
+- [x] Код поиска ограничен: только приватные read/write регионы ≤64 МиБ, общий бюджет 256 МиБ,
+      окно 256 КБ, логи `scan start/end`; `DO_REGISTER = false` — конструктор **не вызывается**,
+      только логится найденный meta-указатель. Пересобрано:
+      `work/runtime-register/konchelga_native_register.dll` SHA-256 `ed716c92…f32746`, тесты 2/2 OK.
+      Dry-run DLL установлена в `VODKA\mods\konchelga_probe.dll`, лог очищен.
+
 ## Не проверено (честно)
 
-- **Runtime-register в игре ещё не проверялся.** Probe показал, что реестр содержит 141
-  внутренний ID без нашей станции; ресурс списка не найден. DLL с нативной регистрацией
-  установлена, но ни `native registration: OK`, ни появление в колесе, ни звук не подтверждены.
+- **Прежняя DLL с регистрацией провалилась (чёрный экран) и откачена.** Сейчас стоит bounded
+  dry-run (`ed716c92…f32746`), который должен только найти meta-указатель и не трогать игру.
+  Его запуск ещё не проверялся; `native registration: OK`, колесо и звук не подтверждены.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
   G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
@@ -224,15 +237,14 @@
 
 ## Следующие шаги
 
-1. Владелец один раз запускает игру с модом v0.5.0, `vicerpf_mods.dll` и DLL из
-   `VODKA\mods\konchelga_probe.dll` (SHA-256 `a8f53492…cb1bb8`; Custom Radio выключен), затем
-   сообщает, появилась ли KONCHELGA FM в колесе. Live-лог очищен — первая же секция будет новой.
-2. Снять `VODKA\logs\konchelga-probe.log`: ожидается `native registration: OK ...`,
-   `konchelga_station=true`, `STATION MATCH` с `WheelPosition=24000`, `_NumWheelStations=23`.
-   Если registration failed — по причине в логе искать другой способ получить meta-указатель.
-   После успеха проверить нативное воспроизведение наших двух треков; только потом решать,
-   нужен ли permanent data-only fix через найденный ресурс `RADIO_STATIONS_02`. Стоковые
-   станции/расписания не трогать.
+1. Владелец один раз запускает игру с текущим модом v0.5.0, `vicerpf_mods.dll` и **dry-run** DLL
+   (`VODKA\mods\konchelga_probe.dll`, SHA-256 `ed716c92…f32746`; Custom Radio выключен), затем
+   сообщает, дошло ли до обычного экрана. Никаких станций от этой DLL ожидать не надо.
+2. Снять `VODKA\logs\konchelga-probe.log`: нужны строки `bounded metadata scan start/end` и
+   `native registration: DRY RUN found meta=0x…`. Если meta найден быстро и игра не зависла —
+   включить `DO_REGISTER = true`, пересобрать, установить и повторить уже полноценный тест
+   (`native registration: OK`, колесо, звук). Если not found — искать resource pointer через
+   другой хук, не сканируя память. Стоковые станции/расписания не трогать.
 3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
@@ -251,7 +263,7 @@
   `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
   станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
-  `konchelga_probe.dll` (SHA-256 `a8f53492…cb1bb8`, нативная регистрация через игровой ctor; удалить после контрольного запуска) и установленный мод
+  `konchelga_probe.dll` (SHA-256 `ed716c92…f32746`, bounded dry-run без вызова ctor; удалить после контрольного запуска) и установленный мод
   «Konchelga FM native demo» v0.5.0 (8 файлов):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш

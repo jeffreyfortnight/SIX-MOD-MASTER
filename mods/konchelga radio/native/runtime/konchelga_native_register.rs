@@ -36,6 +36,12 @@ const RVA_GAME_NEW: usize = 0x04F9_7130;
 const RVA_STATION_CTOR: usize = 0x0198_4410;
 const MUSIC_MAGIC: [u8; 8] = [0xEA, 0x88, 0x5A, 0x04, 56, 0, 0, 0]; // magic + schema 86
 const STATION_SIZE: usize = 0x660;
+// Diagnostic first run: find the metadata pointer but do not call the constructor.
+const DO_REGISTER: bool = false;
+// Never scan more than this much committed memory, and never walk a huge heap region:
+// the first build scanned ~25 GB from DllMain and stalled the title on a black screen.
+const MAX_REGION: usize = 0x0400_0000;      // 64 MiB per region
+const MAX_SCAN_TOTAL: usize = 0x1000_0000;  // 256 MiB overall
 const GET_UI_DATA_RVA: usize = 0x04C0_7E20;
 // `mov rax, [rip+0x05F54FD1]` at GET_UI_DATA_RVA: global audRadioAudioEntity pointer.
 const GET_UI_GLOBAL_RVA: usize = 0x0AB5_CDF8;
@@ -65,6 +71,7 @@ static REG_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static HOOK_CALLS: AtomicUsize = AtomicUsize::new(0);
 static REG_CALLS: AtomicUsize = AtomicUsize::new(0);
 static NATIVE_REGISTERED: AtomicBool = AtomicBool::new(false);
+static SCAN_BYTES: AtomicUsize = AtomicUsize::new(0);
 static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
 
 #[repr(C)]
@@ -440,6 +447,10 @@ unsafe fn install_hook16(base: usize) -> Result<(), String> {
 }
 
 unsafe fn find_music_meta() -> Option<usize> {
+    log_line(&format!(
+        "native registration: bounded metadata scan start (budget {} MiB)",
+        MAX_SCAN_TOTAL / (1024 * 1024)
+    ));
     let mut mbi = MemoryBasicInformation {
         base_address: std::ptr::null_mut(),
         allocation_base: std::ptr::null_mut(),
@@ -452,7 +463,7 @@ unsafe fn find_music_meta() -> Option<usize> {
         region_type: 0,
     };
     let mut addr = 0x10000usize;
-    const WINDOW: usize = 0x10_0000;
+    const WINDOW: usize = 0x4_0000;
     while addr < 0x7FFF_FFFF_0000 {
         let n = unsafe {
             VirtualQuery(
@@ -466,12 +477,23 @@ unsafe fn find_music_meta() -> Option<usize> {
         }
         let base = mbi.base_address as usize;
         let size = mbi.region_size;
-        let allowed = matches!(mbi.protect, 0x02 | 0x04 | 0x20 | 0x40);
-        if mbi.state == MEM_COMMIT && allowed && size >= 16 && size <= 0x4000_0000 {
+        // The decoded audio-config lives in a private read/write heap block, not in
+        // executable code, mapped archive pages or the multi-gigabyte layer heaps.
+        let allowed = matches!(mbi.protect, 0x02 | 0x04) && mbi.region_type == 0x2_0000;
+        if mbi.state == MEM_COMMIT && allowed && size >= 16 && size <= MAX_REGION {
+            if SCAN_BYTES.load(Ordering::Relaxed) >= MAX_SCAN_TOTAL {
+                log_line("native registration: scan budget exhausted; stopping search");
+                break;
+            }
             let end = base.saturating_add(size);
             let mut cursor = base;
             while cursor < end {
                 let take = WINDOW.min(end - cursor);
+                let scanned = SCAN_BYTES.fetch_add(take, Ordering::Relaxed) + take;
+                if scanned > MAX_SCAN_TOTAL {
+                    log_line("native registration: scan budget exhausted mid-region");
+                    return None;
+                }
                 let mut chunk = vec![0u8; take];
                 if unsafe { read_bytes(cursor, &mut chunk) } {
                     if let Some(pos) = chunk.windows(8).position(|w| w == MUSIC_MAGIC) {
@@ -490,6 +512,10 @@ unsafe fn find_music_meta() -> Option<usize> {
         }
         addr = next;
     }
+    log_line(&format!(
+        "native registration: scan end, {} MiB searched",
+        SCAN_BYTES.load(Ordering::Relaxed) / (1024 * 1024)
+    ));
     None
 }
 
@@ -562,6 +588,12 @@ unsafe fn register_native_station(mgr: usize) {
         log_line("native registration: FAILED to find our class-16 object in loaded music resource");
         return;
     };
+    if !DO_REGISTER {
+        log_line(&format!(
+            "native registration: DRY RUN found meta={meta:#x}; constructor not called"
+        ));
+        return;
+    }
     let base = GAME_BASE.load(Ordering::SeqCst);
     if base == 0 {
         log_line("native registration: FAILED no game base");

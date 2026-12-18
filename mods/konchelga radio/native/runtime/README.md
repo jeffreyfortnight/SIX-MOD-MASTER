@@ -39,8 +39,12 @@ rustc --edition=2021 --test $Src -o "$Out\register_tests.exe"
 & "$Out\register_tests.exe"
 ```
 
-Expected build SHA-256 (18.12.2026):
-`a8f53492919211b0b1c8396e8936b4dbff9b870bd79c5150730e842929cb1bb8`.
+**Incident and fix.** The first build (`a8f53492…cb1bb8`) scanned about 25 GB of committed
+memory from the loader notification and stalled the title on a black screen twice; no constructor
+was ever reached. The current build is bounded to private read/write regions up to 64 MiB each,
+256 MiB total, and has `DO_REGISTER = false`: it only finds and logs the metadata pointer.
+Expected build SHA-256 (18.12.2026): `ed716c929e7d3e97d8635baca53eac5459ebf2542656131aaceebfa186f32746`.
+Only after a clean dry-run log may `DO_REGISTER` be switched to `true` and rebuilt.
 
 ## Verification gate
 
