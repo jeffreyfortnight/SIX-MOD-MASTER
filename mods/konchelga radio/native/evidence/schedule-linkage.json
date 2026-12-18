@@ -26,5 +26,19 @@
   },
   "schema": "schedule-linkage/1",
   "status": "verified offline; no schedule row was added",
-  "unique_schedule_song_hashes": 405
+  "unique_schedule_song_hashes": 405,
+  "session28_hypothesis_checks": {
+    "schedule_id_count": 79,
+    "schedule_song_hash_count": 405,
+    "candidate_group_count": 27,
+    "schedule_id_matches": {
+      "station_hash_all_metadata": [
+        "0xACBC6409"
+      ]
+    },
+    "schedule_song_matches": {
+      "station_hash_all_metadata": []
+    },
+    "matches_both": {}
+  }
 }

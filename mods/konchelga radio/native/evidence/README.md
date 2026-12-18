@@ -40,3 +40,12 @@
 - Прогон 1 из 1: **проверено запуском — тишина**. В логе только чтения `0x6A556F000` (rel `0x9000`),
   чтений AWC за пределами заголовка (rel > `0xA000`) — 0. Логи — `external-native-radio/round7/logs/`.
   Прогон 2 не запрашивался; стоки/расписания/WASAPI не трогались.
+
+## Сессия 28 — read-only диагностика (один прогон)
+- `radio-tuning-surfaces.json`: 7 ZMT-поверхностей, станционные хеши только в `radiostationmetadata`;
+  `_0x6098A50E`/`_0xA734530E` — имена полей, не хеши станций. Офлайн.
+- `schedule-linkage.json`: добавлен `session28_hypothesis_checks` (27 групп кандидатов, только WWFM).
+- `static-signature-check.json`: Capstone не нашёл vtable в `audRadioStation`; хук не ставился.
+- `playback-gate-diagnosis.json`: **проверено запуском** — playlist/счётчики работают, но class-208
+  stream/voice-объекты на `+0x030/+0x038` не создаются и данные AWC не читаются. Гейт локализован
+  после выбора трека; точный отказ-вызов — гипотеза. Логи — `external-native-radio/round8/logs/`.
