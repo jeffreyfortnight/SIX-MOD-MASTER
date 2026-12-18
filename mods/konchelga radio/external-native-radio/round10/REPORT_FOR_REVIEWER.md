@@ -211,3 +211,25 @@ All verified still tracked in git at the time of this commit.
 ## 9. Commit confirmation
 Bundle commit (round10 files + evidence + docs): `97058d7708cc9689aeddd595c285a70fef53ff9b`
 Follow-up commits after the bundle commit only refresh this report's commit line and `MANIFEST.sha256.tsv` (see `git log -- mods/konchelga radio/external-native-radio/round10/REPORT_FOR_REVIEWER.md`).
+
+## 10. Follow-up (after the bundle was pushed): UI regression root cause found
+
+The owner deleted `C:/unreal_project/VODKA/cache` entirely and ran the game once. The cache was
+rebuilt from scratch; the UI was still broken (probe launch 4: `m_UIStations` 24, absent,
+`0xa5a5a5a5`). **The persistent-cache hypothesis is refuted.**
+
+**Root cause (verified offline, `followup-cache-cleared/evidence/ui-regression-root-cause.json`):**
+the installed `data.rpf` contained the **unpatched** `radiostationmetadata.zmt` (1808 bytes, 24 rows;
+sha256 `4205b874…fb8b` == base game). The session-29 v0.10.0 install and the rollback to v0.9.0 were
+done with the release `vicerpf 0.4.0`, which has no `.patch.json` support: its logs show
+`warning: data.rpf/data/audio/radiostationmetadata.zmt.patch.json: no such entry, so it is added`
+and it wrote the patch file as an ordinary entry the game ignores. The working session-27 install
+(log `work/session27/install-v09.log`) shows the patch being applied:
+`note: data.rpf: entry 17c04d5d27d5ae28 is 1808 bytes, the new contents 2416`.
+So the UI regression was an install-tool mistake, not a game/cache/state effect.
+
+**Fix applied:** reinstalled the same v0.9.0 package with the patched CLI
+`work/vicerpf-src/target/release/vicerpf.exe`. Installed `radiostationmetadata.zmt` is now 2416
+bytes (`bf5482c6…a3dd0`), 25 items incl. `0xEC536D31`, patch.json no longer a separate entry;
+music/sounds/packlist/BankSizes/AWC/locales unchanged; pack offset `0x6A556F000`; `verify --deep`
+0 problems. Expected in game: name/icon return; sound still absent.

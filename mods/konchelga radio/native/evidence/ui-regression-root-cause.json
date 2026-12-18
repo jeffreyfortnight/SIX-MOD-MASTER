@@ -1,0 +1,66 @@
+{
+  "schema": "ui-regression-root-cause/1",
+  "session": 30,
+  "date": "2026-12-18",
+  "status": "root cause verified offline + by running (owner cache-clear run); fix applied and verified offline; in-game confirmation pending",
+  "followup_context": "After the session-30 bundle was pushed, the owner deleted C:/unreal_project/VODKA/cache entirely (all caches, no backup kept) and launched the game once (21:20-21:36 local). The cache was rebuilt from scratch ('dstorage store: new ... emptied_mb=0'; data.bin 6.74 GB, index.bin 3.33 MB). The radio wheel still shows an empty slot for our station (owner screenshot + probe log).",
+  "cache_hypothesis": "refuted: with a fresh, empty cache the UI-data lookup still fails and no pack-header read appears",
+  "cache_clear_run": {
+    "launch": "probe launch 4 (pid 13136, 45 ticks = 90 s)",
+    "log_sha256": {
+      "konchelga-probe.log": "d389dcdc28a5e55644a6f4e9ad918ce13404e5d0abe9bb7b11bc346f9eb1c0c7",
+      "launcher.log": "c9cfed8a304d449a34c3b1504381d47f8bb63f0c976fccb76d0ef612bb480293",
+      "vicerpf_mods.log": "b5efc502f99f99706d42c3c7f29b40982ac7e8a2afc9ff5f3be345342d2583bc"
+    },
+    "ui": {
+      "m_UIStations_count": 24,
+      "ui_item_konchelga": "absent",
+      "GetRadioStationUiData": "0xa5a5a5a5",
+      "list_patch": "OK",
+      "total_stations": 142
+    },
+    "pack_reads_in_pack": 0
+  },
+  "root_cause": {
+    "summary": "The installed data.rpf contained the UNPATCHED radiostationmetadata.zmt (1808 bytes, 24 rows) instead of the patched 2416-byte table (25 rows). The v0.10.0 install (session 29) and the rollback to v0.9.0 were done with the release vicerpf 0.4.0, which does not support .patch.json: it added data.rpf/data/audio/radiostationmetadata.zmt.patch.json as a separate entry ('no such entry, so it is added') and left radiostationmetadata.zmt equal to the base table. The game ignores the .patch.json file, so the UI table has 24 entries and GetRadioStationUiData(0xEC536D31) returns 0xa5a5a5a5.",
+    "evidence": {
+      "session27_working_install": "work/session27/install-v09.log: 'note: data.rpf: entry 17c04d5d27d5ae28 is 1808 bytes, the new contents 2416' (patch applied; 2 warnings, no patch.json warning) -> UI worked in session 28",
+      "session29_installs": "round9/resources/install-v10.log and rollback-v09.log: 'warning: data.rpf/data/audio/radiostationmetadata.zmt.patch.json: no such entry, so it is added' (patch NOT applied; 3 warnings) -> UI broken in sessions 29, 30, 31",
+      "release_binary_reproduces": "tools/bin/vicerpf/vicerpf-v0.4.0-windows-x64/vicerpf.exe mod check <v0.9.0 package>: 3 warnings incl. 'data.rpf/data/audio/radiostationmetadata.zmt.patch.json: no such entry, so it is added' (same as session 29 logs)",
+      "patched_binary_expected": "work/vicerpf-src/target/release/vicerpf.exe mod check <v0.9.0 package>: 2 warnings, no patch.json warning (patch recognized)",
+      "installed_before_fix": "installed data.rpf radiostationmetadata.zmt: 1808 bytes, sha256 4205b874150f29114528cbf0b99a32a60d12886d340daec2967e5e3b8d55fb8b == base game table; an extra entry 83f79e315dcf191f (patch.json) present in data.rpf"
+    },
+    "why_cache_deletion_did_not_help": "the cause is inside the installed data.rpf, not in any cache"
+  },
+  "fix_applied": {
+    "what": "reinstalled the same v0.9.0 package (work/backup/konchelga-native-v09-package) with the patched local CLI work/vicerpf-src/target/release/vicerpf.exe (applies .patch.json at install time)",
+    "when_local": "2026-12-18 21:46",
+    "log": "work/session30/reinstall-v09-patched.log (note: data.rpf entry 17c04d5d27d5ae28 1808 -> 2416 bytes; 2 warnings; installed 20 files)",
+    "installed_after_fix": {
+      "radiostationmetadata.zmt": {
+        "size": 2416,
+        "sha256": "bf5482c6e39b708bc742b1c830b73b8bbdf6392c1adff3d459c0ae9f7b3a3dd0",
+        "xml_items": 25,
+        "has_row_0xEC536D31": true,
+        "patch_json_entry_present": false
+      },
+      "data_rpf_entries": 23075,
+      "music_common": "2d65cf224697f0bbef4f1b8dfba16b696175eaf831a2ca925798fbb6d403b5f3",
+      "sounds_common": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad",
+      "packlist": "7b6fd7915237cb6be31c85c4e21a3f444f6e0ec180ffda64decd7cea3aca98ae",
+      "banksizes": "a1dd1faed9eb94cc6e7b04dd0f5f1b0a6b5d8f7718de996e545a6e8de1b9472c",
+      "awc_budu": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7",
+      "awc_rayskiye": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2",
+      "locales_russian": "5ce739519cdb4475d5b224f32a45be7fa8592a9acdf9057a7e1855ac1679e6df",
+      "locales_american": "f67caf744eb6db26cb0edc50e1cfa33e3cc15b1400526531ee6b6e04241c15c3",
+      "pack_offset_in_audio_rpf": "0x6A556F000",
+      "verify_deep": {
+        "audio.rpf": "105 archives, 7286 entries: 0 problems, 3 notes",
+        "data.rpf": "42 archives, 23075 entries: 0 problems, 14 notes",
+        "ttdb_ui.ttpf": "1 texture store: 0 problems"
+      }
+    },
+    "expected_result": "name and icon of POSHLAYA MOLLY return in the radio wheel (as in session 28); sound remains absent (separate sref/stream gate)"
+  },
+  "lesson": "always install/redeploy with work/vicerpf-src/target/release/vicerpf.exe (patched: patch.json support + TOC sort); the release 0.4.0 binary silently adds .patch.json as a file instead of applying it"
+}
