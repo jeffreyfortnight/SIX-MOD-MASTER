@@ -218,5 +218,5 @@ ViceRadio source request in Fluxer.
    ViceRadio source/binary (Fluxer).
 
 ## 7. Commit confirmation
-Bundle commit: `__COMMIT_SHA__`
+Bundle commit: `467652ecf449aeae0dbe12c0686933421610ca4e`
 (Follow-up commits after the bundle commit refresh only this line and `MANIFEST.sha256.tsv`.)
