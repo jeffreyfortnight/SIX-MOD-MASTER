@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 12).
+Обновлено: **18.12.2026** (сессия 16).
 
 ## Сделано и проверено
 
@@ -88,14 +88,31 @@
       packlist) установлен в `VODKA\mods`: `VODKA\mods\rpf\audio.rpf` 28.55 ГБ, `verify` 0 проблем,
       config и пак в архиве совпадают с нашими. Подготовлен вариант B (+строка в `config/packlist_rel.txt`),
       `mod check` 0 ошибок, не установлен. Найдено: стоковые радио-банки есть в BankSizes.
+- [x] Сессия 13–15: прогоны в игре A/B/C/D. A: загрузчик загрузил rebuilt `audio.rpf`, игра прочитала наши
+      `music_common`/`sounds_common`, пак не открыт. B: +строка в `packlist_rel.txt` прочитана, пак не открыт.
+      Найдено и исправлено: `vicerpf` дописывает новые записи в конец TOC, а у игры TOC отсортирован
+      (внешний `audio.rpf` по name64, вложенные — по joaat); локальный патч `vicerpf-core` + пересборка
+      (`mkrpf`, `work/tools-src/mkpack`) → C: **пак открылся** (4 чтения заголовка на `0x6a5566000`).
+      D (полный мод v0.3.0): добавлены 2 записи BankSizes (`85428c98e5b4a8a6`, group `joaat("radio.stream")`,
+      flag 2), 25-я запись `radiostationmetadata.zmt.patch.json`, метка `KONCHELGA FM` в `global.zldbmt`,
+      иконка 256×256 в loose-store `data/ttdb/ui/ttdb_ui.ttpf`; собран пропатченный CLI `vicerpf`
+      (`work/vicerpf-src/target/release/vicerpf.exe`, patch.json + сортировка TOC); установлено 3 rebuilt-файла
+      (`audio.rpf` 28.55 ГБ, `data.rpf` 481.8 МБ, `ttdb_ui.ttpf` 845 МБ). В игре (прогон D): игра прочитала
+      4 изменённых записи audio.rpf (включая BankSizes) и заголовок нового пака, но `radiostationmetadata.zmt`,
+      `american_final.rpf` и текстуры иконок **не читались**, станции в колесе нет.
+- [ ] Сессия 16: по решению владельца собран временный пакет `external-native-radio/round3/` (бриф, статус,
+      мод v0.3.0, оба трека mp3/opus/awc, оригинальные ресурсы игры, инструменты, патч, логи) и запушен в
+      репозиторий для внешнего ИИ — задача: найти нативный механизм регистрации станции в радиоколесе и
+      проверить граф/банки. Папка удаляется из git после интеграции ответа.
 
 ## Не проверено (честно)
 
-- Запуск игры с пересобранным `audio.rpf` и новым паком (негативный контроль A гейта G6) **не выполнялся**:
-  не доказано, что игра открывает новый пак, видит станцию в радиоколесе и играет её нативно.
-  Заменять существующие станции/треки больше не планируется.
-- G4 (сверка стоковых станций вторым читателем), G7 (BankSizes: стоковые радио-банки в таблице есть,
-  наши — нет), G8 (радиоколесо/метка/иконка), G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
+- **Станция KONCHELGA FM в игре не появилась** даже с полным модом v0.3.0 (прогон D): пак монтируется и
+  открывается, но радиоколесо её не показывает. По логу прогона D игра не читала `radiostationmetadata.zmt`,
+  `american_final.rpf` и иконки — вероятно, нативное колесо использует другой механизм регистрации
+  (гипотеза; поручено внешнему ИИ в раунде 3). Нативное воспроизведение не проверено.
+- G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
+  G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
   как «в голове» — это доказало, что WASAPI-плеер не даёт нативного звучания. Патч остаётся временным
   обходом для bbc-mods, не финальным трактом.
@@ -103,22 +120,18 @@
 
 ## Следующие шаги
 
-1. Владельцу запустить игру с установленным модом (вариант A): проверить, что игра стартует, затем посмотреть
-   `vicerpf --layer vodka mod reads` / `VODKA\mods\vicerpf_mods.log` — читает ли игра пересобранный
-   `audio.rpf` и открывает ли новый пак (G6, негативный контроль A).
-2. Если пак не открывается — установить вариант B (добавлена строка `Core.RadioStation.konchelga_fm` в
-   `config/packlist_rel.txt`) и повторить проверку логов (G6, положительный опыт B).
-3. G7: добавить записи BankSizes для новых банков (по образцу стоковых радио-банков в
-   `core.metadata.rpf/85428c98e5b4a8a6`) и проверить чтение банков.
-4. G8: запись в `radiostationmetadata.zmt` (шаблон `native/templates/radiostationmetadata.zmt.patch.json`),
-   метка `KONCHELGA FM` в `global.zldbmt.json`, иконка `radio_konchelga_fm` в `ttdb_ui.ttpf`; затем G9 —
-   нативное воспроизведение в игре.
-5. Встроенные модули `bbc_mods.dll` (Undress/Wardrobe/Character Swap) можно отключить в `mods.ini`;
-   на финальном нативном тракте bbc-mods уже не нужен.
+1. Владелец отправляет внешнему ИИ задание из `mods/konchelga radio/external-native-radio/round3/`
+   (`BRIEF_FOR_EXTERNAL_AI.md`, `STATUS_AND_FINDINGS.md`).
+2. По возвращении материалов: интегрировать ответ (патчи/файлы), пересобрать мод пропатченным `vicerpf`,
+   установить и проверить в игре: появилась ли станция в колесе, читаются ли `radiostationmetadata.zmt` /
+   иконки / банки пака, играет ли звук.
+3. После интеграции удалить `external-native-radio/round3/` из git одним коммитом (правило временных ассетов).
+4. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
+   C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
+   C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
 
 ## Открытые вопросы к владельцу
 
-- Нужна ли иконка станции сразу или сначала достаточно текстовой метки с временной иконкой?
 - NVIDIA Overlay (Alt+F1) в игре не работает (оверлей в desktop-режиме, к `vodka.exe` не цепляется);
   альтернативы: Win+PrtScn, Win+Alt+PrtScn (Game Bar), фоторежим VODKA, OBS.
 
@@ -126,13 +139,17 @@
 
 - Игра: `C:\unreal_project\jeff_alpha_project` (Xbox Series 1.0.2.1, RPF9) — только чтение.
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`, слой `vodka.exe` v0.7.7.
-- В VODKA: Custom Radio runtime (bbc-mods v0.7.52) с **нашим патчем** `custom_radio.dll`; станции
-  «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
-- В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1 и установленный мод «Konchelga FM native demo»
-  v0.1.0 (вариант A) — пересобранный `VODKA\mods\rpf\audio.rpf` (28.55 ГБ) с нашими config-ресурсами
-  и новым паком `sfx/core.radiostation.konchelga_fm.rpf`. Снятие: `vicerpf --exe <exe> --layer vodka
-  mod uninstall C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
-- Рабочие сборки/исходники: `work/konchelga-native/` (`demo/opus`, `demo-mod`, `demo-mod-b`, `build`,
-  `newpack`), `work/tools-src/mkpack` (Rust-хелпер на `vicerpf-core` для сборки нового пака).
+- В VODKA: Custom Radio runtime (bbc-mods v0.7.52) с нашим патчем `custom_radio.dll`; `mods.ini`:
+  `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
+  станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
+- В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1 и установленный мод «Konchelga FM native demo» v0.3.0
+  (8 файлов): `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
+- Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
+  патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —
+  `round3/tools/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe` (режимы
+  `new|mod|cat`). Релизный `tools/bin/vicerpf/.../vicerpf.exe` 0.4.0 не умеет patch.json и пишет TOC с
+  новой записью в конце.
+- Рабочие сборки/исходники: `work/konchelga-native/` (`demo/opus`, `demo-mod*`, `build`, `build-c`,
+  `meta-all`, `meta-orig`, `wheel`, `newpack`), бэкапы логов `work/backup/vicerpf_mods-run{A..D}.log`.
 - Python 3.13 (WorkBuddy) / 3.10 (системный, с PIL 11.3), Node 22, ffmpeg/ffprobe (`C:\ffmpeg\bin`),
   Rust 1.98 (stable MSVC).

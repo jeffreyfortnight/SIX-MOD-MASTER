@@ -187,8 +187,23 @@ original-object preservation; see `evidence/authoring-demo-build.json`). The new
 was built from a stock radio pack's column layout with all template entries removed and deep
 verified, `vicerpf mod check` reported 0 errors, and a mod (variant A: rebuilt
 `core.metadata.rpf` entries + new nested pack, **no** packlist registration) was installed into
-`VODKA/mods` (rebuilt `audio.rpf`; `vicerpf verify`: 0 problems). G6 launch has **not** been
-run yet; G4, G7–G10 are not performed and are not claimed. A variant B with
-`Core.RadioStation.konchelga_fm` added to `config/packlist_rel.txt` is prepared for the positive
-mount experiment. Stock radio banks were found listed in the BankSizes resource, so G7 is
-expected to be required.
+`VODKA/mods` (rebuilt `audio.rpf`; `vicerpf verify`: 0 problems). Stock radio banks were found
+listed in the BankSizes resource, so G7 is expected to be required.
+
+**Sessions 13–16 update (in-game runs A–D):**
+- A (variant A): loader loaded rebuilt `audio.rpf`; game read rebuilt `music_common` and
+  `sounds_common`; new pack not opened (max audio read `0x6a54d8000` < pack `0x6a5566000`).
+- B (+ `Core.RadioStation.konchelga_fm` in `config/packlist_rel.txt`): packlist read; pack still
+  not opened. Cause found: `vicerpf` appends added entries at the end of the TOC, while game TOCs
+  are sorted (outer `audio.rpf` by name64, nested archives by joaat), so the hash lookup misses.
+  Fixed locally in `vicerpf-core` (`plan_edits` inserts added entries in sorted position).
+- C (B + sorted TOC): the game **opened the new pack** (4 header reads at `0x6a5566000`).
+  Mount rule verified: sorted TOC entry + packlist line.
+- D (full mod v0.3.0: + 2 BankSizes records, + 25th `radiostationmetadata.zmt` item, + label in
+  `global.zldbmt`, + 256×256 icon in loose store `data/ttdb/ui/ttdb_ui.ttpf`; rebuilt `audio.rpf`,
+  `data.rpf`, `ttdb_ui.ttpf`): game read `music_common`, `sounds_common`, `packlist_rel.txt`,
+  BankSizes and the new pack header, **but the station still did not appear in the radio wheel**;
+  the log shows `radiostationmetadata.zmt`, `american_final.rpf` and icon textures were not read.
+  G4, G8 (wheel registration), G9 (playback), G10 are not achieved; the open question of how the
+  native wheel enumerates stations is handed to external AI in
+  `../external-native-radio/round3/BRIEF_FOR_EXTERNAL_AI.md` (temporary folder).

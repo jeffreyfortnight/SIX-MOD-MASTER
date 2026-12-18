@@ -1,5 +1,72 @@
 # Changelog
 
+## 2026-12-18 — сессия 16: пакет ассетов и задание для внешнего ИИ (раунд 3)
+
+### Добавлено (ВРЕМЕННО, удалить после интеграции ответа)
+- `mods/konchelga radio/external-native-radio/round3/` — полный пакет для внешнего ИИ:
+  `BRIEF_FOR_EXTERNAL_AI.md` (задание), `STATUS_AND_FINDINGS.md` (что доказано и какие форматы
+  разобраны), `mod/` (наш установленный мод v0.3.0), `audio/` (оба трека владельца: mp3, opus, awc),
+  `game-assets/` (оригинальные ресурсы `audio.rpf/core.metadata.rpf`, TOC-листинги, метаданные
+  радиоколеса, таблица меток, образцы стоковых AWC), `tools/` (наши инструменты, патч `vicerpf-core`
+  и хелпер `mkrpf`), `logs/` (сводки прогонов A/B/C).
+- Правило временных ассетов: после интеграции ответа папка `round3/` удаляется из git одним коммитом.
+
+## 2026-12-18 — сессия 15: прогон C (пак открылся), BankSizes + радиоколесо/метка/иконка, полный мод v0.3.0
+
+### Проверено в игре (прогон C, вариант B + исправленная сортировка TOC)
+- `work/backup/vicerpf_mods-runC.log`: игра прочитала заголовок нового пака — 4 чтения по смещению
+  `0x6a5566000 +0x1000`, как у стоковых паков. Правило монтирования: отсортированная запись в TOC
+  `audio.rpf` + строка `Core.RadioStation.konchelga_fm` в `config/packlist_rel.txt`.
+- Станции в колесе ещё не было: не хватало записи в `radiostationmetadata.zmt` и метки/иконки.
+
+### Сделано
+- Собран пропатченный CLI `vicerpf` из локальных исходников (`work/vicerpf-src/target/release/vicerpf.exe`,
+  `cargo build --release --bin vicerpf`, 2 мин): поддержка `.patch.json`, `.delete/.rename` (в релизе
+  0.4.0 их нет) и наш патч сортировки TOC.
+- G7 BankSizes (`85428c98e5b4a8a6`, schema 26): объект `0xdb84788c` (data off `0x2a878`, 142 932 Б) =
+  12-байтный заголовок (count 5955) + записи 24 Б `(container, size, loaded, header_aligned, group, flag)`;
+  group радио-банков = `joaat("radio.stream") = 0x2df83b87`, flag = 2. Добавлены 2 записи
+  (`0xcd340973/0x420080`, `0x7ca79c8f/0x2bf080`, header `0x800`), count 5957, `data_len` +48, смещения
+  двух сдвинутых объектов в индексе +48; старые записи и tail не тронуты (sha256 `a1dd1fae…472c`).
+- G8 радиоколесо: `data.rpf/data/audio/radiostationmetadata.zmt.patch.json` (25-я запись `0xEC536D31`,
+  иконка `28a4f366bed61b0f`), метка `0xEC536D31 → "KONCHELGA FM"` в `global.zldbmt.json`, иконка
+  256×256 RGBA `radio_konchelga_fm.png` в loose-store `data/ttdb/ui/ttdb_ui.ttpf`.
+- Установлен полный мод «Konchelga FM native demo» v0.3.0 (8 файлов) пропатченным `vicerpf`
+  (`--layer vodka`, 87 с): `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf}`.
+  Проверено: `audio.rpf` — 104 записи, 0 инверсий TOC, пак на индексе 42 (offset `0x6a556f000`),
+  `verify` 0 проблем; `data.rpf` — `verify` 0 проблем, в метаданных 25 записей (наша на месте), метка
+  есть; иконка читается 256×256; BankSizes и packlist в пересобранном архиве совпадают с нашими файлами.
+
+### Не проверено
+- Запуск игры с полным модом v0.3.0 (вариант D) не выполнялся: появится ли KONCHELGA FM в колесе и
+  заиграет ли нативно — неизвестно.
+
+## 2026-12-18 — сессия 14: прогон B (пак не открыт) и исправление сортировки TOC
+
+### Проверено в игре (прогон B)
+- `work/backup/vicerpf_mods-runB.log`: загрузчик загрузил rebuilt `audio.rpf`; `mod reads` — 3 изменённых
+  записи прочитаны (`music_common`, `sounds_common`, `config/packlist_rel.txt`), но новый пак
+  (`0x6a5566000`) не читался. Игра при старте читает заголовки всех 103 стоковых паков.
+
+### Найдено и исправлено
+- `vicerpf` дописывает новые записи в конец TOC, а у игры TOC отсортирован: внешний `audio.rpf` — по
+  name64 (103 записи, 0 инверсий), вложенные паки и `core.metadata.rpf` — по joaat. Наша запись
+  `854b3f0cd21c8679` была единственной инверсией; бинарный поиск по хешу её не находил.
+- Локальный патч `work/vicerpf-src/core/src/write.rs` (`plan_edits`): новые записи вставляются в
+  отсортированную позицию TOC (ключ — joaat-колонка, если есть, иначе name64; только при `runs.is_empty()`).
+- Пересобраны `core.metadata.rpf` и `audio.rpf` (0 инверсий, `verify` 0 проблем), файл положен в
+  `VODKA\mods\rpf\audio.rpf` (вариант C).
+
+## 2026-12-18 — сессия 13: прогон A (негативный контроль G6) и установка варианта B
+
+### Проверено в игре (прогон A, вариант A — без packlist)
+- `work/backup/vicerpf_mods-runA.log`: загрузчик увидел 1 rebuilt file `VODKA\mods\rpf\audio.rpf`,
+  `open G:\audio.rpf -> VODKA\mods\rpf\audio.rpf`; `mod reads` — 551 чтение, 13 записей, из них 2
+  изменённых прочитаны (`core.metadata.rpf/721304c4e3b39fd6`, `eea904bacae41bbe`). Новый пак не читался
+  (max offset `0x6a54d8000` < offset пака `0x6a5566000`) — отрицательный контроль подтверждён.
+- Установлен вариант B (тот же мод + `config/packlist_rel.txt` со строкой `Core.RadioStation.konchelga_fm`,
+  sha256 `7b6fd791…98ae`), `verify` 0 проблем.
+
 ## 2026-12-18 — сессия 12: демо-станция KONCHELGA FM на реальных AWC, сборка и установка мода (гейт G6)
 
 ### Добавлено

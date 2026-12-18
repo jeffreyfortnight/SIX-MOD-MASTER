@@ -1,0 +1,43 @@
+diff --git a/core/src/write.rs b/core/src/write.rs
+index 5ce1962..28bf09e 100644
+--- a/core/src/write.rs
++++ b/core/src/write.rs
+@@ -285,6 +285,7 @@ fn plan_edits(exe: &Exe, a: &Archive, changes: Vec<Change>, edits: &Edits) -> Re
+     let mut added: Vec<Change> = by_name.into_values().collect();
+     added.sort_by_key(|c| (c.hash32.unwrap_or(0), c.name));
+     let chunked = Form::Chunks(if a.entries.iter().any(|e| e.chunk_fmt == 4) { 4 } else { 3 });
++    let mut added_items: Vec<Item> = Vec::new();
+     for c in added {
+         let name = c.name;
+         let form = match typed.get(&c.ty) {
+@@ -309,7 +310,29 @@ fn plan_edits(exe: &Exe, a: &Archive, changes: Vec<Change>, edits: &Edits) -> Re
+             (COL_LOC_RSC, rsc_of[&c.ty].clone())
+         } else if has(COL_LOC) { (COL_LOC, vec![0; 24]) } else if has(COL_LOC_ALT) { (COL_LOC_ALT, vec![0; 16]) } else { bail!("{}: entry {name:016x} cannot be added: the archive has only resource locations", a.label) };
+         raw.push(loc);
+-        items.push(new_item(raw, c, form, &has, 0x1000).with_context(|| format!("{}: entry {name:016x}", a.label))?);
++        added_items.push(new_item(raw, c, form, &has, 0x1000).with_context(|| format!("{}: entry {name:016x}", a.label))?);
++    }
++    // LOCAL PATCH (SIX MOD MASTER): added entries go into their sorted position in the TOC instead of
++    // the end. Stock TOCs are sorted by the joaat column where the archive has one, else by name64;
++    // a binary search by hash does not find an entry appended out of order. Only when the archive has
++    // no array columns (whose values may be row indices and would shift with an insertion).
++    if added_items.is_empty() {
++    } else if runs.is_empty() {
++        let key = |it: &Item| -> u64 {
++            if has(COL_HASH32) {
++                if let Some((_, v)) = it.raw.iter().find(|(c, _)| *c == COL_HASH32) {
++                    return rd32(v, 0) as u64;
++                }
++            }
++            it.raw.iter().find(|(c, _)| *c == COL_NAME).map(|(_, v)| rd64(v, 0)).unwrap_or(0)
++        };
++        for it in added_items {
++            let k = key(&it);
++            let pos = items.iter().position(|e| key(e) > k).unwrap_or(items.len());
++            items.insert(pos, it);
++        }
++    } else {
++        items.extend(added_items);
+     }
+     let (toc_bytes, offsets) = lay_out(&toc, &a.header, &items, &runs)?;
+     Ok((toc_bytes, items, offsets))
