@@ -445,8 +445,24 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
             obj.data[0x10:0x14] = p32(0xFFFFFFFF)
         track_hashes.append(obj.hash)
 
+    use_set = cfg.get("playlist_sound_set", False)
+    if not isinstance(use_set, bool):
+        raise NativeError("playlist_sound_set must be boolean")
+    if use_set:
+        set_name = f"{slug}_music_set"
+        set_hash = joaat(set_name)
+        if not track_hashes or set_hash in base.by_hash or set_hash in all_new or any(
+            h == set_hash for h, _ in base.ext
+        ):
+            raise NativeError("empty playlist or sound-set hash collision")
+        group, at = add(set_name, 2, 12 + 4 * len(track_hashes))
+        group.data[1:5] = bytes.fromhex("aaaaaaaa")
+        group.data[8:12] = p32(len(track_hashes))
+        for i, h in enumerate(track_hashes):
+            ref(group, at, 12 + 4 * i, h)
+    direct = [] if use_set else track_hashes
     tl_name = f"{slug}_music_tracklist"
-    tl, tl_at = add(tl_name, 17, 0x4C + 4 * len(track_hashes))
+    tl, tl_at = add(tl_name, 17, 0x4C + 4 * len(direct))
     # 355 stock class-17 tracklists (including Flash FM's primary one) use exactly
     # 11 00 80 AA AA 00 00 00. Our all-zero header was the only one in the resource.
     # See ../evidence/station-graph-compare.json.
@@ -455,9 +471,12 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     # our all-zero value was the only exception (see ../evidence/station-body-fix.json).
     tl.data[0x10:0x14] = p32(0x0A00)
     ref(tl, tl_at, 0x08, category_hash)
-    tl.data[0x44:0x48] = p32(0xFFFFFFFF)  # no optional class-2 sound-set
-    tl.data[0x48:0x4C] = p32(len(track_hashes))
-    for i, h in enumerate(track_hashes):
+    if use_set:
+        ref(tl, tl_at, 0x44, set_hash)
+    else:
+        tl.data[0x44:0x48] = p32(0xFFFFFFFF)
+    tl.data[0x48:0x4C] = p32(len(direct))
+    for i, h in enumerate(direct):
         ref(tl, tl_at, 0x4C + 4 * i, h)
 
     st, st_at = add(station_label, 16, 0x64)
@@ -932,7 +951,9 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
     if base_ext_count is not None and tl_row < base_ext_count:
         raise NativeError("read-back: tracklist did not get a new external row")
     tl = music.objects[music.by_hash[tl_hash]]
-    if tl.cls != 17 or u32(music.data, tl.off + 0x48) != len(tracks):
+    use_set = cfg.get("playlist_sound_set", False)
+    count = 0 if use_set else len(tracks)
+    if tl.cls != 17 or tl.size != 76 + 4 * count or u32(music.data, tl.off + 0x48) != count:
         raise NativeError("read-back: malformed class-17 tracklist or wrong track count")
     if u32(music.data, tl.off + 0x10) != 0x0A00:
         raise NativeError("read-back: class-17 +0x10 is not 0x0A00")
@@ -942,8 +963,19 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
     if music.objects[music.by_hash[category_hash]].cls != 28:
         raise NativeError("read-back: category target is not class 28")
 
+    first = tl.off + 0x4C
+    if use_set:
+        key = resolve(music, tl.off + 0x44, 4)
+        if key != joaat(f"{cfg['station']['slug']}_music_set") or key not in music.by_hash:
+            raise NativeError("read-back: wrong playlist sound-set")
+        group = music.objects[music.by_hash[key]]
+        if (group.cls != 2 or group.size != 12 + 4 * len(tracks)
+                or music.data[group.off:group.off+8] != bytes.fromhex("02aaaaaaaa000000")
+                or u32(music.data, group.off + 8) != len(tracks)):
+            raise NativeError("read-back: malformed class-2 set")
+        first = group.off + 12
     for i, expected in enumerate(tracks):
-        tr_hash = resolve(music, tl.off + 0x4C + 4 * i, 4)
+        tr_hash = resolve(music, first + 4 * i, 4)
         tr = music.objects[music.by_hash[tr_hash]]
         if tr.cls != 15 or tr_hash != joaat(f"{cfg['station']['slug']}_track_{expected['id']}"):
             raise NativeError(f"read-back: track {i} identity/class mismatch")
@@ -1082,7 +1114,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                           if args.sounds_from else {})},
         },
         "preservation": "every original indexed object is byte-identical at its original data offset",
-        "graph_readback": "station -> tracklist -> every track -> sound -> leaf -> shared class-17 container/wave definitions -> full hash_b / low-29-bit AWC ID passed",
+        "graph_readback": "station -> tracklist -> " + ("set -> " if cfg.get("playlist_sound_set") else "") + "tracks -> sound -> leaf -> AWC ID passed",
         "tracks": [{k: (f"0x{v:08x}" if k in {"container_hash", "wave_hash", "stream_id"} else v)
                     for k, v in t.items() if k != "awc"} for t in tracks],
         "required_next_gates": [

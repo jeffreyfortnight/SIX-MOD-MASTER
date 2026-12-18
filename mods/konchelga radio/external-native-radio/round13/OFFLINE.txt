@@ -1,0 +1,11 @@
+Round 13 | git apply OK | 7 tests OK | graph readback A+B OK | NOT tested in game
+A: v0.11.0 direct / B: class-2 sound-set
+ea3a75dca3ce19ffb2aaecfd2427ca44daf46ebba085524597821387a8976a14  A/config/music_common.dat86.rel
+71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad  A/config/sounds_common.dat166.rel
+9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497  B/config/music_common.dat86.rel
+71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad  B/config/sounds_common.dat166.rel
+11031507 A/config/music_common.dat86.rel
+15574635 A/config/sounds_common.dat166.rel
+11031539 B/config/music_common.dat86.rel
+15574635 B/config/sounds_common.dat166.rel
+53212316 total

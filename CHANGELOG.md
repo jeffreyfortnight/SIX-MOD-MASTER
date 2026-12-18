@@ -2,6 +2,33 @@
 
 # Changelog
 
+## 2026-12-19 — сессия 34: интеграция Round 13 (sound-set class-2), офлайн A/B, установка B v0.12.0
+
+### Интегрировано (патч + ТЗ внешнего ИИ)
+- `implement-in-game-radio-audio.zip`: лендинг (Vite/React), `TZ.md` (Round 13), `sound-set.patch`,
+  `OFFLINE.txt`. Патч применён к коммиту `2529635…`: в `native_author.py` добавлен режим
+  `playlist_sound_set` (class-17 треклист 76 Б: `+0x44 → class-2 set` 20 Б, `+0x48=0`, две ссылки
+  kind 4 на class-15 треки), добавлен `native/tools/build_ab.py` (офлайн A/B, ничего не ставит).
+  `TZ.md`, `OFFLINE.txt`, `sound-set.patch`, `EXPERIMENT_PLAN.md` — в `external-native-radio/round13/`;
+  zip убран в `work/backup/`.
+
+### Проверено офлайн
+- `test_native_author.py` 7/7 OK. `build_ab.py`: A music `ea3a75dc…a8976a14` (11031507 Б) == v0.11.0;
+  B music `9c88d107…09a03497` (11031539 Б); sounds `71a940ca…440fa6ad`; readback A/B PASS; хеши и
+  размеры совпали с `OFFLINE.txt`. Граф B: добавлен class-2 `0x4A69CA61` (20 Б, count 2, ссылки на
+  треки `0x29C9079D`/`0x8F405242`), треклист `0x0F1BFFD1` 76 Б (`+0x44`→set, `+0x48=0`), ext rows
+  98223→98224, ext_rel +1; class-16 структурно тот же. Доказательства: `native/evidence/sound-set-ab13.json`.
+
+### Установлено B (мод v0.12.0)
+- В копии пакета v0.11.0 заменён ТОЛЬКО music на B (`9c88d107…`), установка патченным
+  `work/vicerpf-src/target/release/vicerpf.exe`. Проверено: `mod list` 0.12.0 (20 файлов), `mod check`
+  0 ошибок, `verify --deep` 0 проблем (audio 105/7286, data 42/23075, ttdb 0); извлечено из слоя:
+  music `9c88d107…` (11031539 Б), sounds `71a940ca…`, BankSizes/packlist/AWC/`radiostationmetadata.zmt`
+  (2416 Б `bf5482c6…`)/локали без изменений. TOC заново: пак `0x6A556F000` (7213184 Б), AWC rel `0x1000`
+  (2879616 Б) и `0x2C1000` (4325504 Б). Бэкап A (v0.11.0) — `work/session33/backup/konchelga-native-v11-package`.
+- Прогон в игре ещё не выполнялся; логи подготовлены к чистому снятию. Второй эксперимент без
+  согласования не запускается.
+
 ## 2026-12-18 — сессия 33: не нативный путь радио полностью удалён; проверка внешнего материала
 
 ### Удалено (по требованию владельца: только нативный путь, звук внутри движка)

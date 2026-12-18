@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 33).
+Обновлено: **19.12.2026** (сессия 34).
 
 ## Сделано и проверено
 
@@ -464,6 +464,31 @@
       пути в репозитории нет.
 - [x] Прогонов в игре в этой сессии не было; мод v0.11.0 и плагин хука остаются установленными.
 
+### Сессия 34: интеграция Round 13 — sound-set class-2 (патч + ТЗ), офлайн A/B, установка B (v0.12.0)
+
+- [x] Прочитан материал `implement-in-game-radio-audio.zip`: лендинг (Vite/React) + `TZ.md` (Round 13),
+  `sound-set.patch`, `OFFLINE.txt`. Патч применён к коммиту `2529635…`: в `native_author.py` добавлен
+  режим `playlist_sound_set` (class-17 треклист 76 Б: `+0x44 → class-2 set` 20 Б, `+0x48=0`, две
+  ссылки kind 4 на class-15 треки), добавлен `native/tools/build_ab.py` (офлайн A/B, ничего не ставит).
+  `TZ.md`, `OFFLINE.txt`, `sound-set.patch`, `EXPERIMENT_PLAN.md` — в `external-native-radio/round13/`;
+  zip убран из репо в `work/backup/`.
+- [x] **Проверено офлайн:** тесты `test_native_author.py` 7/7 OK; `build_ab.py` собрал A и B в
+  `work/konchelga-ab13/`: A music `ea3a75dc…a8976a14` (11031507 Б) == v0.11.0; B music
+  `9c88d107…09a03497` (11031539 Б); sounds `71a940ca…440fa6ad`; readback A/B PASS; хеши и размеры
+  совпали с `OFFLINE.txt`. Граф B: добавлен class-2 `0x4A69CA61` (20 Б, `02 aaaaaaaa 000000 02000000`,
+  ссылки на треки `0x29C9079D`/`0x8F405242`), треклист `0x0F1BFFD1` 76 Б (`+0x44`→set, `+0x48=0`),
+  ext rows 98223→98224, ext_rel +1; class-16 структурно тот же (сдвинулся только номер строки `+0x40`).
+  Доказательства: `native/evidence/sound-set-ab13.json`.
+- [x] **Установлено B (мод v0.12.0):** в копии пакета v0.11.0 заменён ТОЛЬКО music на B
+  (`9c88d107…`), установлено патченным `work/vicerpf-src/target/release/vicerpf.exe` (слой vodka).
+  Проверено: `mod list` 0.12.0 (20 файлов), `mod check` 0 ошибок, `verify --deep` 0 проблем
+  (audio 105/7286, data 42/23075, ttdb 0); извлечено из слоя: music `9c88d107…` (11031539 Б),
+  sounds `71a940ca…`, BankSizes/packlist/AWC/`radiostationmetadata.zmt` (2416 Б `bf5482c6…`)/локали —
+  без изменений. TOC заново: пак `0x6A556F000` (7213184 Б), AWC rel `0x1000` (2879616 Б) и
+  `0x2C1000` (4325504 Б). Бэкап A (v0.11.0) — `work/session33/backup/konchelga-native-v11-package`.
+- [ ] **Прогон 1 из 1 (Round 13, контроль):** сценарий Flash FM 20 с → наша 45 с → Flash FM 20 с;
+  ждём запуск владельца. Логи подготовлены к чистому снятию (`work/session33/pre-run-logs/` — старые).
+
 ## Не проверено (честно)
 
 - **Причина тишины до конца не найдена, но гейт локализован (сессия 28).** Граф приведён к эталону,
@@ -494,7 +519,8 @@
 
 ## Следующие шаги
 
-1. Ждём ответа ревьюера по `round12/` (и `round10/`–`round11/`).
+1. Ждём ответа ревьюера по `round12/` (и `round10/`–`round11/`); ждём один контрольный прогон
+   владельца по Round 13 (v0.12.0, сценарий в `external-native-radio/round13/EXPERIMENT_PLAN.md`).
 2. **Всегда** устанавливать/передеплоить только патченным `work/vicerpf-src/target/release/vicerpf.exe`
    (поддерживает `.patch.json` и сортировку TOC); релизный 0.4.0 молча кладёт `.patch.json` файлом.
 3. Офлайн (Path A, следующий кандидат): сравнить цепочку дескриптора стоковой Flash FM
@@ -529,9 +555,9 @@
   141 ID + read-only дампы 0x660 + playlist-дампы; прежние DLL `1ad11875…5544` и `2984b976…38c3`
   в `work/backup/`; удалить после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.11.0** (20 файлов: music `ea3a75dc…6a14` — дескриптор видимой
-  формы 100 Б, sounds `71a940ca…ad` — v0.9.0 без изменений, метки POSHLAYA MOLLY во всех 13 локалях,
-  обложка владельца):
+  «Konchelga FM native demo» **v0.12.0** (20 файлов: music `9c88d107…09a03497` — Round 13 sound-set
+  B, sounds `71a940ca…ad` — v0.9.0 без изменений, метки POSHLAYA MOLLY во всех 13 локалях,
+  обложка владельца; пакет v0.11.0 для отката — `work/session33/backup/konchelga-native-v11-package`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (хуки на конструкторы
   class-208 A/B через VISE `register_hook`, лог `VODKA\konchelga_c208_hook.log`); трейсер VISE
