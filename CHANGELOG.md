@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-18 — сессия 11: интеграция второго раунда (writer audio-config графа), уборка game-assets-round2
+
+### Интегрировано
+- Ответ внешнего ИИ по второму раунду (`authoring-native-audio-config.zip`) интегрирован в
+  `mods/konchelga radio/native/`: `AUTHORING.md` (граница доказательств и команды), `AUTHORING_TEST_PLAN.md`
+  (гейты G0–G10), `konchelga.json` (манифест станции на двух наших демо-треках), `tools/native_author.py`
+  (JOAAT, ADAT reader, append-writer schema-86/166, read-back графа, mount-plan),
+  `tools/test_native_author.py`, `evidence/g0-corpus.json`, `evidence/authoring-real-base-probe.json`.
+  `README.md` обновлён. React/Vite UI из архива не интегрирован — он не относится к нативному тракту.
+
+### Проверено
+- `python -I tools/test_native_author.py` — 5/5 OK (включая негативные: отсутствующий поток, расхождение
+  длительности, дубль хеша).
+- Probe на реальных именованных `music_common.dat86.rel` / `sounds_common.dat166.rel` из
+  `audio.rpf/core.metadata.rpf` (только чтение, синтетический AWC): граф station → tracklist → track →
+  StreamingSound → SimpleSound собирается и читается обратно; все старые объекты байт-в-байт на своих
+  смещениях; `added_objects` 5/2; якорь `radio_track_category_music` найден; коллизий нет.
+- G0 (идентичность корпуса) — PASS на временном корпусе; после интеграции корпус удалён из git.
+
+### Исправлено (дефекты внешнего ИИ)
+- Теги AWC: 8 бит kind + 28 бит size + 28 бит offset (а не 29-битная маска stream ID).
+- Порядок индекса schema-86/166: группировка хешей по младшему байту, затем числовая сортировка.
+
+### Уборка
+- `external-native-radio/game-assets-round2/` удалён из git (локальная копия и отпечатки — в
+  `work/konchelga-native/`).
+
+### Не проверено
+- Монтирование нового пака, BankSizes, радиоколесо, нативное воспроизведение — G4–G10 не выполнялись;
+  установимой станции по-прежнему нет.
+
 ## 2026-12-18 — сессия 10: временные ассеты audio-config для второго раунда внешнего ИИ
 
 ### Добавлено (ВРЕМЕННО)

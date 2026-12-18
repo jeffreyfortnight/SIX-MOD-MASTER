@@ -1,10 +1,11 @@
 # KONCHELGA FM — native station candidate
 
-**Status: research candidate, not installable and not in-game verified.** Read
-[RESEARCH.md](RESEARCH.md) before running anything. The icon field is now
-strongly decoded, but the native audio-config station/category/track/sound graph
-and new-pack mount remain blockers. This folder therefore has no installable
-`vicerpf-mod.json`; the `.example` file cannot be consumed accidentally by
+**Status: research candidate + offline authoring tool, not installable and not in-game
+verified.** Read [RESEARCH.md](RESEARCH.md) and [AUTHORING.md](AUTHORING.md) before running
+anything. The icon field is strongly decoded. A round-two object-graph writer now builds and
+reads back a KONCHELGA graph against the real named base resources, but the new-pack mount,
+BankSizes, radio-wheel enumeration and native playback remain blockers. This folder therefore
+has no installable `vicerpf-mod.json`; the `.example` file cannot be consumed accidentally by
 `vicerpf mod install`.
 
 No existing station or track is replaced, renamed, retuned, or used as an audio
@@ -16,13 +17,20 @@ output. No WASAPI/DSP fallback is included. No game-derived binary is included.
 native/
   station.json                         original station/track configuration
   RESEARCH.md                          verified facts, source evidence, hypotheses
-  TEST_PLAN.md                         in-game acceptance and rollback checklist
+  TEST_PLAN.md                         round-one in-game/rollback checklist
+  AUTHORING.md                         round-two object-graph writer status and commands
+  AUTHORING_TEST_PLAN.md               round-two gated G0–G10 acceptance plan
+  konchelga.json                       round-two manifest for our two original demos
   templates/
     radiostationmetadata.zmt.patch.json additive wheel-record template
     global.zldbmt.json                 one American label
     vicerpf-mod.json.example           intentionally non-installable manifest
     native-audio-gates.example.json    evidence checklist, not proof
-  tools/native_radio.py                hashes, schedule analysis, Opus validation
+  tools/native_radio.py                round-one hashes, schedule analysis, Opus validation
+  tools/native_author.py               round-two schema-86/166 append writer and read-back
+  tools/test_native_author.py          round-two generated-fixture tests
+  evidence/g0-corpus.json              round-two corpus/source pin and integrity result
+  evidence/authoring-real-base-probe.json  real-base mechanics probe result
   integration/                       PROJECT_STATE and CHANGELOG append snippets
   dist/                                generated locally; ignored
 ```

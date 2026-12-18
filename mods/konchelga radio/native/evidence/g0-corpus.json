@@ -1,0 +1,55 @@
+{
+  "bytes": 54143351,
+  "corpus_status": "temporary game-derived files removed from git after integration; hashes preserved as source pin",
+  "expected_sha256": "35b55a1d6df41d1c9997145238fb4315b14cb3db80259f358d86d6b053356d87",
+  "hash_match": true,
+  "note": "Candidate scan is diagnostic, not file-boundary proof. Use page report or real RPF entries for extraction.",
+  "page_count": 835,
+  "page_reconstruction": "all 835 pages decompress in order to exactly 54,143,351 bytes",
+  "path": "mods\\konchelga radio\\external-native-radio\\game-assets-round2\\converted\\audio_config_blob.bin",
+  "resources": [
+    {
+      "data_len": 16012,
+      "index_end": "0x4618",
+      "objects": 238,
+      "offset": "0x0",
+      "schema": 26,
+      "schema86_exact_length": null
+    },
+    {
+      "data_len": 325444,
+      "index_end": "0x5dffe",
+      "objects": 4543,
+      "offset": "0x5aa6",
+      "schema": 26,
+      "schema86_exact_length": null
+    },
+    {
+      "data_len": 13776,
+      "index_end": "0x9a9f5",
+      "objects": 168,
+      "offset": "0x96ec9",
+      "schema": 41,
+      "schema86_exact_length": null
+    },
+    {
+      "data_len": 467220,
+      "index_end": "0x11a03f",
+      "objects": 6471,
+      "offset": "0x9b4d7",
+      "schema": 25,
+      "schema86_exact_length": null
+    }
+  ],
+  "schedule": {
+    "canonical_sha256": "aaf3ffc8cd2f1cb8d1d7363dd713ae16b307044b3de8dbb70e07be3f18f918bf",
+    "game_key": "v5-6A5528DD0-8DF4B31FBF4A902-1CB3C870-8DF4B31CCC63833",
+    "path": "converted/radiosim-schedule.json",
+    "sha256": "660fd53840b3ea46be7e0f87a10000df1a1a493aaf453fb47d7dac22f749e58e",
+    "station_count": 23
+  },
+  "sha256": "35b55a1d6df41d1c9997145238fb4315b14cb3db80259f358d86d6b053356d87",
+  "size_match": true,
+  "source_ref": "RadioSim source: https://github.com/CherryXIV/GTA-VI-RadioSimulator\ncommit: a75cf4dd189fb03882015e29bbff918b8be0a359\nKey files: RadioSim/Game/AudioConfig.cs, GameIndex.cs, Awc.cs, Zlib.cs, StationLogos.cs",
+  "source_ref_sha256": "f5b052924afdf7296be312756e704e9c75a9849ca47e780f2e1fa0341adb5930"
+}

@@ -1,0 +1,44 @@
+{
+  "base": {
+    "music_entry_hash": "721304c4e3b39fd6",
+    "music_sha256": "2400fd0e19b1638d4762c53d0869b1c071c1356586077810979b19f81862ae08",
+    "sounds_entry_hash": "eea904bacae41bbe",
+    "sounds_sha256": "6ee6638ac7f5b1ad308a6f6971500434b1f03272a02cf14daa3efe2ebd236a7d",
+    "source": "read-only GTA VI build 1.0.2.1, audio.rpf/core.metadata.rpf"
+  },
+  "corrections_applied": [
+    "AWC tag words use 28-bit size/offset masks, not the 29-bit stream-ID mask",
+    "real schema-86/166 index order groups hashes by low byte before numeric sort"
+  ],
+  "graph_readback": "station -> tracklist -> every track -> sound -> leaf -> full hash_b / low-29-bit AWC ID passed",
+  "outputs": {
+    "music": {
+      "added_objects": 5,
+      "bytes": 11031259,
+      "sha256": "65728e17425c9f47446bda4a25f88e0f59d0be8c59ee00377b0c9cb95a19def9"
+    },
+    "sounds": {
+      "added_objects": 2,
+      "bytes": 15574504,
+      "sha256": "75a9f06ec889679c30affe1baa986d862a925151a13563f6536021cb7f550c08"
+    }
+  },
+  "preservation": "every original indexed object is byte-identical at its original data offset",
+  "probe_input": {
+    "awc_bytes": 2116,
+    "awc_sha256": "d561d34fdddb14d709c6eab55786aa5e49d7e3c82b0d0321d9e3185522cf593f",
+    "category_anchor": "joaat(radio_track_category_music)=0x2be42a81 present as class 28",
+    "hash_collisions": [],
+    "manifest": "generated AWC manifest using station radio_konchelga_fm and one synthetic Opus AWC",
+    "stream": "konchelga_probe_wave_01"
+  },
+  "purpose": "Offline mechanics probe of the round-two authoring tool against real named RPF entries; synthetic AWC only, no game file modified",
+  "required_next_gates": [
+    "replace the base config entries in a copy through an RPF9 writer; do not install loose .rel files",
+    "register and mount the new nested pack; a file named core.radiostation.konchelga_fm.rpf is not itself registration",
+    "add exact new bank records to BankSizes or prove the target banks are streamed/unlisted",
+    "verify all existing stations and tracks against the pre-build catalog",
+    "run the gated loader/read tests before any in-game playback test"
+  ],
+  "status": "PASS read-back; mount and native playback not tested"
+}

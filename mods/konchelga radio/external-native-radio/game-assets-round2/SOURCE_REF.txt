@@ -1,3 +1,0 @@
-RadioSim source: https://github.com/CherryXIV/GTA-VI-RadioSimulator
-commit: a75cf4dd189fb03882015e29bbff918b8be0a359
-Key files: RadioSim/Game/AudioConfig.cs, GameIndex.cs, Awc.cs, Zlib.cs, StationLogos.cs

@@ -1,0 +1,27 @@
+{
+  "station": {
+    "slug": "konchelga_fm",
+    "label": "radio_konchelga_fm",
+    "display_name": "KONCHELGA FM",
+    "pack": "core.radiostation.konchelga_fm"
+  },
+  "category": "radio_track_category_music",
+  "tracks": [
+    {
+      "id": "neon_drift",
+      "stream": "konchelga_fm_neon_drift",
+      "awc": "audio/neon_drift.awc",
+      "bank": "neon_drift",
+      "title_key": "NEON DRIFT",
+      "artist_key": "KONCHELGA ORIGINALS"
+    },
+    {
+      "id": "midnight_coast",
+      "stream": "konchelga_fm_midnight_coast",
+      "awc": "audio/midnight_coast.awc",
+      "bank": "midnight_coast",
+      "title_key": "MIDNIGHT COAST",
+      "artist_key": "KONCHELGA ORIGINALS"
+    }
+  ]
+}
