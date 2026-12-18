@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 24).
+Обновлено: **18.12.2026** (сессия 25).
 
 ## Сделано и проверено
 
@@ -259,11 +259,32 @@
       `native/runtime/capture-session24.ps1` (синтаксис проверен). Временный пакет
       `external-native-radio/round4/` (54 файла, манифест с хешами, отчёт ревьюеру) собран.
 
+### Сессия 25: имя и иконка проверены в игре, мод v0.7.0, звук всё ещё тихий
+
+- [x] Сняты логи запуска после сессии 24: `list patch: OK … ID=0x00217fae … count 141 -> 142`,
+  `m_TotalStations=142`, `m_NumWheelStations=23`, `konchelga_station=true`, `STATION MATCH …
+  WheelPosition=24000`, `UI[24] … match=true`. **Регистрация — проверено запуском.**
+- [x] Активная локаль — русский (владелец подтвердил; launcher `gameLanguage: auto`). В v0.5.0
+  метки были только в `american_final.rpf`, имя отсутствовало. v0.6.0 добавил 4 метки во все
+  13 локалей: владелец увидел **KONCHELGA FM** в колесе. **Имя — проверено запуском.**
+- [x] По просьбе владельца станция переименована в **POSHLAYA MOLLY** и получила обложку
+  `packs/poshlaya-molly/icon.png`; хеш станции, ID реестра и name64 иконки сохранены. v0.7.0
+  установлен; владелец подтвердил новое имя и картинку в игре. **Иконка/имя v0.7.0 — проверено запуском.**
+- [x] Звук: владелец подтвердил **тишину** нашей станции в v0.6.0 и v0.7.0, стоковые станции
+  играют нормально. DirectStorage-лог под VODKA v0.7.7 недоступен; запросы AWC неизвестны.
+- [x] `native/evidence/station-graph-compare.json`: сравнение с Flash FM и стоковыми аналогами;
+  нулевые флаги наших class-12/15/17 и `FF…FF` в class-12 `+0x4C` заменены на стоковые значения
+  в `native_author.py`. Граф пересобран (`bed87f29…957c`), read-back PASS, стоки не тронуты.
+  Тишина сохранилась — фикс необходим, но недостаточен. Строка расписания не добавлялась:
+  RadioSim строит треклист из audio-config (`round5/evidence/schedule-report.md`).
+- [x] Временный `external-native-radio/round5/` (48 файлов + MANIFEST) запушен для ревьюера;
+  round4 с треками владельца оставлен. Удалён отработавший `work/konchelga-native/build-c/audio.rpf`.
+
 ## Не проверено (честно)
 
-- **Контрольный запуск сессии 24 владельцем ещё не выполнялся.** Ожидаются `list patch: OK …`,
-  `m_TotalStations=142`, `konchelga_station=true`, `STATION MATCH … WheelPosition=24000`,
-  станция в колесе и нативное воспроизведение двух треков. Гейты F1–F3 не достигнуты.
+- **Причина тишины не найдена.** Нет DirectStorage-лога, нет факта запроса или отказа AWC.
+  Следующий шаг — read-only хук на выбор трека/открытие аудиопотока с проверкой сигнатуры,
+  только чтение, без WASAPI.
 - Ресурс `RADIO_STATIONS_01/02` не найден; постоянного data-only патча нет.
 - Старый патч в памяти (`2b142bda…edc`) в игре тоже не запускался.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
@@ -275,16 +296,12 @@
 
 ## Следующие шаги
 
-1. Владелец один раз запускает игру с модом v0.5.0, `vicerpf_mods.dll` и новой DLL
-   (`VODKA\mods\konchelga_probe.dll`, SHA-256 `2984b976…38c3`; Custom Radio выключен) по
-   `native/runtime/SESSION24_CONTROL_RUN.md`: загрузить сейв в машине, радиоколесо → позиция
-   24000 → KONCHELGA FM → оба трека → выход из заведённой машины → стоковая и обратно → выкл/вкл.
-2. Снять логи скриптом `native/runtime/capture-session24.ps1` в `work\session24\logs\`.
-   Ожидается `list info: … inside_image=false … capacity=unknown`, `list patch: OK … copied=568 bytes`,
-   `m_TotalStations=142`, `konchelga_station=true`, `STATION MATCH … WheelPosition=24000`,
-   нативное воспроизведение. Если `SKIP`/`FAILED` — стоп, логи ревьюеру, ничего не чинить наугад.
-3. После ответа ревьюера временный `external-native-radio/round4/` удалить из git одним коммитом.
-4. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
+1. Следующая сессия: read-only хук на `audRadioStation` / открытие аудиопотока с точной проверкой
+   сигнатуры, чтобы узнать, запрашивает ли игра наши AWC (`budu_tvoim_pesikom`, `rayskiye_tsvety`).
+   Никаких правок расписаний/стоков, WASAPI и внешних плееров.
+2. После ответа ревьюера временные `external-native-radio/round4/` и `round5/` удалить из git
+   одним коммитом, оставив только код, документы и наши ассеты.
+3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
    Вернуть v0.3.0 (для A/B): установить `work\konchelga-native\demo-mod-full` (сохранён локально).
@@ -303,8 +320,9 @@
   станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
   `konchelga_probe.dll` (SHA-256 `2984b976…38c3`, copy-on-write патч списка + guard на 141 ID;
-  удалить после контрольного запуска) и установленный мод
-  «Konchelga FM native demo» v0.5.0 (8 файлов):
+  удалить после диагностики) и установленный мод
+  «Konchelga FM native demo» v0.7.0 (20 файлов: граф `bed87f29…957c`, метки POSHLAYA MOLLY
+  во всех 13 локалях, обложка владельца):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
   патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —

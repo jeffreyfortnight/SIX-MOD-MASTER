@@ -329,12 +329,17 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
         if not title:
             continue
         obj, at = add(title, 12, 108)
+        # Stock class-12 objects in the real schema-86 resource carry AA AA AA AA
+        # flags at +1..+4 and zero at +0x4C (575/577 stock objects with this size).
+        # The only zero-flag / FF-at-0x4C class-12 objects in that resource were
+        # the two this tool authored; evidence: ../evidence/station-graph-compare.json.
+        obj.data[1:8] = b"\xaa\xaa\xaa\xaa\x00\x00\x00"
         obj.data[8:12] = p32(obj.hash)
         encoded = title.encode("ascii")
         if len(encoded) > 63:
             raise NativeError(f"title key is longer than 63 ASCII bytes: {title}")
         obj.data[12:12 + len(encoded)] = encoded
-        obj.data[0x4C:0x60] = b"\xff" * (0x60 - 0x4C)
+        obj.data[0x4C:0x60] = bytes(0x60 - 0x4C)
         artist = t.get("artist_key", "")
         if artist:
             obj.data[0x60:0x64] = p32(1)
@@ -349,6 +354,9 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     for t in tracks:
         name = f"{slug}_track_{t['id']}"
         obj, at = add(name, 15, 20)
+        # 2704/2706 stock class-15 objects have AA AA AA AA at +1..+4; the two
+        # exceptions were this tool's tracks. See ../evidence/station-graph-compare.json.
+        obj.data[1:8] = b"\xaa\xaa\xaa\xaa\x00\x00\x00"
         obj.data[8:12] = p32(obj.hash)
         ref(obj, at, 0x0C, joaat(t["sound_name"]), 2)
         if t["id"] in song_hashes:
@@ -359,6 +367,10 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
 
     tl_name = f"{slug}_music_tracklist"
     tl, tl_at = add(tl_name, 17, 0x4C + 4 * len(track_hashes))
+    # 355 stock class-17 tracklists (including Flash FM's primary one) use exactly
+    # 11 00 80 AA AA 00 00 00. Our all-zero header was the only one in the resource.
+    # See ../evidence/station-graph-compare.json.
+    tl.data[1:8] = b"\x00\x80\xaa\xaa\x00\x00\x00"
     ref(tl, tl_at, 0x08, category_hash)
     tl.data[0x44:0x48] = p32(0xFFFFFFFF)  # no optional class-2 sound-set
     tl.data[0x48:0x4C] = p32(len(track_hashes))

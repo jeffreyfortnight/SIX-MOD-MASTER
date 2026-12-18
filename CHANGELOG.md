@@ -1,5 +1,46 @@
 # Changelog
 
+## 2026-12-18 — сессия 25: имя/иконка в игре, v0.7.0, диагностика звука, round5
+
+### Проверено запуском
+- Сняты логи запуска после сессии 24: `list patch: OK … ID=0x00217fae … count 141 -> 142`,
+  `post#1: m_TotalStations=142 m_NumWheelStations=23`, `konchelga_station=true`,
+  `STATION MATCH … WheelPosition=24000`, `UI[24] … match=true`. Регистрация переведена из
+  «ожидает запуска» в «проверено запуском». Логи: `work/session25/logs/`.
+- Владелец подтвердил активную локаль — русский; v0.6.0 с метками во всех 13 локалях дал имя
+  KONCHELGA FM в колесе (раньше была только иконка); v0.7.0 дал имя POSHLAYA MOLLY и обложку
+  треков `packs/poshlaya-molly/icon.png`, сохранив name64 иконки `0x0F1BD6BE66F3A428`.
+  Стоковые станции играют штатно, наша — по-прежнему тишина. Запуски v0.6.0/v0.7.0
+  задокументированы в `round5/REPORT_FOR_REVIEWER.md`; новые логи сняты в `work/session25/`.
+
+### Проверено офлайн
+- `vicerpf` DirectStorage-лог под VODKA v0.7.7 недоступен (`VICTORY_DSTORAGE_LOG` — только VIctory;
+  в конфиге/README/CHANGELOG/строках `vodka.exe` флага нет). честно зафиксировано в round5,
+  запросы AWC остаются неизвестными.
+- `global.zldbmt` активной (russian) и american локалей: 4 метки добавлены, 0 изменённых/удалённых
+  стоковых записей; 13 локалей пропатчены аддитивно. `mod check` — 0 ошибок, `verify --deep` —
+  0 проблем (data.rpf 14 notes, audio.rpf 3 notes).
+- `native/evidence/station-graph-compare.json`: поле-в-поле сравнение с Flash FM и стоковыми
+  аналогами. Найдены нулевые флаги в наших class-12/15/17 (у стока `AA AA AA AA`, class-17
+  `00 80 AA AA`) и `FF…FF` вместо нулей в class-12 `+0x4C`. Стоковые значения перенесены в
+  `native_author.py`, граф пересобран из оригинальной базы, read-back PASS, стоковые объекты
+  байт-в-байт. Мод v0.6.0 с исправлением всё ещё тих — фикс необходим, но недостаточен.
+- RadioSim (`GameIndex.cs`, `AudioConfig.cs`) строит треклист станции из audio-config; строка
+  `radioschedule.zmt` не добавлялась. Отчёт — `round5/evidence/schedule-report.md`.
+
+### Изменено
+- Установлен мод v0.7.0 (20 файлов): `music_common` SHA-256 `bed87f29…957c` (пересобранный граф),
+  `sounds_common``85f36cfb…ceac`, метки POSHLAYA MOLLY во всех локалях, обложка вместо демо-иконки.
+  Хеш станции `0xEC536D31` и ID реестра `0x00217FAE` не менялись; probe DLL и `vicerpf_mods.dll` —
+  те же. Временный `work/konchelga-native/build-c/audio.rpf` (28.5 ГБ, отработавшая сборка C)
+  удалён для освобождения диска.
+- Инструкция `native/runtime/SESSION25_CONTROL_RUN.md`; временный пакет
+  `external-native-radio/round5/` (48 файлов + манифест). round4 с треками владельца оставлен.
+
+### Не проверено
+- Причина тишины: нет DirectStorage-лога, нет доказательства запроса/отказа AWC. Гипотезы и
+  следующий read-only хук — в отчёте round5. Никаких правок расписаний/стоков и WASAPI не было.
+
 ## 2026-12-18 — сессия 24: верификация ID, безопасная DLL и пакет round4
 
 ### Проверено офлайн

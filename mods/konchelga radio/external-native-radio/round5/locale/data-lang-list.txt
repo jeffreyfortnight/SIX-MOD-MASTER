@@ -1,0 +1,13 @@
+data.rpf/data/lang/mexican_final.rpf
+data.rpf/data/lang/chinesetrad_final.rpf
+data.rpf/data/lang/italian_final.rpf
+data.rpf/data/lang/chinesesimp_final.rpf
+data.rpf/data/lang/brazilian_final.rpf
+data.rpf/data/lang/polish_final.rpf
+data.rpf/data/lang/american_final.rpf
+data.rpf/data/lang/russian_final.rpf
+data.rpf/data/lang/japanese_final.rpf
+data.rpf/data/lang/korean_final.rpf
+data.rpf/data/lang/spanish_final.rpf
+data.rpf/data/lang/french_final.rpf
+data.rpf/data/lang/german_final.rpf

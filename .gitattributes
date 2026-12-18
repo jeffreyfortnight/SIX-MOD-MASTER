@@ -26,5 +26,6 @@
 *.dll binary
 *.bin binary
 
-# round4 is a byte-exact evidence bundle: never normalize line endings there
+# round4/round5 are byte-exact evidence bundles: never normalize line endings there
 mods/konchelga?radio/external-native-radio/round4/** -text
+mods/konchelga?radio/external-native-radio/round5/** -text

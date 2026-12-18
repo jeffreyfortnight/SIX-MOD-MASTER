@@ -1,0 +1,28 @@
+{
+  "russian": {
+    "original_entries": 36207,
+    "installed_entries": 36211,
+    "added": {
+      "0x2EEBD017": "POSHLAYA MOLLY",
+      "0x3AB8B6E1": "Райские цветы",
+      "0x7D90A808": "Буду твоим пёсиком",
+      "0xEC536D31": "KONCHELGA FM"
+    },
+    "changed_stock": 0,
+    "removed_stock": 0,
+    "ok": true
+  },
+  "american": {
+    "original_entries": 36888,
+    "installed_entries": 36892,
+    "added": {
+      "0x2EEBD017": "POSHLAYA MOLLY",
+      "0x3AB8B6E1": "Райские цветы",
+      "0x7D90A808": "Буду твоим пёсиком",
+      "0xEC536D31": "KONCHELGA FM"
+    },
+    "changed_stock": 0,
+    "removed_stock": 0,
+    "ok": true
+  }
+}

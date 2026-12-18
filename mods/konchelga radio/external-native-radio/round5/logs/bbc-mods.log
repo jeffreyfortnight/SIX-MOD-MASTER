@@ -1,0 +1,42 @@
+2026-12-18T01:11:53.079283Z  INFO bbc_mods.dll v0.7.52 initializing (base=0x7fffe02d0000, tls_index=18)
+2026-12-18T01:11:53.080231Z  INFO undress log: 3/53 hooks placed
+2026-12-18T01:11:53.080256Z  INFO undress: installed (on = true, 3-tab WEAPONS|ITEMS|CLOTHES)
+2026-12-18T01:11:53.084928Z  INFO character swap: installed (pause menu > Mod Settings > Character Swap)
+2026-12-18T01:11:53.085075Z  INFO wardrobe: installed ('Mandy and Vicki' safehouse tab, 33 entries)
+2026-12-18T01:11:53.085481Z  INFO mod: freeroam: FREE_KARMA hooks placed (7/7), on=false
+2026-12-18T01:11:53.086314Z  INFO mod: freeroam: FREE_COMBAT hooks placed (70/70) + 1 live patch, on=false, steal_any_car=false, kill_allies=false, kill_essential=false
+2026-12-18T01:11:53.086336Z  INFO first-person: call PropagateFrame at 0x7fffe0f3cb20 already redirected to 0x7fffe01e0000 (e.g. VODKA first-person FOV): chaining cleanly
+2026-12-18T01:11:53.086726Z  INFO first-person: 4/4 hooks placed; mod OFF (Mod Settings > First Person); first person off until chosen (F4 / hold D-pad down + X), game's own mode 2 not used, 4th selector view on; foot fwd 0.11 up 0.06, car fwd 0.11 up 0.06, near 0.06
+2026-12-18T01:11:53.086931Z  INFO intimacy: loaded native keycap icon map from C:\unreal_project\jeff_alpha_project\bindings.ini
+2026-12-18T01:11:53.087040Z  INFO intimacy: loaded keybinds from C:\unreal_project\VODKA\intimacy-keys.ini (preset=vodka_safe, swap_mod=false)
+2026-12-18T01:11:53.087832Z  INFO intimacy: chained UIScriptEventMgr::PushEvent (+0x1b96760) cleanly ahead of existing detour
+2026-12-18T01:11:53.087982Z ERROR intimacy: NO .panim animation packs found! Expected packs in 'C:\unreal_project\VODKA\mods\intimacy\packs' (searched: C:\unreal_project\mods\intimacy\packs | C:\unreal_project\VODKA\mods\intimacy\packs | C:\unreal_project\packs | C:\unreal_project\VODKA\packs). Extract the full VISF zip (including mods\intimacy\packs\) into your LARP folder or reinstall with BBC Mod Manager.
+2026-12-18T01:11:53.088023Z  INFO intimacy: sharing host raw mouse input via GetRawInputData IAT tap
+2026-12-18T01:11:53.088598Z  INFO intimacy: 46/46 hooks placed (0 animation pack(s) ready, enabled=false, phone=true, fappages=false, pester=false, ini=C:\unreal_project\VODKA\mods.ini)
+2026-12-18T01:11:53.088669Z  INFO pause entries: 8/8 hooks placed mod_tabs=4
+2026-12-18T01:11:53.088674Z  INFO bbc_mods.dll: all released mods installed cleanly
+2026-12-18T01:11:53.109688Z  INFO custom-radio plugin v0.2.6: installed (dir=C:\unreal_project\VODKA\custom-radios, stations=3, on=true)
+2026-12-18T01:12:40.251445Z  INFO intimacy: ComputeSpeechTimerId first gameplay speech -> timer_id=6 (t0_scale=1.00, t6_scale=1.00, t0_ms=45450, t6_ms=45450, t6_paused=0)
+2026-12-18T01:13:08.622790Z  INFO pause_menu: landing page host +0x48 host=0x130eb8660
+2026-12-18T01:13:08.623184Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61b9ae0 field=0x38 value=0x12f365538
+2026-12-18T01:13:08.623196Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bed90 field=0x48 value=0x13927a638
+2026-12-18T01:13:08.623199Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bed90 field=0x48 value=0x13927a638
+2026-12-18T01:13:08.623202Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bd1e0 field=0x38 value=0x100000000
+2026-12-18T01:13:08.623205Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bd1e0 field=0xd8 value=0x138d3b748
+2026-12-18T01:13:08.623207Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bd1e0 field=0x38 value=0x100000000
+2026-12-18T01:13:08.623209Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bd1e0 field=0xd8 value=0x136955dc8
+2026-12-18T01:13:08.623212Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bd1e0 field=0x48 value=0x100000000
+2026-12-18T01:13:08.623245Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bd1e0 field=0x68 value=0x100000000
+2026-12-18T01:13:08.623249Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bd1e0 field=0xd8 value=0x13aa47678
+2026-12-18T01:13:08.623252Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61bd1e0 field=0xd8 value=0x13c2dbc68
+2026-12-18T01:13:08.623254Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61b0380 field=0x38 value=0x100000000
+2026-12-18T01:13:08.623257Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61a9ef0 field=0x38 value=0x100000000
+2026-12-18T01:13:08.623259Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=0 vt=0x61a9ef0 field=0x80 value=0x100000000
+2026-12-18T01:13:08.623263Z  INFO pause_menu: clone widget shared an owned field with Settings; the clone's is now its own (empty) depth=1 vt=0x63100a0 field=0x1c8
+2026-12-18T01:13:08.623265Z  INFO pause_menu: clone widget shared an owned field with Settings; the clone's is now its own (empty) depth=1 vt=0x63100a0 field=0x1d8
+2026-12-18T01:13:08.623269Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=2 vt=0x61b3b00 field=0x38 value=0x13c6e9068
+2026-12-18T01:13:08.623272Z  INFO pause_menu: clone behaviour field equal to Settings' (shared heap pointer?) depth=2 vt=0x61b3b00 field=0x68 value=0x138147b38
+2026-12-18T01:13:08.623321Z  INFO pause_menu: widget classes inside the Settings button (and its copies) widgets=d0:0x6310470 d1:0x61a0f90 d1:0x63100a0 d2:0x6310470 d3:0x619dba0 d3:0x619dba0 d2:0x61a7660 d2:0x619dba0 d2:0x61a2c90 d1:0x6310470 d2:0x61a0f90
+2026-12-18T01:13:08.623326Z  INFO pause_menu: Mod Settings entry ready below Settings added=1 settings_idx=5 focusable=(1, 1) focus_group=0x13ab82d10 keys=(11, 11) settings_behaviours=12 mod_entry_behaviours=12
+2026-12-18T01:13:08.623330Z  INFO pause_menu: landing page host +0x50 host=0x130eb8660
+2026-12-18T01:13:08.623334Z  INFO pause_menu: landing page leaves focus="none" detail=path 0x0 count 0
