@@ -231,6 +231,26 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     category_name = cfg.get("category", "radio_track_category_music")
     category_hash = joaat(category_name)
     base.require_category(category_hash)
+    # RadioStationSettings +0x0C is the native wheel sort position. Zero is not
+    # a safe default for an added station (the reference implementation uses
+    # 500 before AfroBank FM at 1000). Derive a unique final slot from stock
+    # data; never move a stock station.
+    occupied: set[int] = set()
+    stock_max = 0
+    for existing in base.objects:
+        if existing.cls != 16 or existing.size < 0x10:
+            continue
+        existing_flags = u32(base.data, existing.off + 1)
+        existing_pos = struct.unpack_from("<i", base.data, existing.off + 0x0C)[0]
+        occupied.add(existing_pos)
+        visible = (existing_flags & 0x0C) != 0x04 and (existing_flags & 0x30) != 0x10
+        if visible and 0 < existing_pos < 100_000:
+            stock_max = max(stock_max, existing_pos)
+    if stock_max == 0:
+        raise NativeError("no positive visible stock WheelPosition found")
+    wheel_position = stock_max + int(cfg["station"].get("wheel_step", 1000))
+    if wheel_position >= 100_000 or wheel_position in occupied:
+        raise NativeError(f"unsafe or occupied new WheelPosition {wheel_position}")
 
     names: list[tuple[str, int]] = [
         (station_label, joaat(station_label)),
@@ -348,6 +368,7 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     st, st_at = add(station_label, 16, 0x54)
     st.data[1:8] = bytes([0x00, 0xA0, 0xAA, 0xAA, 0x00, 0x00, 0x00])
     st.data[8:12] = p32(st.hash)
+    st.data[0x0C:0x10] = p32(wheel_position)
     st.data[0x3C:0x40] = p32(1)
     ref(st, st_at, 0x40, tl.hash)
     st.data[0x44:0x48] = p32(0xFFFFFFFF)
@@ -666,6 +687,11 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
     st = music.objects[music.by_hash[st_hash]]
     if st.cls != 16 or u32(music.data, st.off + 8) != st_hash or u32(music.data, st.off + 0x3C) != 1:
         raise NativeError("read-back: malformed class-16 station")
+    if u32(music.data, st.off + 0x0C) == 0:
+        raise NativeError("read-back: new station has no native WheelPosition")
+    new_flags = u32(music.data, st.off + 1)
+    if (new_flags & 0x0C) == 0x04 or (new_flags & 0x30) == 0x10:
+        raise NativeError("read-back: new station is locked or hidden")
     tl_hash = resolve(music, st.off + 0x40, 4)
     tl = music.objects[music.by_hash[tl_hash]]
     if tl.cls != 17 or u32(music.data, tl.off + 0x48) != len(tracks):

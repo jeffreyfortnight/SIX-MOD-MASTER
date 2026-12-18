@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026-12-18 — сессия 17: интеграция ответа внешнего ИИ (раунд 3), мод v0.4.0
+
+### Добавлено
+- `mods/konchelga radio/native/round3-result/` — ответ внешнего ИИ: `REPORT.md` (разбор регистрации
+  радиоколеса, графа, BankSizes/пака и UI, план прогонов E/F), `README.md`, детерминированный
+  сборщик/верификатор `tools/round3_patch.py`, `templates/`, `patches/native_author_wheel_position.patch`,
+  копия нашего патча TOC `patches/vicerpf-core-toc-sort.patch`, браузерный workbench (`workbench/`,
+  Vite/React, локальная проверка/патч без загрузки файлов).
+- `native/evidence/round3-e0-verification.json` — отчёт офлайн-сборки E0.
+
+### Исправлено
+- `native/tools/native_author.py`: применён патч `WheelPosition` (class-16 `+0x0C` = максимум видимых
+  стоковых позиций + шаг 1000; сейчас 23000 → 24000), read-back проверяет ненулевую позицию и
+  visible-флаги. `native/tools/test_native_author.py` — 6/6 OK (фикстура со стоковой станцией 23000,
+  проверка отказа без видимой стоковой позиции).
+- Сборка пропатченным `native_author.py` из оригинальных ресурсов байт-в-байт совпала с эталоном
+  внешнего ИИ: `music_common` sha256 `56f9ae915aa0cf1927916993c62c3993acdb42debeaec31e568b822e9bf20017`,
+  `sounds_common` `85f36cfbaf72d1e576cee9d3cf06403bb272f8e44327aa870b0552e12e5bceac`.
+
+### Проверено офлайн (E0) и установлено
+- `round3_patch.py build` → `offline_result: PASS`, `in_game_result: NOT TESTED`; `WheelPosition` 0 → 24000,
+  изменены 2 байта только в нашем class-16 объекте; stock-объекты/записи BankSizes/packlist сохранены;
+  BankSizes 5955→5957 записей (группа `0x2DF83B87`, flag 2), packlist 102→103 строки; 4 CText-метки
+  (`0xEC536D31`, оба трека, исполнитель).
+- `vicerpf mod check`: 8 файлов, 0 ошибок, 3 ожидаемых warning.
+- Мод «Konchelga FM native demo» v0.4.0 установлен в `VODKA\mods`; `mod list` подтверждает 0.4.0 (8 файлов).
+- `verify --deep` установленных архивов: `audio.rpf` — 105 архивов, 7286 записей, 0 проблем (3 note);
+  `data.rpf` — 42 архива, 23075 записей, 0 проблем (2 note); `ttdb_ui.ttpf` — 0 проблем.
+  `music_common` внутри установленного `audio.rpf` — sha256 `56f9ae91…0017` (совпадает с эталоном).
+
+### Удалено (правило временных ассетов)
+- `mods/konchelga radio/external-native-radio/round3/` удалён из git и рабочей папки; zip ответа
+  сохранён в `work/backup/`.
+
+### Не проверено
+- Запуск игры с v0.4.0 (прогон E/F) не выполнялся: наличие станции в колесе, чтения PSIN/меток/иконки/банков
+  (включая DirectStorage-лог) и нативное воспроизведение остаются непроверенными.
+
 ## 2026-12-18 — сессия 16: пакет ассетов и задание для внешнего ИИ (раунд 3)
 
 ### Добавлено (ВРЕМЕННО, удалить после интеграции ответа)

@@ -1,14 +1,15 @@
 # KONCHELGA FM — native station candidate
 
-**Status: demo mod built and installed for the mount gate; not yet in-game verified.**
-Read [RESEARCH.md](RESEARCH.md) and [AUTHORING.md](AUTHORING.md) before running anything. The
-icon field is strongly decoded. The round-two object-graph writer builds and reads back a
-KONCHELGA graph against the real named base resources from two real AWC banks
-(`tools/make_awc.py`), and a demo mod (variant A: rebuilt config entries + new nested pack,
-no packlist registration) is installed into `VODKA/mods`. The new-pack mount, BankSizes,
-radio-wheel enumeration and native playback remain blockers. This folder therefore has no
-installable `vicerpf-mod.json`; the `.example` file cannot be consumed accidentally by
-`vicerpf mod install`.
+**Status: mod v0.4.0 staged offline and installed for run E; in-game result not tested.**
+Read [RESEARCH.md](RESEARCH.md), [AUTHORING.md](AUTHORING.md) and
+[round3-result/REPORT.md](round3-result/REPORT.md) before running anything. The icon field is
+strongly decoded. The round-two object-graph writer builds and reads back a KONCHELGA graph
+against the real named base resources from two real AWC banks (`tools/make_awc.py`); the
+round-three patch adds a nonzero wheel position (class-16 `+0x0C`, 24000) and the missing
+title/artist CText labels, and `VODKA/mods` now holds "Konchelga FM native demo" v0.4.0.
+Native wheel enumeration, bank acceptance and playback remain unverified until runs E/F.
+This folder therefore has no installable `vicerpf-mod.json`; the `.example` file cannot be
+consumed accidentally by `vicerpf mod install`.
 
 No existing station or track is replaced, renamed, retuned, or used as an audio
 output. No WASAPI/DSP fallback is included. No game-derived binary is included.
@@ -21,7 +22,8 @@ native/
   RESEARCH.md                          verified facts, source evidence, hypotheses
   TEST_PLAN.md                         round-one in-game/rollback checklist
   AUTHORING.md                         round-two object-graph writer status and commands
-  AUTHORING_TEST_PLAN.md               round-two gated G0–G10 acceptance plan
+  AUTHORING_TEST_PLAN.md               round-two gated G0-G10 acceptance plan
+  round3-result/                       round-three report, staging tool, patches, browser workbench
   konchelga.json                       round-two manifest for the two owner demo tracks
   templates/
     radiostationmetadata.zmt.patch.json additive wheel-record template
@@ -36,6 +38,7 @@ native/
   evidence/g0-corpus.json              round-two corpus/source pin and integrity result
   evidence/authoring-real-base-probe.json  real-base mechanics probe result
   evidence/authoring-demo-build.json   session 12 demo build, pack and install evidence
+  evidence/round3-e0-verification.json session 17 offline E0 staging verification
   integration/                       PROJECT_STATE and CHANGELOG append snippets
   dist/                                generated locally; ignored
 ```

@@ -18,13 +18,21 @@ sys.modules[SPEC.name] = nr
 SPEC.loader.exec_module(nr)
 
 
-def empty_meta(schema: int, category: bool = False) -> bytes:
+def empty_meta(schema: int, category: bool = False, stock_station: bool = False) -> bytes:
     data = bytearray(nr.p32(nr.MAGIC))
     index = [(0, 0)]
     if category:
         off = len(data)
         data.extend(bytes([28, 0, 0, 0, 0, 0, 0, 0]))
         index.append((nr.joaat("radio_track_category_music"), off))
+    if stock_station:
+        off = len(data)
+        station = bytearray(0x54)
+        station[0] = 16
+        station[1:5] = nr.p32(0xAAAAA000)  # visible stock flags
+        struct.pack_into("<i", station, 0x0C, 23000)
+        data.extend(station)
+        index.append((nr.joaat("radio_stock_test"), off))
     out = bytearray(nr.p32(schema) + nr.p32(len(data)) + data)
     out.extend(nr.p32(4) + nr.p32(0))
     out.extend(nr.p32(4) + nr.p32(0))
@@ -73,7 +81,7 @@ class NativeRoundTrip(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.music_path = self.root / "music.rel"
         self.sounds_path = self.root / "sounds.rel"
-        self.music_path.write_bytes(empty_meta(nr.SCHEMA_MUSIC, True))
+        self.music_path.write_bytes(empty_meta(nr.SCHEMA_MUSIC, True, True))
         self.sounds_path.write_bytes(empty_meta(nr.SCHEMA_SOUNDS))
         self.awc_path = self.root / "original.awc"
         self.awc_path.write_bytes(awc("konchelga_wave_test"))
@@ -131,6 +139,7 @@ class NativeRoundTrip(unittest.TestCase):
         st_hash = nr.joaat("radio_konchelga_fm")
         st = music.objects[music.by_hash[st_hash]]
         self.assertEqual(st.cls, 16)
+        self.assertEqual(nr.u32(music.data, st.off + 0x0C), 24000)
         self.assertEqual(nr.u32(music.data, st.off + 0x3C), 1)
         tl_hash, kind = ext_at(music, st.off + 0x40)
         self.assertEqual(kind, 4)
@@ -166,6 +175,15 @@ class NativeRoundTrip(unittest.TestCase):
         ])
         self.assertEqual(rc, 2)
         self.assertFalse((self.root / "bad/readback.json").exists())
+
+    def test_no_visible_stock_wheel_position_fails_closed(self):
+        self.music_path.write_bytes(empty_meta(nr.SCHEMA_MUSIC, True, False))
+        rc = nr.main([
+            "build", "--manifest", str(self.manifest), "--music", str(self.music_path),
+            "--sounds", str(self.sounds_path), "--out", str(self.root / "no-position"),
+        ])
+        self.assertEqual(rc, 2)
+        self.assertFalse((self.root / "no-position/readback.json").exists())
 
     def test_shared_artist_is_one_object_and_duplicate_title_fails(self):
         second = self.root / "second.awc"

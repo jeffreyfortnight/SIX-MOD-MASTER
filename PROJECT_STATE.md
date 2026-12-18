@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 16).
+Обновлено: **18.12.2026** (сессия 17).
 
 ## Сделано и проверено
 
@@ -100,17 +100,34 @@
       (`audio.rpf` 28.55 ГБ, `data.rpf` 481.8 МБ, `ttdb_ui.ttpf` 845 МБ). В игре (прогон D): игра прочитала
       4 изменённых записи audio.rpf (включая BankSizes) и заголовок нового пака, но `radiostationmetadata.zmt`,
       `american_final.rpf` и текстуры иконок **не читались**, станции в колесе нет.
-- [ ] Сессия 16: по решению владельца собран временный пакет `external-native-radio/round3/` (бриф, статус,
+- [x] Сессия 16: по решению владельца собран временный пакет `external-native-radio/round3/` (бриф, статус,
       мод v0.3.0, оба трека mp3/opus/awc, оригинальные ресурсы игры, инструменты, патч, логи) и запушен в
       репозиторий для внешнего ИИ — задача: найти нативный механизм регистрации станции в радиоколесе и
-      проверить граф/банки. Папка удаляется из git после интеграции ответа.
+      проверить граф/банки. После интеграции ответа папка удалена из git.
+- [x] Сессия 17: интегрирован ответ внешнего ИИ по раунду 3 (zip `konchelga-fm-radio-troubleshooting.zip`):
+      `native/round3-result/` (`REPORT.md`, `README.md`, `tools/round3_patch.py`, `patches/`, `templates/`,
+      браузерный workbench в `workbench/`). Применён патч `native_author_wheel_position.patch` к
+      `native/tools/native_author.py` (класс-16 `+0x0C`: `WheelPosition` = максимум видимых стоковых позиций
+      + шаг 1000, read-back проверяет ненулевую позицию и visible-флаги; тесты 6/6 OK). Сборка пропатченным
+      `native_author.py` из оригинальных ресурсов совпала с эталоном внешнего ИИ байт-в-байт
+      (`music_common` sha256 `56f9ae91…0017`, `sounds_common` `85f36cfb…ceac`).
+- [x] Сессия 17, E0 офлайн: `round3_patch.py build` → PASS; `WheelPosition` 0 → 24000 (стоковый максимум
+      23000), изменены только 2 байта в нашем class-16 объекте; BankSizes (5955→5957 записей), packlist
+      (102→103 строки), граф — PASS; добавлены 4 CText-метки (станция, 2 трека, исполнитель). `mod check` —
+      0 ошибок (3 ожидаемых warning). Мод «Konchelga FM native demo» v0.4.0 (8 файлов) установлен в
+      `VODKA\mods`; `verify --deep` на `audio.rpf` (105 архивов, 7286 записей, 3 note), `data.rpf`
+      (42 архива, 23075 записей, 2 note) и `ttdb_ui.ttpf` — 0 проблем; `music_common` в установленном
+      архиве совпадает с эталоном `56f9ae91…0017`. Временный `external-native-radio/round3/` удалён из git
+      и рабочей папки; zip ответа сохранён в `work/backup/`. Отчёт E0 — `native/evidence/round3-e0-verification.json`.
 
 ## Не проверено (честно)
 
-- **Станция KONCHELGA FM в игре не появилась** даже с полным модом v0.3.0 (прогон D): пак монтируется и
-  открывается, но радиоколесо её не показывает. По логу прогона D игра не читала `radiostationmetadata.zmt`,
-  `american_final.rpf` и иконки — вероятно, нативное колесо использует другой механизм регистрации
-  (гипотеза; поручено внешнему ИИ в раунде 3). Нативное воспроизведение не проверено.
+- **Игра с модом v0.4.0 (прогон E/F) ещё не запускалась**: появится ли KONCHELGA FM в колесе после
+  исправления `WheelPosition`, прочитаются ли `radiostationmetadata.zmt`, метки, иконка и банки пака
+  (включая `--dstorage` лог) и заиграет ли звук — не проверено. В прогоне D станции в колесе не было;
+  внешний ИИ нашёл вероятную причину — нулевой `WheelPosition` и неполные CText-метки, исправлено в v0.4.0.
+  Если в прогоне E станции всё ещё нет, в `round3-result/REPORT.md` описан read-only probe (4-сторонняя
+  диагностика `m_TotalStations` / UI item / `m_NumWheelStations`) — его нужно снять до новых правок.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
   G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
@@ -120,15 +137,17 @@
 
 ## Следующие шаги
 
-1. Владелец отправляет внешнему ИИ задание из `mods/konchelga radio/external-native-radio/round3/`
-   (`BRIEF_FOR_EXTERNAL_AI.md`, `STATUS_AND_FINDINGS.md`).
-2. По возвращении материалов: интегрировать ответ (патчи/файлы), пересобрать мод пропатченным `vicerpf`,
-   установить и проверить в игре: появилась ли станция в колесе, читаются ли `radiostationmetadata.zmt` /
-   иконки / банки пака, играет ли звук.
-3. После интеграции удалить `external-native-radio/round3/` из git одним коммитом (правило временных ассетов).
-4. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
+1. Владелец запускает игру с установленным модом v0.4.0 (Custom Radio выключен) — прогон E: проверить
+   радиоколесо (KONCHELGA FM в конце списка, метка, иконка), затем снять обычный отчёт загрузчика
+   (`vicerpf mod reads`) и DirectStorage-лог (`--dstorage`, см. `round3-result/REPORT.md`).
+2. Если станция появилась — прогон F: тюнинг, воспроизведение обоих треков, последовательность, мировые
+   динамики/машина, отображение title/artist; затем регрессия стоковых станций и откат.
+   Если станции нет — снять read-only probe из отчёта (4-сторонняя диагностика) и не менять стоковые
+   станции/расписания.
+3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
+   Вернуть v0.3.0 (для A/B): установить `work\konchelga-native\demo-mod-full` (сохранён локально).
 
 ## Открытые вопросы к владельцу
 
@@ -142,13 +161,14 @@
 - В VODKA: Custom Radio runtime (bbc-mods v0.7.52) с нашим патчем `custom_radio.dll`; `mods.ini`:
   `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
   станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
-- В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1 и установленный мод «Konchelga FM native demo» v0.3.0
+- В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1 и установленный мод «Konchelga FM native demo» v0.4.0
   (8 файлов): `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
   патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —
-  `round3/tools/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe` (режимы
-  `new|mod|cat`). Релизный `tools/bin/vicerpf/.../vicerpf.exe` 0.4.0 не умеет patch.json и пишет TOC с
-  новой записью в конце.
+  `native/round3-result/patches/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe`
+  (режимы `new|mod|cat`); `native/tools/native_author.py` (теперь пишет `WheelPosition`);
+  `native/round3-result/tools/round3_patch.py` (сборка/проверка v0.4.0). Релизный
+  `tools/bin/vicerpf/.../vicerpf.exe` 0.4.0 не умеет patch.json и пишет TOC с новой записью в конце.
 - Рабочие сборки/исходники: `work/konchelga-native/` (`demo/opus`, `demo-mod*`, `build`, `build-c`,
   `meta-all`, `meta-orig`, `wheel`, `newpack`), бэкапы логов `work/backup/vicerpf_mods-run{A..D}.log`.
 - Python 3.13 (WorkBuddy) / 3.10 (системный, с PIL 11.3), Node 22, ffmpeg/ffprobe (`C:\ffmpeg\bin`),
