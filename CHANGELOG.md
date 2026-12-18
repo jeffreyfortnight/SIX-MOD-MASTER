@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-18 — сессия 8: временные игровые ассеты для внешнего ИИ
+
+### Добавлено (ВРЕМЕННО)
+- `mods/konchelga radio/external-native-radio/game-assets/` — извлечённые из игры файлы, необходимые
+  внешнему ИИ: `radiostationmetadata.zmt`, `radioschedule.zmt`, `global.zldbmt`, небольшой AWC-пак
+  `core.radiostation.the_chamber_unlockables.rpf` (raw + converted Opus), `vicerpf-names.txt`,
+  а также конвертированные XML/JSON. Это копии из игры, **не наши ассеты**.
+- Обновлён `BRIEF_FOR_EXTERNAL_AI.md`: указано, что raw/converted данные теперь лежат в репо.
+
+### Обязательная уборка
+- После интеграции результата внешнего ИИ удалить всю папку `game-assets/` коммитом
+  `Remove temporary game assets after external AI integration` и запушить. В обычных сессиях
+  игровые файлы в git не добавляются.
+
 ## 2026-12-18 — сессия 7: бриф и ассеты для внешнего ИИ
 
 ### Добавлено
