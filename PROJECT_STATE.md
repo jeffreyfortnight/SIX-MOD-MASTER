@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 30).
+Обновлено: **18.12.2026** (сессия 33).
 
 ## Сделано и проверено
 
@@ -8,55 +8,33 @@
 - [x] Репозиторий опубликован: <https://github.com/jeffreyfortnight/SIX-MOD-MASTER> (публичный, ветка `main`).
 - [x] Структура монорепозитория: `docs/`, `tools/`, `mods/`, `work/` (gitignored).
 - [x] Правила: игра только для чтения; файлы игры не коммитим; рабочие ассеты пушим временно и вычищаем
-      после интеграции; в git не пушим чужую музыку/обложки из паков (`.gitignore`: аудио и иконки паков,
-      кроме нашей стартовой `konchelga-fm`).
+      после интеграции; только нативный путь радио (аудиодвижок игры).
 - [x] `README.md`, `AI_CONTEXT.md` (EN), `PROJECT_STATE.md`, `CHANGELOG.md`, `docs/TOOLS.md`,
       `docs/GAME_ENVIRONMENT.md`, `docs/MODDING_NOTES.md`, `docs/RADIO_RESEARCH.md`, `docs/ROADMAP.md`.
-- [x] `tools/fetch-tools.ps1` (vicerpf v0.4.0, SHA-256), `tools/install-bbc-runtime.ps1` (bbc-mods v0.7.52,
-      только плагин `custom_radio`, SHA-256 по `catalog.json`, `-DryRun`, `-Uninstall`).
+- [x] `tools/fetch-tools.ps1` (vicerpf v0.4.0, SHA-256).
 - [x] Индекс имён vicerpf построен (1 255 039 записей, 95.3 % с именами).
 
-### Konchelga Radio (`mods/konchelga radio/`)
-- [x] Студия: Python stdlib HTTP + UI v2 (интегрирована 18.12.2026 из `new-chat.zip` внешнего ИИ):
-      шаги Оформление → Плейлист → Сборка и игра, поиск, готовность, автосохранение, очередь загрузки,
-      плеер, горячие клавиши, демо-режим. Дубли убраны (одна кнопка «Новая станция»).
-- [x] Автотесты API: `studio/tests/test_api.py` — 13/13 OK; браузерный e2e UI v2 — 29/29 PASS.
-- [x] Станции: `konchelga-fm` (наша иконка + 2 синтезированных демо-трека) и `poshlaya-molly`
-      (2 трека владельца + иконка; музыка/обложка в git не пушатся) — обе собраны и установлены в
-      `VODKA\custom-radios\` (2 OGG + `icon.png`).
-- [x] Рантайм Custom Radio (bbc-mods v0.7.52, только плагин `custom_radio.dll` v0.2.6) установлен в VODKA;
-      проверен в игре 18.12.2026: загружается, станции в радиоколесе с иконками и названиями, музыка играет
-      в машине (подтверждено владельцем).
-- [x] **Патч плагина Custom Radio** (`runtime/patches/bbc-custom-radio-onfoot.patch`, GPL-3.0-or-later,
-      к тегу v0.7.52, файл `mods/custom-radio/src/radio.rs`): исправлены баги, найденные владельцем
-      в игре 18.12.2026:
-      1. машина, оставленная заведённой с радио на нашей станции, звучит на пешем ходу из точки
-         выхода с затуханием по расстоянию (полная до 3 м, тишина с 25 м);
-      2. выключенное в машине радио больше не «воскресает» при выходе (`foot_station` сбрасывается,
-         при выходе с выключенным радио станция останавливается);
-      3. на пешем ходу в наушниках «ВЫКЛЮЧИТЬ» и переход на стоковую станцию останавливают нашу станцию;
-         выбор нашей станции в колесе на ходу сам включает режим наушников и не сбрасывается при посадке
-         в машину.
-- [x] **Сессия 5:** устранён обрыв звука сразу после выхода из заведённой машины. Причина — патч
-      сессии 4 перечитывал флаг радио машины уже на пешем ходу; теперь состояние фиксируется в момент
-      выхода, эмиттер после выхода не опрашивается, любая смена станции сбрасывает точку затухания,
-      а 1.2 с после выхода игнорируется ложный «выкл» из `GetPlayerRadioStation`.
-- [x] Патч пересобран (Rust stable MSVC, `cargo build --release --manifest-path mods/custom-radio/Cargo.toml`),
-      `cargo test` — 44/44 OK; установлен в `VODKA\mods\custom_radio.dll` (SHA-256 `681bc7de…d668f`);
-      предыдущая версия патча — `work/backup/custom_radio-v0.7.52-onfoot-v1.dll`, оригинал релиза —
-      `work/backup/custom_radio-v0.7.52-release.dll`.
-- [x] `VODKA\custom-radios\stations.ini`: `play_on_foot` оставлен в `0` (штатное значение) — с патчем
-      на ходу без наушников радио идёт из машины/приёмников, наушники включаются выбором станции в колесе
-      на ходу или RB + D-Pad Down.
+### Konchelga Radio (`mods/konchelga radio/`) — только нативный путь
+- [x] **Не нативный путь полностью удалён 18.12.2026 (сессия 33)** по требованию владельца: из
+      репозитория удалены `studio/`, `packs/`, `runtime/`, `docs/`, `Konchelga Radio.cmd`,
+      `tools/install-bbc-runtime.ps1`; из `C:\unreal_project\VODKA` удалены сторонний рантайм Custom Radio
+      (bbc-mods), `custom-radios\`, `mods.ini`, WASAPI-плеер, его DLL/логи/конфиги; внешний архив
+      `implement-game-radio-audio.zip` (не нативное приложение + патч `install.py`) удалён. Активные
+      документы переписаны под нативный путь. Звук — строго через аудиодвижок игры.
+- [x] Нативный путь: `native/` (авторство audio-config `native_author.py`, AWC `make_awc.py`, probe,
+      VISE-плагины `konchelga_c208_hook.c`/`konchelga_tracer_ctl.c`, runtime-register, evidence),
+      `external-native-radio/` (брифы, наши ассеты, временные бандлы round4–round12).
+- [x] Текущий мод: **v0.11.0** установлен в VODKA (см. «Окружение»); станция регистрируется в радиоколесе
+      (имя, иконка, категория, треклист, class-13), но звук пока не открыт (class-208 не создаётся, AWC не
+      читается). Подробности — в разделах сессий 19–32 ниже.
 
-### Нативный звук — новое направление (сессия 6)
-- [x] Владелец уточнил требование: нужна **не имитация**, а нативное воспроизведение игровым аудиодвижком;
-      bbc-mods с его WASAPI-плеером для этой цели не годится.
+### Нативный звук — единственное направление (с сессии 6)
+- [x] Требование владельца: **не имитация**, а нативное воспроизведение игровым аудиодвижком (мировой
+      звук внутри движка); внешние плееры и WASAPI-имитации исключены и удалены.
 - [x] Владелец подчеркнул, что цель мода — **новые станции**, а не замена существующих станций/треков.
 - [x] Установлен `vicerpf_mods.dll` v0.1.1 в `VODKA\mods` (SHA-256 `0d09b392…310ea69`).
 - [x] Временный тест с заменой 20 треков Flash FM проведён инструментом и **полностью откатан**:
       в игровых архивах нашего демо нет (`good_4_u.awc` снова 169.597 с, `mods/rpf/audio.rpf` отсутствует).
-      Демо-треки остаются только в нашей собственной станции `custom-radios\Konchelga FM\`.
 - [x] Исследовано: `_0x20B11317` в `radiostationmetadata.zmt` = `joaat("radio_<имя>")`; метки станций
       лежат в `global.zldbmt.json` под тем же хешем; 8-байтовый `_0xC458D70E` не разрешается name list.
       `radioschedule.zmt` содержит 79–80 элементов с неразобранными ID `_0x6098A50E` — связь с станцией
@@ -459,6 +437,33 @@
 - [x] Временный `external-native-radio/round12/` собран и запушен для ревьюера; `round4–round11` не
   удалялись. Стоки/расписание/WASAPI не трогались, второй прогон не запрашивался.
 
+### Сессия 33: удаление не нативного пути радио; проверка внешнего материала
+
+- [x] Прочитан весь архив `mods/konchelga radio/implement-game-radio-audio.zip` (распакован в `work/`,
+      затем удалён): отдельное браузерное приложение (Vite/React/Tailwind) для сборки `custom-radios/` +
+      патч `public/konchelga.patch` (`runtime/install.py --enable-radio`, `app.js`, `test_api.py`,
+      CHANGELOG/PROJECT_STATE) + снимок `six/` нашего репозитория. В `six/` 40 отличий — только переводы
+      строк, 5 реальных — все про Custom Radio/bbc-mods (`install.py`, `app.js`, тесты, доки).
+      **Ничего нового для нативного пути в материале нет**: `native_author.py`, `konchelga_c208_hook.c`,
+      `round12/` в `six/` байт-в-байт совпадают с нашими, поэтому тестировать из материала нечего.
+      Патч `install.py` прогнан на временной папке: 14/14 тестов OK (но это не нативный путь).
+- [x] **Не нативный путь полностью удалён из репозитория:** `mods/konchelga radio/studio/`, `packs/`,
+      `runtime/`, `docs/`, `Konchelga Radio.cmd`, `dist/`, `implement-game-radio-audio.zip`,
+      `tools/install-bbc-runtime.ps1`; из `work/` удалены `bbc-mods-src`, архив bbc-mods, бэкапы
+      `custom_radio*.dll`, `vodka-mods.ini*`, bbc-логи и распакованный внешний материал.
+- [x] **Удалено из локального VODKA:** `bbc_mods.dll`, `mods\custom_radio.dll`, `custom-radios\`,
+      `mods.ini`, `character-swap.ini`, `intimacy-keys.ini`, `xinput1_4.dll.pre-vise.bak`,
+      `logs\character-swap.log`, `logs\undress-log.txt`. Остались только нативный путь и VISE:
+      VISE v0.8.0 + `plugins\konchelga_c208_hook.asi`, `mods\vicerpf_mods.dll`, `mods\konchelga_probe.dll`,
+      нативный мод «Konchelga FM native demo» v0.11.0 (`mods\rpf\*`, `mods\vicerpf\packages\*`).
+- [x] Активные документы переписаны под нативный путь: `README.md`, `AI_CONTEXT.md`, `mods/README.md`,
+      `tools/README.md`, `docs/GAME_ENVIRONMENT.md`, `docs/MODDING_NOTES.md`, `docs/RADIO_RESEARCH.md`,
+      `docs/ROADMAP.md`, `docs/TOOLS.md`, `mods/konchelga radio/README.md`,
+      `external-native-radio/BRIEF_FOR_EXTERNAL_AI.md`, `.gitignore`. Исторические записи сессий 1–32
+      в `CHANGELOG.md`/`PROJECT_STATE.md` оставлены как архив; активных инструкций и кода не нативного
+      пути в репозитории нет.
+- [x] Прогонов в игре в этой сессии не было; мод v0.11.0 и плагин хука остаются установленными.
+
 ## Не проверено (честно)
 
 - **Причина тишины до конца не найдена, но гейт локализован (сессия 28).** Граф приведён к эталону,
@@ -477,10 +482,6 @@
 - Старый патч в памяти (`2b142bda…edc`) в игре тоже не запускался.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
   G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
-- Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
-  как «в голове» — это доказало, что WASAPI-плеер не даёт нативного звучания. Патч остаётся временным
-  обходом для bbc-mods, не финальным трактом.
-- Собственный рантайм `konchelga_radio.dll` — не реализован (план в `mods/konchelga radio/runtime/README.md`).
 - **Сессия 31: причина тишины по-прежнему гипотеза, но кандидат конкретный — форма дескриптора.**
   Точный вызов, создающий class-208, и точный вызов открытия потока не идентифицированы; хук на
   конструкторы class-208 не ставился. Механизм подачи ViceRadio неизвестен (исходников нет).
@@ -517,12 +518,12 @@
 - Игра: `C:\unreal_project\jeff_alpha_project` (Xbox Series 1.0.2.1, RPF9) — только чтение.
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`, слой `vodka.exe` v0.7.7.
 - С сессии 31 в VODKA установлена платформа **VISE v0.8.0** (`vise_core.dll`, `ViceHook.dll`, прокси
-  `xinput1_4.dll`; бэкап прежнего bbc-прокси — `xinput1_4.dll.pre-vise.bak`); опциональные плагины в
-  `plugins\.disabled`, `vise.ini` `[tracer] enabled=false`, плагин трейсера `konchelga_tracer_ctl.asi`
-  после прогона 2 удалён (копия в `round11/tools/`, исходник `native/vise/konchelga_tracer_ctl.c`).
-- В VODKA: Custom Radio runtime (bbc-mods v0.7.52) с нашим патчем `custom_radio.dll`; `mods.ini`:
-  `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
-  станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
+  `xinput1_4.dll`); опциональные плагины в `plugins\.disabled`, `vise.ini` `[tracer] enabled=false`,
+  плагин трейсера `konchelga_tracer_ctl.asi` после прогона 2 удалён (копия в `round11/tools/`, исходник
+  `native/vise/konchelga_tracer_ctl.c`).
+- **Не нативный путь удалён 18.12.2026 (сессия 33):** в VODKA больше нет `bbc_mods.dll`, `mods\custom_radio.dll`,
+  `custom-radios\`, `mods.ini`, `character-swap.ini`, `intimacy-keys.ini`, `xinput1_4.dll.pre-vise.bak` и
+  bbc-логов; в репозитории нет `studio/`, `packs/`, `runtime/`, `tools/install-bbc-runtime.ps1`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
   `konchelga_probe.dll` (сессия 30, SHA-256 `e5c32e33…c13c`: copy-on-write патч списка + guard на
   141 ID + read-only дампы 0x660 + playlist-дампы; прежние DLL `1ad11875…5544` и `2984b976…38c3`

@@ -27,9 +27,9 @@ Game: GTA VI, Xbox Series build **1.0.2.1**, RPF9. Local game path on the owner'
 
 Tools available locally: `vicerpf v0.4.0` (RPF9 read/write, `convert`, `mod check`, `mod pack`, `mod install`, `mod uninstall`), `vicerpf_mods.dll v0.1.1` already installed in `VODKA\mods`. ffmpeg/ffprobe available. Rust/Python available.
 
-### Why the current runtime is not the final solution
+### Why only the native path is used
 
-`mods/konchelga radio/runtime/` and `bbc-mods Custom Radio` work for authoring and UI, but `custom_radio.dll` decodes audio and outputs it through its own **WASAPI** player. The game does not know about that source, so it cannot position it in the world. This was verified in-game: distance fading worked after our patch, but the owner heard it as "music in my head / Windows background music", not as a world emitter. We need the game's own audio path.
+External-player radio runtimes (WASAPI output) were removed from the project on 18.12.2026 by the owner's decision: the game does not know about an external audio source, so it cannot position it in the world. The only accepted goal is the game's own audio path (world emitter, `audRadioStation`, AWC/audio-config).
 
 ### What we already decoded (verified by converting game files with vicerpf)
 
@@ -63,7 +63,7 @@ Tools available locally: `vicerpf v0.4.0` (RPF9 read/write, `convert`, `mod chec
 - `midnight-coast-demo.opus` — same format, ~25 s.
 - `konchelga-fm-icon.png` — station icon.
 
-Source OGG versions are also in `mods/konchelga radio/packs/konchelga-fm/audio/` and are already tracked in git.
+Source OGG versions are also tracked in the temporary reviewer bundles (`external-native-radio/round10…round12/audio/konchelga-fm/ogg/`).
 
 Proposed station key: `radio_konchelga_fm`.
 `joaat("radio_konchelga_fm") = 0xEC536D31` (computed with `vicerpf hash joaat`).

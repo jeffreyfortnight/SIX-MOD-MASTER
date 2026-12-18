@@ -36,13 +36,9 @@ extracted/
 *.ymt
 *.zmap
 
-# --- Third-party music / covers dropped into station packs stay local ---
-# (public repo + copyright: only our own assets are tracked — the konchelga-fm starter pack)
-mods/konchelga radio/packs/*/audio/*
-!mods/konchelga radio/packs/*/audio/.gitkeep
-!mods/konchelga radio/packs/konchelga-fm/audio/*.ogg
-mods/konchelga radio/packs/*/icon.png
-!mods/konchelga radio/packs/konchelga-fm/icon.png
+# --- Third-party music / covers stay local (public repo + copyright) ---
+mods/konchelga radio/native/audio/*
+!mods/konchelga radio/native/audio/.gitkeep
 
 # --- OS / editor noise ---
 Thumbs.db

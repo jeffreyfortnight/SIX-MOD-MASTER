@@ -48,42 +48,25 @@
 | Нативные моды VODKA (`.dll`, `.asi`) | `C:\unreal_project\VODKA\mods` (папка рядом с `vodka.exe`; создать, если нет) | README VODKA, раздел Mods |
 | Доп. папка модов | переменная `LARP_MODS_DIR` | README VODKA |
 | Моды vicerpf (`vicerpf_mods.dll`) | `--layer vodka` + `--mods <папка>` (по умолчанию VODKA берёт `LARP_MODS_DIR`, иначе папку рядом с `vodka.exe`) | vicerpf docs/REFERENCE.md |
-| VISE | своя секция в лаунчере VODKA (лоадер, плагины, скрипты) | README VODKA |
-| Custom Radio (bbc-mods) | `C:\unreal_project\VODKA\custom-radios\` (папки станций + `stations.ini`) | README bbc-mods |
-| Наш `konchelga radio` (мост) | туда же: `C:\unreal_project\VODKA\custom-radios\<Станция>\` | этот репозиторий |
+| VISE | плагины `.asi` в `C:\unreal_project\VODKA\plugins\`; свои секции в лаунчере VODKA (лоадер, плагины, скрипты) | README VODKA |
 
 ### Что сейчас установлено в VODKA (18.12.2026)
 
-- **Custom Radio runtime** (сторонний мод bbc-mods v0.7.52, GPL-3.0, установлен `tools/install-bbc-runtime.ps1`,
-  SHA-256 сверен с `catalog.json` релиза):
-  - `C:\unreal_project\VODKA\xinput1_4.dll` (145 408 Б) — универсальный загрузчик DLL;
-  - `C:\unreal_project\VODKA\bbc_mods.dll` (2 257 920 Б) — хост Mod Settings и встроенных модулей;
-  - `C:\unreal_project\VODKA\mods\custom_radio.dll` (5 106 176 Б) — плагин Custom Radio (v0.2.6), **наш патч**
-    от 18.12.2026, сессия 5 (SHA-256 `681bc7de…d668f`); оригинал релиза v0.7.52 (`9a077721…672362`) — в
-    `work\backup\custom_radio-v0.7.52-release.dll`, предыдущая версия патча — в
-    `work\backup\custom_radio-v0.7.52-onfoot-v1.dll`. Патч и сборка — `mods\konchelga radio\runtime\patches\`;
-  - `C:\unreal_project\VODKA\mods.ini` — `custom_radio.on = 1`;
-  - `C:\unreal_project\VODKA\custom-radios\` — `stations.ini` (создан модом при первом запуске;
-    `play_on_foot = 0` — штатное значение), доки bbc-mods, пустая папка-пример `My Custom Station`,
-    папки станций.
-  - Мод при первом запуске создал также `VODKA\character-swap.ini`, `VODKA\intimacy-keys.ini` и логи
-    `VODKA\logs\bbc-loader.log`, `bbc-mods.log`, `custom-radio.log`, `character-swap.log`, `undress-log.txt`.
-- **Станции в `custom-radios\`**:
-  - `Konchelga FM\` — 2 наших демо-трека (OGG) + `icon.png`;
-  - `POSHLAYA MOLLY\` — 2 трека (OGG, собранные из `packs\poshlaya-molly\*.mp3`) + `icon.png`.
-- **Проверено в игре 18.12.2026 (запуск 01:37–01:44):**
-  - `bbc-loader.log`: загружены `bbc_mods.dll` и `mods\custom_radio.dll`;
-  - `custom-radio.log`: иконка `Konchelga FM` загружена, зарегистрировано 2 нативных станции, выбор станции
-    в колесе, `now playing [Konchelga Studio - Neon Drift (demo)]`;
-  - на скриншоте владельца: в радиоколесе «РАДИО ПО ЗАПРОСУ» есть **KONCHELGA FM** с нашей иконкой.
-  - **Звука не было, потому что игрок был пешком** (`play_on_foot = 0` по умолчанию; в логе для Spotify:
-    `playing while it must be paused (radio off / on foot)`). В машине радио играет; с нашим патчом при
-    выходе из заведённой машины звук продолжается из точки выхода и затухает с расстоянием.
-    `play_on_foot = 0` оставлено штатным; Headphones mode включается в колесе на пешем ходу.
-- **Побочные модули `bbc_mods.dll`** (он грузит их сам, даже если установлен только `custom_radio.dll`):
-  Undress / Character Swap / Wardrobe (`undress: on = true`), Classic Mode (выключен), First Person
-  (выключен), VISF/Intimacy (выключен, без паков). Отключаются в `mods.ini` (например, `undress.on = 0`).
-- Снять DLL рантайма (станции останутся): `tools\install-bbc-runtime.ps1 -Uninstall`.
+- **VISE v0.8.0** (платформа модов): `C:\unreal_project\VODKA\vise_core.dll`, `ViceHook.dll`, прокси
+  `xinput1_4.dll` (VISE). Трейсер выключен (`vise.ini`: `[tracer] enabled=false`), опциональные
+  плагины — в `plugins\.disabled`.
+- **Наш read-only плагин VISE** `C:\unreal_project\VODKA\plugins\konchelga_c208_hook.asi` v0.1.0 —
+  наблюдает конструкторы class-208 (`0x11746D0`/`0x807D40`) с expected-байтами, пишет
+  `VODKA\konchelga_c208_hook.log`; игру не патчит.
+- **vicerpf mod loader** `C:\unreal_project\VODKA\mods\vicerpf_mods.dll` v0.1.1 и read-only probe
+  `C:\unreal_project\VODKA\mods\konchelga_probe.dll` (сессия 30).
+- **Наш нативный мод** «Konchelga FM native demo» **v0.11.0** (20 файлов) в
+  `VODKA\mods\vicerpf\packages\` и развёрнутые архивы `VODKA\mods\rpf\{audio.rpf, data.rpf,
+  data\ttdb\ui\ttdb_ui.ttpf}`; `vicerpf --exe <game.exe> --layer vodka mod list --game <game>
+  --mods C:\unreal_project\VODKA\mods` показывает `0.11.0`.
+- **Старые не нативные компоненты удалены** 18.12.2026 по требованию владельца: сторонний рантайм
+  Custom Radio (bbc-mods), `custom-radios\`, `mods.ini`, WASAPI-плеер и студия пакетов. В репозитории
+  и VODKA их больше нет; путь только нативный (аудиодвижок игры).
 
 ## Полезные команды
 

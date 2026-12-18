@@ -39,7 +39,6 @@
 | **vicerpf** `convert`/`mod` | AWC → Ogg Opus (PCM → WAV); замена аудио-потоков; добавление нового звука в pack | Музыкальные потоки (радио-песни, стемы) принимают `.opus`; замена WAV → Opus 48 кГц; новый звук `new_<name>.<ext>` только в streamed-паках; новый звук заиграет, только если метаданные звука его называют |
 | **gta6-explorer** `radio`/`awc`/`music` | Экспорт радиостанций и плейлистов (M3U8, CUE, главы), каталог песен/станций, просмотр audio-config и TRACKID | `python3 -m gta6x radio --list`; `--config-links` привязывает записи конфига к банкам; «station membership» официально не подтверждён |
 | **OpenRAGE** | AWC: воспроизведение, экспорт Ogg Opus, замена из WAV | Модуль `or-media` — AGPL-3.0-only |
-| **bbc-mods → Custom Radio** | Готовый **рантайм-мод**: добавляет новые станции в радиоколесо игры, в приложение Radio на телефоне и в мировые радиоприёмники; локальные папки, потоки, YouTube, Spotify; иконки станций; `custom-radios/stations.ini` | Сторонний мод (GPL-3.0, v0.7.52), ставится в VODKA/LARP; до 32 нативных станций (`MAX_NATIVE_STATIONS`). **У нас:** установлен в VODKA только модуль `custom_radio` (v0.7.52) через `tools/install-bbc-runtime.ps1`; служит референсом для нашего рантайма |
 
 ## 3. Рантаймы (слои Xbox → Windows) и лаунчеры
 
@@ -56,7 +55,6 @@
 |---|---|---|---|---|
 | [VISE](https://github.com/letilav0/VISE) | v0.7.1 (17.12) | MIT | 326 | VI Script Extender: `.asi` C/C++ плагины и Luau-скрипты с горячей перезагрузкой, 6 829 проверенных нативов 1.0.2.1, UI-кит, Phone App API, DX12-оверлей, встроенный трейнер. Работает под larp, VODKA, ReVIctory, Darner |
 | [ViceHook](https://github.com/0x000NULL/vicehook) | v0.14.0 (17.12) | MIT | 117 | ScriptHookV-стиль: загрузчик `.asi`, Lua 5.4 моды, ViceMenu (F4), нативная консоль, трейсер вызовов, SDK спавна. `install.bat` сам находит папки модов слоёв |
-| [bbc-mods](https://github.com/fxceless/bbc-mods) | v0.7.51 (17.12) | GPL-3.0 | 84 | Набор модулей + меню Mod Settings: Custom Radio, одежда, тело, анимации. Референс по нативной регистрации радиостанций |
 | [Keystone](https://github.com/dazacode/keystone) | v0.2.0 | Apache-2.0 | 3 | Единый `mods`-фреймворк с `mod.json` для ScriptHook VI и нативных DLL/ASI |
 | [VIper](https://github.com/viper-community/viper) | v0.3.12 | GPL-3.0 | 61 | Rust-фреймворк + менеджер модов |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | v0.13.1-alpha | MIT | 735 | Открытый трейнер на ViceHook (спавн, оружие, транспорт) |

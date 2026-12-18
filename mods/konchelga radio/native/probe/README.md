@@ -1,9 +1,9 @@
 # KONCHELGA FM read-only runtime probe
 
 Small DllMain-only plugin DLL for VODKA's `mods\*.dll` loader. It exists because VODKA v0.7.7
-loads mod DLLs with `LoadLibraryW` only (no `bbc_mod_init` call), and the bbc-mods
-`xinput1_4.dll` title hook no longer fires once `vicerpf_mods.dll` has patched the title entry
-bytes first. The probe therefore self-initializes from `DllMain`.
+loads mod DLLs with `LoadLibraryW` only, and another loader's title hook no longer fires once
+`vicerpf_mods.dll` has patched the title entry bytes first. The probe therefore self-initializes
+from `DllMain`.
 
 What it does:
 

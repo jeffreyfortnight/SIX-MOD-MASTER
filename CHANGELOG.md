@@ -2,6 +2,33 @@
 
 # Changelog
 
+## 2026-12-18 — сессия 33: не нативный путь радио полностью удалён; проверка внешнего материала
+
+### Удалено (по требованию владельца: только нативный путь, звук внутри движка)
+- Из репозитория: `mods/konchelga radio/studio/`, `packs/`, `runtime/`, `docs/`, `Konchelga Radio.cmd`,
+  `tools/install-bbc-runtime.ps1`, локальный `dist/`, архив `implement-game-radio-audio.zip`.
+- Из локального `work/`: `bbc-mods-src`, `downloads/bbc-mods-universal-0.7.52.zip`, бэкапы
+  `custom_radio-v0.7.52-*.dll`, `vodka-mods.ini.before-native-test`, bbc-логи/бэкапы в сессиях 25/31/32,
+  распакованный внешний материал.
+- Из `C:\unreal_project\VODKA`: `bbc_mods.dll`, `mods\custom_radio.dll`, `custom-radios\`, `mods.ini`,
+  `character-swap.ini`, `intimacy-keys.ini`, `xinput1_4.dll.pre-vise.bak`, `logs\character-swap.log`,
+  `logs\undress-log.txt`. Остались VISE v0.8.0 + `plugins\konchelga_c208_hook.asi`, `vicerpf_mods.dll`,
+  `konchelga_probe.dll` и нативный мод v0.11.0.
+- Активные документы переписаны под нативный путь: `README.md`, `AI_CONTEXT.md`, `mods/README.md`,
+  `tools/README.md`, `docs/GAME_ENVIRONMENT.md`, `docs/MODDING_NOTES.md`, `docs/RADIO_RESEARCH.md`,
+  `docs/ROADMAP.md`, `docs/TOOLS.md`, `mods/konchelga radio/README.md`,
+  `external-native-radio/BRIEF_FOR_EXTERNAL_AI.md`, `.gitignore`.
+
+### Прочитан внешний материал `implement-game-radio-audio.zip` (проверено офлайн)
+- В архиве: отдельное браузерное приложение (Vite/React/Tailwind, сборка `custom-radios/<Станция>/` в
+  ZIP, `public/install.py`, `public/konchelga.patch`) + снимок `six/` нашего репозитория. В `six/` 45
+  отличий: 40 — только переводы строк, 5 реальных — все про Custom Radio/bbc-mods (`runtime/install.py`
+  с `--enable-radio`, `studio/web/app.js`, `studio/tests/test_api.py`, CHANGELOG/PROJECT_STATE).
+- **Нового для нативного пути нет:** `native_author.py`, `test_native_author.py`, `konchelga_c208_hook.c`,
+  `round12/` в `six/` байт-в-байт совпадают с нашими. Тесты патча из снимка: 14/14 OK на временной папке.
+  Материал относится к не нативному пути и удалён; тестировать в игре из него нечего.
+- Прогонов в игре в сессии не было; мод v0.11.0 и плагин хука остаются установленными.
+
 ## 2026-12-18 — сессия 32: дескриптор видимой формы (v0.11.0) + read-only хук class-208, round12
 
 ### Проверено запуском (1 номерной прогон, N=1)

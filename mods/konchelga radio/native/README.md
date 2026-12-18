@@ -14,9 +14,8 @@ Read [RESEARCH.md](RESEARCH.md), [AUTHORING.md](AUTHORING.md) and
 strongly decoded. The object-graph writer builds and reads back a KONCHELGA graph against
 the real named base resources from two real AWC banks (`tools/make_awc.py`); v0.4.0 added a
 nonzero wheel position (class-16 `+0x0C`, 24000) and the missing title/artist CText labels.
-Run E also revealed that the bbc-mods `xinput1_4.dll` loader stopped arming after
-`vicerpf_mods.dll` was installed, so `custom_radio.bbc_mod_init` no longer runs; the read-only
-probe in `probe/` does not depend on bbc-mods.
+Run E also revealed that the third-party DLL loader stopped arming after `vicerpf_mods.dll` was
+installed; the read-only probe in `probe/` does not depend on it.
 This folder therefore has no installable `vicerpf-mod.json`; the `.example` file cannot be
 consumed accidentally by `vicerpf mod install`.
 
@@ -216,8 +215,7 @@ Get-Content (Join-Path $Native "integration\CHANGELOG.append.md") | Add-Content 
 
 - File evidence: the owner's temporary converted XML/JSON and sample pack names.
 - Code/doc evidence: vicerpf 0.4.0 CLI/hash/mod source; RadioSim audio-config,
-  AWC, and logo readers; gta6-explorer radio catalog validation; bbc-mods native
-  UI registration layout.
+  AWC, and logo readers; gta6-explorer radio catalog validation; third-party research notes.
 - Hypotheses: schedule ID ownership, full schedule-to-sound mapping until the
   analyzer finds independent correlations, minimal music-only rule behaviour,
   new-pack mounting, all in-game behaviour.

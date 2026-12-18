@@ -23,7 +23,8 @@ never ask for game files to be uploaded to the repo.
 |---|---|---|
 | Game install (READ-ONLY) | `C:\unreal_project\jeff_alpha_project` | GTA VI Xbox Series build **1.0.2.1** (Scarlett), RAGE 9, RPF9 archives |
 | Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA v0.7.7 (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
-| Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe`; may not exist yet |
+| Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe` |
+| VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0 |
 | VODKA data | `%LOCALAPPDATA%\app.skuza.vodka` | launcher/runtime data |
 | Launcher log | `C:\unreal_project\VODKA\logs\launcher.log` | |
 | Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, indexes, dumps |
@@ -37,25 +38,26 @@ Facts about the game folder (verified by listing on 2026-12-17):
 
 ## Rules (non-negotiable)
 
-1. **Never write into the game folder.** Read from it, copy what you need into `work/` or into a mod's `packs/`.
-2. **Never commit game files** (`.rpf`, extracted models/textures/audio, executables, keys). `.gitignore` blocks the main patterns. Only our own code, docs and our own assets (e.g. music/icons the owner dropped into `packs/`) go to git.
+1. **Never write into the game folder.** Read from it, copy what you need into `work/`.
+2. **Never commit game files** (`.rpf`, extracted models/textures/audio, executables, keys). `.gitignore` blocks the main patterns. Only our own code, docs and our own assets go to git.
 3. **Work assets are committed temporarily.** Incoming materials (external AI archives, test files, drafts, intermediate assets) may be pushed while work is in progress; once integrated/processed they are removed and only what is needed for work (code, final mod assets, docs) stays in the repository.
 4. **No invented facts.** Keep "verified by running" and "read in code / docs" clearly apart. If something is unknown, write "unknown" and what would verify it. This is the owner's #1 rule.
-5. **One repo, clear structure.** New mod → `mods/<mod name>/` with `README.md`, `packs/` (assets), code, `docs/`. New shared tool → `tools/`. Research → `docs/`.
+5. **One repo, clear structure.** New mod → `mods/<mod name>/` with `README.md`, code, `docs/`. New shared tool → `tools/`. Research → `docs/`.
 6. **Update state.** Every session updates `PROJECT_STATE.md` (what is done / verified / next) and `CHANGELOG.md`.
 7. **Third-party tools** are referenced, not vendored: download scripts put binaries into `tools/bin/` or `work/downloads/` (gitignored). Always pin a version and check SHA-256 from the official release page.
+8. **Native path only.** The owner requires the game's own audio engine (world emitter, `audRadioStation`, AWC/audio-config). External players, WASAPI emulation and third-party radio runtimes were removed from the repository and VODKA on 18.12.2026 and must not be reintroduced.
 
 ## Repo map
 
 ```
-README.md            RU overview + quick start
+README.md            RU overview + current state
 AI_CONTEXT.md        this file (EN, for AI/reviewers)
 PROJECT_STATE.md     current status, next steps, open questions
 CHANGELOG.md         history
 docs/TOOLS.md        verified catalogue of GTA VI tools (2026-12-17)
 docs/GAME_ENVIRONMENT.md  game folder, VODKA, layers, mods folders
 docs/MODDING_NOTES.md     RPF9, mod loaders, audio/AWC, textures, PSIN
-docs/RADIO_RESEARCH.md    how radio works in GTA VI + approaches for new stations
+docs/RADIO_RESEARCH.md    how radio works in GTA VI + native approach
 docs/ROADMAP.md      future mods: clothing, cars, props, city with traffic & peds
 tools/               fetch-tools.ps1, local tool wrappers
 mods/konchelga radio/     first mod (see its README.md)
@@ -63,31 +65,25 @@ mods/konchelga radio/     first mod (see its README.md)
 
 ## Current work: `mods/konchelga radio`
 
-Goal: add **new** radio stations (not replace existing ones): station name, playlist, station image;
-all authoring through a drag & drop UI (music files and station images dropped into clear zones).
+Goal: add a **new** radio station (not replace existing ones) with sound through the game's own audio
+engine — world emitter, `audRadioStation`, AWC/audio-config. No external player, no WASAPI.
 
-What exists now (see `mods/konchelga radio/README.md` for the honest status):
+What exists now (see `mods/konchelga radio/README.md` and `native/README.md` for the honest status):
 
-- `studio/` — local desktop app (Python 3 stdlib HTTP server + browser UI, RU). UI v2 (refactored after an
-  external AI design pass, integrated 18.12.2026): three steps (Оформление → Плейлист → Сборка и игра),
-  station/track search, readiness panel (3 checks + warnings), autosave with states, drag & drop
-  music/cover, upload queue with cancel, preview player, hotkeys (Ctrl+K, `/`, Space, Esc), accessible
-  modals, and an explicitly labelled browser demo mode when the Python API is unavailable. No duplicate
-  controls (one "Новая станция" button; hidden while the empty-state form is shown).
-- `packs/` — station packs: `station.json` + `audio/` + `icon.png` (sources of truth, in git).
-  `konchelga-fm` is the starter station with two original synthesized demo tracks (ours);
-  `poshlaya-molly` is an empty station created by the owner.
-- `runtime/` — `install.py` + backends. The third-party **Custom Radio** runtime (bbc-mods v0.7.52, GPL-3.0,
-  only the `custom_radio` plugin) is installed into `C:\unreal_project\VODKA` via
-  `tools/install-bbc-runtime.ps1`. Verified in the running game on 18.12.2026 (VODKA v0.7.7): the runtime
-  loads, `Konchelga FM` appears in the radio wheel with our icon and name (`VODKA\logs\custom-radio.log`).
-  Our patched DLL is installed (see `patches/README.md`): `play_on_foot = 0` (stock value); in a vehicle it
-  plays by default and, after leaving a running vehicle, fades with distance instead of cutting out;
-  Headphones mode can be switched on from the wheel on foot or in Mod Settings. Two stations are installed: `Konchelga FM` (our demo tracks) and
-  `POSHLAYA MOLLY` (owner's tracks, not committed — see `.gitignore`). Note: `bbc_mods.dll` also loads its
-  built-in modules (Undress/Character Swap/Wardrobe on; Classic Mode & First Person off; VISF off without
-  packs); they can be disabled in `VODKA\mods.ini`. Our own native runtime (`konchelga_radio.dll`) is
-  designed, not implemented.
+- `native/` — the native path: `tools/native_author.py` (audio-config graph writer schema 86/166),
+  `tools/make_awc.py` (Ogg Opus → streamed music AWC), `tools/test_native_author.py`,
+  `probe/` (read-only runtime probe), `vise/` (VISE plugins: `konchelga_c208_hook.c`,
+  `konchelga_tracer_ctl.c`), `runtime/konchelga_native_register.rs`, `evidence/` (JSON facts),
+  `AUTHORING.md`, `RESEARCH.md`, `round3-result/`.
+- `external-native-radio/` — brief for external AI, our Opus demo assets, temporary reviewer bundles
+  `round4…round12/` (to be removed after review).
+- Installed in VODKA: mod **«Konchelga FM native demo» v0.11.0** (patched `vicerpf` CLI, rebuilt
+  `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`), `vicerpf_mods.dll` v0.1.1, read-only probe
+  `konchelga_probe.dll`, VISE v0.8.0 with `konchelga_c208_hook.asi` v0.1.0.
+- Status: station registers in the radio wheel (142 stations, `UI[24] match=true`, name, icon,
+  category, tracklist; class-13 appears on selection). **Sound is not open yet**: class-208 stream/voice
+  objects are not created and AWC data is never read. The session-32 run refuted the hypothesis that
+  the 84-byte descriptor shape alone was the gate.
 
 ## Environment / tooling available on the owner's machine
 
@@ -95,6 +91,7 @@ What exists now (see `mods/konchelga radio/README.md` for the honest status):
 - `vicerpf` CLI v0.4.0 can be fetched with `tools/fetch-tools.ps1` into `tools/bin/vicerpf/`; it reads keys
   from the game's own `game_scarlett_master.exe` (nothing game-specific is stored in the repo).
   Useful commands: `vicerpf info <archive>`, `ls -r -l`, `cat`, `extract`, `find`, `search`, `convert`, `mod …`.
+- Patched `vicerpf` CLI (supports `.patch.json` and TOC sorting): `work/vicerpf-src/target/release/vicerpf.exe`.
 
 ## What we want from an external AI
 

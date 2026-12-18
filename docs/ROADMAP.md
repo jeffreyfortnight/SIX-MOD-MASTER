@@ -5,7 +5,7 @@ VODKA, RPF9). Оценки сложности — предварительные
 
 | Мод | Сложность старта | Первый шаг | Инструменты |
 |---|---|---|---|
-| **Konchelga Radio** (радиостанции) | средняя | сделан (студия + пакеты + мост); дальше — свой рантайм | vicerpf, gta6-explorer, bbc-mods (референс), VISE |
+| **Konchelga Radio** (радиостанции) | высокая | станция v0.11.0 регистрируется в радиоколесе; дальше — открыть нативный звук (class-208/AWC) | vicerpf, gta6-explorer, VISE, ViceHook |
 | **Пропсы** (новые объекты на карте) | низкая–средняя | правка `.zmap` (добавление/копирование entity) + сборка мода | vicerpf (`mod pack/install`, XML карт), SixNG (модели → glTF) |
 | **Одежда** | средняя | замена текстур существующей одежды → замена модели → новый предмет | vicerpf, SixNG, OpenRAGE Workbench, Blender + Sollumz (ветка GTA6), VISE/Modmee (референс) |
 | **Машины** | средняя–высокая | ливреи/текстуры → замена модели → новая машина (handling, метаданные, UI) | vicerpf, SixNG, OpenRAGE, Sollumz, ViceTuner/VIper (референсы) |
@@ -61,4 +61,4 @@ VODKA, RPF9). Оценки сложности — предварительные
 - `tools/` — скрипты установки инструментов и общие обёртки (vicerpf уже есть).
 - Шаблон мода `mods/_template/` (README, packs, docs) — когда появится второй мод.
 - Общие ассеты (иконки, шрифты) — `shared/` (по мере надобности).
-- CI-проверки: `python mods/konchelga radio/studio/tests/test_api.py`, проверка ссылок в docs.
+- CI-проверки: `python "mods/konchelga radio/native/tools/test_native_author.py"`, проверка ссылок в docs.

@@ -82,7 +82,7 @@ Do not append a speculative 81st item to this 14.5 MB file.
 
 ### Verified from supplied metadata plus open-source code
 
-The metadata record layout matches the runtime UI record used by bbc-mods:
+The metadata record layout matches the runtime UI record layout documented in third-party research:
 
 | Metadata field | Runtime UI field | Meaning |
 |---|---|---|
@@ -144,10 +144,10 @@ validity from a filename or ffprobe summary.
 
 If audio-config writing remains unavailable, use a small runtime plugin that
 adds **one independent native station and native game-owned sounds**. Do not use
-the bbc-mods WASAPI output and do not borrow a stock station's currently playing
+an external WASAPI output and do not borrow a stock station's currently playing
 recording.
 
-Reuse only the openly documented native-registration research from bbc-mods as
+Reuse only openly documented native-registration research as
 a build-specific starting point, then reverse and implement the missing native
 sound path:
 
@@ -167,7 +167,7 @@ No new offsets are asserted here. Existing runtime offsets from another mod are
 source evidence, not independently verified facts, and must be signature-checked
 on 1.0.2.1.
 
-The public kunaiss custom-radio documentation is useful evidence that native
+Public third-party radio documentation is useful evidence that native
 world routing exists, but its documented moment of the original song and Back
 Country interference indicate reuse of stock recordings. That approach is not
 accepted for this task. PCM panning/filtering or a Windows/WASAPI endpoint is
