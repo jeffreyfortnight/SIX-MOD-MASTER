@@ -1,0 +1,2162 @@
+{
+  "schema": "sref-name-hash-convention/1",
+  "session": 30,
+  "date": "2026-12-18",
+  "status": "verified offline (byte-level parse of saved .rel resources with native_author.Meta/sound_ref_table; no game run)",
+  "files": {
+    "base": {
+      "path": "mods/konchelga radio/external-native-radio/round4/resources/sounds_common-base.dat166.rel",
+      "sha256": "6ee6638ac7f5b1ad308a6f6971500434b1f03272a02cf14daa3efe2ebd236a7d",
+      "size": 15574463,
+      "objects": 241999,
+      "sref_rows": 198193,
+      "sref_table_offset_in_tail": 761588
+    },
+    "v09": {
+      "path": "mods/konchelga radio/external-native-radio/round7/resources/sounds_v09.dat166.rel",
+      "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad",
+      "size": 15574635,
+      "objects": 242003,
+      "sref_rows": 198199,
+      "sref_table_offset_in_tail": 761588
+    },
+    "v10": {
+      "path": "mods/konchelga radio/external-native-radio/round9/resources/sounds_v10.dat166.rel",
+      "sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe",
+      "size": 15574603,
+      "objects": 242003,
+      "sref_rows": 198195,
+      "sref_table_offset_in_tail": 761588
+    }
+  },
+  "stock_name_hashes": {
+    "good_4_u": {
+      "wave": {
+        "hash": "0x4fa36bb9",
+        "base_sref_rows": [],
+        "base_object": null
+      },
+      "container": {
+        "hash": "0x819ecf49",
+        "base_sref_rows": [],
+        "base_object": null
+      },
+      "leaf": {
+        "hash": "0x915cb173",
+        "base_sref_rows": [
+          {
+            "row": 177968,
+            "kind": 2
+          }
+        ],
+        "base_object": {
+          "class": 12,
+          "size": 21,
+          "hash": "0x915cb173",
+          "hex": "0c0049cf9e81b96ba34f00000223b4020024b40200"
+        }
+      },
+      "class12_leaves_referencing": [
+        {
+          "leaf_hash": "0x915cb173",
+          "bytes": "0c0049cf9e81b96ba34f00000223b4020024b40200",
+          "container_row": 177187,
+          "wave_row": 177188,
+          "container_row_value": {
+            "hash": "0xb301223e",
+            "kind": 2,
+            "object": {
+              "class": 17,
+              "size": 18,
+              "hash": "0xb301223e",
+              "hex": "111100400100000000000000000000000000"
+            }
+          },
+          "wave_row_value": {
+            "hash": "0x20e07dff",
+            "kind": 2,
+            "object": {
+              "class": 17,
+              "size": 18,
+              "hash": "0x20e07dff",
+              "hex": "111100400201000000000000000000000000"
+            }
+          }
+        }
+      ]
+    },
+    "angel_of_the_morning": {
+      "wave": {
+        "hash": "0xb6df9bd8",
+        "base_sref_rows": [],
+        "base_object": null
+      },
+      "container": {
+        "hash": "0x435c4f33",
+        "base_sref_rows": [],
+        "base_object": null
+      },
+      "leaf": {
+        "hash": "0xf700dc8f",
+        "base_sref_rows": [
+          {
+            "row": 177836,
+            "kind": 2
+          }
+        ],
+        "base_object": {
+          "class": 12,
+          "size": 21,
+          "hash": "0xf700dc8f",
+          "hex": "0c00334f5c43d89bdfb600000223b4020024b40200"
+        }
+      },
+      "class12_leaves_referencing": [
+        {
+          "leaf_hash": "0xf700dc8f",
+          "bytes": "0c00334f5c43d89bdfb600000223b4020024b40200",
+          "container_row": 177187,
+          "wave_row": 177188,
+          "container_row_value": {
+            "hash": "0xb301223e",
+            "kind": 2,
+            "object": {
+              "class": 17,
+              "size": 18,
+              "hash": "0xb301223e",
+              "hex": "111100400100000000000000000000000000"
+            }
+          },
+          "wave_row_value": {
+            "hash": "0x20e07dff",
+            "kind": 2,
+            "object": {
+              "class": 17,
+              "size": 18,
+              "hash": "0x20e07dff",
+              "hex": "111100400201000000000000000000000000"
+            }
+          }
+        }
+      ]
+    },
+    "polk_salad_annie": {
+      "wave": {
+        "hash": "0xe841f640",
+        "base_sref_rows": [],
+        "base_object": null
+      },
+      "container": {
+        "hash": "0x6ca85140",
+        "base_sref_rows": [],
+        "base_object": null
+      },
+      "leaf": {
+        "hash": "0x4aa82be7",
+        "base_sref_rows": [
+          {
+            "row": 177296,
+            "kind": 2
+          }
+        ],
+        "base_object": {
+          "class": 12,
+          "size": 21,
+          "hash": "0x4aa82be7",
+          "hex": "0c004051a86c40f641e800000223b4020024b40200"
+        }
+      },
+      "class12_leaves_referencing": [
+        {
+          "leaf_hash": "0x4aa82be7",
+          "bytes": "0c004051a86c40f641e800000223b4020024b40200",
+          "container_row": 177187,
+          "wave_row": 177188,
+          "container_row_value": {
+            "hash": "0xb301223e",
+            "kind": 2,
+            "object": {
+              "class": 17,
+              "size": 18,
+              "hash": "0xb301223e",
+              "hex": "111100400100000000000000000000000000"
+            }
+          },
+          "wave_row_value": {
+            "hash": "0x20e07dff",
+            "kind": 2,
+            "object": {
+              "class": 17,
+              "size": 18,
+              "hash": "0x20e07dff",
+              "hex": "111100400201000000000000000000000000"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "rows_177187_177188": {
+    "177187": {
+      "hash": "0xb301223e",
+      "kind": 2,
+      "base_object": {
+        "class": 17,
+        "size": 18,
+        "hash": "0xb301223e",
+        "hex": "111100400100000000000000000000000000"
+      }
+    },
+    "177188": {
+      "hash": "0x20e07dff",
+      "kind": 2,
+      "base_object": {
+        "class": 17,
+        "size": 18,
+        "hash": "0x20e07dff",
+        "hex": "111100400201000000000000000000000000"
+      }
+    }
+  },
+  "base_class12_21b_leaves": {
+    "total": 2769,
+    "row_pairs": [
+      {
+        "container_row": 177187,
+        "wave_row": 177188,
+        "count": 2424,
+        "container_value": {
+          "hash": "0xb301223e",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x20e07dff",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 58536,
+        "wave_row": 58537,
+        "count": 185,
+        "container_value": {
+          "hash": "0x2f58dacb",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x020c9c96",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 64654,
+        "wave_row": 64655,
+        "count": 15,
+        "container_value": {
+          "hash": "0x9f72a9d8",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xddbd90f5",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 65032,
+        "wave_row": 65033,
+        "count": 12,
+        "container_value": {
+          "hash": "0x12b3a2d9",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x1152bc26",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 32957,
+        "wave_row": 32958,
+        "count": 3,
+        "container_value": {
+          "hash": "0x473dccb9",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x6a066814",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1568,
+        "wave_row": 1569,
+        "count": 2,
+        "container_value": {
+          "hash": "0x01ae3a09",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x043b3f1f",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1617,
+        "wave_row": 1618,
+        "count": 2,
+        "container_value": {
+          "hash": "0xf3eb75b1",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xf1f9f1d2",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 64655,
+        "wave_row": 66299,
+        "count": 2,
+        "container_value": {
+          "hash": "0xddbd90f5",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x387e848c",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 66712,
+        "wave_row": 66713,
+        "count": 2,
+        "container_value": {
+          "hash": "0xcec64bcd",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x4118b074",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 116077,
+        "wave_row": 116078,
+        "count": 2,
+        "container_value": {
+          "hash": "0x3dd64203",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xc7d52b84",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1533,
+        "wave_row": 1534,
+        "count": 1,
+        "container_value": {
+          "hash": "0x4893570a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xd50f7004",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1545,
+        "wave_row": 1546,
+        "count": 1,
+        "container_value": {
+          "hash": "0x2d8cfcd2",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x0c5bba70",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1556,
+        "wave_row": 1557,
+        "count": 1,
+        "container_value": {
+          "hash": "0x5edfddde",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x821ca4b7",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1581,
+        "wave_row": 1582,
+        "count": 1,
+        "container_value": {
+          "hash": "0x9ff8a66d",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xe69e3283",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1599,
+        "wave_row": 1600,
+        "count": 1,
+        "container_value": {
+          "hash": "0xa41b91ee",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x37c8b9fa",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1634,
+        "wave_row": 1635,
+        "count": 1,
+        "container_value": {
+          "hash": "0x64ac4e46",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x87011297",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 2664006366,
+        "wave_row": 43,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x58317fac",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 2629053567,
+        "wave_row": 215,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0xf7a59fb4",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1523689343,
+        "wave_row": 38,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0xc7d4b30d",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1476634239,
+        "wave_row": 255,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x78dadf15",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1816120959,
+        "wave_row": 29,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x8e0fd602",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 2980248162,
+        "wave_row": 125,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0xfee16254",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 3671018594,
+        "wave_row": 147,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x2252ee25",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1925403884,
+        "wave_row": 228,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x11cc55dc",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 774150847,
+        "wave_row": 60,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x9c02e77b",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 3374980426,
+        "wave_row": 1,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x48ace481",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 3275605439,
+        "wave_row": 153,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0xf71690ec",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 4278122378,
+        "wave_row": 229,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x8d657bdd",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1445439114,
+        "wave_row": 186,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0xf6c4dbe4",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 119085,
+        "wave_row": 119086,
+        "count": 1,
+        "container_value": {
+          "hash": "0xb70b6df8",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x26014be2",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1925035795,
+        "wave_row": 157,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0x4fc2fab4",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 1714824979,
+        "wave_row": 4,
+        "count": 1,
+        "container_value": null,
+        "wave_value": {
+          "hash": "0xeeccebcd",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197801,
+        "wave_row": 197802,
+        "count": 1,
+        "container_value": {
+          "hash": "0xed5d079b",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xf32aa1c7",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197805,
+        "wave_row": 197806,
+        "count": 1,
+        "container_value": {
+          "hash": "0xbd40fe20",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x505f6a43",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197809,
+        "wave_row": 197810,
+        "count": 1,
+        "container_value": {
+          "hash": "0xa982838c",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x73c1fbcf",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197813,
+        "wave_row": 197814,
+        "count": 1,
+        "container_value": {
+          "hash": "0xa81ad33c",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xe9da3de9",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197817,
+        "wave_row": 197818,
+        "count": 1,
+        "container_value": {
+          "hash": "0x26f40807",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xc19e7eb2",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197821,
+        "wave_row": 197822,
+        "count": 1,
+        "container_value": {
+          "hash": "0xe6c0baaf",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xe99722c6",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197826,
+        "wave_row": 197827,
+        "count": 1,
+        "container_value": {
+          "hash": "0x1d0a13b9",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x4b24d033",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197830,
+        "wave_row": 197831,
+        "count": 1,
+        "container_value": {
+          "hash": "0x4e98843a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x6e14b5ca",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197833,
+        "wave_row": 197834,
+        "count": 1,
+        "container_value": {
+          "hash": "0x203b88d0",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x771e3eaf",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197838,
+        "wave_row": 197839,
+        "count": 1,
+        "container_value": {
+          "hash": "0x52d92237",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x2a391b59",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197842,
+        "wave_row": 197843,
+        "count": 1,
+        "container_value": {
+          "hash": "0x00f57222",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x273f5b43",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197846,
+        "wave_row": 197847,
+        "count": 1,
+        "container_value": {
+          "hash": "0x743df4d9",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xcfb42168",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197850,
+        "wave_row": 197851,
+        "count": 1,
+        "container_value": {
+          "hash": "0x75dc64ba",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xf5024012",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197853,
+        "wave_row": 197854,
+        "count": 1,
+        "container_value": {
+          "hash": "0xfd6c68fc",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xab666517",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197857,
+        "wave_row": 197858,
+        "count": 1,
+        "container_value": {
+          "hash": "0x8ab862c0",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x07ca91f6",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197861,
+        "wave_row": 197862,
+        "count": 1,
+        "container_value": {
+          "hash": "0x9202a434",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x9c266c31",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197865,
+        "wave_row": 197866,
+        "count": 1,
+        "container_value": {
+          "hash": "0x71423585",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x2f1a6676",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197869,
+        "wave_row": 197870,
+        "count": 1,
+        "container_value": {
+          "hash": "0x7f592b3f",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xf031361d",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197873,
+        "wave_row": 197874,
+        "count": 1,
+        "container_value": {
+          "hash": "0xd4e13a68",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x3d498639",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197877,
+        "wave_row": 197878,
+        "count": 1,
+        "container_value": {
+          "hash": "0x1bf3275f",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x58d23fa7",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197955,
+        "wave_row": 197956,
+        "count": 1,
+        "container_value": {
+          "hash": "0x63aa8cc3",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x1b755513",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197959,
+        "wave_row": 197960,
+        "count": 1,
+        "container_value": {
+          "hash": "0xf366b597",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x0e08e2a7",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197962,
+        "wave_row": 197963,
+        "count": 1,
+        "container_value": {
+          "hash": "0x9e182245",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x85252b0b",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197965,
+        "wave_row": 197966,
+        "count": 1,
+        "container_value": {
+          "hash": "0x4dce6819",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x68b2d092",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197968,
+        "wave_row": 197969,
+        "count": 1,
+        "container_value": {
+          "hash": "0x43f86e92",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x0f83c041",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197971,
+        "wave_row": 197972,
+        "count": 1,
+        "container_value": {
+          "hash": "0x20b31692",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xc37cddb1",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197974,
+        "wave_row": 197975,
+        "count": 1,
+        "container_value": {
+          "hash": "0xa8c18f2a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x2cf070af",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197977,
+        "wave_row": 197978,
+        "count": 1,
+        "container_value": {
+          "hash": "0x346a5692",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x8b5f0cf4",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197984,
+        "wave_row": 197985,
+        "count": 1,
+        "container_value": {
+          "hash": "0x250b0297",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xb2941ccd",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197987,
+        "wave_row": 197988,
+        "count": 1,
+        "container_value": {
+          "hash": "0xee4c3e87",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x44e1cba5",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197990,
+        "wave_row": 197991,
+        "count": 1,
+        "container_value": {
+          "hash": "0x6a33b07a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x6e2d465e",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197993,
+        "wave_row": 197994,
+        "count": 1,
+        "container_value": {
+          "hash": "0xe9fd9613",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x139cd951",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197996,
+        "wave_row": 197997,
+        "count": 1,
+        "container_value": {
+          "hash": "0x7ce28717",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x9ce5985e",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 197999,
+        "wave_row": 198000,
+        "count": 1,
+        "container_value": {
+          "hash": "0x80396469",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x246bc205",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198002,
+        "wave_row": 198003,
+        "count": 1,
+        "container_value": {
+          "hash": "0xbd1ec485",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x681b91bb",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198005,
+        "wave_row": 198006,
+        "count": 1,
+        "container_value": {
+          "hash": "0xdaa731a6",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xaccd1c01",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198008,
+        "wave_row": 198009,
+        "count": 1,
+        "container_value": {
+          "hash": "0x1616a41a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x53877fac",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198011,
+        "wave_row": 198012,
+        "count": 1,
+        "container_value": {
+          "hash": "0x8bb3a130",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xe7ce930e",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198014,
+        "wave_row": 198015,
+        "count": 1,
+        "container_value": {
+          "hash": "0x8293591e",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x82b965ba",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198017,
+        "wave_row": 198018,
+        "count": 1,
+        "container_value": {
+          "hash": "0xa4890b02",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xb7165366",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198020,
+        "wave_row": 198021,
+        "count": 1,
+        "container_value": {
+          "hash": "0x72e9c26a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x57144896",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198023,
+        "wave_row": 198024,
+        "count": 1,
+        "container_value": {
+          "hash": "0xc732971e",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x5b0f0098",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198026,
+        "wave_row": 198027,
+        "count": 1,
+        "container_value": {
+          "hash": "0x3ce0a4aa",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xeaa5cf90",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198029,
+        "wave_row": 198030,
+        "count": 1,
+        "container_value": {
+          "hash": "0xb3eba4c7",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x143c9398",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198032,
+        "wave_row": 198033,
+        "count": 1,
+        "container_value": {
+          "hash": "0xc9da78fe",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x762627e1",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198035,
+        "wave_row": 198036,
+        "count": 1,
+        "container_value": {
+          "hash": "0x2a84583e",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x3b5fb04b",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198038,
+        "wave_row": 198039,
+        "count": 1,
+        "container_value": {
+          "hash": "0x36b21aec",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x42a1ccdb",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198041,
+        "wave_row": 198042,
+        "count": 1,
+        "container_value": {
+          "hash": "0xc135c388",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xf5a7ba1b",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198044,
+        "wave_row": 198045,
+        "count": 1,
+        "container_value": {
+          "hash": "0x4c047d71",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x633f8a63",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198047,
+        "wave_row": 198048,
+        "count": 1,
+        "container_value": {
+          "hash": "0x67659620",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xd4812283",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198050,
+        "wave_row": 198051,
+        "count": 1,
+        "container_value": {
+          "hash": "0x3946445e",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x1e29fec6",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198053,
+        "wave_row": 198054,
+        "count": 1,
+        "container_value": {
+          "hash": "0x8be66c89",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x593ebcde",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198056,
+        "wave_row": 198057,
+        "count": 1,
+        "container_value": {
+          "hash": "0x56bb815b",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xc97b5c5e",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198059,
+        "wave_row": 198060,
+        "count": 1,
+        "container_value": {
+          "hash": "0xe22459fc",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xea4fb7f9",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198062,
+        "wave_row": 198063,
+        "count": 1,
+        "container_value": {
+          "hash": "0x3f23cf4c",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xf4fc0a4d",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198065,
+        "wave_row": 198066,
+        "count": 1,
+        "container_value": {
+          "hash": "0x606600e8",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xfa768287",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198068,
+        "wave_row": 198069,
+        "count": 1,
+        "container_value": {
+          "hash": "0xbb357e6a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xd2839965",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198071,
+        "wave_row": 198072,
+        "count": 1,
+        "container_value": {
+          "hash": "0x848cc9ae",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x56d2e70f",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198074,
+        "wave_row": 198075,
+        "count": 1,
+        "container_value": {
+          "hash": "0xd6973a12",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xdbc33a1b",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198077,
+        "wave_row": 198078,
+        "count": 1,
+        "container_value": {
+          "hash": "0x0868fc7c",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x042d1c81",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198080,
+        "wave_row": 198081,
+        "count": 1,
+        "container_value": {
+          "hash": "0x6957bd8a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xafd4defe",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198083,
+        "wave_row": 198084,
+        "count": 1,
+        "container_value": {
+          "hash": "0x1bc58419",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xde0dbd55",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198086,
+        "wave_row": 198087,
+        "count": 1,
+        "container_value": {
+          "hash": "0xac5cfaac",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xaeb9b5c4",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198089,
+        "wave_row": 198090,
+        "count": 1,
+        "container_value": {
+          "hash": "0x33ee4d4a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x21641453",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198092,
+        "wave_row": 198093,
+        "count": 1,
+        "container_value": {
+          "hash": "0xc93609c8",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xbbe6e8f6",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198095,
+        "wave_row": 198096,
+        "count": 1,
+        "container_value": {
+          "hash": "0xba503fe7",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xa27d0e5f",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198098,
+        "wave_row": 198099,
+        "count": 1,
+        "container_value": {
+          "hash": "0x9a2ca75a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xbc157c8f",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198101,
+        "wave_row": 198102,
+        "count": 1,
+        "container_value": {
+          "hash": "0x0328d667",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xc39d7bd0",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198104,
+        "wave_row": 198105,
+        "count": 1,
+        "container_value": {
+          "hash": "0x3925db60",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xa49d4543",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198107,
+        "wave_row": 198108,
+        "count": 1,
+        "container_value": {
+          "hash": "0xffc43655",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xfece71d7",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198110,
+        "wave_row": 198111,
+        "count": 1,
+        "container_value": {
+          "hash": "0x15263022",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xcbb6e054",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198113,
+        "wave_row": 198114,
+        "count": 1,
+        "container_value": {
+          "hash": "0x5da05e33",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x87ca18dc",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198116,
+        "wave_row": 198117,
+        "count": 1,
+        "container_value": {
+          "hash": "0x9d73d826",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x92afbc2b",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198119,
+        "wave_row": 198120,
+        "count": 1,
+        "container_value": {
+          "hash": "0x14113982",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xc1ade1f4",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198122,
+        "wave_row": 198123,
+        "count": 1,
+        "container_value": {
+          "hash": "0xaff67c0b",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x57ed1827",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198125,
+        "wave_row": 198126,
+        "count": 1,
+        "container_value": {
+          "hash": "0x1ccc5f90",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xd9e02f6a",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198128,
+        "wave_row": 198129,
+        "count": 1,
+        "container_value": {
+          "hash": "0x395039a1",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x9c27c58f",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198131,
+        "wave_row": 198132,
+        "count": 1,
+        "container_value": {
+          "hash": "0xdd88dc87",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x272284af",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198134,
+        "wave_row": 198135,
+        "count": 1,
+        "container_value": {
+          "hash": "0xe1a9c8fe",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xfba43a7b",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198137,
+        "wave_row": 198138,
+        "count": 1,
+        "container_value": {
+          "hash": "0xc6ea348a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x713a45a4",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198140,
+        "wave_row": 198141,
+        "count": 1,
+        "container_value": {
+          "hash": "0x139632e0",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x3e40d81f",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198143,
+        "wave_row": 198144,
+        "count": 1,
+        "container_value": {
+          "hash": "0x1e12e171",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x9b541e98",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198146,
+        "wave_row": 198147,
+        "count": 1,
+        "container_value": {
+          "hash": "0xcdfa38f2",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x2e54b97f",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198149,
+        "wave_row": 198150,
+        "count": 1,
+        "container_value": {
+          "hash": "0xfde4af8b",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x82d65583",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198152,
+        "wave_row": 198153,
+        "count": 1,
+        "container_value": {
+          "hash": "0x4c32d880",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xa0a6e747",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198155,
+        "wave_row": 198156,
+        "count": 1,
+        "container_value": {
+          "hash": "0x2413c7b5",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xe38a0839",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198158,
+        "wave_row": 198159,
+        "count": 1,
+        "container_value": {
+          "hash": "0xedad0d70",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x067d0277",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198161,
+        "wave_row": 198162,
+        "count": 1,
+        "container_value": {
+          "hash": "0x8a47b38f",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x23811997",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198164,
+        "wave_row": 198165,
+        "count": 1,
+        "container_value": {
+          "hash": "0x373cce1d",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x52eda097",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198167,
+        "wave_row": 198168,
+        "count": 1,
+        "container_value": {
+          "hash": "0xc20667b5",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xcb380299",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198177,
+        "wave_row": 198178,
+        "count": 1,
+        "container_value": {
+          "hash": "0xeacb714a",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x5464a722",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198179,
+        "wave_row": 198180,
+        "count": 1,
+        "container_value": {
+          "hash": "0xcf42036b",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x7e232e2a",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198181,
+        "wave_row": 198182,
+        "count": 1,
+        "container_value": {
+          "hash": "0xd80e7aaa",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x72f0ca4a",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198183,
+        "wave_row": 198184,
+        "count": 1,
+        "container_value": {
+          "hash": "0x703dddcb",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x396af6eb",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198185,
+        "wave_row": 198186,
+        "count": 1,
+        "container_value": {
+          "hash": "0x36486a77",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xaa82e078",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198187,
+        "wave_row": 198188,
+        "count": 1,
+        "container_value": {
+          "hash": "0xdd665f72",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x2c111aa7",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198189,
+        "wave_row": 198190,
+        "count": 1,
+        "container_value": {
+          "hash": "0x02ec3077",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0xe2df0ad3",
+          "kind": 2
+        }
+      },
+      {
+        "container_row": 198191,
+        "wave_row": 198192,
+        "count": 1,
+        "container_value": {
+          "hash": "0x1d2e8637",
+          "kind": 2
+        },
+        "wave_value": {
+          "hash": "0x67a2b393",
+          "kind": 2
+        }
+      }
+    ]
+  },
+  "base_sref_rows_resolution": {
+    "total": 198193,
+    "rows_with_object_in_index": 197174,
+    "rows_without_object_in_index": 1019,
+    "no_object_samples": [
+      {
+        "row": 5,
+        "hash": "0xc4ed3e7f",
+        "kind": 2
+      },
+      {
+        "row": 6,
+        "hash": "0x10e0ec47",
+        "kind": 2
+      },
+      {
+        "row": 7,
+        "hash": "0x9c40a9d0",
+        "kind": 2
+      },
+      {
+        "row": 9,
+        "hash": "0x3c432640",
+        "kind": 256
+      },
+      {
+        "row": 46,
+        "hash": "0x0d0e6f19",
+        "kind": 256
+      },
+      {
+        "row": 47,
+        "hash": "0x94ae4add",
+        "kind": 256
+      },
+      {
+        "row": 48,
+        "hash": "0x519b71b1",
+        "kind": 256
+      },
+      {
+        "row": 418,
+        "hash": "0x3200f66e",
+        "kind": 256
+      },
+      {
+        "row": 494,
+        "hash": "0x81841dec",
+        "kind": 256
+      },
+      {
+        "row": 495,
+        "hash": "0xeb62241e",
+        "kind": 256
+      }
+    ]
+  },
+  "our_name_hashes": {
+    "bank_hash": {
+      "hash": "0xcd340973",
+      "base_sref_rows": [],
+      "base_object": null,
+      "v09_sref_rows": [
+        {
+          "row": 198194,
+          "kind": 2
+        }
+      ],
+      "v10_sref_rows": []
+    },
+    "wave_name_hash": {
+      "hash": "0x1da1805c",
+      "base_sref_rows": [],
+      "base_object": null,
+      "v09_sref_rows": [
+        {
+          "row": 198195,
+          "kind": 2
+        }
+      ],
+      "v10_sref_rows": []
+    },
+    "bank_hash_2": {
+      "hash": "0x7ca79c8f",
+      "base_sref_rows": [],
+      "base_object": null,
+      "v09_sref_rows": [
+        {
+          "row": 198197,
+          "kind": 2
+        }
+      ],
+      "v10_sref_rows": []
+    },
+    "wave_name_hash_2": {
+      "hash": "0x977c8c51",
+      "base_sref_rows": [],
+      "base_object": null,
+      "v09_sref_rows": [
+        {
+          "row": 198198,
+          "kind": 2
+        }
+      ],
+      "v10_sref_rows": []
+    }
+  },
+  "added_rows_v09": [
+    {
+      "row": 198193,
+      "hash": "0x3a80d69f",
+      "kind": 2,
+      "object_in_file": {
+        "class": 12,
+        "size": 21,
+        "hash": "0x3a80d69f",
+        "hex": "0c00730934cd5c80a11d0000023206030033060300"
+      }
+    },
+    {
+      "row": 198194,
+      "hash": "0xcd340973",
+      "kind": 2,
+      "object_in_file": null
+    },
+    {
+      "row": 198195,
+      "hash": "0x1da1805c",
+      "kind": 2,
+      "object_in_file": null
+    },
+    {
+      "row": 198196,
+      "hash": "0x70af47e1",
+      "kind": 2,
+      "object_in_file": {
+        "class": 12,
+        "size": 21,
+        "hash": "0x70af47e1",
+        "hex": "0c008f9ca77c518c7c970000023506030036060300"
+      }
+    },
+    {
+      "row": 198197,
+      "hash": "0x7ca79c8f",
+      "kind": 2,
+      "object_in_file": null
+    },
+    {
+      "row": 198198,
+      "hash": "0x977c8c51",
+      "kind": 2,
+      "object_in_file": null
+    }
+  ],
+  "added_rows_v10": [
+    {
+      "row": 198193,
+      "hash": "0x3a80d69f",
+      "kind": 2,
+      "object_in_file": {
+        "class": 12,
+        "size": 21,
+        "hash": "0x3a80d69f",
+        "hex": "0c00730934cd5c80a11d00000223b4020024b40200"
+      }
+    },
+    {
+      "row": 198194,
+      "hash": "0x70af47e1",
+      "kind": 2,
+      "object_in_file": {
+        "class": 12,
+        "size": 21,
+        "hash": "0x70af47e1",
+        "hex": "0c008f9ca77c518c7c9700000223b4020024b40200"
+      }
+    }
+  ],
+  "our_leaves_v09": [
+    {
+      "leaf_hash": "0x3a80d69f",
+      "bytes": "0c00730934cd5c80a11d0000023206030033060300",
+      "container": "0xcd340973",
+      "wave": "0x1da1805c",
+      "container_row": 198194,
+      "wave_row": 198195,
+      "container_row_value": {
+        "hash": "0xcd340973",
+        "kind": 2
+      },
+      "wave_row_value": {
+        "hash": "0x1da1805c",
+        "kind": 2
+      }
+    },
+    {
+      "leaf_hash": "0x70af47e1",
+      "bytes": "0c008f9ca77c518c7c970000023506030036060300",
+      "container": "0x7ca79c8f",
+      "wave": "0x977c8c51",
+      "container_row": 198197,
+      "wave_row": 198198,
+      "container_row_value": {
+        "hash": "0x7ca79c8f",
+        "kind": 2
+      },
+      "wave_row_value": {
+        "hash": "0x977c8c51",
+        "kind": 2
+      }
+    }
+  ],
+  "our_leaves_v10": [
+    {
+      "leaf_hash": "0x3a80d69f",
+      "bytes": "0c00730934cd5c80a11d00000223b4020024b40200",
+      "container": "0xcd340973",
+      "wave": "0x1da1805c",
+      "container_row": 177187,
+      "wave_row": 177188,
+      "container_row_value": {
+        "hash": "0xb301223e",
+        "kind": 2
+      },
+      "wave_row_value": {
+        "hash": "0x20e07dff",
+        "kind": 2
+      }
+    },
+    {
+      "leaf_hash": "0x70af47e1",
+      "bytes": "0c008f9ca77c518c7c9700000223b4020024b40200",
+      "container": "0x7ca79c8f",
+      "wave": "0x977c8c51",
+      "container_row": 177187,
+      "wave_row": 177188,
+      "container_row_value": {
+        "hash": "0xb301223e",
+        "kind": 2
+      },
+      "wave_row_value": {
+        "hash": "0x20e07dff",
+        "kind": 2
+      }
+    }
+  ],
+  "our_class8_v09": [
+    {
+      "hash": "0x852bf263",
+      "bytes": "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c0131060300",
+      "duration_ms": 196341,
+      "sref_row": 198193,
+      "sref_row_value": {
+        "hash": "0x3a80d69f",
+        "kind": 2
+      }
+    },
+    {
+      "hash": "0xd1449318",
+      "bytes": "080b000102aaaaaaaaaaa8aaaa0000111d02000c0134060300",
+      "duration_ms": 138513,
+      "sref_row": 198196,
+      "sref_row_value": {
+        "hash": "0x70af47e1",
+        "kind": 2
+      }
+    }
+  ],
+  "our_class8_v10": [
+    {
+      "hash": "0x852bf263",
+      "bytes": "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c0131060300",
+      "duration_ms": 196341,
+      "sref_row": 198193,
+      "sref_row_value": {
+        "hash": "0x3a80d69f",
+        "kind": 2
+      }
+    },
+    {
+      "hash": "0xd1449318",
+      "bytes": "080b000102aaaaaaaaaaa8aaaa0000111d02000c0132060300",
+      "duration_ms": 138513,
+      "sref_row": 198194,
+      "sref_row_value": {
+        "hash": "0x70af47e1",
+        "kind": 2
+      }
+    }
+  ]
+}

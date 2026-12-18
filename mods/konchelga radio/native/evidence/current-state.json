@@ -1,0 +1,381 @@
+{
+  "schema": "current-state/1",
+  "session": 30,
+  "date": "2026-12-18",
+  "captured_at_local": "2026-12-18 20:58-21:06 (after the session-30 diagnostic run; logs were not cleared and the mod was not reinstalled in this session)",
+  "status": "captured as-is; all hashes verified offline",
+  "game_folder": {
+    "path": "C:/unreal_project/jeff_alpha_project",
+    "access": "read-only, never written"
+  },
+  "installed_mod": {
+    "name": "Konchelga FM native demo",
+    "version": "0.9.0",
+    "files": 20,
+    "mod_list_output": "  1  Konchelga FM native demo  0.9.0  (game 1.0.2.1, 20 files)",
+    "vicerpf_mod_check": "20 files: 0 errors, 2 warnings (audio.rpf/sfx/core.radiostation.konchelga_fm.rpf: no such entry, so it is added; data/ttdb/ui/ttdb_ui.ttpf/radio_konchelga_fm.png: no such texture, so it is added as 0f1bd6be66f3a428)",
+    "vicerpf_verify_deep": {
+      "audio.rpf": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+      "data.rpf": "42 archives, 23076 entries decoded and read: 0 problems, 14 notes",
+      "data/ttdb/ui/ttdb_ui.ttpf": "1 texture store: 0 problems"
+    }
+  },
+  "installed_package": {
+    "path": "C:/unreal_project/VODKA/mods/vicerpf/packages/Konchelga FM native demo",
+    "files": {
+      "audio.rpf/core.metadata.rpf/721304c4e3b39fd6": {
+        "size": 11031475,
+        "sha256": "2d65cf224697f0bbef4f1b8dfba16b696175eaf831a2ca925798fbb6d403b5f3"
+      },
+      "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6": {
+        "size": 399588,
+        "sha256": "a1dd1faed9eb94cc6e7b04dd0f5f1b0a6b5d8f7718de996e545a6e8de1b9472c"
+      },
+      "audio.rpf/core.metadata.rpf/config/packlist_rel.txt": {
+        "size": 3201,
+        "sha256": "7b6fd7915237cb6be31c85c4e21a3f444f6e0ec180ffda64decd7cea3aca98ae"
+      },
+      "audio.rpf/core.metadata.rpf/eea904bacae41bbe": {
+        "size": 15574635,
+        "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad"
+      },
+      "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf": {
+        "size": 7213184,
+        "sha256": "fd043a7a95b3a855467e70b3e1cb1e98b4abf798c58792418edaac2397475c38"
+      },
+      "data.rpf/data/audio/radiostationmetadata.zmt.patch.json": {
+        "size": 292,
+        "sha256": "3dc8fe3d3d702aa1dcdffc1a5ec1f2c11f75f7388f9937432fe9ae7af8f809e1"
+      },
+      "data.rpf/data/lang/american_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/brazilian_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/chinesesimp_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/chinesetrad_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/french_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/german_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/italian_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/japanese_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/korean_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/mexican_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/polish_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/russian_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data.rpf/data/lang/spanish_final.rpf/global.zldbmt.json": {
+        "size": 176,
+        "sha256": "6181fcaa270c1a201a144343369d3f2c83bca556785bbc80c32bf821e25dbf69"
+      },
+      "data/ttdb/ui/ttdb_ui.ttpf/radio_konchelga_fm.png": {
+        "size": 38595,
+        "sha256": "21e1e254a0c84a9e2c62fdb8ce552e3342bc51c8c093f5fc59f72d67bc5a80d6"
+      },
+      "vicerpf-mod.json": {
+        "size": 1495,
+        "sha256": "79562f3920e1e47c699fde270929325c6137e6afecd58e9f53a4c508c8f29d87"
+      }
+    },
+    "identical_to_reference_v09": true,
+    "reference_path": "work/backup/konchelga-native-v09-package"
+  },
+  "deployed_entries_from_installed_rpf": {
+    "method": "vicerpf cat of each entry inside C:/unreal_project/VODKA/mods/rpf/*.rpf (decoded bytes, sha256)",
+    "entries": {
+      "audio.rpf/core.metadata.rpf/721304c4e3b39fd6": {
+        "size": 11031475,
+        "sha256": "2d65cf224697f0bbef4f1b8dfba16b696175eaf831a2ca925798fbb6d403b5f3"
+      },
+      "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6": {
+        "size": 399588,
+        "sha256": "a1dd1faed9eb94cc6e7b04dd0f5f1b0a6b5d8f7718de996e545a6e8de1b9472c"
+      },
+      "audio.rpf/core.metadata.rpf/eea904bacae41bbe": {
+        "size": 15574635,
+        "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad"
+      },
+      "audio.rpf/core.metadata.rpf/config/packlist_rel.txt": {
+        "size": 3201,
+        "sha256": "7b6fd7915237cb6be31c85c4e21a3f444f6e0ec180ffda64decd7cea3aca98ae"
+      },
+      "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/d72bb06613dfc763": {
+        "size": 2879616,
+        "sha256": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2"
+      },
+      "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/6effc19377dcb13d": {
+        "size": 4325504,
+        "sha256": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7"
+      },
+      "data.rpf/data/audio/radiostationmetadata.zmt.patch.json": {
+        "size": 292,
+        "sha256": "3dc8fe3d3d702aa1dcdffc1a5ec1f2c11f75f7388f9937432fe9ae7af8f809e1"
+      },
+      "data.rpf/data/lang/american_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/american_final.rpf\n"
+      },
+      "data.rpf/data/lang/brazilian_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/brazilian_final.rpf\n"
+      },
+      "data.rpf/data/lang/chinesesimp_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/chinesesimp_final.rpf\n"
+      },
+      "data.rpf/data/lang/chinesetrad_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/chinesetrad_final.rpf\n"
+      },
+      "data.rpf/data/lang/french_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/french_final.rpf\n"
+      },
+      "data.rpf/data/lang/german_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/german_final.rpf\n"
+      },
+      "data.rpf/data/lang/italian_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/italian_final.rpf\n"
+      },
+      "data.rpf/data/lang/japanese_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/japanese_final.rpf\n"
+      },
+      "data.rpf/data/lang/korean_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/korean_final.rpf\n"
+      },
+      "data.rpf/data/lang/mexican_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/mexican_final.rpf\n"
+      },
+      "data.rpf/data/lang/polish_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/polish_final.rpf\n"
+      },
+      "data.rpf/data/lang/russian_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/russian_final.rpf\n"
+      },
+      "data.rpf/data/lang/spanish_final.rpf/global.zldbmt.json": {
+        "error": "error: global.zldbmt.json is not in data.rpf/data/lang/spanish_final.rpf\n"
+      },
+      "data/ttdb/ui/ttdb_ui.ttpf/radio_konchelga_fm.png": {
+        "error": "error: ttdb_ui.ttpf is not an RPF9 archive\n"
+      }
+    },
+    "locale_note": "data.rpf/data/lang/<locale>_final.rpf/global.zldbmt is the compiled patched table (the package stores global.zldbmt.json patch specs); installed russian/american tables were extracted and both contain the label 'POSHLAYA MOLLY' (russian sha256 5ce739519cdb4475d5b224f32a45be7fa8592a9acdf9057a7e1855ac1679e6df, american f67caf744eb6db26cb0edc50e1cfa33e3cc15b1400526531ee6b6e04241c15c3). radiostationmetadata.zmt installed == base game table sha256 4205b874150f29114528cbf0b99a32a60d12886d340daec2967e5e3b8d55fb8b (our 25th row is added at runtime by the patch.json entry 3dc8fe3d...)."
+  },
+  "dlls": {
+    "vicerpf_mods.dll": {
+      "size": 225280,
+      "sha256": "0d09b392b65ce32cadcd727a5a9a7bc158ed28572deb2f0e100a0cea0310ea69"
+    },
+    "konchelga_probe.dll": {
+      "size": 205312,
+      "sha256": "e5c32e33cfec0133dd283234bcca25ca237e70f827544174a9e9e70d52f9c13c",
+      "note": "session 30 read-only diagnostic DLL (stream-open fallback, playlist dumps); source mods/konchelga radio/native/probe/konchelga_stream_diag.rs; previous DLL work/backup/konchelga_probe-session28-v0.9.dll sha256 1ad11875d748a5909f315bc9f972e2a1b9c516f15a630247cc2e8278e0ca5544"
+    },
+    "custom_radio.dll": {
+      "size": 5106176,
+      "sha256": "681bc7dee48b71497cd64a742ad62f85ce6fa9bd750144864784dddb5d4d668f"
+    }
+  },
+  "configs": {
+    "mods_ini": {
+      "path": "C:/unreal_project/VODKA/mods.ini",
+      "sha256": "f1f4754ae5f38d262e512ee0e932a0d4b6608e749027b2dae98258ca71c632dd",
+      "text": "; BBC Mods settings (VODKA). 1 = on, 0 = off.\n; Installed for Konchelga Radio: only Custom Radio is enabled.\n; Other modules are not installed.\ncustom_radio.on = 0\n"
+    },
+    "stations_ini": {
+      "path": "C:/unreal_project/VODKA/custom-radios/stations.ini",
+      "sha256": "020ed402c49518c06da28fc2a944a2eb5f19b95e1e6766c042409362d2172587"
+    },
+    "custom_radios": {
+      "Edit-Radio-Stations.cmd": {
+        "size": 283,
+        "sha256": "1c57319687a30ea0ce41786e481113e01c2ba3fa5c079c84904e7219a005257e"
+      },
+      "HOW-TO-ADD-MUSIC.txt": {
+        "size": 3804,
+        "sha256": "415461eeec77074e25b7e7c9109677ebe3944139526fb07aeee14d1c317685a0"
+      },
+      "stations.ini": {
+        "size": 2846,
+        "sha256": "020ed402c49518c06da28fc2a944a2eb5f19b95e1e6766c042409362d2172587"
+      },
+      "Konchelga FM/01 - Konchelga Studio - Neon Drift (demo).ogg": {
+        "size": 246199,
+        "sha256": "000b6c059c6f723393488f6274f7aee38d1e82c3439bba3efd1df4e5a2e44e3d"
+      },
+      "Konchelga FM/02 - Konchelga Studio - Midnight Coast (demo).ogg": {
+        "size": 269261,
+        "sha256": "27af6b19ad6c5420b6c54dd71dbcc238d7efb9da97ff129fdfc19cdb33368d62"
+      },
+      "Konchelga FM/icon.png": {
+        "size": 8469,
+        "sha256": "a06adccf61b90be87d33790a94e38660514fda683e1d25f4c00461dc92d5a722"
+      },
+      "POSHLAYA MOLLY/01 - Пошлая Молли - Райские цветы.ogg": {
+        "size": 2569121,
+        "sha256": "a6775aea5338a0510179b7185f1955904badacc621ec89afb69b9b53da18f914"
+      },
+      "POSHLAYA MOLLY/02 - Пошлая Молли - Буду твоим пёсиком.ogg": {
+        "size": 3946746,
+        "sha256": "127fd2922b6178e0177b710abf0e5215a9813708d01d1eba915bd9ffa8529847"
+      },
+      "POSHLAYA MOLLY/icon.png": {
+        "size": 38595,
+        "sha256": "21e1e254a0c84a9e2c62fdb8ce552e3342bc51c8c093f5fc59f72d67bc5a80d6"
+      },
+      "tools/radio-editor.ps1": {
+        "size": 57035,
+        "sha256": "10c248fa89e088704a724697f4a67ea36062ff2e5d2e1385ab34340bcd40fb2b"
+      }
+    }
+  },
+  "logs": [
+    {
+      "name": "launcher.log",
+      "captured_path": "work/session30/capture/logs/launcher.log",
+      "size": 556447,
+      "sha256": "9cb5e4ccaf75878fa86d18146ca14f147b596e0edcc6761211454e8ec975ca75"
+    },
+    {
+      "name": "konchelga-probe.log",
+      "captured_path": "work/session30/capture/logs/konchelga-probe.log",
+      "size": 1719280,
+      "sha256": "f41077b34bfe172994ff82963c297ce929abd4cde9234307a5f871c8702066a0"
+    },
+    {
+      "name": "vicerpf_mods.log",
+      "captured_path": "work/session30/capture/logs/vicerpf_mods.log",
+      "size": 87885,
+      "sha256": "e0e5d1510a9ca086787da1a44cf1539c857a5f3690979e8159ce4697ec6b8b11"
+    },
+    {
+      "name": "custom-radio.log",
+      "captured_path": "work/session30/capture/logs/custom-radio.log",
+      "size": 5359,
+      "sha256": "df94a024d2a775389eb6b74117425d6c0d5a9b1ab4173aef07d327ab57899479"
+    },
+    {
+      "name": "bbc-mods.log",
+      "captured_path": "work/session30/capture/logs/bbc-mods.log",
+      "size": 6363,
+      "sha256": "6c09802a988c47aed062c18a555a9e6b7ca272cb4995e5967b7acd7c3fe537f5"
+    },
+    {
+      "name": "bbc-loader.log",
+      "captured_path": "work/session30/capture/logs/bbc-loader.log",
+      "size": 1268,
+      "sha256": "b961d80d019368cbf0aab3c972e749e2b47cfb36ff6a8383ac0d0de59da3de2a"
+    }
+  ],
+  "logs_structure": {
+    "konchelga-probe.log": {
+      "sha256": "f41077b34bfe172994ff82963c297ce929abd4cde9234307a5f871c8702066a0",
+      "size": 1719280,
+      "launches": [
+        {
+          "launch": 1,
+          "pid": 14228,
+          "tick_range": "t=2..72s (36 ticks)",
+          "identified_as": "session 28 run (v0.9.0, UI working)",
+          "first_6239_lines": "identical to round9/logs/konchelga-probe.log sha256 1d22a767b1fed50d78b94975d74af5d1bdfe599ac3f5aa225526441bbd5acccb"
+        },
+        {
+          "launch": 2,
+          "pid": 14468,
+          "tick_range": "t=2..60s (30 ticks)",
+          "identified_as": "session 29 run (v0.10.0, UI broken)"
+        },
+        {
+          "launch": 3,
+          "pid": 15472,
+          "tick_range": "t=2..48s (24 ticks)",
+          "identified_as": "session 30 run (v0.9.0 after rollback, UI broken)"
+        }
+      ],
+      "note": "the probe DLL appends to the same file; round9/logs/konchelga-probe.log already contained launches 1+2 (session 28 + session 29); the current file adds launch 3 (session 30)"
+    },
+    "vicerpf_mods.log": "one log per game launch (overwritten each launch); current file is the session-30 run (20:28-20:29 local)",
+    "launcher.log": "4 play blocks in the file: 09:50 UTC (s27), 10:15 UTC (s28), 17:49 UTC (s29), 18:28 UTC (s30); local time = UTC+2"
+  },
+  "pack_layout_current": {
+    "archive": "C:/unreal_project/VODKA/mods/rpf/audio.rpf",
+    "archive_size": 28550955136,
+    "pack_toc_entry": "audio.rpf/854b3f0cd21c8679.rpf",
+    "pack_toc_entry_note": "854b3f0cd21c8679 = name64('sfx/core.radiostation.konchelga_fm') per vicerpf hash name64; vicerpf ls shows the hash because names.txt has no entry for it",
+    "pack_file_offset": "0x6A556F000",
+    "pack_size": 7213184,
+    "pack_size_hex": "0x6E1080",
+    "pack_magic_at_offset": "9FPR",
+    "awc_entries": [
+      {
+        "name": "d72bb06613dfc763",
+        "rel_offset": "0x1000",
+        "file_offset": "0x6A5570000",
+        "size": 2879616,
+        "sha256": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2",
+        "maps_to": "round4/audio/awc/rayskiye_tsvety.awc (same sha256)"
+      },
+      {
+        "name": "6effc19377dcb13d",
+        "rel_offset": "0x2C1000",
+        "file_offset": "0x6A5821000",
+        "size": 4325504,
+        "sha256": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7",
+        "maps_to": "round4/audio/awc/budu_tvoim_pesikom.awc (same sha256)"
+      }
+    ]
+  },
+  "ttdb_icon": {
+    "texture_name64": "0x0f1bd6be66f3a428",
+    "store": "C:/unreal_project/VODKA/mods/rpf/data/ttdb/ui/ttdb_ui.ttpf",
+    "store_size": 845142528,
+    "name64_occurrences": 1,
+    "first_occurrence_offset": "0x3F8B0"
+  },
+  "owner_report": {
+    "recorded_from_task_context": "Owner reports the last two runs: empty slot (no name/icon, on/off works, no sound, stock normal).",
+    "identified_runs": [
+      {
+        "run": "session 29 (v0.10.0)",
+        "time_local": "~19:49-19:57",
+        "probe_pid": 14468,
+        "owner_ui": "empty slot",
+        "probe_ui": "m_UIStations.m_Count=24, ui_item_konchelga=absent, GetRadioStationUiData(0xEC536D31)=0xa5a5a5a5"
+      },
+      {
+        "run": "session 30 (v0.9.0 after rollback)",
+        "time_local": "~20:28-20:29",
+        "probe_pid": 15472,
+        "owner_ui": "not recorded in files (task context: empty slot)",
+        "probe_ui": "m_UIStations.m_Count=24, ui_item_konchelga=absent, GetRadioStationUiData(0xEC536D31)=0xa5a5a5a5"
+      }
+    ],
+    "note": "the probe-log UI facts for both runs are independent of the owner's verbal report; the session-30 run log itself shows the UI-data lookup failing after the v0.9.0 rollback"
+  }
+}

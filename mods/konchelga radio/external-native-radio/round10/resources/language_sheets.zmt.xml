@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- PSIN data (vicerpf): values may be edited, items added to an array or a map (copy an <Item>, set n) or taken out (<Item delete="1">); references may not change -->
+<_0x8A2F8CB5 type="_0x8A2F8CB5" block="6">
+  <_0x50EEDDA9 n="13">
+    <Item>en</Item>
+    <Item>dE</Item>
+    <Item>eS</Item>
+    <Item>es-mx</Item>
+    <Item>Fr</Item>
+    <Item>It</Item>
+    <Item>PL</Item>
+    <Item>pT</Item>
+    <Item>Ru</Item>
+    <Item>0x1A5A82DA</Item>
+    <Item>0xB45136C5</Item>
+    <Item>JA</Item>
+    <Item>ko</Item>
+  </_0x50EEDDA9>
+  <_0xB039B962 hex="1">200000000d0000000200000000000000</_0xB039B962>
+</_0x8A2F8CB5>

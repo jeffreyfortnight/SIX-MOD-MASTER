@@ -1,0 +1,27 @@
+round10 bundle — items requested by the session-30 task that are NOT in this folder, and why
+===========================================================================================
+
+1. base/ directory — intentionally NOT duplicated.
+   All requested base artefacts are still present and tracked in the repository:
+     round4/resources/music_common-base.dat86.rel          sha256 2400fd0e19b1638d4762c53d0869b1c071c1356586077810979b19f81862ae08
+     round4/resources/sounds_common-base.dat166.rel        sha256 6ee6638ac7f5b1ad308a6f6971500434b1f03272a02cf14daa3efe2ebd236a7d
+     round4/resources/banksizes-85428c98e5b4a8a6-original.bin  sha256 bacbfd62d30ee136e0ce3d3bffeb14cc68379eaeb399da38c3716ab8c510c5e4
+     round4/metadata/audio-toc-original.jsonl
+     round4/metadata/radioschedule.zmt.xml
+     round4/metadata/global.zldbmt-full.json
+     round4/metadata/registry-decode.json
+     round5/locale/global.zldbmt-american-patched.json / russian-patched.json (converted full tables)
+     round5/locale/language_sheets.zmt.xml (also copied here as resources/language_sheets.zmt.xml)
+
+2. Third stock station 0x660 dump (Phase 3 option "Emotion / Back Country") — NOT collected.
+   The single numbered run (N=1) was used for the fallback diagnostic (playlist object dumps of
+   our station and Flash FM) described in EXPERIMENT_PLAN.md session 30. No second run was requested.
+
+3. Stream-open hook with confirmed signature — NOT armed.
+   See evidence/stream-open-target.json: Capstone scan found the class-208 vtable (RVA 0x61DA2D0)
+   and its ctor writers (0x807D46, 0x11746E5) but no byte signature with wave/bank-hash arguments
+   at a stream-open call site. Per the rules no speculative hook was installed.
+
+4. Owner's own wording for the session-30 run result — not recorded in a file.
+   The probe log itself contains the independent UI facts for that run (m_UIStations count 24,
+   ui_item_konchelga absent, GetRadioStationUiData = 0xa5a5a5a5), see evidence/current-state.json.

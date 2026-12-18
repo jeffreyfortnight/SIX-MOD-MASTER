@@ -49,3 +49,6 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.log
+
+# --- Session 30 round10 temporary evidence bundle (rule 3: temporary, owner-approved) ---
+!mods/konchelga radio/external-native-radio/round10/**

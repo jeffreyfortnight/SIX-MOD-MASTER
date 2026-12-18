@@ -1,0 +1,1524 @@
+//! Session 30 read-only playback diagnostics (no WASAPI, no external player).
+//!
+//! This is the runtime-register DLL plus a diagnostic dump layer. The copy-on-write station-list
+//! patch is REQUIRED for the diagnostic: without it our station is not in g_RadioStationManager
+//! and there is no runtime audRadioStation object to inspect. It is unchanged from session 24
+//! (exact 141-ID guard, private list copy, no write to the original resource).
+//!
+//! New in session 28: after InitStations, a read-only thread dumps the full 0x660-byte
+//! audRadioStation of our station (NameHash 0xEC536D31) and of Flash FM (0x89290E4E,
+//! owner-confirmed playback) every ~2 s for ~90 s. Pointer fields are validated with
+//! VirtualQuery and their targets are read with ReadProcessMemory only. No game file, archive,
+//! station resource, schedule or stock object is written. There is NO speculative hook: the
+//! session 28 Capstone pass found no stored vtable in the station constructor, so no method
+//! signature is confirmed for a track-selection / stream-open hook.
+//!
+//! Loaded by VODKA as `mods\konchelga_probe.dll` (DllMain only; no bbc_mod_init needed).
+//! VODKA loads mods before mapping the title image, so DllMain either finds the already
+//! mapped image or registers `LdrRegisterDllNotification` (same mechanism as vicerpf).
+//! Once the title image is mapped it installs one detour on the game's `InitStations`
+//! (RVA 0x01DFF060), calls the original, and appends the manager state after the call to
+//! `<vodka>\logs\konchelga-probe.log`.
+//! It does not modify game files, archives, station data or audio; only the in-memory
+//! detour and its log file are written.
+
+use std::ffi::c_void;
+use std::fs::OpenOptions;
+use std::io::Write;
+use std::path::PathBuf;
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+const INIT_STATIONS_RVA: usize = 0x01DF_F060;
+// audRadioStationManager::RegisterRadioList: rcx = manager, rdx = station list.
+const REGISTER_LIST_RVA: usize = 0x0198_4310;
+const REGISTER_BYTES: [u8; 16] = [
+    0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83,
+    0xEC, 0x58,
+];
+const RVA_GAME_NEW: usize = 0x04F9_7130;
+const RVA_STATION_CTOR: usize = 0x0198_4410;
+const MUSIC_MAGIC: [u8; 8] = [0xEA, 0x88, 0x5A, 0x04, 56, 0, 0, 0]; // magic + schema 86
+const STATION_SIZE: usize = 0x660;
+// The radio list stores 0x00200000 | external-reference row index (0-based),
+// NOT (bank<<24)|row. Proof (decode_registry.py, evidence/registry-decode.json):
+//  - raw list header at +8 is 3d 26 20 00 -> ID 0x0020263d; row 0x263d=9789
+//    resolves to Flash FM's class-16 hash 0x89290E4E in music_v05;
+//  - all 141 dumped IDs resolve 141/141 at row = id & 0xFFFF with the common
+//    prefix 0x00200000 (0-based). 1-based resolves only 136/141, (bank<<24)|row
+//    resolves 0/141. Our station owns ext row 98222 = 0x17FAE.
+// Row 0x17FAE is 17 bits; 0x00200000 | 0x17FAE = 0x00217FAE (no bit overlap).
+const STATION_LIST_ID: u32 = 0x0021_7FAE;
+// Exact 141 IDs dumped from RegisterRadioList #1 (work/backup/konchelga-probe-register-list.log).
+// decode_registry.py proved offline that every one resolves 0-based into a class-16 station
+// of the installed music_v05 resource. The guard below refuses to touch any other list
+// (e.g. RADIO_STATIONS_02 or a future game update) instead of guessing.
+const EXPECTED_PREFIX: u32 = 0x0020_0000;
+const EXPECTED_IDS: [u32; 141] = [
+    0x0020263d, 0x00202644, 0x00202659, 0x0020279e, 0x0020267e, 0x0020279f,
+    0x0020266a, 0x002027a0, 0x002027a1, 0x00202632, 0x002027a2, 0x002027a3,
+    0x00202636, 0x00202683, 0x002027a4, 0x002027a5, 0x0020266c, 0x002027a6,
+    0x002027a7, 0x002027a8, 0x002027a9, 0x0020266f, 0x00202670, 0x0020266e,
+    0x002027aa, 0x002027ab, 0x00202637, 0x002027ac, 0x00202633, 0x002027ad,
+    0x002027ae, 0x0020264e, 0x002027af, 0x002027b0, 0x002027b1, 0x0020265a,
+    0x002027b2, 0x002027b3, 0x0020266d, 0x002027b4, 0x002027b5, 0x00202677,
+    0x002027b6, 0x002027b7, 0x002027b8, 0x00202639, 0x00202654, 0x00202658,
+    0x002027b9, 0x002027ba, 0x002027bb, 0x002027bc, 0x002027bd, 0x002027be,
+    0x002027bf, 0x002027c0, 0x002027c1, 0x00202647, 0x00202641, 0x00202638,
+    0x0020263c, 0x00202649, 0x00202646, 0x0020263a, 0x00202634, 0x00202652,
+    0x0020264c, 0x0020265b, 0x0020265c, 0x00202640, 0x00202651, 0x0020265d,
+    0x00202662, 0x00202684, 0x0020265f, 0x0020264b, 0x002000a9, 0x0020263f,
+    0x0020264d, 0x0020265e, 0x002027c2, 0x00202665, 0x002027c3, 0x002027c4,
+    0x0020267f, 0x00202680, 0x00202681, 0x00202682, 0x002027c5, 0x002027c6,
+    0x002027c7, 0x002027c8, 0x002027c9, 0x00202648, 0x00202657, 0x00202672,
+    0x00202660, 0x00202655, 0x00202664, 0x00202666, 0x002027ca, 0x0020263b,
+    0x0020266b, 0x00202671, 0x00202645, 0x00202663, 0x00202675, 0x00202676,
+    0x002027cb, 0x002027cc, 0x0020263e, 0x00202673, 0x002027cd, 0x002027ce,
+    0x002027cf, 0x00202667, 0x002027d0, 0x002027d1, 0x002027d2, 0x00202678,
+    0x002027d3, 0x00202674, 0x00202679, 0x0020267a, 0x0020267b, 0x00202669,
+    0x00202668, 0x00202635, 0x00202661, 0x00202656, 0x00202650, 0x0020264f,
+    0x002027d4, 0x002027d5, 0x00202653, 0x002027d6, 0x002027d7, 0x0020267c,
+    0x002027d8, 0x0020267d, 0x00202685,
+];
+// Append our ID to a COPY of the in-memory list before the game iterates it; no memory scan,
+// no in-place write past the original resource's unknown capacity.
+// no manual constructor call. The game creates the station through its own path.
+const PATCH_LIST: bool = true;
+// Legacy scanner is intentionally disabled; kept only so the old diagnostic function compiles.
+const DO_REGISTER: bool = false;
+// Never scan more than this much committed memory, and never walk a huge heap region:
+// the first build scanned ~25 GB from DllMain and stalled the title on a black screen.
+const MAX_REGION: usize = 0x0400_0000;      // 64 MiB per region
+const MAX_SCAN_TOTAL: usize = 0x1000_0000;  // 256 MiB overall
+const GET_UI_DATA_RVA: usize = 0x04C0_7E20;
+// `mov rax, [rip+0x05F54FD1]` at GET_UI_DATA_RVA: global audRadioAudioEntity pointer.
+const GET_UI_GLOBAL_RVA: usize = 0x0AB5_CDF8;
+const INIT_BYTES: [u8; 14] = [
+    0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x81, 0xEC, 0xE0, 0x00, 0x00, 0x00,
+];
+const GET_UI_BYTES: [u8; 7] = [0x48, 0x8B, 0x05, 0xD1, 0x4F, 0xF5, 0x05];
+const STATION_HASH: u32 = 0xEC53_6D31;
+// Flash FM: the owner confirmed stock stations play normally; this is our control object.
+const CONTROL_HASH: u32 = 0x8929_0E4E;
+const STATION_OBJECT_SIZE: usize = 0x660;
+const DIAG_INTERVAL_MS: u32 = 2000;
+const DIAG_TICKS: usize = 45; // ~90 s
+
+const MGR_UI_TABLE_PTR: usize = 0x08;
+const MGR_UI_TABLE_COUNT: usize = 0x10;
+const MGR_STATIONS_ARRAY: usize = 0x40;
+const MGR_NUM_STATIONS: usize = 0x840;
+const MGR_NUM_WHEEL_STATIONS: usize = 0x964;
+const MGR_DIRTY_SORT: usize = 0x978;
+const STATION_META_OFF: usize = 0x360;
+const UI_ENTRY_STRIDE: usize = 0x18;
+const MAX_STATIONS: usize = 256;
+
+const MEM_COMMIT: u32 = 0x1000;
+const MEM_RESERVE: u32 = 0x2000;
+const MEM_IMAGE: u32 = 0x100_0000;
+const PAGE_READWRITE: u32 = 0x04;
+const PAGE_EXECUTE_READWRITE: u32 = 0x40;
+
+static GAME_BASE: AtomicUsize = AtomicUsize::new(0);
+static ORIG_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static REG_TRAMP: AtomicUsize = AtomicUsize::new(0);
+static HOOK_CALLS: AtomicUsize = AtomicUsize::new(0);
+static REG_CALLS: AtomicUsize = AtomicUsize::new(0);
+static NATIVE_REGISTERED: AtomicBool = AtomicBool::new(false);
+static SCAN_BYTES: AtomicUsize = AtomicUsize::new(0);
+static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
+static DIAG_MGR: AtomicUsize = AtomicUsize::new(0);
+static DIAG_STARTED: AtomicBool = AtomicBool::new(false);
+
+#[repr(C)]
+struct MemoryBasicInformation {
+    base_address: *mut c_void,
+    allocation_base: *mut c_void,
+    allocation_protect: u32,
+    partition_id: u16,
+    _pad: u16,
+    region_size: usize,
+    state: u32,
+    protect: u32,
+    region_type: u32,
+}
+
+#[repr(C)]
+struct LdrDllNotificationData {
+    flags: u32,
+    _pad: u32,
+    _full_dll_name: *const c_void,
+    _base_dll_name: *const c_void,
+    dll_base: *mut c_void,
+    size_of_image: u32,
+}
+
+type LdrDllNotificationFn =
+    unsafe extern "system" fn(u32, *const LdrDllNotificationData, *mut c_void);
+type LdrRegisterDllNotificationFn =
+    unsafe extern "system" fn(u32, LdrDllNotificationFn, *mut c_void, *mut *mut c_void) -> i32;
+
+unsafe extern "system" {
+    fn GetModuleHandleW(lp_module_name: *const u16) -> *mut c_void;
+    fn GetProcAddress(h_module: *mut c_void, lp_proc_name: *const u8) -> *mut c_void;
+    fn GetModuleFileNameW(h_module: *mut c_void, lp_filename: *mut u16, n_size: u32) -> u32;
+    fn VirtualProtect(
+        lp_address: *mut c_void,
+        dw_size: usize,
+        fl_new_protect: u32,
+        lpfl_old_protect: *mut u32,
+    ) -> i32;
+    fn VirtualAlloc(
+        lp_address: *mut c_void,
+        dw_size: usize,
+        fl_allocation_type: u32,
+        fl_protect: u32,
+    ) -> *mut c_void;
+    fn VirtualQuery(
+        lp_address: *const c_void,
+        lp_buffer: *mut MemoryBasicInformation,
+        dw_length: usize,
+    ) -> usize;
+    fn FlushInstructionCache(
+        h_process: *mut c_void,
+        lp_base_address: *const c_void,
+        dw_size: usize,
+    ) -> i32;
+    fn GetCurrentProcess() -> *mut c_void;
+    fn GetCurrentProcessId() -> u32;
+    fn GetCurrentThreadId() -> u32;
+    fn ReadProcessMemory(
+        h_process: *mut c_void,
+        lp_base_address: *const c_void,
+        lp_buffer: *mut c_void,
+        n_size: usize,
+        lp_number_of_bytes_read: *mut usize,
+    ) -> i32;
+    fn CreateThread(
+        lp_thread_attributes: *mut c_void,
+        dw_stack_size: usize,
+        lp_start_address: unsafe extern "system" fn(*mut c_void) -> u32,
+        lp_parameter: *mut c_void,
+        dw_creation_flags: u32,
+        lp_thread_id: *mut u32,
+    ) -> *mut c_void;
+    fn Sleep(dw_milliseconds: u32);
+}
+
+fn visible_wheel_flags(flags: u32) -> bool {
+    (flags & 0x0C) != 4 && (flags & 0x30) != 0x10
+}
+
+fn jump_stub(dest: usize) -> [u8; 14] {
+    let mut stub = [0u8; 14];
+    stub[..6].copy_from_slice(&[0xFF, 0x25, 0x00, 0x00, 0x00, 0x00]);
+    stub[6..].copy_from_slice(&(dest as u64).to_le_bytes());
+    stub
+}
+
+/// `mov rax, imm64; jmp rax` plus NOPs, for a 16-byte function prologue.
+fn jump_stub16(dest: usize) -> [u8; 16] {
+    let mut stub = [0x90u8; 16];
+    stub[0] = 0x48;
+    stub[1] = 0xB8;
+    stub[2..10].copy_from_slice(&(dest as u64).to_le_bytes());
+    stub[10] = 0xFF;
+    stub[11] = 0xE0;
+    stub
+}
+
+fn hex(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        out.push_str(&format!("{b:02x}"));
+    }
+    out
+}
+
+/// Refuse to patch anything except the exact list whose 141 IDs were decoded offline
+/// to class-16 stations with the expected 0x00200000 bank prefix.
+fn list_guard(ids: &[u32]) -> Result<(), &'static str> {
+    if ids.len() != EXPECTED_IDS.len() {
+        return Err("count is not the verified 141");
+    }
+    for (i, &id) in ids.iter().enumerate() {
+        if id & 0xFFF0_0000 != EXPECTED_PREFIX {
+            return Err("unexpected bank prefix");
+        }
+        if id != EXPECTED_IDS[i] {
+            return Err("IDs differ from the offline-verified RADIO_STATIONS_01 dump");
+        }
+    }
+    Ok(())
+}
+
+/// Copy-on-write: header + count entries + one new ID. Never writes into `original`.
+fn build_patched_list(original: &[u8], count: usize, new_id: u32) -> Option<Vec<u8>> {
+    if count == 0 || count > u8::MAX as usize - 1 {
+        return None;
+    }
+    let needed = 8usize.checked_add(count.checked_mul(4)?)?;
+    if original.len() < needed {
+        return None;
+    }
+    let mut out = Vec::with_capacity(needed + 4);
+    out.extend_from_slice(&original[..needed]);
+    out[5] = (count + 1) as u8;
+    out.extend_from_slice(&new_id.to_le_bytes());
+    Some(out)
+}
+
+fn pe_image_size(base: usize) -> Option<usize> {
+    let pe = read_u32(base + 0x3C)? as usize;
+    if pe == 0 || pe > 0x1000 || read_u32(base + pe)? != 0x0000_4550 {
+        return None;
+    }
+    read_u32(base + pe + 24 + 56).map(|v| v as usize)
+}
+
+unsafe fn query_region(addr: usize) -> Option<MemoryBasicInformation> {
+    let mut mbi = MemoryBasicInformation {
+        base_address: std::ptr::null_mut(),
+        allocation_base: std::ptr::null_mut(),
+        allocation_protect: 0,
+        partition_id: 0,
+        _pad: 0,
+        region_size: 0,
+        state: 0,
+        protect: 0,
+        region_type: 0,
+    };
+    let n = unsafe {
+        VirtualQuery(
+            addr as *const c_void,
+            &mut mbi,
+            std::mem::size_of::<MemoryBasicInformation>(),
+        )
+    };
+    (n != 0).then_some(mbi)
+}
+
+fn log_line(msg: &str) {
+    let Some(path) = LOG_PATH.get() else { return };
+    if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
+        let _ = writeln!(f, "{msg}");
+    }
+}
+
+unsafe fn read_bytes(addr: usize, out: &mut [u8]) -> bool {
+    if addr < 0x10000 {
+        return false;
+    }
+    let mut got = 0usize;
+    unsafe {
+        ReadProcessMemory(
+            GetCurrentProcess(),
+            addr as *const c_void,
+            out.as_mut_ptr().cast(),
+            out.len(),
+            &mut got,
+        ) != 0
+            && got == out.len()
+    }
+}
+
+fn read_u8(addr: usize) -> Option<u8> {
+    let mut b = [0u8; 1];
+    unsafe { read_bytes(addr, &mut b) }.then(|| b[0])
+}
+
+fn read_u16(addr: usize) -> Option<u16> {
+    let mut b = [0u8; 2];
+    unsafe { read_bytes(addr, &mut b) }.then(|| u16::from_le_bytes(b))
+}
+
+fn read_u32(addr: usize) -> Option<u32> {
+    let mut b = [0u8; 4];
+    unsafe { read_bytes(addr, &mut b) }.then(|| u32::from_le_bytes(b))
+}
+
+fn read_u64(addr: usize) -> Option<u64> {
+    let mut b = [0u8; 8];
+    unsafe { read_bytes(addr, &mut b) }.then(|| u64::from_le_bytes(b))
+}
+
+fn read_usize(addr: usize) -> Option<usize> {
+    read_u64(addr).map(|v| v as usize)
+}
+
+fn is_title_image(base: usize) -> bool {
+    let mut dos = [0u8; 2];
+    if !unsafe { read_bytes(base, &mut dos) } || u16::from_le_bytes(dos) != 0x5A4D {
+        return false;
+    }
+    let Some(pe_off) = read_u32(base + 0x3C) else {
+        return false;
+    };
+    let pe_off = pe_off as usize;
+    if pe_off == 0 || pe_off > 0x1000 || read_u32(base + pe_off) != Some(0x0000_4550) {
+        return false;
+    }
+    if read_u16(base + pe_off + 24) != Some(0x020B) {
+        return false;
+    }
+    read_u32(base + pe_off + 24 + 56).is_some_and(|size| size >= 0x0A00_0000)
+}
+
+unsafe fn find_game_base() -> usize {
+    let main = unsafe { GetModuleHandleW(std::ptr::null()) } as usize;
+    if is_title_image(main) {
+        return main;
+    }
+    let module_name: Vec<u16> = "game_scarlett_master.exe\0".encode_utf16().collect();
+    let by_name = unsafe { GetModuleHandleW(module_name.as_ptr()) } as usize;
+    if is_title_image(by_name) {
+        return by_name;
+    }
+    let mut addr = 0x10000usize;
+    let mut mbi = MemoryBasicInformation {
+        base_address: std::ptr::null_mut(),
+        allocation_base: std::ptr::null_mut(),
+        allocation_protect: 0,
+        partition_id: 0,
+        _pad: 0,
+        region_size: 0,
+        state: 0,
+        protect: 0,
+        region_type: 0,
+    };
+    while addr < 0x7FFF_FFFF_0000 {
+        let n = unsafe {
+            VirtualQuery(
+                addr as *const c_void,
+                &mut mbi,
+                std::mem::size_of::<MemoryBasicInformation>(),
+            )
+        };
+        if n == 0 {
+            break;
+        }
+        let region_base = mbi.base_address as usize;
+        if mbi.state == MEM_COMMIT
+            && mbi.region_type == MEM_IMAGE
+            && region_base >= 0x10000
+            && is_title_image(region_base)
+        {
+            return region_base;
+        }
+        let next = region_base.saturating_add(mbi.region_size);
+        if next <= addr {
+            break;
+        }
+        addr = next;
+    }
+    0
+}
+
+unsafe fn attach_to_title(base: usize) {
+    if GAME_BASE
+        .compare_exchange(0, base, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return;
+    }
+    log_line(&format!(
+        "title image mapped at {base:#x} (is_title={})",
+        is_title_image(base)
+    ));
+    match unsafe { install_hook(base) } {
+        Ok(()) => log_line(&format!(
+            "InitStations hook armed at {:#x}, trampoline={:#x}",
+            base + INIT_STATIONS_RVA,
+            ORIG_TRAMP.load(Ordering::SeqCst)
+        )),
+        Err(e) => log_line(&format!("InitStations hook FAILED: {e}")),
+    }
+    match unsafe { install_hook16(base) } {
+        Ok(()) => log_line(&format!(
+            "RegisterRadioList hook armed at {:#x}, trampoline={:#x}",
+            base + REGISTER_LIST_RVA,
+            REG_TRAMP.load(Ordering::SeqCst)
+        )),
+        Err(e) => log_line(&format!("RegisterRadioList hook FAILED: {e}")),
+    }
+}
+
+unsafe extern "system" fn ldr_notification(
+    reason: u32,
+    data: *const LdrDllNotificationData,
+    _context: *mut c_void,
+) {
+    if reason != 1 || data.is_null() {
+        return;
+    }
+    let data = unsafe { &*data };
+    let base = data.dll_base as usize;
+    if data.size_of_image >= 0x0A00_0000 && is_title_image(base) {
+        unsafe { attach_to_title(base) };
+    }
+}
+
+unsafe fn register_title_notification() {
+    let ntdll_name: Vec<u16> = "ntdll.dll\0".encode_utf16().collect();
+    let ntdll = unsafe { GetModuleHandleW(ntdll_name.as_ptr()) };
+    if ntdll.is_null() {
+        log_line("loader notification FAILED: ntdll.dll not found");
+        return;
+    }
+    let proc = unsafe {
+        GetProcAddress(ntdll, b"LdrRegisterDllNotification\0".as_ptr() as *const u8)
+    };
+    if proc.is_null() {
+        log_line("loader notification FAILED: LdrRegisterDllNotification not found");
+        return;
+    }
+    let register: LdrRegisterDllNotificationFn = unsafe { std::mem::transmute(proc) };
+    let mut cookie: *mut c_void = std::ptr::null_mut();
+    let status =
+        unsafe { register(0, ldr_notification, std::ptr::null_mut(), &mut cookie) };
+    if status >= 0 {
+        log_line("loader notification: registered; waiting for title image");
+    } else {
+        log_line(&format!("loader notification FAILED: status={status:#x}"));
+    }
+}
+
+unsafe fn install_hook(base: usize) -> Result<(), String> {
+    let target = base + INIT_STATIONS_RVA;
+    let mut current = [0u8; 14];
+    if !unsafe { read_bytes(target, &mut current) } {
+        return Err(format!("InitStations unreadable at {target:#x}"));
+    }
+    if current != INIT_BYTES {
+        return Err(format!(
+            "InitStations bytes differ at {target:#x}: {}",
+            hex(&current)
+        ));
+    }
+
+    let tramp = unsafe {
+        VirtualAlloc(
+            std::ptr::null_mut(),
+            64,
+            MEM_COMMIT | 0x2000,
+            PAGE_EXECUTE_READWRITE,
+        )
+    } as usize;
+    if tramp == 0 {
+        return Err("VirtualAlloc trampoline failed".into());
+    }
+    unsafe {
+        std::ptr::copy_nonoverlapping(INIT_BYTES.as_ptr(), tramp as *mut u8, 14);
+        let back = jump_stub(base + INIT_STATIONS_RVA + 14);
+        std::ptr::copy_nonoverlapping(back.as_ptr(), (tramp + 14) as *mut u8, 14);
+    }
+    ORIG_TRAMP.store(tramp, Ordering::SeqCst);
+
+    let mut old = 0u32;
+    if unsafe { VirtualProtect(target as *mut c_void, 14, PAGE_EXECUTE_READWRITE, &mut old) } == 0
+    {
+        return Err("VirtualProtect(InitStations) failed".into());
+    }
+    let stub = jump_stub(hook_init_stations as *const () as usize);
+    unsafe {
+        std::ptr::copy_nonoverlapping(stub.as_ptr(), target as *mut u8, 14);
+        let mut ign = 0u32;
+        VirtualProtect(target as *mut c_void, 14, old, &mut ign);
+        FlushInstructionCache(GetCurrentProcess(), target as *const c_void, 14);
+    }
+    Ok(())
+}
+
+unsafe fn install_hook16(base: usize) -> Result<(), String> {
+    let target = base + REGISTER_LIST_RVA;
+    let mut current = [0u8; 16];
+    if !unsafe { read_bytes(target, &mut current) } {
+        return Err(format!("RegisterRadioList unreadable at {target:#x}"));
+    }
+    if current != REGISTER_BYTES {
+        return Err(format!(
+            "RegisterRadioList bytes differ at {target:#x}: {}",
+            hex(&current)
+        ));
+    }
+
+    let tramp = unsafe {
+        VirtualAlloc(
+            std::ptr::null_mut(),
+            64,
+            MEM_COMMIT | 0x2000,
+            PAGE_EXECUTE_READWRITE,
+        )
+    } as usize;
+    if tramp == 0 {
+        return Err("VirtualAlloc RegisterRadioList trampoline failed".into());
+    }
+    unsafe {
+        std::ptr::copy_nonoverlapping(REGISTER_BYTES.as_ptr(), tramp as *mut u8, 16);
+        let back = jump_stub16(target + 16);
+        std::ptr::copy_nonoverlapping(back.as_ptr(), (tramp + 16) as *mut u8, 16);
+    }
+    REG_TRAMP.store(tramp, Ordering::SeqCst);
+
+    let mut old = 0u32;
+    if unsafe { VirtualProtect(target as *mut c_void, 16, PAGE_EXECUTE_READWRITE, &mut old) } == 0 {
+        return Err("VirtualProtect(RegisterRadioList) failed".into());
+    }
+    let stub = jump_stub16(hook_register_list as *const () as usize);
+    unsafe {
+        std::ptr::copy_nonoverlapping(stub.as_ptr(), target as *mut u8, 16);
+        let mut ign = 0u32;
+        VirtualProtect(target as *mut c_void, 16, old, &mut ign);
+        FlushInstructionCache(GetCurrentProcess(), target as *const c_void, 16);
+    }
+    Ok(())
+}
+
+unsafe fn find_music_meta() -> Option<usize> {
+    log_line(&format!(
+        "native registration: bounded metadata scan start (budget {} MiB)",
+        MAX_SCAN_TOTAL / (1024 * 1024)
+    ));
+    let mut mbi = MemoryBasicInformation {
+        base_address: std::ptr::null_mut(),
+        allocation_base: std::ptr::null_mut(),
+        allocation_protect: 0,
+        partition_id: 0,
+        _pad: 0,
+        region_size: 0,
+        state: 0,
+        protect: 0,
+        region_type: 0,
+    };
+    let mut addr = 0x10000usize;
+    const WINDOW: usize = 0x4_0000;
+    while addr < 0x7FFF_FFFF_0000 {
+        let n = unsafe {
+            VirtualQuery(
+                addr as *const c_void,
+                &mut mbi,
+                std::mem::size_of::<MemoryBasicInformation>(),
+            )
+        };
+        if n == 0 {
+            break;
+        }
+        let base = mbi.base_address as usize;
+        let size = mbi.region_size;
+        // The decoded audio-config lives in a private read/write heap block, not in
+        // executable code, mapped archive pages or the multi-gigabyte layer heaps.
+        let allowed = matches!(mbi.protect, 0x02 | 0x04) && mbi.region_type == 0x2_0000;
+        if mbi.state == MEM_COMMIT && allowed && size >= 16 && size <= MAX_REGION {
+            if SCAN_BYTES.load(Ordering::Relaxed) >= MAX_SCAN_TOTAL {
+                log_line("native registration: scan budget exhausted; stopping search");
+                break;
+            }
+            let end = base.saturating_add(size);
+            let mut cursor = base;
+            while cursor < end {
+                let take = WINDOW.min(end - cursor);
+                let scanned = SCAN_BYTES.fetch_add(take, Ordering::Relaxed) + take;
+                if scanned > MAX_SCAN_TOTAL {
+                    log_line("native registration: scan budget exhausted mid-region");
+                    return None;
+                }
+                let mut chunk = vec![0u8; take];
+                if unsafe { read_bytes(cursor, &mut chunk) } {
+                    if let Some(pos) = chunk.windows(8).position(|w| w == MUSIC_MAGIC) {
+                        let raw = cursor + pos - 8;
+                        if let Some(meta) = parse_music_index(raw) {
+                            return Some(meta);
+                        }
+                    }
+                }
+                cursor = cursor.saturating_add(take.saturating_sub(7));
+            }
+        }
+        let next = base.saturating_add(size);
+        if next <= addr {
+            break;
+        }
+        addr = next;
+    }
+    log_line(&format!(
+        "native registration: scan end, {} MiB searched",
+        SCAN_BYTES.load(Ordering::Relaxed) / (1024 * 1024)
+    ));
+    None
+}
+
+unsafe fn parse_music_index(raw: usize) -> Option<usize> {
+    let data_len = read_u32(raw + 4)? as usize;
+    if data_len < 32 || data_len > 0x1000_0000 {
+        return None;
+    }
+    let mut p = raw + 8 + data_len;
+    let len0 = read_u32(p)? as usize;
+    if len0 > 0x1000_0000 {
+        return None;
+    }
+    p += 4 + len0;
+    let len1 = read_u32(p)? as usize;
+    if len1 > 0x1000_0000 {
+        return None;
+    }
+    p += 4 + len1;
+    let count = read_u32(p)? as usize;
+    if count == 0 || count > 1_500_000 || p + 4 + count * 8 > 0x7FFF_FFFF_0000 {
+        return None;
+    }
+    let mut index = vec![0u8; count * 8];
+    if !unsafe { read_bytes(p + 4, &mut index) } {
+        return None;
+    }
+    for i in 0..count {
+        let h = u32::from_le_bytes(index[i * 8..i * 8 + 4].try_into().ok()?);
+        if h != STATION_HASH {
+            continue;
+        }
+        let off = u32::from_le_bytes(index[i * 8 + 4..i * 8 + 8].try_into().ok()?) as usize;
+        let meta = raw + 8 + off;
+        let mut head = [0u8; 16];
+        if !unsafe { read_bytes(meta, &mut head) } || head[0] != 16 {
+            continue;
+        }
+        if u32::from_le_bytes(head[8..12].try_into().ok()?) != STATION_HASH {
+            continue;
+        }
+        if u32::from_le_bytes(head[12..16].try_into().ok()?) != 24000 {
+            continue;
+        }
+        log_line(&format!(
+            "native registration: found schema-86 music resource at {raw:#x}, station meta={meta:#x}"
+        ));
+        return Some(meta);
+    }
+    None
+}
+
+unsafe fn register_native_station(mgr: usize) {
+    if NATIVE_REGISTERED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let count = read_u32(mgr + MGR_NUM_STATIONS).unwrap_or(0) as usize;
+    for i in 0..count.min(MAX_STATIONS) {
+        let st = read_usize(mgr + MGR_STATIONS_ARRAY + i * 8).unwrap_or(0);
+        if st < 0x10000 {
+            continue;
+        }
+        let meta = read_usize(st + STATION_META_OFF).unwrap_or(0);
+        if meta >= 0x10000 && read_u32(meta + 0x08) == Some(STATION_HASH) {
+            log_line("native registration: station already present; skipping");
+            return;
+        }
+    }
+    let Some(meta) = (unsafe { find_music_meta() }) else {
+        log_line("native registration: FAILED to find our class-16 object in loaded music resource");
+        return;
+    };
+    if !DO_REGISTER {
+        log_line(&format!(
+            "native registration: DRY RUN found meta={meta:#x}; constructor not called"
+        ));
+        return;
+    }
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    if base == 0 {
+        log_line("native registration: FAILED no game base");
+        return;
+    }
+    type GameNew = unsafe extern "system" fn(usize) -> usize;
+    type StationCtor = unsafe extern "system" fn(usize, usize);
+    let game_new: GameNew = unsafe { std::mem::transmute(base + RVA_GAME_NEW) };
+    let ctor: StationCtor = unsafe { std::mem::transmute(base + RVA_STATION_CTOR) };
+    let st = unsafe { game_new(STATION_SIZE) };
+    if st == 0 {
+        log_line("native registration: FAILED game allocation");
+        return;
+    }
+    unsafe { ctor(st, meta) };
+    let idx = count.min(MAX_STATIONS - 1);
+    unsafe {
+        std::ptr::write_volatile((mgr + MGR_STATIONS_ARRAY + idx * 8) as *mut usize, st);
+        std::ptr::write_volatile((mgr + MGR_NUM_STATIONS) as *mut u32, (idx + 1) as u32);
+        std::ptr::write_volatile((mgr + MGR_DIRTY_SORT) as *mut u8, 1u8);
+    }
+    let flags = read_u32(meta + 1).unwrap_or(0);
+    if visible_wheel_flags(flags) {
+        let wheel = read_u32(mgr + MGR_NUM_WHEEL_STATIONS).unwrap_or(0);
+        unsafe { std::ptr::write_volatile((mgr + MGR_NUM_WHEEL_STATIONS) as *mut u32, wheel + 1) };
+    }
+    log_line(&format!(
+        "native registration: OK station_ptr={st:#x} meta={meta:#x} index={idx} flags={flags:#x}"
+    ));
+}
+
+/// Build a private copy of the station list, append our ID there, and give the
+/// copy to the original RegisterRadioList. The original resource is never written,
+/// so an unknown capacity can no longer be overrun.
+unsafe fn patch_station_list(list: usize) -> usize {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    let image_size = if base != 0 { pe_image_size(base) } else { None };
+    let inside_image = match (base != 0, image_size) {
+        (true, Some(size)) => list >= base && list < base.saturating_add(size),
+        _ => false,
+    };
+    let region = unsafe { query_region(list) };
+    let region_text = match region {
+        Some(ref m) => format!(
+            "region_base={:#x} region_size={:#x} state={:#x} protect={:#x} type={:#x}",
+            m.base_address as usize, m.region_size, m.state, m.protect, m.region_type
+        ),
+        None => "region=unknown".to_string(),
+    };
+    let mut head = [0u8; 16];
+    let head_ok = unsafe { read_bytes(list, &mut head) };
+    log_line(&format!(
+        "list info: list_ptr={list:#x} game_base={base:#x} inside_image={inside_image} \
+         image_size={} header={} count_at_+5={} {region_text} capacity=unknown",
+        image_size.map_or("unknown".to_string(), |v| format!("{v:#x}")),
+        if head_ok { hex(&head) } else { "unreadable".to_string() },
+        head.get(5).copied().unwrap_or(0),
+    ));
+
+    if list < 0x10000 || !head_ok {
+        log_line(&format!("list patch: SKIP invalid list={list:#x}"));
+        return list;
+    }
+    let count = head[5] as usize;
+    if count == 0 || count >= 200 {
+        log_line(&format!("list patch: SKIP invalid count={count}"));
+        return list;
+    }
+    let needed = 8usize.saturating_add(count.saturating_mul(4));
+    let mut original = vec![0u8; needed];
+    if !unsafe { read_bytes(list, &mut original) } {
+        log_line("list patch: SKIP original list unreadable");
+        return list;
+    }
+    let ids: Vec<u32> = original[8..]
+        .chunks_exact(4)
+        .map(|c| u32::from_le_bytes(c.try_into().unwrap()))
+        .collect();
+    if let Err(reason) = list_guard(&ids) {
+        log_line(&format!("list patch: SKIP guard failed: {reason}"));
+        return list;
+    }
+    if let Some(index) = ids.iter().position(|&id| id == STATION_LIST_ID) {
+        log_line(&format!("list patch: station ID already present at index {index}"));
+        return list;
+    }
+    if !PATCH_LIST {
+        log_line("list patch: disabled (dry run)");
+        return list;
+    }
+    let Some(patched) = build_patched_list(&original, count, STATION_LIST_ID) else {
+        log_line("list patch: SKIP copy builder rejected the list");
+        return list;
+    };
+    let buffer = unsafe {
+        VirtualAlloc(
+            std::ptr::null_mut(),
+            patched.len(),
+            MEM_COMMIT | MEM_RESERVE,
+            PAGE_READWRITE,
+        )
+    };
+    if buffer.is_null() {
+        log_line("list patch: FAILED VirtualAlloc for copy");
+        return list;
+    }
+    unsafe {
+        std::ptr::copy_nonoverlapping(patched.as_ptr(), buffer.cast::<u8>(), patched.len());
+    }
+    let copy = buffer as usize;
+    log_line(&format!(
+        "list patch: OK appended ID={STATION_LIST_ID:#010x} at index {count}; count {count} -> {}; \
+         buffer={copy:#x} copied={} bytes; original list at {list:#x} untouched",
+        count + 1,
+        patched.len()
+    ));
+    copy
+}
+
+/// The game calls RegisterRadioList(manager, list) with `list[5] = count` and
+/// `list[8 + 4*i] = station hash`. Log the full list read-only so the missing
+/// entry can be added to the actual resource instead of guessing.
+unsafe extern "system" fn hook_register_list(mgr: usize, list: usize) {
+    let seq = REG_CALLS.fetch_add(1, Ordering::SeqCst) + 1;
+    if list < 0x10000 {
+        log_line(&format!("RegisterRadioList #{seq}: invalid list={list:#x}"));
+    } else {
+        let count = read_u8(list + 5).unwrap_or(0) as usize;
+        let mut raw = [0u8; 16];
+        unsafe { read_bytes(list, &mut raw) };
+        let mut found = false;
+        let mut hashes = String::with_capacity(count * 11);
+        for i in 0..count.min(512) {
+            let h = read_u32(list + 8 + i * 4).unwrap_or(0);
+            if h == STATION_HASH {
+                found = true;
+            }
+            if i > 0 {
+                hashes.push(',');
+            }
+            hashes.push_str(&format!("{h:#010x}"));
+        }
+        log_line(&format!(
+            "RegisterRadioList #{seq}: mgr={mgr:#x} list={list:#x} count={count} \
+             konchelga_present={found} raw={} hashes={hashes}",
+            hex(&raw)
+        ));
+    }
+    let effective_list = unsafe { patch_station_list(list) };
+    let tramp = REG_TRAMP.load(Ordering::SeqCst);
+    if tramp == 0 {
+        log_line("RegisterRadioList: no trampoline; original not called");
+        return;
+    }
+    let orig: unsafe extern "system" fn(usize, usize) = unsafe { std::mem::transmute(tramp) };
+    unsafe { orig(mgr, effective_list) };
+    log_line(&format!(
+        "RegisterRadioList #{seq}: original returned; list_used={effective_list:#x} \
+         (original={list:#x}, replaced={})",
+        effective_list != list
+    ));
+}
+
+unsafe fn log_state(tag: &str, mgr: usize, base: usize, call_ui: bool) {
+    if mgr < 0x10000 {
+        log_line(&format!("{tag}: invalid mgr={mgr:#x}"));
+        return;
+    }
+    let num_stations = read_u32(mgr + MGR_NUM_STATIONS).unwrap_or(0);
+    let num_wheel = read_u32(mgr + MGR_NUM_WHEEL_STATIONS).unwrap_or(0);
+    let dirty = read_u8(mgr + MGR_DIRTY_SORT).unwrap_or(0);
+    let ui_ptr = read_usize(mgr + MGR_UI_TABLE_PTR).unwrap_or(0);
+    let ui_count = read_u16(mgr + MGR_UI_TABLE_COUNT).unwrap_or(0);
+    let ui_cap = read_u16(mgr + MGR_UI_TABLE_COUNT + 2).unwrap_or(0);
+    log_line(&format!(
+        "{tag}: m_TotalStations={num_stations} m_NumWheelStations={num_wheel} dirty={dirty} \
+         ui_table={ui_ptr:#x} m_UIStations.m_Count={ui_count} ui_cap={ui_cap}"
+    ));
+
+    let mut valid = 0usize;
+    let mut visible_count = 0usize;
+    let mut max_pos = 0u32;
+    let mut max_idx = usize::MAX;
+    let mut station_found = false;
+    for i in 0..(num_stations as usize).min(MAX_STATIONS) {
+        let Some(st_ptr) = read_usize(mgr + MGR_STATIONS_ARRAY + i * 8) else {
+            continue;
+        };
+        if st_ptr < 0x10000 {
+            continue;
+        }
+        valid += 1;
+        let Some(meta) = read_usize(st_ptr + STATION_META_OFF) else {
+            continue;
+        };
+        if meta < 0x10000 {
+            continue;
+        }
+        let name_hash = read_u32(meta + 0x08).unwrap_or(0);
+        let wheel_pos = read_u32(meta + 0x0C).unwrap_or(0);
+        let flags = read_u32(meta + 1).unwrap_or(0);
+        let visible = visible_wheel_flags(flags);
+        if visible {
+            visible_count += 1;
+            if wheel_pos < 100_000 && wheel_pos > max_pos {
+                max_pos = wheel_pos;
+                max_idx = i;
+            }
+        }
+        if name_hash == STATION_HASH {
+            station_found = true;
+            let mut raw = [0u8; 16];
+            unsafe { read_bytes(meta, &mut raw) };
+            log_line(&format!(
+                "  STATION MATCH index={i} station_ptr={st_ptr:#x} settings={meta:#x} \
+                 NameHash={name_hash:#010x} WheelPosition={wheel_pos} flags={flags:#x} \
+                 visible={visible} settings[0..16]={}",
+                hex(&raw)
+            ));
+        }
+    }
+    log_line(&format!(
+        "{tag}: station_slots_valid={valid}/{num_stations} konchelga_station={station_found} \
+         visible_stations={visible_count} max_visible_wheel_pos={max_pos} max_index={max_idx}"
+    ));
+
+    let mut ui_found = usize::MAX;
+    if ui_ptr >= 0x10000 && ui_count <= 512 {
+        for i in 0..ui_count as usize {
+            let entry = ui_ptr + i * UI_ENTRY_STRIDE;
+            let station_hash = read_u32(entry).unwrap_or(0);
+            let label_hash = read_u32(entry + 4).unwrap_or(0);
+            let icon = read_u64(entry + 8).unwrap_or(0);
+            let extra = read_u32(entry + 0x10).unwrap_or(0);
+            let reserved = read_u32(entry + 0x14).unwrap_or(0);
+            let matched = station_hash == STATION_HASH;
+            if matched {
+                ui_found = i;
+            }
+            log_line(&format!(
+                "  UI[{i}] station_hash={station_hash:#010x} label_hash={label_hash:#010x} \
+                 icon={icon:#018x} extra={extra:#x} reserved={reserved:#x} match={matched}"
+            ));
+        }
+    } else {
+        log_line(&format!(
+            "{tag}: UI table not readable (ptr={ui_ptr:#x} count={ui_count})"
+        ));
+    }
+    if ui_found == usize::MAX {
+        log_line(&format!(
+            "{tag}: ui_item_konchelga=absent (searched {ui_count} entries)"
+        ));
+    } else {
+        log_line(&format!("{tag}: ui_item_konchelga=present index={ui_found}"));
+    }
+
+    if call_ui && base != 0 {
+        let mut entry = [0u8; 7];
+        let entry_ok = unsafe { read_bytes(base + GET_UI_DATA_RVA, &mut entry) }
+            && entry == GET_UI_BYTES;
+        let global_mgr = read_usize(base + GET_UI_GLOBAL_RVA).unwrap_or(0);
+        log_line(&format!(
+            "{tag}: GetRadioStationUiData global_mgr={global_mgr:#x} mgr={mgr:#x} \
+             entry_bytes_match={entry_ok}"
+        ));
+        if entry_ok && global_mgr >= 0x10000 {
+            let get_ui: unsafe extern "system" fn(u32, *mut u8) =
+                unsafe { std::mem::transmute(base + GET_UI_DATA_RVA) };
+            let mut out = [0xA5u8; 24];
+            unsafe { get_ui(STATION_HASH, out.as_mut_ptr()) };
+            let returned_hash = u32::from_le_bytes(out[..4].try_into().unwrap());
+            log_line(&format!(
+                "{tag}: GetRadioStationUiData({STATION_HASH:#010X}) returned_hash={returned_hash:#010x} \
+                 out={}",
+                hex(&out)
+            ));
+        } else {
+            log_line(&format!(
+                "{tag}: GetRadioStationUiData skipped (entry_bytes_match={entry_ok}, \
+                 global_mgr={global_mgr:#x})"
+            ));
+        }
+    }
+}
+
+unsafe extern "system" fn hook_init_stations(mgr: usize) {
+    let seq = HOOK_CALLS.fetch_add(1, Ordering::SeqCst) + 1;
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    log_line(&format!(
+        "--- InitStations call #{seq} enter mgr={mgr:#x} base={base:#x}"
+    ));
+    unsafe { log_state(&format!("pre#{seq}"), mgr, base, false) };
+    let tramp = ORIG_TRAMP.load(Ordering::SeqCst);
+    if tramp == 0 {
+        log_line("no trampoline; original not called");
+        return;
+    }
+    let orig: unsafe extern "system" fn(usize) = unsafe { std::mem::transmute(tramp) };
+    unsafe { orig(mgr) };
+    log_line(&format!("--- InitStations call #{seq} original returned"));
+    unsafe { log_state(&format!("post#{seq}"), mgr, base, true) };
+    unsafe { dump_initial(mgr) };
+    start_diag(mgr);
+}
+
+// ---------------- session 28: read-only runtime object diagnostics ----------------
+
+fn known_hash_label(h: u32) -> Option<&'static str> {
+    Some(match h {
+        0xEC53_6D31 => "our station 0xEC536D31",
+        0xF1BF_FD1D => "our tracklist 0xF1BFFD1",
+        0x29C9_079D => "our track 1 0x29C9079D",
+        0x8F40_5242 => "our track 2 0x8F405242",
+        0x1DA1_805C => "our wave 1 0x1DA1805C",
+        0x177C_8C51 => "our wave 2 0x177C8C51",
+        0xCD34_0973 => "our container 1 0xCD340973",
+        0x7CA7_9C8F => "our container 2 0x7CA79C8F",
+        0x8929_0E4E => "Flash FM 0x89290E4E (control)",
+        0x819E_CF49 => "Flash FM good_4_u container 0x819ECF49",
+        0x4FA3_6BB9 => "Flash FM good_4_u wave 0x4FA36BB9",
+        0x5228_6504 => "shared class-21 0x52286504",
+        0x3A27_3640 => "shared class-30 0x3A273640",
+        0xC76F_5BDA => "shared kind-32 0xC76F5BDA",
+        0x2BE4_2A81 => "radio_track_category_music 0x2BE42A81",
+        0x852B_F263 => "our sound 1 0x852BF263",
+        0xD144_9318 => "our sound 2 0xD1449318",
+        0x3A80_D69F => "our sound leaf 1 0x3A80D69F",
+        0x70AF_47E1 => "our sound leaf 2 0x70AF47E1",
+        0xB301_223E => "shared class-17 container def 0xB301223E",
+        0x20E0_7DFF => "shared class-17 wave def 0x20E07DFF",
+        _ => return None,
+    })
+}
+
+fn region_text(addr: usize) -> String {
+    match unsafe { query_region(addr) } {
+        Some(m) => format!(
+            "base={:#x} size={:#x} state={:#x} protect={:#x} type={:#x}",
+            m.base_address as usize, m.region_size, m.state, m.protect, m.region_type
+        ),
+        None => "region=unknown".to_string(),
+    }
+}
+
+fn is_readable_region(addr: usize) -> bool {
+    if addr < 0x10000 {
+        return false;
+    }
+    unsafe { query_region(addr) }.is_some_and(|m| {
+        m.state == MEM_COMMIT && matches!(m.protect, 0x02 | 0x04 | 0x20 | 0x40 | 0x80)
+    })
+}
+
+fn u64_at(bytes: &[u8], off: usize) -> u64 {
+    u64::from_le_bytes(bytes[off..off + 8].try_into().unwrap())
+}
+
+fn u32_at(bytes: &[u8], off: usize) -> u32 {
+    u32::from_le_bytes(bytes[off..off + 4].try_into().unwrap())
+}
+
+fn snapshot_hash(bytes: &[u8]) -> u64 {
+    let mut h = 0xcbf2_9ce4_8422_2325u64;
+    for b in bytes {
+        h ^= *b as u64;
+        h = h.wrapping_mul(0x100_0000_01b3);
+    }
+    h
+}
+
+fn log_hex(tag: &str, label: &str, bytes: &[u8]) {
+    for (i, chunk) in bytes.chunks(64).enumerate() {
+        log_line(&format!("{tag} {label} +0x{:04X}: {}", i * 64, hex(chunk)));
+    }
+}
+
+fn log_pointer_trace(tag: &str, label: &str, bytes: &[u8]) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    let image_size = if base != 0 { pe_image_size(base) } else { None };
+    let mut traced = 0usize;
+    for off in (0..STATION_OBJECT_SIZE).step_by(8) {
+        let v = u64_at(bytes, off) as usize;
+        if !is_readable_region(v) {
+            continue;
+        }
+        let mut target = [0u8; 24];
+        let readable = unsafe { read_bytes(v, &mut target) };
+        if !readable {
+            continue;
+        }
+        let in_image = match image_size {
+            Some(sz) => v >= base && v < base.saturating_add(sz),
+            None => false,
+        };
+        let class = target[0];
+        let h = u32::from_le_bytes(target[8..12].try_into().unwrap());
+        log_line(&format!(
+            "{tag} {label} ptr +0x{off:03X} -> {v:#x} in_image={in_image} \
+             class={class} hash={h:#010x} label={} {} target={}",
+            known_hash_label(h).unwrap_or("-"),
+            region_text(v),
+            hex(&target)
+        ));
+        traced += 1;
+        if traced >= 80 {
+            log_line(&format!("{tag} {label} ptr trace truncated at 80 entries"));
+            break;
+        }
+    }
+    for off in (0..STATION_OBJECT_SIZE).step_by(4) {
+        let h = u32_at(bytes, off);
+        if let Some(label_hash) = known_hash_label(h) {
+            log_line(&format!("{tag} {label} hash +0x{off:03X} = {h:#010x} ({label_hash})"));
+        }
+    }
+}
+
+/// Session 30 fallback: the stream-open hook had no confirmed byte signature, so inspect the
+/// runtime class-32 playlist objects (station +0x020/+0x028) read-only. Logs the chosen hashes
+/// and the first readable targets, without writing to the game or arming any new hook.
+fn log_playlist_dumps(tag: &str, label: &str, station: &[u8]) {
+    for off in [0x020usize, 0x028usize] {
+        let p = u64_at(station, off) as usize;
+        if !is_readable_region(p) {
+            log_line(&format!("{tag} {label} playlist +0x{off:03X} -> {p:#x} unreadable"));
+            continue;
+        }
+        let mut buf = vec![0u8; 0x180];
+        if !unsafe { read_bytes(p, &mut buf) } {
+            log_line(&format!("{tag} {label} playlist +0x{off:03X} -> {p:#x} read failed"));
+            continue;
+        }
+        log_hex(&format!("{tag} {label} playlist +0x{off:03X} ptr={p:#x}"), "obj", &buf);
+        let mut named = Vec::new();
+        for i in (0..buf.len() - 3).step_by(4) {
+            let h = u32_at(&buf, i);
+            if let Some(name) = known_hash_label(h) {
+                named.push(format!("+0x{i:03X}:{h:#010x}({name})"));
+            }
+        }
+        log_line(&format!(
+            "{tag} {label} playlist +0x{off:03X} named_hashes={} {}",
+            named.len(),
+            if named.is_empty() { "-".to_string() } else { named.join(" ") }
+        ));
+        let mut traced = 0usize;
+        for i in (0..buf.len() - 7).step_by(8) {
+            let v = u64_at(&buf, i) as usize;
+            if !is_readable_region(v) {
+                continue;
+            }
+            let mut target = [0u8; 24];
+            if !unsafe { read_bytes(v, &mut target) } {
+                continue;
+            }
+            let h = u32::from_le_bytes(target[8..12].try_into().unwrap());
+            log_line(&format!(
+                "{tag} {label} playlist +0x{off:03X} ptr +0x{i:03X} -> {v:#x} \
+                 class={} hash={h:#010x} label={} target={}",
+                target[0],
+                known_hash_label(h).unwrap_or("-"),
+                hex(&target)
+            ));
+            traced += 1;
+            if traced >= 12 {
+                break;
+            }
+        }
+    }
+}
+
+fn log_object_summary(tag: &str, label: &str, bytes: &[u8]) {
+    let nonzero = (0..STATION_OBJECT_SIZE)
+        .step_by(8)
+        .filter(|&o| u64_at(bytes, o) != 0)
+        .count();
+    let settings = u64_at(bytes, 0x360);
+    log_line(&format!(
+        "{tag} {label} nonzero_qwords={nonzero}/{} settings(+0x360)={settings:#x} \
+         +0x338={:#x} +0x340={:#x} +0x348={:#x} +0x3A0f32={:?} \
+         +0x3E8={:#x} +0x408={:#x} +0x600={:#x} +0x60C={:#x} \
+         +0x61C={:#x} +0x628={:#x} +0x640f64={:?} +0x648={:#x} \
+         +0x64C={:#x} +0x652={:#x} flag64F={} flag658={} snapshot={:016x}",
+        STATION_OBJECT_SIZE / 8,
+        u32_at(bytes, 0x338),
+        u64_at(bytes, 0x340),
+        u64_at(bytes, 0x348),
+        f32::from_le_bytes(bytes[0x3A0..0x3A4].try_into().unwrap()),
+        u64_at(bytes, 0x3E8),
+        u64_at(bytes, 0x408),
+        u64_at(bytes, 0x600),
+        u64_at(bytes, 0x60C),
+        u64_at(bytes, 0x61C),
+        u32_at(bytes, 0x628),
+        f64::from_le_bytes(bytes[0x640..0x648].try_into().unwrap()),
+        u32_at(bytes, 0x648),
+        u64_at(bytes, 0x64C),
+        u64_at(bytes, 0x652),
+        bytes[0x64F],
+        bytes[0x658],
+        snapshot_hash(bytes),
+    ));
+}
+
+fn find_station(mgr: usize, wanted: u32) -> Option<usize> {
+    if mgr < 0x10000 {
+        return None;
+    }
+    let count = read_u32(mgr + MGR_NUM_STATIONS).unwrap_or(0) as usize;
+    for i in 0..count.min(MAX_STATIONS) {
+        let st = read_usize(mgr + MGR_STATIONS_ARRAY + i * 8).unwrap_or(0);
+        if st < 0x10000 {
+            continue;
+        }
+        let meta = read_usize(st + STATION_META_OFF).unwrap_or(0);
+        if meta >= 0x10000 && read_u32(meta + 0x08) == Some(wanted) {
+            return Some(st);
+        }
+    }
+    None
+}
+
+unsafe fn snapshot_object(st: usize) -> Option<Vec<u8>> {
+    if st < 0x10000 {
+        return None;
+    }
+    let mut bytes = vec![0u8; STATION_OBJECT_SIZE];
+    unsafe { read_bytes(st, &mut bytes) }.then_some(bytes)
+}
+
+fn log_changed_offsets(tag: &str, label: &str, before: &[u8], after: &[u8]) {
+    let mut changed = Vec::new();
+    for off in (0..STATION_OBJECT_SIZE).step_by(4) {
+        if u32_at(before, off) != u32_at(after, off) {
+            changed.push(format!(
+                "+0x{off:03X}:{:#010x}->{:#010x}",
+                u32_at(before, off),
+                u32_at(after, off)
+            ));
+            if changed.len() >= 40 {
+                break;
+            }
+        }
+    }
+    log_line(&format!(
+        "{tag} {label} CHANGED fields {} {}",
+        changed.len(),
+        changed.join(" ")
+    ));
+}
+
+unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
+    let mgr = DIAG_MGR.load(Ordering::SeqCst);
+    log_line(&format!(
+        "diag thread started mgr={mgr:#x} interval={}ms ticks={}",
+        DIAG_INTERVAL_MS, DIAG_TICKS
+    ));
+    let mut prev_ours: Vec<u8> = Vec::new();
+    let mut prev_ctrl: Vec<u8> = Vec::new();
+    for tick in 1..=DIAG_TICKS {
+        unsafe { Sleep(DIAG_INTERVAL_MS) };
+        let ours = find_station(mgr, STATION_HASH).unwrap_or(0);
+        let ctrl = find_station(mgr, CONTROL_HASH).unwrap_or(0);
+        let tag = format!("PERIODIC t={}s tick={}", tick * 2, tick);
+        log_line(&format!(
+            "{tag} ours_ptr={ours:#x} control_ptr={ctrl:#x} \
+             station_count={}",
+            read_u32(mgr + MGR_NUM_STATIONS).unwrap_or(0)
+        ));
+        for (label, ptr, prev) in [
+            ("ours", ours, &mut prev_ours),
+            ("control", ctrl, &mut prev_ctrl),
+        ] {
+            let Some(bytes) = (unsafe { snapshot_object(ptr) }) else {
+                log_line(&format!("{tag} {label}: object unreadable at {ptr:#x}"));
+                continue;
+            };
+            log_line(&format!(
+                "{tag} {label} full_object_begin size={:#x} snapshot={:016x}",
+                STATION_OBJECT_SIZE,
+                snapshot_hash(&bytes)
+            ));
+            log_hex(&tag, label, &bytes);
+            log_object_summary(&tag, label, &bytes);
+            log_playlist_dumps(&tag, label, &bytes);
+            if !prev.is_empty() && prev.as_slice() != bytes.as_slice() {
+                log_changed_offsets(&tag, label, prev, &bytes);
+                log_pointer_trace(&tag, label, &bytes);
+            }
+            *prev = bytes;
+        }
+    }
+    log_line("diag thread finished (90 s window)");
+    0
+}
+
+fn start_diag(mgr: usize) {
+    if DIAG_STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    DIAG_MGR.store(mgr, Ordering::SeqCst);
+    let handle = unsafe {
+        CreateThread(
+            std::ptr::null_mut(),
+            0,
+            diag_thread,
+            std::ptr::null_mut(),
+            0,
+            std::ptr::null_mut(),
+        )
+    };
+    log_line(&format!(
+        "diag start: mgr={mgr:#x} thread={handle:p} \
+         targets ours={STATION_HASH:#010x} control={CONTROL_HASH:#010x}"
+    ));
+}
+
+// Initial full dump with pointer trace, called once after InitStations when both objects exist.
+unsafe fn dump_initial(mgr: usize) {
+    for (label, wanted) in [
+        ("ours", STATION_HASH),
+        ("control", CONTROL_HASH),
+    ] {
+        let st = find_station(mgr, wanted).unwrap_or(0);
+        let Some(bytes) = (unsafe { snapshot_object(st) }) else {
+            log_line(&format!("INITIAL {label}: station not found in manager"));
+            continue;
+        };
+        log_line(&format!(
+            "INITIAL {label} ptr={st:#x} hash={wanted:#010x} size={:#x} snapshot={:016x}",
+            STATION_OBJECT_SIZE,
+            snapshot_hash(&bytes)
+        ));
+        log_hex("INITIAL", label, &bytes);
+        log_object_summary("INITIAL", label, &bytes);
+        log_playlist_dumps("INITIAL", label, &bytes);
+        log_pointer_trace("INITIAL", label, &bytes);
+    }
+}
+
+unsafe fn module_log_path(hinst: *mut c_void) -> Option<PathBuf> {
+    let mut buf = [0u16; 1024];
+    let n = unsafe { GetModuleFileNameW(hinst, buf.as_mut_ptr(), buf.len() as u32) } as usize;
+    if n == 0 || n >= buf.len() {
+        return None;
+    }
+    let path = PathBuf::from(String::from_utf16_lossy(&buf[..n]));
+    let root = path.parent()?.parent()?;
+    let logs = root.join("logs");
+    let _ = std::fs::create_dir_all(&logs);
+    Some(logs.join("konchelga-probe.log"))
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn DllMain(
+    hinst: *mut c_void,
+    reason: u32,
+    _reserved: *mut c_void,
+) -> i32 {
+    if reason == 1 {
+        if let Some(path) = unsafe { module_log_path(hinst) } {
+            let _ = LOG_PATH.set(path);
+        }
+        log_line(&format!(
+            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} ===",
+            unsafe { GetCurrentProcessId() },
+            unsafe { GetCurrentThreadId() }
+        ));
+        let base = unsafe { find_game_base() };
+        let main = unsafe { GetModuleHandleW(std::ptr::null()) } as usize;
+        log_line(&format!(
+            "module_main={main:#x} existing_game_base={base:#x} is_title={}",
+            is_title_image(base)
+        ));
+        if base != 0 {
+            unsafe { attach_to_title(base) };
+        } else {
+            log_line("title image not mapped yet; registering loader notification");
+            unsafe { register_title_notification() };
+        }
+    }
+    1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wheel_visibility_matches_native_predicate() {
+        assert!(visible_wheel_flags(0));
+        assert!(!visible_wheel_flags(0x04));
+        assert!(!visible_wheel_flags(0x10));
+        assert!(!visible_wheel_flags(0x14));
+        assert!(visible_wheel_flags(0x08));
+        assert!(visible_wheel_flags(0x20));
+    }
+
+    #[test]
+    fn jump_stub_is_absolute_indirect_jump() {
+        let stub = jump_stub(0x1122_3344_5566_7788);
+        assert_eq!(&stub[..6], &[0xFF, 0x25, 0x00, 0x00, 0x00, 0x00]);
+        assert_eq!(
+            u64::from_le_bytes(stub[6..].try_into().unwrap()),
+            0x1122_3344_5566_7788
+        );
+        assert_eq!(
+            &INIT_BYTES[..],
+            &[0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x81, 0xEC, 0xE0, 0, 0, 0]
+        );
+        let stub16 = jump_stub16(0x1122_3344_5566_7788);
+        assert_eq!(stub16[0], 0x48);
+        assert_eq!(stub16[1], 0xB8);
+        assert_eq!(
+            u64::from_le_bytes(stub16[2..10].try_into().unwrap()),
+            0x1122_3344_5566_7788
+        );
+        assert_eq!(&stub16[10..12], &[0xFF, 0xE0]);
+        assert_eq!(&REGISTER_BYTES[..], b"\x41\x57\x41\x56\x41\x55\x41\x54\x56\x57\x55\x53\x48\x83\xec\x58");
+    }
+
+    #[test]
+    fn copy_on_write_appends_without_touching_original() {
+        let mut original = vec![0u8; 8 + 2 * 4];
+        original[5] = 2;
+        original[8..12].copy_from_slice(&0x0020_263du32.to_le_bytes());
+        original[12..16].copy_from_slice(&0x0020_2644u32.to_le_bytes());
+        let snapshot = original.clone();
+        let copy = build_patched_list(&original, 2, STATION_LIST_ID).expect("copy");
+        assert_eq!(copy.len(), original.len() + 4);
+        assert_eq!(copy[5], 3);
+        assert_eq!(u32::from_le_bytes(copy[8..12].try_into().unwrap()), 0x0020_263d);
+        assert_eq!(u32::from_le_bytes(copy[12..16].try_into().unwrap()), 0x0020_2644);
+        assert_eq!(u32::from_le_bytes(copy[16..20].try_into().unwrap()), STATION_LIST_ID);
+        assert_eq!(original, snapshot, "original buffer must stay byte-identical");
+        assert_eq!(build_patched_list(&original[..15], 2, STATION_LIST_ID), None);
+        assert_eq!(build_patched_list(&original, 0, STATION_LIST_ID), None);
+        assert_eq!(build_patched_list(&original, 200, STATION_LIST_ID), None);
+    }
+
+    #[test]
+    fn guard_accepts_only_the_verified_class16_list() {
+        assert!(list_guard(&EXPECTED_IDS).is_ok());
+        let mut foreign = EXPECTED_IDS;
+        foreign[0] = 0x1234_5678;
+        assert_eq!(list_guard(&foreign), Err("unexpected bank prefix"));
+        foreign[0] = 0x0020_263e; // right prefix, wrong id
+        assert_eq!(
+            list_guard(&foreign),
+            Err("IDs differ from the offline-verified RADIO_STATIONS_01 dump")
+        );
+        assert_eq!(list_guard(&EXPECTED_IDS[..140]), Err("count is not the verified 141"));
+        assert_eq!(EXPECTED_IDS.len(), 141);
+        assert_eq!(STATION_LIST_ID, 0x0021_7fae);
+    }
+
+    #[test]
+    fn playlist_hash_labels_are_exact() {
+        assert_eq!(known_hash_label(0x852B_F263), Some("our sound 1 0x852BF263"));
+        assert_eq!(known_hash_label(0xD144_9318), Some("our sound 2 0xD1449318"));
+        assert_eq!(known_hash_label(0x3A80_D69F), Some("our sound leaf 1 0x3A80D69F"));
+        assert_eq!(known_hash_label(0x70AF_47E1), Some("our sound leaf 2 0x70AF47E1"));
+        assert_eq!(known_hash_label(0xB301_223E), Some("shared class-17 container def 0xB301223E"));
+        assert_eq!(known_hash_label(0x20E0_7DFF), Some("shared class-17 wave def 0x20E07DFF"));
+        assert_eq!(known_hash_label(0x4FA3_6BB9), Some("Flash FM good_4_u wave 0x4FA36BB9"));
+    }
+
+    #[test]
+    fn diagnostic_constants_and_hash_labels_are_exact() {
+        assert_eq!(STATION_HASH, 0xEC53_6D31);
+        assert_eq!(CONTROL_HASH, 0x8929_0E4E);
+        assert_eq!(STATION_OBJECT_SIZE, 0x660);
+        assert_eq!(DIAG_INTERVAL_MS, 2000);
+        assert_eq!(DIAG_TICKS, 45);
+        assert_eq!(
+            known_hash_label(STATION_HASH),
+            Some("our station 0xEC536D31")
+        );
+        assert_eq!(
+            known_hash_label(CONTROL_HASH),
+            Some("Flash FM 0x89290E4E (control)")
+        );
+        assert_eq!(known_hash_label(0x1DA1_805C), Some("our wave 1 0x1DA1805C"));
+        assert_eq!(known_hash_label(0x177C_8C51), Some("our wave 2 0x177C8C51"));
+        assert_eq!(known_hash_label(0xDEAD_BEEF), None);
+    }
+
+    #[test]
+    fn snapshot_hash_detects_any_changed_field() {
+        let a = vec![0u8; STATION_OBJECT_SIZE];
+        let mut b = a.clone();
+        assert_eq!(snapshot_hash(&a), snapshot_hash(&b));
+        b[0x360] = 1;
+        assert_ne!(snapshot_hash(&a), snapshot_hash(&b));
+        assert_eq!(u64_at(&b, 0x360), 1);
+        assert_eq!(u32_at(&b, 0x360), 1);
+    }
+}
