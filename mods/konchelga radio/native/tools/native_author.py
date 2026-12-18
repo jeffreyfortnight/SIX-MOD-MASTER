@@ -28,9 +28,27 @@ SCHEMA_SOUNDS = 166
 MASK_29 = 0x1FFFFFFF
 # Shared stock infrastructure referenced by class-16 stations. These rows already
 # exist in schema-86; the writer must reuse them by hash instead of appending copies.
-SHARED_CLASS21 = 0x52286504
+# Session 32: the station descriptor is cloned from the minimal visible stock station
+# 0xACBC6409 (100 bytes). Its +0x14 class-21 is the real stock object 0xEAECC0F3 (36 B,
+# five refs), not the 16-byte stub 0x52286504 used by the non-visible 84-byte template.
+# Its tail +0x50..+0x5C references shared stock objects; +0x4C is a literal 2 with no
+# relocation marker in the stock object; +0x60 is a literal 0.
+SHARED_CLASS21 = 0xEAECC0F3
 SHARED_CLASS30 = 0x3A273640
 SHARED_KIND32 = 0xC76F5BDA
+SHARED_DESC_CATEGORY = 0x2BE42A81   # class 28 radio_track_category_music anchor (+0x50)
+SHARED_DESC_CLASS23_A = 0xE5297253  # class 23 (+0x54)
+SHARED_DESC_CLASS28_B = 0x949F37D0  # class 28 (+0x58)
+SHARED_DESC_CLASS23_B = 0x2C638F55  # class 23 (+0x5C)
+SHARED_DESC_REFS = (
+    (0x14, SHARED_CLASS21, 4, 21),
+    (0x18, SHARED_CLASS30, 4, 30),
+    (0x30, SHARED_KIND32, 32, None),
+    (0x50, SHARED_DESC_CATEGORY, 4, 28),
+    (0x54, SHARED_DESC_CLASS23_A, 4, 23),
+    (0x58, SHARED_DESC_CLASS28_B, 4, 28),
+    (0x5C, SHARED_DESC_CLASS23_B, 4, 23),
+)
 # Stock radio music (measured on Flash FM in schema-166): 25-byte class-8 header form,
 # duration u32 at +0x0F, marker 0C 01 at +0x13, sound-reference index at +0x15.
 SOUND_CLASS8_HEADER = bytes.fromhex("080b000102aaaaaaaaaaa8aaaa0000")
@@ -442,13 +460,14 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     for i, h in enumerate(track_hashes):
         ref(tl, tl_at, 0x4C + 4 * i, h)
 
-    st, st_at = add(station_label, 16, 0x54)
-    # Keep the stock header byte1=0x00 (same as Flash FM). The 84-byte template
-    # 0x23F2399C uses 0x12, but changing our header is a separate unproven test.
+    st, st_at = add(station_label, 16, 0x64)
+    # Visible-stock descriptor shape cloned byte-for-byte from the minimal visible stock
+    # station 0xACBC6409 (100 bytes). Only the station hash (+0x08), WheelPosition (+0x0C)
+    # and primary tracklist (+0x40) are ours; every other field is the stock value.
     st.data[1:8] = bytes([0x00, 0xA0, 0xAA, 0xAA, 0x00, 0x00, 0x00])
     st.data[8:12] = p32(st.hash)
     st.data[0x0C:0x10] = p32(wheel_position)
-    struct.pack_into("<f", st.data, 0x10, -2.0)
+    struct.pack_into("<f", st.data, 0x10, 0.0)  # stock 0xACBC6409 has float 0.0 here
     # Shared stock infrastructure: reuse existing external rows by hash, add only
     # the relocation offsets for our new object. Never append duplicate rows or
     # author these infrastructure objects again.
@@ -463,8 +482,14 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     ref(st, st_at, 0x40, tl.hash)
     st.data[0x44:0x48] = p32(0xFFFFFFFF)
     st.data[0x48:0x4C] = p32(0)
-    st.data[0x4C:0x50] = p32(0)  # no category-rule additions
-    st.data[0x50:0x54] = p32(0)  # no trailing-rule additions
+    # +0x4C is the literal value 2 in stock 0xACBC6409 and has NO relocation marker in
+    # the stock ext_rel table (verified on the base resource); it is not a pointer.
+    st.data[0x4C:0x50] = p32(2)
+    reuse_shared(st, st_at, 0x50, SHARED_DESC_CATEGORY, 4)
+    reuse_shared(st, st_at, 0x54, SHARED_DESC_CLASS23_A, 4)
+    reuse_shared(st, st_at, 0x58, SHARED_DESC_CLASS28_B, 4)
+    reuse_shared(st, st_at, 0x5C, SHARED_DESC_CLASS23_B, 4)
+    st.data[0x60:0x64] = p32(0)
 
     # The station itself is a root object: nothing inside the config references it,
     # so ref() above never creates its external row. Every stock class-16 station
@@ -827,8 +852,15 @@ def prove_original_objects_unchanged(before: Meta, after_raw: bytes) -> None:
 
 
 def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[dict[str, Any]],
-                 base_ext_count: int | None = None) -> None:
-    """Independently walk every newly authored reference after serialization."""
+                 base_ext_count: int | None = None, sounds_layout: str = "stock") -> None:
+    """Independently walk every newly authored reference after serialization.
+
+    sounds_layout="stock" verifies the current stock-definition leaf form;
+    sounds_layout="v09" verifies the legacy v0.9 sound leaves (name-hash rows with no
+    objects) that are intentionally kept unchanged in the session-32 isolated test.
+    """
+    if sounds_layout not in ("stock", "v09"):
+        raise NativeError(f"unknown sounds layout {sounds_layout!r}")
     if music.schema != SCHEMA_MUSIC or sounds.schema != SCHEMA_SOUNDS:
         raise NativeError("read-back schema mismatch")
 
@@ -862,25 +894,40 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
     new_flags = u32(music.data, st.off + 1)
     if (new_flags & 0x0C) == 0x04 or (new_flags & 0x30) == 0x10:
         raise NativeError("read-back: new station is locked or hidden")
-    if struct.unpack_from("<f", music.data, st.off + 0x10)[0] != -2.0:
-        raise NativeError("read-back: class-16 +0x10 is not float -2.0")
+    if st.size != 0x64:
+        raise NativeError(f"read-back: class-16 station size is {st.size}, expected 100 (visible-stock shape)")
+    if struct.unpack_from("<f", music.data, st.off + 0x10)[0] != 0.0:
+        raise NativeError("read-back: class-16 +0x10 is not float 0.0")
     for field in (0x1C, 0x20, 0x24, 0x28, 0x2C):
         if u32(music.data, st.off + field) != 0xFFFFFFFF:
             raise NativeError(f"read-back: class-16 +0x{field:02x} is not 0xFFFFFFFF")
-    for field, expected_hash, kind in (
-        (0x14, SHARED_CLASS21, 4),
-        (0x18, SHARED_CLASS30, 4),
-        (0x30, SHARED_KIND32, 32),
-    ):
+    for field, expected in ((0x34, 0), (0x38, 0), (0x44, 0xFFFFFFFF), (0x48, 0), (0x4C, 2), (0x60, 0)):
+        if u32(music.data, st.off + field) != expected:
+            raise NativeError(f"read-back: class-16 +0x{field:02x} is not 0x{expected:x}")
+    if (st.off + 0x4C + 8) in music.ext_rel:
+        raise NativeError("read-back: class-16 +0x4C must stay a literal 2, not a relocation")
+    for field, expected_hash, kind, expected_cls in SHARED_DESC_REFS:
         row, h, _ = resolve_row(music, st.off + field, kind)
         if h != expected_hash:
             raise NativeError(
                 f"read-back: class-16 +0x{field:02x} points at 0x{h:08x}, expected 0x{expected_hash:08x}"
             )
-        if sum(1 for rh, rk in music.ext if rh == expected_hash and rk == kind) != 1:
+        # The category anchor is also referenced by the tracklist through its own new
+        # external row (pre-existing v0.9 behaviour); every other descriptor target must
+        # have exactly its one base row and the station must reuse that base row.
+        category_hash = joaat(cfg.get("category", "radio_track_category_music"))
+        if expected_hash != category_hash and sum(
+            1 for rh, rk in music.ext if rh == expected_hash and rk == kind
+        ) != 1:
             raise NativeError(f"read-back: shared row 0x{expected_hash:08x} was duplicated")
         if base_ext_count is not None and row >= base_ext_count:
             raise NativeError(f"read-back: shared 0x{expected_hash:08x} did not reuse a base row")
+        if expected_cls is not None:
+            j = music.by_hash.get(expected_hash)
+            if j is None or music.objects[j].cls != expected_cls:
+                raise NativeError(
+                    f"read-back: shared object 0x{expected_hash:08x} is not class {expected_cls}"
+                )
     tl_row, tl_hash, _ = resolve_row(music, st.off + 0x40, 4)
     if base_ext_count is not None and tl_row < base_ext_count:
         raise NativeError("read-back: tracklist did not get a new external row")
@@ -931,21 +978,30 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
         for field, expected_hash in ((0x02, expected["container_hash"]), (0x06, expected["wave_hash"])):
             if u32(body, field) != expected_hash:
                 raise NativeError(f"read-back: track {i} class-12 +0x{field:02x} hash mismatch")
-        for field, expected_hash in (
-            (0x0D, SHARED_RADIO_CONTAINER_DEF),
-            (0x11, SHARED_RADIO_WAVE_DEF),
-        ):
-            idx = u32(body, field)
-            if idx >= len(sref) or sref[idx] != (expected_hash, 2):
-                raise NativeError(f"read-back: track {i} class-12 +0x{field:02x} has wrong sound reference")
-            j = sounds.by_hash.get(expected_hash)
-            if j is None:
-                raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} is absent")
-            definition = sounds.objects[j]
-            if definition.cls != 17 or definition.size != 18:
-                raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} has wrong shape")
-            if sounds.obj_bytes(definition) != SHARED_RADIO_DEFS[expected_hash]:
-                raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} bytes changed")
+        if sounds_layout == "stock":
+            for field, expected_hash in (
+                (0x0D, SHARED_RADIO_CONTAINER_DEF),
+                (0x11, SHARED_RADIO_WAVE_DEF),
+            ):
+                idx = u32(body, field)
+                if idx >= len(sref) or sref[idx] != (expected_hash, 2):
+                    raise NativeError(f"read-back: track {i} class-12 +0x{field:02x} has wrong sound reference")
+                j = sounds.by_hash.get(expected_hash)
+                if j is None:
+                    raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} is absent")
+                definition = sounds.objects[j]
+                if definition.cls != 17 or definition.size != 18:
+                    raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} has wrong shape")
+                if sounds.obj_bytes(definition) != SHARED_RADIO_DEFS[expected_hash]:
+                    raise NativeError(f"read-back: shared class-17 definition 0x{expected_hash:08x} bytes changed")
+        else:  # legacy v0.9 leaves: rows point at the container/wave name hashes, no objects
+            for field, expected_hash in (
+                (0x0D, expected["container_hash"]),
+                (0x11, expected["wave_hash"]),
+            ):
+                idx = u32(body, field)
+                if idx >= len(sref) or sref[idx] != (expected_hash, 2):
+                    raise NativeError(f"read-back: track {i} legacy class-12 +0x{field:02x} has wrong sound reference")
         wave = u32(body, 0x06)
         if wave != expected["wave_hash"] or wave & MASK_29 != expected["stream_id"]:
             raise NativeError(f"read-back: track {i} full hash_b / low-29-bit ID mismatch")
@@ -982,13 +1038,22 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     tracks = collect_tracks(cfg, cfg_path.parent)
     music_add = build_music_objects(cfg, music, tracks)
-    sound_add = build_sound_objects(cfg, sounds, tracks)
     music_raw = append_objects(music, music_add, music_tail=True)
-    sounds_raw = append_objects(sounds, sound_add)
+    if args.sounds_from:
+        if args.sounds_sha256:
+            raise NativeError("--sounds-sha256 applies to the base sounds input; do not combine with --sounds-from")
+        sounds_raw = Path(args.sounds_from).resolve().read_bytes()
+        sound_add = []
+        sounds_meta = Meta(sounds_raw, "sounds-from")
+        if sounds_meta.schema != SCHEMA_SOUNDS:
+            raise NativeError(f"{args.sounds_from}: schema {sounds_meta.schema}, expected 166")
+    else:
+        sound_add = build_sound_objects(cfg, sounds, tracks)
+        sounds_raw = append_objects(sounds, sound_add)
     prove_original_objects_unchanged(music, music_raw)
     prove_original_objects_unchanged(sounds, sounds_raw)
     verify_graph(Meta(music_raw, "music read-back"), Meta(sounds_raw, "sounds read-back"), cfg, tracks,
-                 base_ext_count=len(music.ext))
+                 base_ext_count=len(music.ext), sounds_layout=args.sounds_layout)
 
     out = Path(args.out)
     if out.exists() and any(out.iterdir()) and not args.force:
@@ -1012,7 +1077,9 @@ def cmd_build(args: argparse.Namespace) -> int:
         },
         "outputs": {
             "music": {"sha256": sha256(music_raw), "bytes": len(music_raw), "added_objects": len(music_add)},
-            "sounds": {"sha256": sha256(sounds_raw), "bytes": len(sounds_raw), "added_objects": len(sound_add)},
+            "sounds": {"sha256": sha256(sounds_raw), "bytes": len(sounds_raw), "added_objects": len(sound_add),
+                       **({"reused_from": str(Path(args.sounds_from).resolve()), "layout": args.sounds_layout}
+                          if args.sounds_from else {})},
         },
         "preservation": "every original indexed object is byte-identical at its original data offset",
         "graph_readback": "station -> tracklist -> every track -> sound -> leaf -> shared class-17 container/wave definitions -> full hash_b / low-29-bit AWC ID passed",
@@ -1089,7 +1156,8 @@ def cmd_readback(args: argparse.Namespace) -> int:
     sounds = Meta.load(Path(args.sounds))
     music_base = Meta.load(Path(args.music_base)) if args.music_base else None
     verify_graph(music, sounds, cfg, tracks,
-                 base_ext_count=len(music_base.ext) if music_base else None)
+                 base_ext_count=len(music_base.ext) if music_base else None,
+                 sounds_layout=args.sounds_layout)
     if music_base:
         prove_original_objects_unchanged(music_base, music.raw)
     if args.sounds_base:
@@ -1243,6 +1311,9 @@ def make_parser() -> argparse.ArgumentParser:
     b.add_argument("--sounds-sha256")
     b.add_argument("--out", required=True)
     b.add_argument("--force", action="store_true")
+    b.add_argument("--sounds-from", help="reuse an existing built sounds resource unchanged (isolated experiment)")
+    b.add_argument("--sounds-layout", choices=("stock", "v09"), default="stock",
+                   help="read-back sound-leaf layout (v09 = legacy leaves kept unchanged in --sounds-from)")
     b.set_defaults(fn=cmd_build)
     r = sub.add_parser("readback", help="independently traverse a built station and optionally prove preservation")
     r.add_argument("--manifest", required=True)
@@ -1250,6 +1321,8 @@ def make_parser() -> argparse.ArgumentParser:
     r.add_argument("--sounds", required=True, help="built schema-166 output")
     r.add_argument("--music-base", help="optional original schema-86 input")
     r.add_argument("--sounds-base", help="optional original schema-166 input")
+    r.add_argument("--sounds-layout", choices=("stock", "v09"), default="stock",
+                   help="sound-leaf layout to verify (v09 = legacy leaves kept unchanged)")
     r.set_defaults(fn=cmd_readback)
     v = sub.add_parser("verify-blob", help="verify supplied blob identity and list diagnostic resource candidates")
     v.add_argument("--blob", required=True)

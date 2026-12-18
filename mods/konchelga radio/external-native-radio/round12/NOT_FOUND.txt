@@ -1,0 +1,22 @@
+round12 bundle — items requested or expected but NOT in this folder, and why
+=========================================================================
+
+1. `custom-radio.log`, `bbc-mods.log`, `bbc-loader.log` — NOT produced by this run. With VISE as the
+   proxy (`xinput1_4.dll`), the bbc loader is not active (mods.ini custom_radio.on = 0); the VISE
+   log and `konchelga-probe.log` are the runtime record. `vise.log` shows `loaded plugin
+   'konchelga_c208_hook.asi'` and `plugin directory load complete: loaded=1, failed=0`.
+
+2. `konchelga_c208_hook.log` shutdown summary line — NOT written: the runner ends the title process
+   without a clean VISE shutdown (same as session 31: `launcher.log` `title: ending (did not finish
+   suspending in time)`), so `vise_plugin_shutdown` did not run. Every event line is flushed
+   immediately on the detour thread and is complete; there are 164 sampled event lines.
+
+3. VISE binaries (vise_core.dll, ViceHook.dll, proxy, profiles) — NOT committed (third-party binaries
+   are not vendored). SHA-256 of installed files is in `tools/installed_artifacts.sha256`.
+
+4. `base/` — NOT duplicated: see `base/README.md` (round4/round5/round10/round11 paths, still tracked).
+
+5. The exact call that would create the class-208 stream object for our station and the exact
+   stream-open call — still NOT identified: the hook observed the two class-208 constructors; they
+   are called for other objects (including the stock station +0x038 object 0x2930fbbe0) but never
+   produced an object at our station's +0x030/+0x038. No speculative hooks were installed.

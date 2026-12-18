@@ -1,0 +1,8 @@
+
+--- stderr ---
+error: the following required arguments were not provided:
+  <SRC>
+
+Usage: vicerpf.exe mod check <GAME> <SRC>
+
+For more information, try '--help'.

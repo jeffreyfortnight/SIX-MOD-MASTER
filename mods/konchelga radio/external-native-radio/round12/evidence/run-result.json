@@ -1,0 +1,263 @@
+{
+  "schema": "session32-run-result/1",
+  "date": "2026-12-18",
+  "run": "Прогон 1 из 1: дескриптор видимой формы + read-only наблюдение class-208 (N=1)",
+  "installed_mod": "Konchelga FM native demo v0.11.0",
+  "owner_report": {
+    "game_loaded": true,
+    "fps": "normal",
+    "name_icon": "present (only icon and name)",
+    "sound_ours": false,
+    "stock_radios": "normal",
+    "quote": "Игра загрузилась, fps нормальный. Наше радио по прежнему имеет только иконку и название, звука нет. Стоковые радио в порядке."
+  },
+  "probe": {
+    "attach": "=== konchelga probe attach pid=23664 tid=23148 hinst=0x7ffaf2020000 ===",
+    "list_patch": "list patch: OK appended ID=0x00217fae at index 141; count 141 -> 142; buffer=0x1a051440000 copied=576 bytes; original list at 0x10dfbef2c untouched",
+    "post1": "post#1: m_TotalStations=142 m_NumWheelStations=23 dirty=0 ui_table=0x12f014010 m_UIStations.m_Count=25 ui_cap=25",
+    "station_match": "  STATION MATCH index=22 station_ptr=0x12ea5f9c0 settings=0x10e57e1e3 NameHash=0xec536d31 WheelPosition=24000 flags=0xaaaaa000 visible=true settings[0..16]=1000a0aaaa000000316d53ecc05d0000",
+    "ui_match": "  UI[24] station_hash=0xec536d31 label_hash=0xec536d31 icon=0x0f1bd6be66f3a428 extra=0x0 reserved=0x0 match=true",
+    "get_ui_data": "post#1: GetRadioStationUiData(0xEC536D31) returned_hash=0xec536d31 out=316d53ec316d53ec28a4f366bed61b0f00000000a5a5a5a5",
+    "diag_started": "diag thread started mgr=0x10e582a70 interval=2000ms ticks=45",
+    "diag_finished": "diag thread finished (90 s window)",
+    "launches_in_log": 1,
+    "descriptor_runtime_ptr": "0x10e57e1e3",
+    "descriptor_runtime_hash": "0xec536d31",
+    "descriptor_runtime_prefix_hex": "1000a0aaaa000000316d53ecc05d0000000000007d222000",
+    "descriptor_runtime_note": "runtime +0x14 shows 0x20227d = 0x200000 | 8829 (loader tags external rows with 0x200000); +0x10 float 0.0; WheelPosition 0x5dc0",
+    "ours_0x380_class21": "0xeaecc0f3 (real stock class-21; was the 16-byte stub 0x52286504 in sessions 28-31)",
+    "ours_0x370_0x378_category": "0x2be42a81 (class 28 radio_track_category_music anchor)"
+  },
+  "timeline": {
+    "class208_vtable_expected": "0x7ffa4329a2d0",
+    "control_FlashFM_0x030_vtable_ticks_t": [
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48,
+      50,
+      52,
+      54,
+      56,
+      58,
+      60,
+      62,
+      64,
+      66,
+      68,
+      70,
+      72,
+      74,
+      76,
+      78,
+      80,
+      82,
+      84,
+      86,
+      88,
+      90
+    ],
+    "control_FlashFM_0x038_vtable_ticks_t": [
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48,
+      50,
+      52,
+      54,
+      56,
+      58,
+      60,
+      62,
+      64,
+      66,
+      68,
+      70,
+      72,
+      74,
+      76,
+      78,
+      82,
+      84,
+      86,
+      88,
+      90
+    ],
+    "ours_0x030_vtable_ticks_t": [],
+    "ours_0x038_vtable_ticks_t": [],
+    "ours_0x030_raw_values": [
+      {
+        "t": 0,
+        "qword": "0x23da0100ecd2ec6d"
+      },
+      {
+        "t": 2,
+        "qword": "0x23da0100ecd2ec6d"
+      },
+      {
+        "t": 4,
+        "qword": "0x23da0100ecd2ec6d"
+      }
+    ],
+    "ours_0x038_raw_values": [
+      {
+        "t": 0,
+        "qword": "0x4200230180060043"
+      },
+      {
+        "t": 2,
+        "qword": "0x4200230180060043"
+      },
+      {
+        "t": 4,
+        "qword": "0x4200230180060043"
+      }
+    ],
+    "ours_0x1a8_nonzero_ticks_t": [
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48,
+      50,
+      52,
+      54,
+      56,
+      58,
+      60,
+      62,
+      64,
+      66,
+      68,
+      70
+    ],
+    "ours_0x358_nonzero_ticks_t": [
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48,
+      50,
+      52,
+      54,
+      56,
+      58,
+      60,
+      62,
+      64,
+      66,
+      68,
+      70,
+      72,
+      74,
+      76,
+      78,
+      80,
+      82,
+      84,
+      86,
+      88,
+      90
+    ],
+    "control_0x1a8_nonzero_ticks_t": [],
+    "ours_0x1a8_target_first_bytes": {
+      "t_s": 34,
+      "ptr": "0x108e718f0",
+      "first_byte": 13,
+      "hash": "0x00000001",
+      "label": "-",
+      "target_first_qword": "0xaaaaaaaa002ba40d"
+    },
+    "ours_0x358_target_first_bytes": {
+      "t_s": 34,
+      "ptr": "0x13a741e80",
+      "first_byte": 208,
+      "hash": "0x00000400",
+      "label": "-",
+      "target_first_qword": "0x29346a3d0"
+    },
+    "notes": [
+      "control Flash FM gets class-208 vtable objects at +0x030 and +0x038 from t=14 s through t=90 s (39 ticks)",
+      "our station never gets a class-208 vtable object at +0x030/+0x038: those fields hold non-pointer values (0x23da0100ecd2ec6d / 0x4200230180060043)",
+      "the probe's class=208 label for ours at +0x358 is a first-byte heuristic false positive: the object's first qword is 0x29346a3d0 (heap), not the image vtable 0x61DA2D0",
+      "our station gets a real class-13 object at +0x1A8 from t=34 s to t=70 s (19 ticks, ~36 s) and then it returns to 0 at t=72 s; this matches the owner selecting our station (~34 s) and switching to stock (~72 s). In session 31 launch 7 the probe window ended before selection and +0x1A8 was absent; in session 30 it was transient (t=32/40 s). The descriptor clone therefore changed the runtime audio-object state for our station, but did not create the class-208 stream objects"
+    ]
+  },
+  "pack_reads": {
+    "pack_region_reads": 4,
+    "awc_data_reads": 0,
+    "detail": "only TOC rel 0x0 (0x1000 bytes) x4; no reads at rel >= 0x9000"
+  },
+  "hook": {
+    "events": 164,
+    "ctors": {
+      "A": 83,
+      "B": 81
+    },
+    "callers": {
+      "0x11742e7": 83,
+      "0x807c71": 81
+    },
+    "class16_hints": 0,
+    "control_0x038_object_captured": true
+  },
+  "fps": {
+    "samples": 28,
+    "min": 34.5,
+    "max": 60.9,
+    "last": [
+      35.2,
+      28.4
+    ],
+    "note": "launcher.log 10-second stats; owner says fps normal; VISE tracer off"
+  },
+  "criteria": {
+    "1_name_icon_intact_stock_ok": true,
+    "2_class208_for_our_station": false,
+    "3_awc_data_reads": false,
+    "4_hook_shows_constructor_calls": "yes: 164 sampled calls (83 A, 81 B), including the stock station +0x038 object 0x2930fbbe0; none for our station's +0x030/+0x038",
+    "5_sound_ours": false
+  },
+  "conclusion": "Descriptor clone to the visible stock shape changed the runtime station object (real class-21 0xEAECC0F3 and category anchor, class-13 at +0x1A8 appears for the full selection window) but class-208 stream/voice objects at +0x030/+0x038 were still not created, the AWC bank was not opened (0 reads at rel >= 0x9000) and there is still no sound. The hypothesis 'the 84-byte descriptor shape alone is the gate for class-208' is REFUTED. The gate is after the class-13 station-selection state and before the class-208 stream/voice construction (or the class-208 constructor call is never reached because an earlier step still fails).",
+  "not_done": [
+    "no stock/schedule edits",
+    "no WASAPI",
+    "no second run",
+    "no fixes in this run",
+    "no writes to the game folder"
+  ]
+}
