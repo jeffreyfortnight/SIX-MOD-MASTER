@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-19 — сессия 36: прогон C — тишина; завершение рефакторинга; поворот к runtime-диагностике
+
+- **Проверено запуском (владелец):** C (v0.13.0, music B + стоковые sref-звуки, проба `0x00217FAF`) —
+  станция снова только иконка/название, звука нет; стоки в порядке. Гипотеза «sref-конвенция = гейт»
+  опровергнута как полное решение. 14-й раунд одиночной правки графа без звука.
+- **Завершён рефакторинг (не доделан в сессии 35):** удалены `runtime/`, `probe/konchelga_probe.rs`,
+  `probe/konchelga_diag.rs`, `tools/fix_registration.py`, `tools/build_ab.py`, `station.json`,
+  `round3-result/workbench/`, `round3-result/tools/round3_patch.py`, `round3-result/templates/`.
+  Восстановлены ассеты владельца (mp3/opus) и demo-ogg в `assets/`; отчёты раундов 4–13 и research-выжимки
+  в `research/rounds/` (полные бандлы — в git-истории `3f03bb3364`). Добавлен `evidence/refactor-audit.json`.
+  Починены пути в `AUTHORING.md`, `TEST_PLAN.md`, `AUTHORING_TEST_PLAN.md`, `probe/README.md`,
+  `docs/RADIO_RESEARCH.md`.
+- **Поворот:** конкретные неисследованные аномалии (`+0x018` class-96 vs class-16; `+0x358` не
+  инициализирован; меньше инициализированных полей) → следующий шаг read-only диагностика пути
+  инициализации воспроизведения, а не правка графа. `evidence/NEXT_DIAGNOSTIC.md`,
+  `evidence/session36-c-run-result.json`.
+
 ## 2026-12-19 — сессия 35: рефактор репозитория (e735238), Round 14 (кандидат C, v0.13.0), офлайн-сборка и установка
 
 ### Рефактор репозитория (e735238, 01:08, пришёл из origin/main)

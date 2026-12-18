@@ -1,0 +1,50 @@
+{
+  "format": "konchelga-radio/1",
+  "slug": "poshlaya-molly",
+  "name": "POSHLAYA MOLLY",
+  "tagline": "",
+  "description": "",
+  "genre": "",
+  "color": "#8b5cf6",
+  "icon": "icon.png",
+  "icon_version": 1797551596,
+  "tracks": [
+    {
+      "id": "tb561d47a7e",
+      "file": "audio/tb561d47a7e - Райские цветы.mp3",
+      "original_name": "Райские цветы.mp3",
+      "title": "Райские цветы",
+      "artist": "Пошлая Молли",
+      "duration": 138.51,
+      "size": 4395256,
+      "codec": "mp3",
+      "added": "2026-12-18T00:19:54+00:00"
+    },
+    {
+      "id": "tfdf4b3e57a",
+      "file": "audio/tfdf4b3e57a - Буду твоим пёсиком.mp3",
+      "original_name": "Буду твоим пёсиком.mp3",
+      "title": "Буду твоим пёсиком",
+      "artist": "Пошлая Молли",
+      "duration": 196.34,
+      "size": 6567190,
+      "codec": "mp3",
+      "added": "2026-12-18T00:20:44+00:00"
+    }
+  ],
+  "created": "2026-12-17T22:24:48+00:00",
+  "updated": "2026-12-18T00:26:12+00:00",
+  "last_build": {
+    "at": "2026-12-18T00:26:11+00:00",
+    "format": "ogg",
+    "tracks": 2,
+    "duration": 334.85,
+    "size_bytes": 13112225,
+    "dir": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\dist\\poshlaya-molly",
+    "zip": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\dist\\poshlaya-molly.konchelga.zip",
+    "zip_name": "poshlaya-molly.konchelga.zip",
+    "bbc_dir": "bbc-custom-radio/POSHLAYA MOLLY",
+    "station_dir_name": "POSHLAYA MOLLY",
+    "warnings": []
+  }
+}

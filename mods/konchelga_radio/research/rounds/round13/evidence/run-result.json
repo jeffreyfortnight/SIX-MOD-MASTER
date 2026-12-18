@@ -1,0 +1,92 @@
+{
+  "schema": "session34-round13-run-result/1",
+  "date": "2026-12-19",
+  "run": "Round 13, контрольный прогон 1 из 1 (N=1) — мод v0.12.0 (B, class-2 sound-set)",
+  "owner_report": {
+    "game_loaded": true,
+    "stock_radios": "normal",
+    "our_station": "disappeared from the wheel list: no icon, no name, no slot; only stock stations available",
+    "sound_ours": "not evaluated (station not selectable)"
+  },
+  "probe": {
+    "attach": "pid 20596",
+    "list_patch": "OK appended ID=0x00217fae at index 141; count 141 -> 142; buffer=0x22d82610000 copied=576 bytes; original list at 0x10dfbd60c untouched",
+    "post1": "m_TotalStations=141 m_NumWheelStations=22 dirty=0 ui_table=0x12ed2fbe0 m_UIStations.m_Count=25 ui_cap=25",
+    "station_slots": "station_slots_valid=141/141 konchelga_station=false visible_stations=22 max_visible_wheel_pos=23000 max_index=21",
+    "ui_table": "UI[24] station_hash=0xec536d31 label_hash=0xec536d31 icon=0x0f1bd6be66f3a428 match=true; ui_item_konchelga=present index=24; GetRadioStationUiData(0xEC536D31) returned_hash=0xec536d31",
+    "manager": "INITIAL ours: station not found in manager"
+  },
+  "hook": {
+    "events": 160,
+    "ctors": {
+      "A": 82,
+      "B": 78
+    },
+    "callers": {
+      "0x11742e7": 82,
+      "0x807c71": 78
+    },
+    "class16_hints": 0
+  },
+  "pack_reads": {
+    "pack_region_reads": 4,
+    "detail": "only TOC rel 0x0 (0x1000 bytes) x4; AWC data 0"
+  },
+  "fps": {
+    "samples": 29,
+    "min": 34.0,
+    "max": 60.1,
+    "last": 39.0
+  },
+  "diagnosis": {
+    "status": "root cause identified offline; experiment B was not actually evaluated in game",
+    "cause": "The probe DLL konchelga_probe.dll has a hardcoded registry ID STATION_LIST_ID = 0x00217FAE (0x00200000 | 98222), valid for v0.11.0 where the station external row was 98222. B adds one external row (class-2 set), and native_author appends rows in build order: B rows are 98218 track1, 98219 track2, 98220 category, 98221 class-2 set, 98222 tracklist, 98223 station. The station row became 98223 (correct ID 0x00217FAF). The probe appended the stale 0x00217FAE, which in B points to the class-17 tracklist (row 98222), not the class-16 station. InitStations created only 141 stations (our station absent from manager), so the wheel showed only stock stations. The UI table still contained UI[24] with our hash/icon, but the wheel draws from the station manager, so no slot was shown. This is a probe-ID regression, not evidence that the class-2 sound-set graph is rejected by the engine.",
+    "evidence": {
+      "A_ext_rows_tail": [
+        [
+          98221,
+          "0xf1bffd1"
+        ],
+        [
+          98222,
+          "0xec536d31"
+        ]
+      ],
+      "B_ext_rows_tail": [
+        [
+          98221,
+          "0x4a69ca61"
+        ],
+        [
+          98222,
+          "0xf1bffd1"
+        ],
+        [
+          98223,
+          "0xec536d31"
+        ]
+      ],
+      "probe_source_const": "native/probe/konchelga_diag.rs:1418 and konchelga_stream_diag.rs:1480 assert STATION_LIST_ID == 0x0021_7fae"
+    }
+  },
+  "rollback": {
+    "performed": true,
+    "command": "work/vicerpf-src/target/release/vicerpf.exe --exe <game.exe> --layer vodka mod install <game> work/session33/backup/konchelga-native-v11-package --mods C:/unreal_project/VODKA/mods",
+    "mod_list": "1 Konchelga FM native demo 0.11.0 (game 1.0.2.1, 20 files)",
+    "deployed_music_common": "ea3a75dca3ce19ffb2aaecfd2427ca44daf46ebba085524597821387a8976a14 (11031507 B)",
+    "deployed_sounds_common": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad",
+    "deployed_radiostationmetadata_zmt": "bf5482c6e39b708bc742b1c830b73b8bbdf6392c1adff3d459c0ae9f7b3a3dd0 (2416 B)",
+    "package_equals_v11_backup": true,
+    "verify_deep": {
+      "audio": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+      "data": "42 archives, 23075 entries decoded and read: 0 problems, 14 notes",
+      "ttdb": "1 texture store: 0 problems"
+    }
+  },
+  "next_step": "With owner approval: fix the probe registry ID (make it read the station external row dynamically or use 0x00217FAF for B) — or rebuild B so the root station row stays 98222 — then one new numbered run. No second experiment was run without approval.",
+  "not_done": [
+    "no second run",
+    "no sound evaluation",
+    "no stock/schedule/WASAPI edits"
+  ]
+}

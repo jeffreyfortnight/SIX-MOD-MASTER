@@ -1,0 +1,104 @@
+[
+  {
+    "station_pack": "core.radiostation.back_country_radio",
+    "bank": "polk_salad_annie",
+    "awc_path": "C:\\unreal_project\\SIX MOD MASTER\\work\\session29\\awc\\audio.rpf\\sfx\\core.radiostation.back_country_radio.rpf\\polk_salad_annie.awc",
+    "awc_sha256": "69db5e12a8100259757a8bb20948654b1f1a02a1f8ad62603e9e0dce58741e37",
+    "awc_size": 3713296,
+    "stream_ids": [
+      "0x0841f640"
+    ],
+    "container_name": "core.radiostation.back_country_radio/polk_salad_annie",
+    "container_hash": "0x6ca85140",
+    "wave_stream_name": "polk_salad_annie",
+    "wave_hash": "0xe841f640",
+    "leaf_object_hash": "0x4aa82be7",
+    "leaf_hex": "0c004051a86c40f641e800000223b4020024b40200",
+    "container_definition": {
+      "row": 177187,
+      "hash": "0xb301223e",
+      "kind": 2,
+      "class": 17,
+      "size": 18,
+      "hex": "111100400100000000000000000000000000",
+      "u32_at_4": "0x00000001"
+    },
+    "wave_definition": {
+      "row": 177188,
+      "hash": "0x20e07dff",
+      "kind": 2,
+      "class": 17,
+      "size": 18,
+      "hex": "111100400201000000000000000000000000",
+      "u32_at_4": "0x00000102"
+    }
+  },
+  {
+    "station_pack": "core.radiostation.emotion",
+    "bank": "angel_of_the_morning",
+    "awc_path": "C:\\unreal_project\\SIX MOD MASTER\\work\\session29\\awc\\audio.rpf\\sfx\\core.radiostation.emotion.rpf\\angel_of_the_morning.awc",
+    "awc_sha256": "52db463d200ce6cb5ccf579ad3f38ed710b7a4094aff5c54d75fffb2cca4cfb3",
+    "awc_size": 4129968,
+    "stream_ids": [
+      "0x16df9bd8"
+    ],
+    "container_name": "core.radiostation.emotion/angel_of_the_morning",
+    "container_hash": "0x435c4f33",
+    "wave_stream_name": "angel_of_the_morning",
+    "wave_hash": "0xb6df9bd8",
+    "leaf_object_hash": "0xf700dc8f",
+    "leaf_hex": "0c00334f5c43d89bdfb600000223b4020024b40200",
+    "container_definition": {
+      "row": 177187,
+      "hash": "0xb301223e",
+      "kind": 2,
+      "class": 17,
+      "size": 18,
+      "hex": "111100400100000000000000000000000000",
+      "u32_at_4": "0x00000001"
+    },
+    "wave_definition": {
+      "row": 177188,
+      "hash": "0x20e07dff",
+      "kind": 2,
+      "class": 17,
+      "size": 18,
+      "hex": "111100400201000000000000000000000000",
+      "u32_at_4": "0x00000102"
+    }
+  },
+  {
+    "station_pack": "core.radiostation.flash_fm",
+    "bank": "good_4_u",
+    "awc_path": "C:\\unreal_project\\SIX MOD MASTER\\work\\session29\\awc\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\good_4_u.awc",
+    "awc_sha256": "701f8d53cec886a5baec47dd210ed7a3460326244f211ddc409a97e42ae072ac",
+    "awc_size": 2908736,
+    "stream_ids": [
+      "0x0fa36bb9"
+    ],
+    "container_name": "core.radiostation.flash_fm/good_4_u",
+    "container_hash": "0x819ecf49",
+    "wave_stream_name": "good_4_u",
+    "wave_hash": "0x4fa36bb9",
+    "leaf_object_hash": "0x915cb173",
+    "leaf_hex": "0c0049cf9e81b96ba34f00000223b4020024b40200",
+    "container_definition": {
+      "row": 177187,
+      "hash": "0xb301223e",
+      "kind": 2,
+      "class": 17,
+      "size": 18,
+      "hex": "111100400100000000000000000000000000",
+      "u32_at_4": "0x00000001"
+    },
+    "wave_definition": {
+      "row": 177188,
+      "hash": "0x20e07dff",
+      "kind": 2,
+      "class": 17,
+      "size": 18,
+      "hex": "111100400201000000000000000000000000",
+      "u32_at_4": "0x00000102"
+    }
+  }
+]

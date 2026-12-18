@@ -1,0 +1,17 @@
+{
+  "schema": "session36-c-run-result/1",
+  "date": "2026-12-19",
+  "session": 36,
+  "installed": {
+    "mod": "v0.13.0 (C)",
+    "music_sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497",
+    "sounds_sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe",
+    "probe": "4728cf60…0018ac (STATION_LIST_ID=0x00217FAF)"
+  },
+  "owner_report": "Проверено запуском: наша радиостанция — только иконка и название, звука нет. Игровые (стоковые) станции в порядке.",
+  "interpretation": "Регистрация/имя/иконка целы (проба с правильным ID). Комбинация видимый дескриптор + class-2 sound-set + стоковая sref-конвенция НЕ открыла поток. Гипотеза сессии 35 (orphan sref rows = gate) опровергнута как полное решение.",
+  "telemetry_pending": "class-208 на +0x030/+0x038 и чтения AWC по логам этого прогона ещё не сняты; словесный отчёт владельца — тишина. Снять konchelga-probe.log / vicerpf_mods.log / konchelga_c208_hook.log.",
+  "conclusion": "14 раундов одиночных правок графа (registration, descriptor, sref, sound-set) не дали звука. Гейт — в пути инициализации воспроизведения, не в форме графа.",
+  "next": "read-only диагностика: +0x018 (class-96 vs class-16), +0x358 (uninitialized), stream-open hook. См. NEXT_DIAGNOSTIC.md. Не угадывать строку расписания.",
+  "status": "owner-reported by running; probe-log confirmation pending"
+}

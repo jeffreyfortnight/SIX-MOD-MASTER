@@ -106,7 +106,7 @@ Flash FM `0x89290E4E`, Worldwide FM `0xACBC6409`; `_0x93A9CD4C` у 23 из 24 з
 
 Только нативный путь (внешние плееры и WASAPI удалены из проекта 18.12.2026):
 
-1. **Авторство** (`native/tools/native_author.py`): объекты audio-config (station, tracklist, tracks,
+1. **Авторство** (`mods/konchelga_radio/tools/native_author.py`): объекты audio-config (station, tracklist, tracks,
    sounds, leaves) в `music_common`/`sounds_common` + наш AWC-пак.
 2. **Сборка мода** (`vicerpf mod pack/install`): rebuilt `audio.rpf`, `data.rpf` (метки, иконка,
    `radiostationmetadata.zmt`) через `vicerpf_mods.dll`.
@@ -135,3 +135,13 @@ vicerpf.exe convert "C:\unreal_project\jeff_alpha_project\levels.rpf\levels\amer
 # посмотреть пак станции
 vicerpf.exe ls "C:\unreal_project\jeff_alpha_project\audio.rpf\sfx\core.radiostation.flash_fm.rpf" -l
 ```
+
+
+## 6. Стоковая sref-конвенция и кандидат C (сессии 29–36, измерено)
+
+Стоковые радио-цепочки (2289/2289) используют общие class-17 definition-объекты `0xB301223E`
+(container) и `0x20E07DFF` (wave); name-хеши банков/волн живут только в class-12 `+0x02/+0x06`
+(`+0x02 = joaat('<pack>/<bank>')`, `+0x06 = joaat('<stream name>')`, младшие 29 бит = ID потока AWC).
+Кандидат C (v0.13.0) привёл наши звуки к этой конвенции — **проверено запуском: звука всё равно нет**
+(сессия 36). Гейт не в форме графа. Конкретные неисследованные аномалии и план read-only диагностики —
+`mods/konchelga_radio/evidence/NEXT_DIAGNOSTIC.md` и `evidence/playback-gate-diagnosis.json`.

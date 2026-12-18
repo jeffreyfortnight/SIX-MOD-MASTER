@@ -1,0 +1,125 @@
+{
+  "class17_definition_discovery": {
+    "container_definition": {
+      "class": 17,
+      "external_relocations_present": false,
+      "hex": "111100400100000000000000000000000000",
+      "size": 18
+    },
+    "container_definition_hash": "0xb301223e",
+    "container_row": 177187,
+    "distinct_container_rows": 1,
+    "distinct_wave_rows": 1,
+    "interpretation": "Stock radio does NOT key class-17 definitions by bank/wave name. All radio tracks share one constant container definition and one constant wave definition; the bank/wave name hashes live only in class-12 +0x02/+0x06 and in no object index.",
+    "method": "every schema-166 class-8 object with stock radio header 08 0b 00 01 02 ... 0c 01 was followed through its sound-reference row to a 21-byte class-12 leaf, then both leaf sound-reference rows were resolved to objects",
+    "name_hashes_without_objects": {
+      "0x0x435c4f33": false,
+      "0x0x4fa36bb9": false,
+      "0x0x6ca85140": false,
+      "0x0x819ecf49": false,
+      "0x0xb6df9bd8": false,
+      "0x0xe841f640": false
+    },
+    "radio_class8_chains": 2289,
+    "wave_definition": {
+      "class": 17,
+      "external_relocations_present": false,
+      "hex": "111100400201000000000000000000000000",
+      "size": 18
+    },
+    "wave_definition_hash": "0x20e07dff",
+    "wave_row": 177188
+  },
+  "consequence_for_v010": "Our v0.9 class-12 leaves kept the correct name hashes at +0x02/+0x06 but their +0x0D/+0x11 sound-reference rows pointed at those name hashes, which have no object. The measured stock fix is to resolve those two rows to the already existing shared class-17 definitions (0xb301223e / 0x20e07dff, rows 177187 / 177188 in the base resource). Authoring per-name class-17 objects would contradict 2289/2289 stock chains and is not done.",
+  "date": "2026-12-18",
+  "hash_name_resolution": {
+    "conclusion": "The two shared definition hashes are not resolvable to text. They are reported as measured constants, not as invented names. The naming convention that IS proven is the class-12 bank/wave name hash rule above.",
+    "game_exe_ascii_string_joaat_matches": 0,
+    "names_txt_joaat_matches": 0,
+    "vicerpf_whatis_0x20e07dff": "no known name",
+    "vicerpf_whatis_0xb301223e": "no known name"
+  },
+  "naming_convention": {
+    "distinct_station_packs": 3,
+    "example_count": 3,
+    "independent_checks": {
+      "joaat_angel_of_the_morning": "0xb6df9bd8",
+      "joaat_core_radiostation_emotion_angel": "0x435c4f33",
+      "joaat_core_radiostation_flash_fm_good_4_u": "0x819ecf49",
+      "joaat_good_4_u": "0x4fa36bb9"
+    },
+    "rule": "class-12 +0x02 hash_a = joaat('<pack>/<bank>'), +0x06 hash_b = joaat('<stream name>'); low 29 bits of hash_b is the AWC stream ID",
+    "verified_examples": [
+      {
+        "awc_sha256": "69db5e12a8100259757a8bb20948654b1f1a02a1f8ad62603e9e0dce58741e37",
+        "bank": "polk_salad_annie",
+        "container_hash": "0x6ca85140",
+        "container_name": "core.radiostation.back_country_radio/polk_salad_annie",
+        "leaf_hex": "0c004051a86c40f641e800000223b4020024b40200",
+        "station": "core.radiostation.back_country_radio",
+        "stream_ids": [
+          "0x0841f640"
+        ],
+        "wave_hash": "0xe841f640"
+      },
+      {
+        "awc_sha256": "52db463d200ce6cb5ccf579ad3f38ed710b7a4094aff5c54d75fffb2cca4cfb3",
+        "bank": "angel_of_the_morning",
+        "container_hash": "0x435c4f33",
+        "container_name": "core.radiostation.emotion/angel_of_the_morning",
+        "leaf_hex": "0c00334f5c43d89bdfb600000223b4020024b40200",
+        "station": "core.radiostation.emotion",
+        "stream_ids": [
+          "0x16df9bd8"
+        ],
+        "wave_hash": "0xb6df9bd8"
+      },
+      {
+        "awc_sha256": "701f8d53cec886a5baec47dd210ed7a3460326244f211ddc409a97e42ae072ac",
+        "bank": "good_4_u",
+        "container_hash": "0x819ecf49",
+        "container_name": "core.radiostation.flash_fm/good_4_u",
+        "leaf_hex": "0c0049cf9e81b96ba34f00000223b4020024b40200",
+        "station": "core.radiostation.flash_fm",
+        "stream_ids": [
+          "0x0fa36bb9"
+        ],
+        "wave_hash": "0x4fa36bb9"
+      }
+    ]
+  },
+  "schema": "class17-wave-def-reverse/1",
+  "session": 29,
+  "sources": {
+    "executable_strings": "C:/unreal_project/jeff_alpha_project/game_scarlett_master.exe",
+    "extracted_stock_awc": [
+      "C:\\unreal_project\\SIX MOD MASTER\\work\\session29\\awc\\audio.rpf\\sfx\\core.radiostation.back_country_radio.rpf\\polk_salad_annie.awc",
+      "C:\\unreal_project\\SIX MOD MASTER\\work\\session29\\awc\\audio.rpf\\sfx\\core.radiostation.emotion.rpf\\angel_of_the_morning.awc",
+      "C:\\unreal_project\\SIX MOD MASTER\\work\\session29\\awc\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\good_4_u.awc"
+    ],
+    "name_index": "%LOCALAPPDATA%/vicerpf/names.txt",
+    "objects": 241999,
+    "sound_reference_rows": 198193,
+    "sounds_base": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\base\\config\\sounds_common.dat166.rel",
+    "sounds_base_sha256": "6ee6638ac7f5b1ad308a6f6971500434b1f03272a02cf14daa3efe2ebd236a7d"
+  },
+  "status": "verified offline; no game file written, no hook, no run",
+  "structure": {
+    "fields": {
+      "+0x00": "0x11 = class 17",
+      "+0x01": "0x11 flags (radio definition form)",
+      "+0x02..0x03": "00 40 = 0x4000 LE form discriminator, constant in every radio definition",
+      "+0x04..0x07": "u32 kind: 0x00000001 = container/bank definition, 0x00000102 = wave/stream definition",
+      "+0x08..0x11": "zero; no external references, no bank/stream pointer inside the definition"
+    },
+    "other_forms_seen_in_schema166": [
+      "18B x2289",
+      "18B x2289"
+    ],
+    "radio_form_sizes": [
+      18,
+      18
+    ],
+    "shared_form_hex": "111100400100000000000000000000000000"
+  }
+}

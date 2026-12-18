@@ -1,0 +1,21 @@
+round11 bundle — items requested by the session-31 task that are NOT in this folder, and why
+===========================================================================================
+
+1. ViceRadio source `src/larp/radio.rs` / `src/larp/sound.rs` — NOT FOUND (public).
+   github.com/Ember-ReD/ViceRadio -> 404; no public repos for Ember-ReD; GitHub/web search finds
+   only unrelated repos. See research/vice-radio-NOT_FOUND.md and evidence/vice-radio-mechanism.json.
+
+2. `vise_native_trace.jsonl` (VISE core dump_on_shutdown) — NOT produced by the game runs.
+   The runner ends the title process without a clean VISE shutdown (launcher.log: 'title: ending
+   (did not finish suspending in time)'; vise.log ends with 'script ticks', no shutdown lines).
+   The trace record of run 2 is the plugin's windowed output: logs/run2/konchelga_trace/
+   (win_000..win_014: stats, summary.tsv, w.jsonl + windows.tsv + phase0_off_stats.txt).
+
+3. VISE binaries — NOT committed (rule: third-party binaries are not vendored). The VISE source
+   extracts in research/ are text; the SHA-256 of the official bundle is recorded in
+   evidence/install-coexistence.json.
+
+4. base/ — NOT duplicated: see base/README.md (round4/round5/round10 paths, still tracked).
+
+5. Stream-open hook — NOT installed (no confirmed byte signature; session 31 installed no hooks
+   on game functions; only VISE's own tracer and the read-only probe).

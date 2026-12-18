@@ -95,7 +95,7 @@ uninstall only this named mod so other installed mods are preserved.
 ## Repository cleanup after integration
 
 ```bash
-git rm -r "mods/konchelga radio/external-native-radio/game-assets"
+git rm -r "mods/konchelga_radio/(временные game-assets; удалены)"
 git commit -m "Remove temporary game assets after external AI integration"
 git push
 ```

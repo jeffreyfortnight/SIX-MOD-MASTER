@@ -1,0 +1,963 @@
+{
+  "schema": "konchelga-station-graph-compare/1",
+  "date": "2026-12-18",
+  "status": "verified offline; in-game playback NOT tested after v0.6.0",
+  "inputs": {
+    "music_resource_entry": "audio.rpf/core.metadata.rpf/721304c4e3b39fd6",
+    "sha256": {
+      "base": "2400fd0e19b1638d4762c53d0869b1c071c1356586077810979b19f81862ae08",
+      "old_v05": "049dc7c85209fccc08f288a778f488a6a4f3e95fce75a6654463238fa3ddcf3b",
+      "new_v06": "bed87f29dca0cc7df61769f3eddaf6e53a56cea8cbf60db33ba4c1fe09bb957c"
+    },
+    "sounds_resource_sha256": "85f36cfbaf72d1e576cee9d3cf06403bb272f8e44327aa870b0552e12e5bceac"
+  },
+  "method": "Parse schema-86 audMetadata with native_author.Meta; resolve external references through the external table and relocation offsets; compare every 4-byte field of our objects against stock class counterparts from the same resource. No game file was written.",
+  "stock_header_distribution": {
+    "12": {
+      "0caaaaaaaa000000": 806
+    },
+    "15": {
+      "0faaaaaaaa000000": 2706
+    },
+    "17": {
+      "110080aaaa000000": 356,
+      "110180aaaa000000": 58,
+      "110480aaaa000000": 44,
+      "110580aaaa000000": 35,
+      "110190aaaa000000": 1
+    }
+  },
+  "comparison": {
+    "class16_station": {
+      "our_v05": {
+        "hash": "0xEC536D31",
+        "present": true,
+        "class": 16,
+        "size": 84,
+        "header_bytes": "1000a0aaaa000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAAA00010"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x000000AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0xEC536D31"
+          },
+          {
+            "offset": "0x0C",
+            "u32": "0x00005DC0"
+          },
+          {
+            "offset": "0x3C",
+            "u32": "0x00000001"
+          },
+          {
+            "offset": "0x40",
+            "u32": "0x00017FAD",
+            "ref": {
+              "index": 98221,
+              "hash": "0x0F1BFFD1",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x44",
+            "u32": "0xFFFFFFFF"
+          }
+        ]
+      },
+      "our_v06": {
+        "hash": "0xEC536D31",
+        "present": true,
+        "class": 16,
+        "size": 84,
+        "header_bytes": "1000a0aaaa000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAAA00010"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x000000AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0xEC536D31"
+          },
+          {
+            "offset": "0x0C",
+            "u32": "0x00005DC0"
+          },
+          {
+            "offset": "0x3C",
+            "u32": "0x00000001"
+          },
+          {
+            "offset": "0x40",
+            "u32": "0x00017FAD",
+            "ref": {
+              "index": 98221,
+              "hash": "0x0F1BFFD1",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x44",
+            "u32": "0xFFFFFFFF"
+          }
+        ]
+      },
+      "flash_fm": {
+        "hash": "0x89290E4E",
+        "present": true,
+        "class": 16,
+        "size": 392,
+        "header_bytes": "1000a0aaaa000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAAA00010"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x000000AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x89290E4E"
+          },
+          {
+            "offset": "0x0C",
+            "u32": "0x00001F40"
+          },
+          {
+            "offset": "0x10",
+            "u32": "0xBF800000"
+          },
+          {
+            "offset": "0x14",
+            "u32": "0x0000227D",
+            "ref": {
+              "index": 8829,
+              "hash": "0xEAECC0F3",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x18",
+            "u32": "0x00002865",
+            "ref": {
+              "index": 10341,
+              "hash": "0x230ACF1D",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x1C",
+            "u32": "0x00002866",
+            "ref": {
+              "index": 10342,
+              "hash": "0xEE8B0571",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x20",
+            "u32": "0x00002814",
+            "ref": {
+              "index": 10260,
+              "hash": "0x9B354AD6",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x24",
+            "u32": "0x00002815",
+            "ref": {
+              "index": 10261,
+              "hash": "0xBA3D1A4B",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x28",
+            "u32": "0x00002843",
+            "ref": {
+              "index": 10307,
+              "hash": "0xF23FD06F",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x2C",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x30",
+            "u32": "0x00002844",
+            "ref": {
+              "index": 10308,
+              "hash": "0xD9210F0F",
+              "kind": 32
+            }
+          },
+          {
+            "offset": "0x38",
+            "u32": "0x00000006"
+          },
+          {
+            "offset": "0x3C",
+            "u32": "0x00000013"
+          },
+          {
+            "offset": "0x40",
+            "u32": "0x000027FF",
+            "ref": {
+              "index": 10239,
+              "hash": "0x62CEEE4D",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x44",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x4C",
+            "u32": "0x00002867",
+            "ref": {
+              "index": 10343,
+              "hash": "0x20388D12",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x50",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x58",
+            "u32": "0x00002868",
+            "ref": {
+              "index": 10344,
+              "hash": "0x285F37BF",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x5C",
+            "u32": "0xFFFFFFFF"
+          }
+        ]
+      },
+      "note": "Header 10 00 A0 AA AA 00 00 00 matches stock; WheelPosition 24000; station external row kind 4 matches Flash FM."
+    },
+    "class17_tracklist": {
+      "flash_fm_primary": {
+        "hash": "0x62CEEE4D",
+        "present": true,
+        "class": 17,
+        "size": 76,
+        "header_bytes": "110080aaaa000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAA800011"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x000000AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x000000B2",
+            "ref": {
+              "index": 178,
+              "hash": "0x2BE42A81",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x10",
+            "u32": "0x00000A00"
+          },
+          {
+            "offset": "0x44",
+            "u32": "0x00016FD7",
+            "ref": {
+              "index": 94167,
+              "hash": "0xBE09FAA1",
+              "kind": 4
+            }
+          }
+        ]
+      },
+      "stock_direct_2_tracks": {
+        "hash": "0x5C26A422",
+        "present": true,
+        "class": 17,
+        "size": 84,
+        "header_bytes": "110080aaaa000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAA800011"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x000000AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x000000B2",
+            "ref": {
+              "index": 178,
+              "hash": "0x2BE42A81",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x10",
+            "u32": "0x00000A00"
+          },
+          {
+            "offset": "0x44",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x48",
+            "u32": "0x00000002"
+          },
+          {
+            "offset": "0x4C",
+            "u32": "0x00002351",
+            "ref": {
+              "index": 9041,
+              "hash": "0xAE059733",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x50",
+            "u32": "0x00002352",
+            "ref": {
+              "index": 9042,
+              "hash": "0x40713142",
+              "kind": 4
+            }
+          }
+        ]
+      },
+      "our_v05": {
+        "hash": "0x0F1BFFD1",
+        "present": true,
+        "class": 17,
+        "size": 84,
+        "header_bytes": "1100000000000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0x00000011"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x00017FAA",
+            "ref": {
+              "index": 98218,
+              "hash": "0x2BE42A81",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x44",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x48",
+            "u32": "0x00000002"
+          },
+          {
+            "offset": "0x4C",
+            "u32": "0x00017FAB",
+            "ref": {
+              "index": 98219,
+              "hash": "0x29C9079D",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x50",
+            "u32": "0x00017FAC",
+            "ref": {
+              "index": 98220,
+              "hash": "0x8F405242",
+              "kind": 4
+            }
+          }
+        ]
+      },
+      "our_v06": {
+        "hash": "0x0F1BFFD1",
+        "present": true,
+        "class": 17,
+        "size": 84,
+        "header_bytes": "110080aaaa000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAA800011"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x000000AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x00017FAA",
+            "ref": {
+              "index": 98218,
+              "hash": "0x2BE42A81",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x44",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x48",
+            "u32": "0x00000002"
+          },
+          {
+            "offset": "0x4C",
+            "u32": "0x00017FAB",
+            "ref": {
+              "index": 98219,
+              "hash": "0x29C9079D",
+              "kind": 4
+            }
+          },
+          {
+            "offset": "0x50",
+            "u32": "0x00017FAC",
+            "ref": {
+              "index": 98220,
+              "hash": "0x8F405242",
+              "kind": 4
+            }
+          }
+        ]
+      },
+      "note": "Flash FM primary TL uses a class-2 sound-set; 114 stock TLs with our direct-track layout exist. +0x44 = 0xFFFFFFFF in both our TL and stock direct TLs (no optional sound-set), and +0x48 = track count is correct."
+    },
+    "class15_tracks": {
+      "stock": [
+        {
+          "hash": "0xAE059733",
+          "present": true,
+          "class": 15,
+          "size": 20,
+          "header_bytes": "0faaaaaaaa000000",
+          "fields": [
+            {
+              "offset": "0x00",
+              "u32": "0xAAAAAA0F"
+            },
+            {
+              "offset": "0x04",
+              "u32": "0x000000AA"
+            },
+            {
+              "offset": "0x08",
+              "u32": "0xAE059733"
+            },
+            {
+              "offset": "0x0C",
+              "u32": "0x00016EF9",
+              "ref": {
+                "index": 93945,
+                "hash": "0x19BE313B",
+                "kind": 2
+              }
+            },
+            {
+              "offset": "0x10",
+              "u32": "0xFFFFFFFF"
+            }
+          ]
+        },
+        {
+          "hash": "0x40713142",
+          "present": true,
+          "class": 15,
+          "size": 20,
+          "header_bytes": "0faaaaaaaa000000",
+          "fields": [
+            {
+              "offset": "0x00",
+              "u32": "0xAAAAAA0F"
+            },
+            {
+              "offset": "0x04",
+              "u32": "0x000000AA"
+            },
+            {
+              "offset": "0x08",
+              "u32": "0x40713142"
+            },
+            {
+              "offset": "0x0C",
+              "u32": "0x00016EFA",
+              "ref": {
+                "index": 93946,
+                "hash": "0x862A8AB9",
+                "kind": 2
+              }
+            },
+            {
+              "offset": "0x10",
+              "u32": "0xFFFFFFFF"
+            }
+          ]
+        }
+      ],
+      "our_v05": [
+        {
+          "hash": "0x29C9079D",
+          "present": true,
+          "class": 15,
+          "size": 20,
+          "header_bytes": "0f00000000000000",
+          "fields": [
+            {
+              "offset": "0x00",
+              "u32": "0x0000000F"
+            },
+            {
+              "offset": "0x08",
+              "u32": "0x29C9079D"
+            },
+            {
+              "offset": "0x0C",
+              "u32": "0x00017FA6",
+              "ref": {
+                "index": 98214,
+                "hash": "0x852BF263",
+                "kind": 2
+              }
+            },
+            {
+              "offset": "0x10",
+              "u32": "0x00017FA7",
+              "ref": {
+                "index": 98215,
+                "hash": "0x7D90A808",
+                "kind": 4
+              }
+            }
+          ]
+        },
+        {
+          "hash": "0x8F405242",
+          "present": true,
+          "class": 15,
+          "size": 20,
+          "header_bytes": "0f00000000000000",
+          "fields": [
+            {
+              "offset": "0x00",
+              "u32": "0x0000000F"
+            },
+            {
+              "offset": "0x08",
+              "u32": "0x8F405242"
+            },
+            {
+              "offset": "0x0C",
+              "u32": "0x00017FA8",
+              "ref": {
+                "index": 98216,
+                "hash": "0xD1449318",
+                "kind": 2
+              }
+            },
+            {
+              "offset": "0x10",
+              "u32": "0x00017FA9",
+              "ref": {
+                "index": 98217,
+                "hash": "0x3AB8B6E1",
+                "kind": 4
+              }
+            }
+          ]
+        }
+      ],
+      "our_v06": [
+        {
+          "hash": "0x29C9079D",
+          "present": true,
+          "class": 15,
+          "size": 20,
+          "header_bytes": "0faaaaaaaa000000",
+          "fields": [
+            {
+              "offset": "0x00",
+              "u32": "0xAAAAAA0F"
+            },
+            {
+              "offset": "0x04",
+              "u32": "0x000000AA"
+            },
+            {
+              "offset": "0x08",
+              "u32": "0x29C9079D"
+            },
+            {
+              "offset": "0x0C",
+              "u32": "0x00017FA6",
+              "ref": {
+                "index": 98214,
+                "hash": "0x852BF263",
+                "kind": 2
+              }
+            },
+            {
+              "offset": "0x10",
+              "u32": "0x00017FA7",
+              "ref": {
+                "index": 98215,
+                "hash": "0x7D90A808",
+                "kind": 4
+              }
+            }
+          ]
+        },
+        {
+          "hash": "0x8F405242",
+          "present": true,
+          "class": 15,
+          "size": 20,
+          "header_bytes": "0faaaaaaaa000000",
+          "fields": [
+            {
+              "offset": "0x00",
+              "u32": "0xAAAAAA0F"
+            },
+            {
+              "offset": "0x04",
+              "u32": "0x000000AA"
+            },
+            {
+              "offset": "0x08",
+              "u32": "0x8F405242"
+            },
+            {
+              "offset": "0x0C",
+              "u32": "0x00017FA8",
+              "ref": {
+                "index": 98216,
+                "hash": "0xD1449318",
+                "kind": 2
+              }
+            },
+            {
+              "offset": "0x10",
+              "u32": "0x00017FA9",
+              "ref": {
+                "index": 98217,
+                "hash": "0x3AB8B6E1",
+                "kind": 4
+              }
+            }
+          ]
+        }
+      ],
+      "note": "Sound ref kind 2 and metadata ref kind 4 match stock; our metadata refs point to our class-12 titles instead of 0xFFFFFFFF (intentional addition)."
+    },
+    "class12_song_titles": {
+      "stock": {
+        "hash": "0x7BD621A0",
+        "present": true,
+        "class": 12,
+        "size": 108,
+        "header_bytes": "0caaaaaaaa000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAAAAAA0C"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x000000AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x7BD621A0"
+          },
+          {
+            "offset": "0x0C",
+            "u32": "0x41535341"
+          },
+          {
+            "offset": "0x10",
+            "u32": "0x4153534E"
+          },
+          {
+            "offset": "0x14",
+            "u32": "0x0000004E"
+          },
+          {
+            "offset": "0x50",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x54",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x58",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x5C",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x60",
+            "u32": "0x00000001"
+          },
+          {
+            "offset": "0x64",
+            "u32": "0x000160A6",
+            "ref": {
+              "index": 90278,
+              "hash": "0x9F2397A1",
+              "kind": 4
+            }
+          }
+        ]
+      },
+      "our_v05": {
+        "hash": "0x7D90A808",
+        "present": true,
+        "class": 12,
+        "size": 108,
+        "header_bytes": "0c00000000000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0x0000000C"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x7D90A808"
+          },
+          {
+            "offset": "0x0C",
+            "u32": "0x55445542"
+          },
+          {
+            "offset": "0x10",
+            "u32": "0x4F565420"
+          },
+          {
+            "offset": "0x14",
+            "u32": "0x50204D49"
+          },
+          {
+            "offset": "0x18",
+            "u32": "0x4B495345"
+          },
+          {
+            "offset": "0x1C",
+            "u32": "0x00004D4F"
+          },
+          {
+            "offset": "0x4C",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x50",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x54",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x58",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x5C",
+            "u32": "0xFFFFFFFF"
+          },
+          {
+            "offset": "0x60",
+            "u32": "0x00000001"
+          },
+          {
+            "offset": "0x64",
+            "u32": "0x00017FA4",
+            "ref": {
+              "index": 98212,
+              "hash": "0x2EEBD017",
+              "kind": 4
+            }
+          }
+        ]
+      },
+      "our_v06": {
+        "hash": "0x7D90A808",
+        "present": true,
+        "class": 12,
+        "size": 108,
+        "header_bytes": "0caaaaaaaa000000",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAAAAAA0C"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x000000AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x7D90A808"
+          },
+          {
+            "offset": "0x0C",
+            "u32": "0x55445542"
+          },
+          {
+            "offset": "0x10",
+            "u32": "0x4F565420"
+          },
+          {
+            "offset": "0x14",
+            "u32": "0x50204D49"
+          },
+          {
+            "offset": "0x18",
+            "u32": "0x4B495345"
+          },
+          {
+            "offset": "0x1C",
+            "u32": "0x00004D4F"
+          },
+          {
+            "offset": "0x60",
+            "u32": "0x00000001"
+          },
+          {
+            "offset": "0x64",
+            "u32": "0x00017FA4",
+            "ref": {
+              "index": 98212,
+              "hash": "0x2EEBD017",
+              "kind": 4
+            }
+          }
+        ]
+      }
+    },
+    "class7_artist": {
+      "our_v06": {
+        "hash": "0x2EEBD017",
+        "present": true,
+        "class": 7,
+        "size": 76,
+        "header_bytes": "07aaaaaaaa504f53",
+        "fields": [
+          {
+            "offset": "0x00",
+            "u32": "0xAAAAAA07"
+          },
+          {
+            "offset": "0x04",
+            "u32": "0x534F50AA"
+          },
+          {
+            "offset": "0x08",
+            "u32": "0x59414C48"
+          },
+          {
+            "offset": "0x0C",
+            "u32": "0x4F4D2041"
+          },
+          {
+            "offset": "0x10",
+            "u32": "0x00594C4C"
+          }
+        ]
+      },
+      "note": "Header 07 AA AA AA AA already matched stock; not changed."
+    }
+  },
+  "differences_found_and_action": [
+    {
+      "object": "class-12 song x2",
+      "field": "header +1..+4",
+      "v05": "00 00 00 00",
+      "stock": "AA AA AA AA (804/806 objects; only our two were zero)",
+      "action": "set stock bytes in native_author.py; rebuilt v0.6.0"
+    },
+    {
+      "object": "class-12 song x2",
+      "field": "+0x4C..+0x5F",
+      "v05": "FF...FF",
+      "stock": "00...00 (575/577 stock objects with size 108; only our two were FF)",
+      "action": "set zeros in native_author.py; rebuilt v0.6.0"
+    },
+    {
+      "object": "class-15 track x2",
+      "field": "header +1..+4",
+      "v05": "00 00 00 00",
+      "stock": "AA AA AA AA (2704/2706 objects; only our two were zero)",
+      "action": "set stock bytes in native_author.py; rebuilt v0.6.0"
+    },
+    {
+      "object": "class-17 tracklist",
+      "field": "header +1..+7",
+      "v05": "00 00 00 00 00 00 00",
+      "stock": "00 80 AA AA 00 00 00 (355 stock TLs, including Flash FM primary; only our TL was zero)",
+      "action": "set stock bytes in native_author.py; rebuilt v0.6.0"
+    },
+    {
+      "object": "class-16 station",
+      "field": "header +1..+7",
+      "v05": "00 A0 AA AA 00 00 00",
+      "stock": "same value in 12 stock stations",
+      "action": "no change"
+    },
+    {
+      "object": "class-17 tracklist",
+      "field": "+0x44 optional sound-set",
+      "v05": "0xFFFFFFFF",
+      "stock": "0xFFFFFFFF in stock direct-track TL 0x5C26A422",
+      "action": "no change; Flash FM uses a different (sound-set) TL variant"
+    },
+    {
+      "object": "class-15 track",
+      "field": "+0x10 metadata ref kind",
+      "v05": "kind 4 -> our class-12 title",
+      "stock": "kind 4 -> class-12 title in many stock tracks",
+      "action": "no change"
+    }
+  ],
+  "preservation": "native_author.py readback against the original base resources: PASS; added 7 music objects and 4 sound objects; every original indexed object byte-identical at its original data offset.",
+  "schedule_question": {
+    "evidence": "work/radiosim-src/RadioSim/Game/GameIndex.cs (StationRows, Categories, Tracks) builds station -> category -> track -> stream directly from music_common (audio-config). GameIndex.cs header explicitly says the schedule is built from audio.rpf/data.rpf audio config, not radioschedule.zmt.",
+    "conclusion": "No radioschedule.zmt row added: the graph station -> tracklist -> track -> sound is sufficient for track enumeration. radioschedule.zmt remains associated with DJ/presentation data; adding a speculative row is forbidden.",
+    "status": "read in public source / local RadioSim copy; not proven in game"
+  },
+  "next_gate": "Owner control run of v0.6.0: name in Russian locale, then both tracks; if silent, next read-only diagnostic is a station-track selection hook (no WASAPI)."
+}

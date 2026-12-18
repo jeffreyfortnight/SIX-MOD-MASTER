@@ -1,8 +1,0 @@
-{
-  "patches": [
-    {
-      "xpath": "/_0x3370F46B/_0x161DDBB0",
-      "add": "<Item type=\"_0x12ABB913\">\n  <_0x20B11317>0xEC536D31</_0x20B11317>\n  <_0x93A9CD4C>0xEC536D31</_0x93A9CD4C>\n  <_0xC458D70E>28a4f366bed61b0f</_0xC458D70E>\n  <_0x706A1287>0x00000000</_0x706A1287>\n</Item>"
-    }
-  ]
-}

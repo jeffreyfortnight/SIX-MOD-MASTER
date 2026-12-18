@@ -1,0 +1,120 @@
+{
+  "schema": "session32-class208-hook-log/1",
+  "date": "2026-12-18",
+  "plugin": {
+    "name": "konchelga_c208_hook.asi",
+    "version": "0.1.0",
+    "source": "mods/konchelga radio/native/vise/konchelga_c208_hook.c",
+    "sha256": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24",
+    "bytes": 161280,
+    "read_only": true
+  },
+  "prolog_check": {
+    "ctor_A_rva": "0x11746d0",
+    "ctor_B_rva": "0x807d40",
+    "vtable": "0x61da2d0",
+    "expected_A_first16": "5657534883ec30c5f8297424204889ce",
+    "expected_B_first16": "56574883ec28488d0583259d054889ce",
+    "vtable_xrefs_in_text": [
+      "0x807d46",
+      "0x11746e5"
+    ],
+    "registered": "hook A status=ok(0); hook B status=ok(0) (header lines of the log)",
+    "notes": "vtable 0x61DA2D0 referenced by lea rip-relative at 0x807d46 (inside ctor B) and 0x11746e5 (inside ctor A); no other xrefs in .text"
+  },
+  "log_header": [
+    "# konchelga c208 hook v0.1.0 session 32 (read-only observation)",
+    "# image_base=0x7ffa3d0c0000 image_size=0xb06d000",
+    "# capability hooks=1",
+    "# hook A rva=0x11746d0 expected=5657534883ec30c5f8297424204889ce status=ok(0)",
+    "# hook B rva=0x807d40 expected=56574883ec28488d0583259d054889ce status=ok(0)",
+    "# columns: time_ms\ttid\tctor\tcaller_rva\trcx\trdx\tr8\tr9\thints"
+  ],
+  "event_count": 164,
+  "ctors": {
+    "A": 83,
+    "B": 81
+  },
+  "callers": {
+    "0x11742e7": 83,
+    "0x807c71": 81
+  },
+  "time_range_ms": [
+    31328,
+    146922
+  ],
+  "distinct_this": 78,
+  "top_this": [
+    [
+      "0x29310bf80",
+      8
+    ],
+    [
+      "0x293114ee0",
+      6
+    ],
+    [
+      "0x293106280",
+      6
+    ],
+    [
+      "0x29310b000",
+      5
+    ],
+    [
+      "0x293102480",
+      5
+    ],
+    [
+      "0x2930fee40",
+      5
+    ],
+    [
+      "0x29310ee00",
+      4
+    ],
+    [
+      "0x293102860",
+      4
+    ],
+    [
+      "0x2931156a0",
+      3
+    ],
+    [
+      "0x293115a80",
+      3
+    ]
+  ],
+  "class16_descriptor_hints": {},
+  "control_station_object_seen": {
+    "pointer": "0x2930fbbe0 (control Flash FM +0x038 in probe log)",
+    "lines": [
+      {
+        "time_ms": 112484,
+        "tid": 25300,
+        "ctor": "B",
+        "caller_rva": "0x807c71",
+        "rcx": "0x2930fbbe0",
+        "rdx": "0x1",
+        "r8": "0xf8",
+        "r9": "0x100",
+        "hints": ""
+      },
+      {
+        "time_ms": 114688,
+        "tid": 25308,
+        "ctor": "A",
+        "caller_rva": "0x11742e7",
+        "rcx": "0x2930fbbe0",
+        "rdx": "0x3",
+        "r8": "0x293129850",
+        "r9": "0x3",
+        "hints": ""
+      }
+    ]
+  },
+  "summary_line_present": false,
+  "summary_note": "no clean VISE shutdown: the runner ends the title process (same as session 31), so the plugin's shutdown summary line was not written; event lines are flushed immediately and are complete",
+  "interpretation": "the two constructors are generic class-208 stream/voice constructors called many times (sampled 164 lines at 250 ms/key throttle, 83 A + 81 B); the hook captured the stock station's +0x038 object (0x2930fbbe0). No argument ever pointed to a class-16 descriptor (0 class16 hints), so the station descriptor pointer is not passed to these constructors. Our station's +0x030/+0x038 never held a class-208 vtable object and no object constructed here ended up there."
+}

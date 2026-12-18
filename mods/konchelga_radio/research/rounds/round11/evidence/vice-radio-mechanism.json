@@ -1,0 +1,38 @@
+{
+  "schema": "vice-radio-mechanism/1",
+  "session": 31,
+  "date": "2026-12-18",
+  "status": "source NOT FOUND (verified offline via GitHub API/web); mechanism only as described in VISE v0.8.0 docs/ui/radio.md (read in source); NOT verified in game",
+  "question": "how exactly does ViceRadio make an added station play: does it feed decoded PCM into a voice/stream buffer of the game's audRadioAudioEntity (engine spatial/DSP) or output externally? which call/field does a playing station have that ours does not?",
+  "source_attempts": {
+    "github_repo_Ember-ReD/ViceRadio": "404 Not Found",
+    "github_user_Ember-ReD_repos": "no public repositories",
+    "github_search_ViceRadio": "3 unrelated repos (YoSoyMarco/viceradio, DanielDevs1/ViceRadio 'Vice City Radio', a1qan/ViceRadio)",
+    "vise_repo_tree_v0.8.0": "no radio.rs/sound.rs; only docs/ui/radio.md, core/src/game_ui.cpp, scripts/examples/game_ui_radio.luau, plugins/luau/src/{opus_audio,spatial_audio}.cpp",
+    "vodka_repo_tree_main": "no src/larp/radio.rs or sound.rs; only crates/larp-hle/src/modules/audio.rs (AcpHal/XMA/voices emulation)",
+    "web_search": "no matching results",
+    "detail": "research/vice-radio-NOT_FOUND.md, research/larp-vodka-audio-layer-extract.md"
+  },
+  "known_from_vise_docs_ui_radio_md": {
+    "source": "research/vise-0.8.0-docs-ui-radio.md, section 'Stations beside the stock ones (seen working in ViceRadio)' (lines 58-81)",
+    "observed": "10 added stations on ViceRadio 2.2.0 (supports up to 100), drawn on the wheel with own name and logo, playing own audio",
+    "append": "new station pointers go to table[count..] (+0x40), count (+0x840) raised to match, at most 255 entries; unlocked (+0x964) never raised (only lowered to the unchanged prefix while the table changes)",
+    "order": "descriptor (station+0x360) order key at +0xC (u32) above the largest order key of stock stations, 1000 apart",
+    "rebuild": "after the table changes writes 1 to the byte at +0x978; the game rebuilds the wheel and the appended stations draw after the stock ones",
+    "name_and_logo": "wheel takes each station's text label and tile from a table on the same object: pointer at +0x8, u16 count at +0x10 and +0x12, 0x18-byte entries {u32 station hash, u32 label hash, u64 texture hash, u32 0, u32 0}; ViceRadio replaces the pointer with its own copy (stock entries first, then one per added station), texture 0 until loaded",
+    "audio": "each added station plays one endless track that ViceRadio fills from its own decoder. The reference implementation is src/larp/radio.rs and src/larp/sound.rs in ViceRadio."
+  },
+  "what_is_missing": [
+    "whether 'fills from its own decoder' means feeding PCM into a game voice/stream buffer (audRadioAudioEntity / larp audio) or outputting through the runner's audio path",
+    "the concrete call or field that starts playback for an appended station",
+    "the content of src/larp/radio.rs and src/larp/sound.rs"
+  ],
+  "how_to_get_it": "owner: ask in the VISE Fluxer community (https://fluxer.gg/qVj9nZUv) for the ViceRadio source/author, or provide the ViceRadio 2.2.0 plugin for a separate read-only observation session",
+  "comparison_with_our_station": {
+    "registration": "ours: RegisterRadioList hook replaces the list buffer with 142 entries (ID 0x00217FAE = 0x00200000|row 141); the game's own InitStations creates our station (142/142 slots valid, UI[24] match=true) - not a manual table[count] append with rebuild flag 0x978",
+    "order_key": "our descriptor +0xC WheelPosition 24000 (max stock + 1000) - same idea as ViceRadio's order key",
+    "ui_table": "ours: our row is in the game's radiostationmetadata table (patched zmt, 25 rows) and the game builds UI[24] itself (label hash 0xec536d31, icon 0x0f1bd6be66f3a428) - not a replaced table pointer",
+    "audio": "ours: audio-config graph (class-16 station -> class-17 tracklist -> class-15 track -> class-8 sound -> class-12 leaf -> shared class-17 defs) + AWC pack + BankSizes + packlist + sref rows; the engine never creates the class-208 stream objects for our station"
+  },
+  "not_claimed": "nothing is implemented or proposed from the missing source; no speculative calls"
+}

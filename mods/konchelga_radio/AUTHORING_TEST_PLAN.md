@@ -206,4 +206,4 @@ listed in the BankSizes resource, so G7 is expected to be required.
   the log shows `radiostationmetadata.zmt`, `american_final.rpf` and icon textures were not read.
   G4, G8 (wheel registration), G9 (playback), G10 are not achieved; the open question of how the
   native wheel enumerates stations is handed to external AI in
-  `../external-native-radio/round3/BRIEF_FOR_EXTERNAL_AI.md` (temporary folder).
+  `(исторический бриф; удалён, см. git-историю)` (temporary folder).

@@ -1,0 +1,50 @@
+{
+  "format": "konchelga-radio/1",
+  "slug": "konchelga-fm",
+  "name": "Konchelga FM",
+  "tagline": "Ночные дороги, неон и синтвейв",
+  "description": "Стартовая станция-пример. Перетащите сюда свою музыку и картинку — или переименуйте станцию под себя.",
+  "genre": "Synthwave",
+  "color": "#ff3d81",
+  "icon": "icon.png",
+  "icon_version": 1797544853,
+  "tracks": [
+    {
+      "id": "te472ee935a",
+      "file": "audio/te472ee935a - 01 - Neon Drift (demo).ogg",
+      "original_name": "01 - Neon Drift (demo).ogg",
+      "title": "Neon Drift (demo)",
+      "artist": "Konchelga Studio",
+      "duration": 20.06,
+      "size": 313603,
+      "codec": "vorbis",
+      "added": "2026-12-17T23:28:35+00:00"
+    },
+    {
+      "id": "t0f022f014f",
+      "file": "audio/t0f022f014f - 02 - Midnight Coast (demo).ogg",
+      "original_name": "02 - Midnight Coast (demo).ogg",
+      "title": "Midnight Coast (demo)",
+      "artist": "Konchelga Studio",
+      "duration": 24.86,
+      "size": 360846,
+      "codec": "vorbis",
+      "added": "2026-12-17T23:28:35+00:00"
+    }
+  ],
+  "created": "2026-12-17T22:00:52+00:00",
+  "updated": "2026-12-17T23:28:36+00:00",
+  "last_build": {
+    "at": "2026-12-17T23:28:36+00:00",
+    "format": "ogg",
+    "tracks": 2,
+    "duration": 44.92,
+    "size_bytes": 1051219,
+    "dir": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\dist\\konchelga-fm",
+    "zip": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\dist\\konchelga-fm.konchelga.zip",
+    "zip_name": "konchelga-fm.konchelga.zip",
+    "bbc_dir": "bbc-custom-radio/Konchelga FM",
+    "station_dir_name": "Konchelga FM",
+    "warnings": []
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "schema": "session34-sound-set-ab13/1",
+  "date": "2026-12-19",
+  "source": {
+    "commit": "2529635cd2860a13386f38764f7e38cd12c6dbf4",
+    "patch": "round13/sound-set.patch",
+    "patch_sha256": "11ad5d1fd0bb41d9fb94e3029bfea8cb46b511421fe839f6254e594caab2090c",
+    "tz_sha256": "fac7c35aada143950c2a1e373305acb65cfd809e7ae5c235b7dcd35ac4079d75",
+    "offline_sha256": "561e8fa004697538a007efbf2f75f34d03a06bc3eb671d77628c7bdf4989a6b9"
+  },
+  "offline_build": {
+    "tests": "python -m unittest discover -s 'mods/konchelga radio/native/tools' -p test_native_author.py: Ran 7 tests OK",
+    "command": "python 'mods/konchelga radio/native/tools/build_ab.py'",
+    "A": {
+      "music_common": {
+        "sha256": "ea3a75dca3ce19ffb2aaecfd2427ca44daf46ebba085524597821387a8976a14",
+        "bytes": 11031507
+      },
+      "sounds_common": {
+        "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad",
+        "bytes": 15574635
+      }
+    },
+    "B": {
+      "music_common": {
+        "sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497",
+        "bytes": 11031539
+      },
+      "sounds_common": {
+        "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad",
+        "bytes": 15574635
+      }
+    },
+    "matches_offline_txt": true,
+    "readback_A": {
+      "graph_readback": "station -> tracklist -> tracks -> sound -> leaf -> AWC ID passed",
+      "inputs": {
+        "music": {
+          "objects": 86715,
+          "path": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\external-native-radio\\round4\\resources\\music_common-base.dat86.rel",
+          "sha256": "2400fd0e19b1638d4762c53d0869b1c071c1356586077810979b19f81862ae08"
+        },
+        "sounds": {
+          "objects": 241999,
+          "path": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\external-native-radio\\round4\\resources\\sounds_common-base.dat166.rel",
+          "sha256": "6ee6638ac7f5b1ad308a6f6971500434b1f03272a02cf14daa3efe2ebd236a7d"
+        }
+      },
+      "outputs": {
+        "music": {
+          "added_objects": 7,
+          "bytes": 11031507,
+          "sha256": "ea3a75dca3ce19ffb2aaecfd2427ca44daf46ebba085524597821387a8976a14"
+        },
+        "sounds": {
+          "added_objects": 0,
+          "bytes": 15574635,
+          "layout": "v09",
+          "reused_from": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\external-native-radio\\round10\\resources\\sounds_common.dat166.rel",
+          "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad"
+        }
+      },
+      "preservation": "every original indexed object is byte-identical at its original data offset",
+      "required_next_gates": [
+        "replace the base config entries in a copy through an RPF9 writer; do not install loose .rel files",
+        "register and mount the new nested pack; a file named core.radiostation.konchelga_fm.rpf is not itself registration",
+        "add exact new bank records to BankSizes or prove the target banks are streamed/unlisted",
+        "verify all existing stations and tracks against the pre-build catalog",
+        "run the gated loader/read tests before any in-game playback test"
+      ],
+      "station": {
+        "display_name": "KONCHELGA FM",
+        "label": "radio_konchelga_fm",
+        "pack": "core.radiostation.konchelga_fm",
+        "slug": "konchelga_fm"
+      },
+      "status": "object-graph-built; mount-not-proven",
+      "tracks": [
+        {
+          "artist_key": "POSHLAYA MOLLY",
+          "awc_sha256": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7",
+          "awc_size": 4325504,
+          "bank": "budu_tvoim_pesikom",
+          "container_hash": "0xcd340973",
+          "container_name": "core.radiostation.konchelga_fm/budu_tvoim_pesikom",
+          "duration_ms": 196341,
+          "id": "budu_tvoim_pesikom",
+          "layout": "music",
+          "sound_name": "konchelga_fm_sound_budu_tvoim_pesikom",
+          "stream_id": "0x1da1805c",
+          "stream_name": "konchelga_fm_budu_tvoim_pesikom",
+          "title_key": "BUDU TVOIM PESIKOM",
+          "wave_hash": "0x1da1805c"
+        },
+        {
+          "artist_key": "POSHLAYA MOLLY",
+          "awc_sha256": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2",
+          "awc_size": 2879616,
+          "bank": "rayskiye_tsvety",
+          "container_hash": "0x7ca79c8f",
+          "container_name": "core.radiostation.konchelga_fm/rayskiye_tsvety",
+          "duration_ms": 138513,
+          "id": "rayskiye_tsvety",
+          "layout": "music",
+          "sound_name": "konchelga_fm_sound_rayskiye_tsvety",
+          "stream_id": "0x177c8c51",
+          "stream_name": "konchelga_fm_rayskiye_tsvety",
+          "title_key": "RAYSKIYE TSVETY",
+          "wave_hash": "0x977c8c51"
+        }
+      ]
+    },
+    "readback_B": {
+      "graph_readback": "station -> tracklist -> set -> tracks -> sound -> leaf -> AWC ID passed",
+      "inputs": {
+        "music": {
+          "objects": 86715,
+          "path": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\external-native-radio\\round4\\resources\\music_common-base.dat86.rel",
+          "sha256": "2400fd0e19b1638d4762c53d0869b1c071c1356586077810979b19f81862ae08"
+        },
+        "sounds": {
+          "objects": 241999,
+          "path": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\external-native-radio\\round4\\resources\\sounds_common-base.dat166.rel",
+          "sha256": "6ee6638ac7f5b1ad308a6f6971500434b1f03272a02cf14daa3efe2ebd236a7d"
+        }
+      },
+      "outputs": {
+        "music": {
+          "added_objects": 8,
+          "bytes": 11031539,
+          "sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497"
+        },
+        "sounds": {
+          "added_objects": 0,
+          "bytes": 15574635,
+          "layout": "v09",
+          "reused_from": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga radio\\external-native-radio\\round10\\resources\\sounds_common.dat166.rel",
+          "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad"
+        }
+      },
+      "preservation": "every original indexed object is byte-identical at its original data offset",
+      "required_next_gates": [
+        "replace the base config entries in a copy through an RPF9 writer; do not install loose .rel files",
+        "register and mount the new nested pack; a file named core.radiostation.konchelga_fm.rpf is not itself registration",
+        "add exact new bank records to BankSizes or prove the target banks are streamed/unlisted",
+        "verify all existing stations and tracks against the pre-build catalog",
+        "run the gated loader/read tests before any in-game playback test"
+      ],
+      "station": {
+        "display_name": "KONCHELGA FM",
+        "label": "radio_konchelga_fm",
+        "pack": "core.radiostation.konchelga_fm",
+        "slug": "konchelga_fm"
+      },
+      "status": "object-graph-built; mount-not-proven",
+      "tracks": [
+        {
+          "artist_key": "POSHLAYA MOLLY",
+          "awc_sha256": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7",
+          "awc_size": 4325504,
+          "bank": "budu_tvoim_pesikom",
+          "container_hash": "0xcd340973",
+          "container_name": "core.radiostation.konchelga_fm/budu_tvoim_pesikom",
+          "duration_ms": 196341,
+          "id": "budu_tvoim_pesikom",
+          "layout": "music",
+          "sound_name": "konchelga_fm_sound_budu_tvoim_pesikom",
+          "stream_id": "0x1da1805c",
+          "stream_name": "konchelga_fm_budu_tvoim_pesikom",
+          "title_key": "BUDU TVOIM PESIKOM",
+          "wave_hash": "0x1da1805c"
+        },
+        {
+          "artist_key": "POSHLAYA MOLLY",
+          "awc_sha256": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2",
+          "awc_size": 2879616,
+          "bank": "rayskiye_tsvety",
+          "container_hash": "0x7ca79c8f",
+          "container_name": "core.radiostation.konchelga_fm/rayskiye_tsvety",
+          "duration_ms": 138513,
+          "id": "rayskiye_tsvety",
+          "layout": "music",
+          "sound_name": "konchelga_fm_sound_rayskiye_tsvety",
+          "stream_id": "0x177c8c51",
+          "stream_name": "konchelga_fm_rayskiye_tsvety",
+          "title_key": "RAYSKIYE TSVETY",
+          "wave_hash": "0x977c8c51"
+        }
+      ]
+    }
+  },
+  "graph_diff_B_vs_A": {
+    "objects_added": [
+      "0x4a69ca61"
+    ],
+    "objects_changed": [
+      "0xf1bffd1",
+      "0xec536d31"
+    ],
+    "ext_rows_A": 98223,
+    "ext_rows_B": 98224,
+    "ext_rel_A": 599032,
+    "ext_rel_B": 599033,
+    "added_class2_set": {
+      "hash": "0x4a69ca61",
+      "class": 2,
+      "size": 20,
+      "hex": "02aaaaaaaa00000002000000aa7f0100ab7f0100",
+      "refs": [
+        {
+          "field": "0xc",
+          "row": 98218,
+          "hash": "0x29c9079d",
+          "kind": 4
+        },
+        {
+          "field": "0x10",
+          "row": 98219,
+          "hash": "0x8f405242",
+          "kind": 4
+        }
+      ]
+    },
+    "changed_tracklist": {
+      "hash": "0x0f1bffd1",
+      "class": 17,
+      "size": 76,
+      "hex": "110080aaaa000000ac7f010000000000000a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ad7f010000000000",
+      "refs": [
+        {
+          "field": "0x8",
+          "row": 98220,
+          "hash": "0x2be42a81",
+          "kind": 4
+        },
+        {
+          "field": "0x44",
+          "row": 98221,
+          "hash": "0x4a69ca61",
+          "kind": 4
+        }
+      ]
+    },
+    "changed_station": {
+      "hash": "0xec536d31",
+      "class": 16,
+      "size": 100,
+      "hex": "1000a0aaaa000000316d53ecc05d0000000000007d220000da270000ffffffffffffffffffffffffffffffffffffffffdb270000000000000000000001000000ae7f0100ffffffff0000000002000000b200000090280000592300002228000000000000",
+      "refs": [
+        {
+          "field": "0x14",
+          "row": 8829,
+          "hash": "0xeaecc0f3",
+          "kind": 4
+        },
+        {
+          "field": "0x18",
+          "row": 10202,
+          "hash": "0x3a273640",
+          "kind": 4
+        },
+        {
+          "field": "0x30",
+          "row": 10203,
+          "hash": "0xc76f5bda",
+          "kind": 32
+        },
+        {
+          "field": "0x40",
+          "row": 98222,
+          "hash": "0x0f1bffd1",
+          "kind": 4
+        },
+        {
+          "field": "0x50",
+          "row": 178,
+          "hash": "0x2be42a81",
+          "kind": 4
+        },
+        {
+          "field": "0x54",
+          "row": 10384,
+          "hash": "0xe5297253",
+          "kind": 4
+        },
+        {
+          "field": "0x58",
+          "row": 9049,
+          "hash": "0x949f37d0",
+          "kind": 4
+        },
+        {
+          "field": "0x5c",
+          "row": 10274,
+          "hash": "0x2c638f55",
+          "kind": 4
+        }
+      ]
+    },
+    "note": "B adds one class-2 sound-set object 0x4a69ca61 (20 B: 02 aa aa aa aa 00 00 00, count 2, refs kind 4 to tracks 0x29c9079d/0x8f405242); tracklist 0x0f1bffd1 is 76 B with +0x44 -> set and +0x48=0; station +0x40 row moved 98221 -> 98222; sounds unchanged v0.9.0 71a940ca…"
+  },
+  "installed_B": {
+    "package_version": "0.12.0",
+    "mod_list": "1 Konchelga FM native demo 0.12.0 (game 1.0.2.1, 20 files)",
+    "install_cli": "work/vicerpf-src/target/release/vicerpf.exe --layer vodka mod install",
+    "mod_check": "20 files: 0 errors, 2 warnings",
+    "deployed_B": {
+      "music_common": {
+        "size": 11031539,
+        "sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497"
+      },
+      "sounds_common": {
+        "size": 15574635,
+        "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad"
+      },
+      "banksizes": {
+        "size": 399588,
+        "sha256": "a1dd1faed9eb94cc6e7b04dd0f5f1b0a6b5d8f7718de996e545a6e8de1b9472c"
+      },
+      "packlist_rel": {
+        "size": 3201,
+        "sha256": "7b6fd7915237cb6be31c85c4e21a3f444f6e0ec180ffda64decd7cea3aca98ae"
+      },
+      "awc_rayskiye": {
+        "size": 2879616,
+        "sha256": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2"
+      },
+      "awc_budu": {
+        "size": 4325504,
+        "sha256": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7"
+      },
+      "radiostationmetadata_zmt": {
+        "size": 2416,
+        "sha256": "bf5482c6e39b708bc742b1c830b73b8bbdf6392c1adff3d459c0ae9f7b3a3dd0"
+      },
+      "locale_russian": {
+        "size": 7012352,
+        "sha256": "5ce739519cdb4475d5b224f32a45be7fa8592a9acdf9057a7e1855ac1679e6df"
+      },
+      "locale_american": {
+        "size": 4521984,
+        "sha256": "f67caf744eb6db26cb0edc50e1cfa33e3cc15b1400526531ee6b6e04241c15c3"
+      }
+    },
+    "deployed_A": {
+      "music_common": {
+        "size": 11031507,
+        "sha256": "ea3a75dca3ce19ffb2aaecfd2427ca44daf46ebba085524597821387a8976a14"
+      },
+      "sounds_common": {
+        "size": 15574635,
+        "sha256": "71a940cad34d79e9605d36dad7fa42723ca1c8c771c5cecf6c6ef663440fa6ad"
+      },
+      "banksizes": {
+        "size": 399588,
+        "sha256": "a1dd1faed9eb94cc6e7b04dd0f5f1b0a6b5d8f7718de996e545a6e8de1b9472c"
+      },
+      "packlist_rel": {
+        "size": 3201,
+        "sha256": "7b6fd7915237cb6be31c85c4e21a3f444f6e0ec180ffda64decd7cea3aca98ae"
+      },
+      "awc_rayskiye": {
+        "size": 2879616,
+        "sha256": "3ff9510d77f70e3c8761890783a52231e790ec9b792a81576567222d3c11c0d2"
+      },
+      "awc_budu": {
+        "size": 4325504,
+        "sha256": "df7a248c9d81c9f7e696cd96efa353da0ca378ed823437f75ee5fc085cbf58b7"
+      },
+      "radiostationmetadata_zmt": {
+        "size": 2416,
+        "sha256": "bf5482c6e39b708bc742b1c830b73b8bbdf6392c1adff3d459c0ae9f7b3a3dd0"
+      },
+      "locale_russian": {
+        "size": 7012352,
+        "sha256": "5ce739519cdb4475d5b224f32a45be7fa8592a9acdf9057a7e1855ac1679e6df"
+      },
+      "locale_american": {
+        "size": 4521984,
+        "sha256": "f67caf744eb6db26cb0edc50e1cfa33e3cc15b1400526531ee6b6e04241c15c3"
+      }
+    },
+    "unchanged_vs_A": [
+      "sounds_common",
+      "banksizes",
+      "packlist_rel",
+      "awc_rayskiye",
+      "awc_budu",
+      "radiostationmetadata_zmt",
+      "locale_russian",
+      "locale_american"
+    ],
+    "verify_deep": {
+      "audio": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+      "data": "42 archives, 23075 entries decoded and read: 0 problems, 14 notes",
+      "ttdb": "1 texture store: 0 problems"
+    },
+    "toc_layout_recomputed": {
+      "pack_entry": "audio.rpf/854b3f0cd21c8679.rpf (unnamed hash entry)",
+      "pack_offset": "0x6a556f000",
+      "pack_offset_dec": 28543741952,
+      "pack_size": 7213184,
+      "awc_rel_ranges": [
+        {
+          "entry": "d72bb06613dfc763",
+          "rel": "0x1000",
+          "size": 2879616,
+          "end_rel": "0x2c0080"
+        },
+        {
+          "entry": "6effc19377dcb13d",
+          "rel": "0x2c1000",
+          "size": 4325504,
+          "end_rel": "0x6e1080"
+        }
+      ],
+      "note": "computed from deployed TOC (vicerpf ls -l --json), not carried over from earlier sessions"
+    },
+    "rollback": "work/session33/backup/konchelga-native-v11-package (v0.11.0 package, 21 files, identical copy) + work/session33/backup/mods.json.v11; rollback = vicerpf mod install from that package"
+  },
+  "not_done": [
+    "not tested in game yet; owner control run pending",
+    "no stock/schedule/WASAPI edits",
+    "no game folder writes"
+  ]
+}

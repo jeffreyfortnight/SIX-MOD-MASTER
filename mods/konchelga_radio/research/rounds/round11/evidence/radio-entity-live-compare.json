@@ -1,0 +1,1253 @@
+{
+  "schema": "radio-entity-live-compare/1",
+  "session": 31,
+  "date": "2026-12-18",
+  "status": "verified by running (probe launch 7, pid 20584) + verified offline (base audio-config parsing)",
+  "method": "our read-only probe DLL (konchelga_probe.dll, source konchelga_stream_diag.rs) dumped the full 0x660-byte audRadioStation objects of our station (0xEC536D31) and Flash FM (0x89290E4E) at InitStations (INITIAL) and every 2 s for 90 s (PERIODIC); pointer targets were read with 24 bytes and classified by their first byte (vtable low byte: 208 = vtable RVA 0x61DA2D0, 32 = class-32 playlist object, 13 = class-13 object).",
+  "run": {
+    "name": "Прогон 2 из 2: трейс выбора станции (read-only)",
+    "probe_dll_sha256": "e5c32e33cfec0133dd283234bcca25ca237e70f827544174a9e9e70d52f9c13c",
+    "probe_window": "INITIAL at InitStations (world load ~22:25:08 local, when the tracer phase 0 started), then 45 x 2 s ticks = 90 s; probe t=90 is ~22:26:38 local, i.e. the window ends ~14 s before the owner's station selection (tracer w7 = 22:26:52-22:27:02). The live dumps therefore cover the idle state before the selection; the selection-time state comparison is from sessions 28-30 (native/evidence/playback-gate-diagnosis.json, station-dumps-analysis.json)."
+  },
+  "registration_and_ui": {
+    "list_patch": "OK appended ID=0x00217fae at index 141; count 141 -> 142",
+    "m_TotalStations": 142,
+    "m_NumWheelStations": 23,
+    "m_UIStations_count": 25,
+    "ui_24": "station_hash=0xec536d31 label_hash=0xec536d31 icon=0x0f1bd6be66f3a428 match=true",
+    "GetRadioStationUiData_0xEC536D31": "returned_hash=0xec536d31"
+  },
+  "station_object_timeline": {
+    "offsets_tracked": {
+      "+0x020": "class-32 runtime playlist object",
+      "+0x028": "class-32 runtime playlist object",
+      "+0x030": "class-208 stream/voice-shaped object (stock)",
+      "+0x038": "class-208 stream/voice-shaped object (stock)",
+      "+0x040": "class-208 / class-64 / class-32 (stock changes at t=58-60 s)",
+      "+0x190": "class-208 (stock INITIAL)",
+      "+0x1A8": "class-13 object (stock when playing/tuning)"
+    },
+    "ours": [
+      {
+        "t": "init",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 12,
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 14,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 16,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 18,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 20,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 22,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 24,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 26,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 28,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 30,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 32,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 34,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 36,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 38,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 40,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 42,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 44,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 46,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 48,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 50,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 52,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 54,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 56,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 58,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 60,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 62,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 64,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 66,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 68,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 70,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 72,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 74,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 76,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 78,
+        "+0x020": "class=32 hash=0x0000562a",
+        "+0x028": "class=32 hash=0x000057da",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 80,
+        "+0x020": "class=32 hash=0x000057da",
+        "+0x028": "class=32 hash=0x00017335",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 82,
+        "+0x020": "class=32 hash=0x000057da",
+        "+0x028": "class=32 hash=0x00017335",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 84,
+        "+0x020": "class=32 hash=0x000057da",
+        "+0x028": "class=32 hash=0x00017335",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 86,
+        "+0x020": "class=32 hash=0x000057da",
+        "+0x028": "class=32 hash=0x00017335",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 88,
+        "+0x020": "class=32 hash=0x000057da",
+        "+0x028": "class=32 hash=0x00017335",
+        "+0x190": "class=0 hash=0x00000000"
+      },
+      {
+        "t": 90,
+        "+0x020": "class=32 hash=0x000057da",
+        "+0x028": "class=32 hash=0x00017335",
+        "+0x190": "class=0 hash=0x00000000"
+      }
+    ],
+    "control": [
+      {
+        "t": "init",
+        "+0x020": "class=52 hash=0x951a62e2",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 12,
+        "+0x020": "class=52 hash=0x951a62e2",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 14,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 16,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 18,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 20,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 22,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 24,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 26,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 28,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 30,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 32,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 34,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 36,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 38,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 40,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 42,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 44,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 46,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 48,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 50,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 52,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 54,
+        "+0x020": "class=32 hash=0x0000559a",
+        "+0x028": "class=32 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 56,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=208 hash=0x000055c0",
+        "+0x030": "class=208 hash=0x000055c0",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 58,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=208 hash=0x000055c0",
+        "+0x030": "class=32 hash=0x0001145a",
+        "+0x038": "class=208 hash=0x000055aa",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 60,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 62,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 64,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 66,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000"
+      },
+      {
+        "t": 68,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 70,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 72,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 74,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 76,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 78,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 80,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 82,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 84,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 86,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 88,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      },
+      {
+        "t": 90,
+        "+0x020": "class=32 hash=0x000055c0",
+        "+0x028": "class=32 hash=0x0001145a",
+        "+0x030": "class=64 hash=0x00011ed0",
+        "+0x038": "class=208 hash=0x00011ed0",
+        "+0x190": "class=208 hash=0x00000000",
+        "+0x1A8": "class=13 hash=0x00000001"
+      }
+    ],
+    "summary": {
+      "ours": "class-32 playlists at +0x020/+0x028 from t=14 s; +0x030/+0x038/+0x190 never class-208; +0x1A8 never class-13; playlist pointers re-created at t=80 s (still class-32)",
+      "control": "class-208 at +0x190 from INITIAL, at +0x030/+0x038 from t=14 s; class-13 at +0x1A8 from t=26 s; at t=56-60 s +0x020/+0x028/+0x030/+0x038 change (class-32 / class-64 / class-208 hash 0x1ed0) - the stock station rebuilds its runtime audio objects"
+    }
+  },
+  "initial_object_compare": {
+    "bytes": 1632,
+    "differing_u32_fields": 137,
+    "differing_ranges": [
+      [
+        "0x0",
+        "0x0"
+      ],
+      [
+        "0x8",
+        "0xc"
+      ],
+      [
+        "0x18",
+        "0x18"
+      ],
+      [
+        "0x20",
+        "0x30"
+      ],
+      [
+        "0x38",
+        "0x38"
+      ],
+      [
+        "0x40",
+        "0x4c"
+      ],
+      [
+        "0x58",
+        "0x64"
+      ],
+      [
+        "0x70",
+        "0x7c"
+      ],
+      [
+        "0x88",
+        "0x94"
+      ],
+      [
+        "0xa0",
+        "0xac"
+      ],
+      [
+        "0xb8",
+        "0xc8"
+      ],
+      [
+        "0xd0",
+        "0xdc"
+      ],
+      [
+        "0xe8",
+        "0xf4"
+      ],
+      [
+        "0x100",
+        "0x10c"
+      ],
+      [
+        "0x118",
+        "0x11c"
+      ],
+      [
+        "0x130",
+        "0x13c"
+      ],
+      [
+        "0x148",
+        "0x154"
+      ],
+      [
+        "0x16c",
+        "0x16c"
+      ],
+      [
+        "0x190",
+        "0x190"
+      ],
+      [
+        "0x198",
+        "0x19c"
+      ],
+      [
+        "0x1c8",
+        "0x1cc"
+      ],
+      [
+        "0x1d8",
+        "0x1e4"
+      ],
+      [
+        "0x1f0",
+        "0x1fc"
+      ],
+      [
+        "0x208",
+        "0x214"
+      ],
+      [
+        "0x220",
+        "0x22c"
+      ],
+      [
+        "0x238",
+        "0x248"
+      ],
+      [
+        "0x250",
+        "0x254"
+      ],
+      [
+        "0x268",
+        "0x268"
+      ],
+      [
+        "0x270",
+        "0x274"
+      ],
+      [
+        "0x2a0",
+        "0x2a4"
+      ],
+      [
+        "0x2b0",
+        "0x2bc"
+      ],
+      [
+        "0x2c8",
+        "0x2d4"
+      ],
+      [
+        "0x2e0",
+        "0x2ec"
+      ],
+      [
+        "0x2f8",
+        "0x308"
+      ],
+      [
+        "0x310",
+        "0x31c"
+      ],
+      [
+        "0x328",
+        "0x32c"
+      ],
+      [
+        "0x360",
+        "0x360"
+      ],
+      [
+        "0x380",
+        "0x380"
+      ],
+      [
+        "0x3b8",
+        "0x3b8"
+      ],
+      [
+        "0x3c0",
+        "0x3c0"
+      ],
+      [
+        "0x3c8",
+        "0x3c8"
+      ],
+      [
+        "0x3d0",
+        "0x3d0"
+      ],
+      [
+        "0x3e0",
+        "0x3e0"
+      ],
+      [
+        "0x3f4",
+        "0x3f4"
+      ],
+      [
+        "0x404",
+        "0x404"
+      ],
+      [
+        "0x424",
+        "0x424"
+      ],
+      [
+        "0x434",
+        "0x434"
+      ],
+      [
+        "0x454",
+        "0x454"
+      ],
+      [
+        "0x464",
+        "0x464"
+      ],
+      [
+        "0x484",
+        "0x484"
+      ],
+      [
+        "0x494",
+        "0x494"
+      ],
+      [
+        "0x4b4",
+        "0x4b4"
+      ],
+      [
+        "0x4c4",
+        "0x4c4"
+      ],
+      [
+        "0x4e4",
+        "0x4e4"
+      ],
+      [
+        "0x608",
+        "0x608"
+      ],
+      [
+        "0x614",
+        "0x618"
+      ],
+      [
+        "0x658",
+        "0x65c"
+      ]
+    ],
+    "notes": [
+      "stock station object at +0x040..+0x340 contains 0x18-byte {station hash, label hash, icon hash} entries (the wheel UI entries of the stock stations) and other hash pairs; our station object has zeros there",
+      "descriptor pointers: ours +0x360 -> class-16 0xEC536D31; control +0x360 -> class-16 0x89290E4E (Flash FM)"
+    ]
+  },
+  "descriptor_shape_compare": {
+    "source_base": "round4/resources/music_common-base.dat86.rel (schema 86, base game)",
+    "stock_class16_total": 143,
+    "stock_class16_visible_broadcast": {
+      "rule": "flags at +1..+4: (flags & 0x3C) == 0 (VISE docs/ui/radio.md broadcast-slot rule)",
+      "count": 22,
+      "sizes": [
+        100,
+        116,
+        204,
+        204,
+        204,
+        204,
+        212,
+        216,
+        216,
+        224,
+        228,
+        256,
+        256,
+        272,
+        280,
+        292,
+        356,
+        392,
+        424,
+        492,
+        504,
+        1260
+      ],
+      "min_size": 100,
+      "max_size": 1260,
+      "primary_tracklist_variants": [
+        {
+          "size": 76,
+          "soundset_class": 2,
+          "stations": 20
+        },
+        {
+          "size": 260,
+          "soundset_class": null,
+          "stations": 1
+        },
+        {
+          "size": 136,
+          "soundset_class": null,
+          "stations": 1
+        }
+      ],
+      "all_reference_class21_at_0x14": true,
+      "with_class31_at_0x24_0x28": 18,
+      "with_extra_class17_lists_at_0x4C": 22,
+      "stations": [
+        {
+          "hash": "0xCBC02B72",
+          "size": 256,
+          "wheel_pos": 6000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x5DA80B49",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xBD4F1E73",
+          "size": 356,
+          "wheel_pos": 10000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x4BC8C5C5",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xC93A6878",
+          "size": 424,
+          "wheel_pos": 21000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0xD763098E",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0x5869FB39",
+          "size": 216,
+          "wheel_pos": 3000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x094B7319",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0x89290E4E",
+          "size": 392,
+          "wheel_pos": 8000,
+          "flags": "0xAAAAA000",
+          "f10": -1.0,
+          "primary_tl": {
+            "hash": "0x62CEEE4D",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xF7AA5DA0",
+          "size": 272,
+          "wheel_pos": 20000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0xF83C7312",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xACBC6409",
+          "size": 100,
+          "wheel_pos": 23000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0xEC37E912",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xA7E557A1",
+          "size": 492,
+          "wheel_pos": 19000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x283A75C4",
+            "size": 260,
+            "soundset_class": null
+          }
+        },
+        {
+          "hash": "0xF2082835",
+          "size": 224,
+          "wheel_pos": 2000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x3BE4C429",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xA9A65866",
+          "size": 228,
+          "wheel_pos": 5000,
+          "flags": "0xAAAAA000",
+          "f10": 1.0,
+          "primary_tl": {
+            "hash": "0x569B9490",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0x6C585BEC",
+          "size": 280,
+          "wheel_pos": 7000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x840C4FDF",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xEF31C3E4",
+          "size": 212,
+          "wheel_pos": 11000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x544B4AC3",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0x1E46DD6F",
+          "size": 204,
+          "wheel_pos": 13000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0xDB322C4B",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0x52D5C2C4",
+          "size": 204,
+          "wheel_pos": 16000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x8D17C5E5",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0x0D1D1DEF",
+          "size": 292,
+          "wheel_pos": 12000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x732B76E6",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xF3992334",
+          "size": 204,
+          "wheel_pos": 1000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x064E308F",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0x8AA15692",
+          "size": 504,
+          "wheel_pos": 22000,
+          "flags": "0xAAAAA001",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0xA0F6674D",
+            "size": 136,
+            "soundset_class": null
+          }
+        },
+        {
+          "hash": "0x2D31AB60",
+          "size": 116,
+          "wheel_pos": 14000,
+          "flags": "0xAAAAA002",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x081703A1",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xBD3EE99F",
+          "size": 204,
+          "wheel_pos": 9000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0xEFB08E76",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xCBECB4F9",
+          "size": 216,
+          "wheel_pos": 15000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x9E7DC63C",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xE3D4F136",
+          "size": 256,
+          "wheel_pos": 4000,
+          "flags": "0xAAAAA002",
+          "f10": -2.0,
+          "primary_tl": {
+            "hash": "0x89590A9F",
+            "size": 76,
+            "soundset_class": 2
+          }
+        },
+        {
+          "hash": "0xCBCA9AA8",
+          "size": 1260,
+          "wheel_pos": 18000,
+          "flags": "0xAAAAA000",
+          "f10": 0.0,
+          "primary_tl": {
+            "hash": "0x79A0CD58",
+            "size": 76,
+            "soundset_class": 2
+          }
+        }
+      ]
+    },
+    "stock_class16_non_visible": {
+      "count": 121,
+      "size_histogram": {
+        "80": 8,
+        "84": 1,
+        "88": 1,
+        "92": 79,
+        "104": 14,
+        "112": 2,
+        "116": 4,
+        "124": 2,
+        "128": 4,
+        "140": 1,
+        "152": 1,
+        "164": 2,
+        "176": 1,
+        "272": 1
+      },
+      "note": "the only 84-byte stock class-16 object is 0x23F2399C, header 1012a0aaaa000000 (flags 0xAAA0A012, category 0x12 -> non-visible); our station descriptor was built from that 84-byte template (native_author.py) with byte1 changed to 0x00 to become visible"
+    },
+    "our_descriptor": {
+      "hash": "0xEC536D31",
+      "class": 16,
+      "size": 84,
+      "hex": "1000a0aaaa000000316d53ecc05d0000000000c0e9270000da270000ffffffffffffffffffffffffffffffffffffffffdb270000000000000000000001000000ad7f0100ffffffff000000000000000000000000",
+      "fields": {
+        "header": "1000a0aaaa000000 (flags 0xAAA0A000 -> visible broadcast)",
+        "wheel_position": 24000,
+        "+0x10": -2.0,
+        "+0x14": "idx 10217 -> 0x52286504 class-21 16 B (shared stub: header 15a0aaaaaa000000 + self hash only, no refs)",
+        "+0x18": "idx 10202 -> 0x3A273640 class-30 32 B (shared, same as stock stations 0xACBC6409/0x2D31AB60)",
+        "+0x1C..+0x2C": "0xFFFFFFFF",
+        "+0x30": "idx 10203 -> 0xC76F5BDA kind 32 (not present in base music_common or base sounds_common)",
+        "+0x3C": "idx 1 -> 0x5ACDFE63 class-79 (shared)",
+        "+0x40": "idx 98221 -> 0x0F1BFFD1 class-17 84 B direct-track tracklist (2 tracks, +0x44 = 0xFFFFFFFF)",
+        "+0x44": "0xFFFFFFFF",
+        "+0x48..+0x50": 0
+      }
+    },
+    "differences": [
+      "size/shape: all 22 visible stock stations are 100-1260 bytes and reference a class-21 object at +0x14 with its own refs; our 84-byte descriptor uses a 16-byte class-21 stub and has 0xFFFFFFFF at +0x1C/+0x20/+0x24/+0x28 (16/22 stock visible stations have class-56 at +0x1C and class-3 at +0x20; 18/22 have class-31 at +0x24/+0x28; 20/22 have extra class-17 lists at +0x4C/+0x58/+0x64/...)",
+      "tracklist variant: 20/22 visible stock stations use the sound-set primary tracklist (class 17, 76 B, +0x44 -> class-2 sound set); 2/22 use direct-track (46 and 15 tracks). Ours is direct-track with 2 tracks (a stock variant, but only 2/22)",
+      "the shared kind-32 object 0xC76F5BDA (our +0x30) is not present in either base music_common or base sounds_common (its target resource was not located)"
+    ]
+  },
+  "gate": {
+    "verified_by_running": [
+      "registration, name, icon, wheel UI entry (UI[24] match=true), 142 stations",
+      "class-32 playlist objects created for our station at +0x020/+0x028 (t=14 s), same as stock",
+      "playback counters +0x600/+0x60C advance for our station (session 28-30 evidence)",
+      "class-208 objects at +0x030/+0x038/+0x190 and class-13 at +0x1A8 are created for the stock station (Flash FM) and never for ours (session 28, 29, 30, 31)",
+      "the engine reads our pack header (audio.rpf 0x6A556F000 +0x1000, 4 reads) and never the AWC data (>= +0x9000: 0 reads) in run 2",
+      "script-native trace of the station selection is identical for our station and a stock station (run 2 tracer)"
+    ],
+    "hypothesis": "the engine builds the runtime stream/voice objects (class-208) and the class-13 object from the station's audio-config descriptor chain (class-21/30/56/3/31 and the sound-set tracklist). Our descriptor is an 84-byte copy of a non-visible template with stub class-21/30 and no class-56/3/31 and no sound-set tracklist, so the engine never constructs the stream object -> no bank open -> silence. Not proven.",
+    "streaming_registry_hypothesis": {
+      "question": "does the engine need a separate wave registration in a global streaming registry, built from audio-config class-12 or radioschedule.zmt?",
+      "evidence": [
+        "the audio-config sound graph is already stock-shaped: class-12 leaves -> shared class-17 container/wave defs (0xB301223E / 0x20E07DFF), class-8 sounds, BankSizes records, packlist, AWC pack (v0.9.0/v0.10.0)",
+        "RadioSim public source (work/radiosim-src/RadioSim/Game/GameIndex.cs) builds station -> category -> track -> stream from music_common (audio-config), not radioschedule.zmt (read in source, not proven in game)",
+        "the script-level tracer shows no wave/bank registration call; the engine reads the pack TOC and never the AWC data",
+        "no evidence of a missing global wave row: the engine does not even create the class-208 object that would consume it"
+      ],
+      "status": "no separate wave registration is required by the evidence; the break is earlier - the runtime stream/voice object (class-208) is never created for our station. Hypothesis, not proven."
+    }
+  }
+}
