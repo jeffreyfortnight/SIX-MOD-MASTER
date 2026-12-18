@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-12-18 — сессия 18: разбор прогона E, конфликт загрузчиков, read-only runtime probe
+
+### Проверено в игре (прогон E)
+- Мод v0.4.0 установлен, игра запущена (лог `launcher.log`, 05:24 UTC); **KONCHELGA FM в колесе снова нет**.
+- `work/backup/vicerpf_mods-runE.log`: игра читала изменённые записи `audio.rpf` (4 записи, включая
+  `music_common`, `sounds_common`, `packlist_rel.txt`, BankSizes `85428c98e5b4a8a6`) и заголовок пака;
+  изменённые записи `data.rpf` не читались (612 чтений / 496 записей, 0 изменённых; максимум смещения
+  `0x1C0E6000` ниже `american_final.rpf` `0x1C0E8000`); `data\ttdb\ui\ttdb_ui.ttpf` — только 2 чтения
+  заголовка (`0x0 +0x1000`, `0x1000 +0x17000`), текстуры не запрашивались.
+
+### Найдено
+- После установки `vicerpf_mods.dll` (18.12.2026 01:19 UTC) bbc-загрузчик `xinput1_4.dll` перестал
+  срабатывать: `bbc-loader.log` не обновлялся с 01:11:53Z, `custom-radio.log` (перезаписывается в
+  `bbc_mod_init`) — с 01:15:25Z, при этом запуски 01:25–05:24 UTC есть в `launcher.log`.
+- VODKA v0.7.7 грузит `VODKA\mods\*.dll` через `LoadLibraryW` (DllMain), без вызова `bbc_mod_init`;
+  инициализация `custom_radio.dll` зависит от `xinput1_4.dll`.
+- Высокая уверенность (по дизассемблированию; напрямую ошибка не наблюдалась): loader-notification
+  `vicerpf_mods.dll` патчит entry point игры `0x56A1EC8` через MinHook до того, как `xinput1_4.dll`
+  проверяет точные стоковые 14 байт в `inspect_title_image`; bbc молча пропускает установку entry-hook.
+
+### Добавлено
+- `mods/konchelga radio/native/probe/konchelga_probe.rs` + `README.md` — read-only диагностический
+  DLL для `VODKA\mods`: в DllMain регистрирует `LdrRegisterDllNotification` (как vicerpf), при маппинге
+  заголовка ставит in-memory detour на `InitStations` (RVA `0x01DFF060`, 14 стоковых байт) до entry
+  point игры, после оригинала пишет в `VODKA\logs\konchelga-probe.log` `m_TotalStations`,
+  `m_NumWheelStations`, станции с `NameHash == 0xEC536D31` (`WheelPosition`, flags, visible), UI-таблицу
+  и результат `GetRadioStationUiData(0xEC536D31)`. Тесты Rust 2/2 OK; сборка
+  `work/probe/konchelga_probe.dll` (SHA-256 `f3ba4782…0543`) временно установлена в `VODKA\mods`.
+  Игровые файлы/архивы не изменяются; probe DLL удаляется после снятия лога.
+
+### Не проверено
+- Запуск игры с активным probe не выполнялся; 4-сторонний результат пробы
+  (`m_TotalStations` / `m_Settings->NameHash` / UI item / `m_NumWheelStations`) ещё не снят, диагноз
+  гейта регистрации/UI/колеса/воспроизведения не определён.
+
 ## 2026-12-18 — сессия 17: интеграция ответа внешнего ИИ (раунд 3), мод v0.4.0
 
 ### Добавлено

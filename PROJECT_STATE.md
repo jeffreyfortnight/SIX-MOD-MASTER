@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 17).
+Обновлено: **18.12.2026** (сессия 18).
 
 ## Сделано и проверено
 
@@ -119,15 +119,34 @@
       (42 архива, 23075 записей, 2 note) и `ttdb_ui.ttpf` — 0 проблем; `music_common` в установленном
       архиве совпадает с эталоном `56f9ae91…0017`. Временный `external-native-radio/round3/` удалён из git
       и рабочей папки; zip ответа сохранён в `work/backup/`. Отчёт E0 — `native/evidence/round3-e0-verification.json`.
+- [x] Сессия 18: прогон E (мод v0.4.0, запуск игры 05:24 UTC) — **KONCHELGA FM в колесе снова нет**.
+      По `work/backup/vicerpf_mods-runE.log`: игра прочитала изменённые записи `audio.rpf` (4 записи,
+      включая `music_common`/`sounds_common`, `packlist_rel.txt`, BankSizes `85428c98e5b4a8a6`) и заголовок
+      пака, но ни одна изменённая запись `data.rpf` не читалась (612 чтений / 496 записей, 0 изменённых;
+      максимум смещения `0x1C0E6000` ниже `american_final.rpf` `0x1C0E8000`); `data\ttdb\ui\ttdb_ui.ttpf`
+      прочитан только как 2 страницы заголовка (`0x0 +0x1000`, `0x1000 +0x17000`), текстуры не читались.
+      Факт по логам: после установки `vicerpf_mods.dll` (18.12.2026 01:19 UTC) bbc-загрузчик
+      `xinput1_4.dll` перестал срабатывать — `bbc-loader.log` не обновлялся с 01:11:53Z, `custom-radio.log`
+      (перезаписывается в `bbc_mod_init`) — с 01:15:25Z, хотя запуски 01:25, 03:35, 04:08, 04:15, 04:23,
+      04:34 и 05:24 UTC есть в `launcher.log`; VODKA v0.7.7 грузит `mods\*.dll` только `LoadLibraryW`
+      (DllMain), без вызова `bbc_mod_init`, а инициализация `custom_radio.dll` зависит от `xinput1_4.dll`.
+      Высокая уверенность (по дизассемблированию, прямого наблюдения ошибки нет): loader-notification
+      `vicerpf_mods.dll` патчит entry point игры (`0x56A1EC8`) через MinHook раньше, чем `xinput1_4.dll`
+      проверяет точные стоковые 14 байт в `inspect_title_image`, и bbc молча пропускает установку entry-hook.
+      Собран read-only probe `native/probe/konchelga_probe.rs` (сборка `work/probe/konchelga_probe.dll`,
+      SHA-256 `f3ba4782…0543`): в DllMain регистрирует `LdrRegisterDllNotification` (как vicerpf), при
+      маппинге заголовка ставит in-memory detour на `InitStations` (RVA `0x01DFF060`, 14 стоковых байт) до
+      entry point игры; после оригинала пишет в `VODKA\logs\konchelga-probe.log` `m_TotalStations`,
+      `m_NumWheelStations`, станции с `NameHash == 0xEC536D31` (`WheelPosition`, flags, visible), UI-таблицу
+      и результат `GetRadioStationUiData(0xEC536D31)`. Тесты 2/2 OK; DLL временно установлен в
+      `VODKA\mods`, ждёт одного запуска игры владельцем.
 
 ## Не проверено (честно)
 
-- **Игра с модом v0.4.0 (прогон E/F) ещё не запускалась**: появится ли KONCHELGA FM в колесе после
-  исправления `WheelPosition`, прочитаются ли `radiostationmetadata.zmt`, метки, иконка и банки пака
-  (включая `--dstorage` лог) и заиграет ли звук — не проверено. В прогоне D станции в колесе не было;
-  внешний ИИ нашёл вероятную причину — нулевой `WheelPosition` и неполные CText-метки, исправлено в v0.4.0.
-  Если в прогоне E станции всё ещё нет, в `round3-result/REPORT.md` описан read-only probe (4-сторонняя
-  диагностика `m_TotalStations` / UI item / `m_NumWheelStations`) — его нужно снять до новых правок.
+- **Прогон E выполнен, станции в колесе нет** (сессия 18). Наличие KONCHELGA FM в колесе, чтение
+  `radiostationmetadata.zmt`/меток/иконки/банков и нативное воспроизведение не подтверждены. Read-only probe
+  установлен, но ещё не запущен владельцем — 4-сторонний результат (`m_TotalStations` / `m_Settings->NameHash`
+  / UI item / `m_NumWheelStations`) не снят; до него новые правки данных не вносить.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
   G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
@@ -137,13 +156,15 @@
 
 ## Следующие шаги
 
-1. Владелец запускает игру с установленным модом v0.4.0 (Custom Radio выключен) — прогон E: проверить
-   радиоколесо (KONCHELGA FM в конце списка, метка, иконка), затем снять обычный отчёт загрузчика
-   (`vicerpf mod reads`) и DirectStorage-лог (`--dstorage`, см. `round3-result/REPORT.md`).
-2. Если станция появилась — прогон F: тюнинг, воспроизведение обоих треков, последовательность, мировые
-   динамики/машина, отображение title/artist; затем регрессия стоковых станций и откат.
-   Если станции нет — снять read-only probe из отчёта (4-сторонняя диагностика) и не менять стоковые
-   станции/расписания.
+1. Владелец один раз запускает игру с временно установленным `VODKA\mods\konchelga_probe.dll` (мод v0.4.0
+   и `vicerpf_mods.dll` на месте, Custom Radio выключен) и сообщает результат; снять
+   `VODKA\logs\konchelga-probe.log` и `VODKA\mods\vicerpf_mods.log`, затем удалить probe DLL из `VODKA\mods`
+   (источник и инструкция сборки — `native/probe/`, сборка — `work/probe/`).
+2. По 4-сторонней таблице из `round3-result/REPORT.md` определить гейт: станции нет в массиве →
+   class-16 discovery/registration (`RegisterRadioList`); станция есть, UI item нет → PSIN/UI loading;
+   оба есть, но колесо пустое → visibility/order/count; всё есть → playback gate. Только после диагноза
+   менять данные (v0.5.0), проверить `verify --deep`, установить и повторить запуск. Стоковые
+   станции/расписания не трогать.
 3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
@@ -161,8 +182,10 @@
 - В VODKA: Custom Radio runtime (bbc-mods v0.7.52) с нашим патчем `custom_radio.dll`; `mods.ini`:
   `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
   станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
-- В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1 и установленный мод «Konchelga FM native demo» v0.4.0
-  (8 файлов): `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
+- В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
+  `konchelga_probe.dll` (SHA-256 `f3ba4782…0543`; удалить после снятия лога) и установленный мод
+  «Konchelga FM native demo» v0.4.0 (8 файлов):
+  `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
   патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —
   `native/round3-result/patches/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe`
