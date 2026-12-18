@@ -1,0 +1,6 @@
+The session 24 control run has NOT been performed yet. The owner must launch the game
+once with the installed DLL (SHA-256 2984b976...38c3) and capture the logs with
+mods/konchelga radio/native/runtime/capture-session24.ps1. See SESSION24_CONTROL_RUN.md.
+
+konchelga-probe-live-empty.log in this folder is the cleared live log BEFORE that run;
+it is empty by design. No in-game result is claimed in this package.

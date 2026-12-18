@@ -1,0 +1,11 @@
+warning: C:/unreal_project/SIX MOD MASTER/work/konchelga-native/staging-v0.5.0\registration-fix-verification.json: not in the files of vicerpf-mod.json, so it is left out (add it there, or run `mod init` again)
+warning: audio.rpf/sfx/core.radiostation.konchelga_fm.rpf: no such entry, so it is added; the game reads it only where something names it
+note: audio.rpf/core.metadata.rpf: entry 721304c4e3b39fd6 is 11030779 bytes, the new contents 11031463: so audio.rpf/core.metadata.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: entry 854b3f0cd21c8679 is not in audio.rpf: an added entry changes the table of contents: so audio.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/american_final.rpf: entry 0691181643bace08 is 3866624 bytes, the new contents 4521984: so data.rpf/data/lang/american_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf: entry 17c04d5d27d5ae28 is 1808 bytes, the new contents 2416: so data.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+warning: data/ttdb/ui/ttdb_ui.ttpf/radio_konchelga_fm.png: no such texture, so it is added as 0f1bd6be66f3a428; the game reads it only where something names it
+audio.rpf: 5 files -> C:/unreal_project/VODKA/mods\rpf\audio.rpf
+data.rpf: 2 files -> C:/unreal_project/VODKA/mods\rpf\data.rpf
+data/ttdb/ui/ttdb_ui.ttpf: 1 files -> C:/unreal_project/VODKA/mods\rpf\data/ttdb/ui/ttdb_ui.ttpf
+installed Konchelga FM native demo (1 of 1 in load order)

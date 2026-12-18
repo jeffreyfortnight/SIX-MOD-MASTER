@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-18 — сессия 24: верификация ID, безопасная DLL и пакет round4
+
+### Проверено офлайн
+- Аудит без изменений: DLL `2b142bda…edc` / `0d09b392…` / `681bc7de…`, `custom_radio.on = 0`,
+  мод v0.5.0 (8 файлов). Установленный `music_v05` — sha `049dc7c8…3ddcf3b`, ext row 98222
+  из 98223, 144/144 class-16, `WheelPosition=24000`. `work/session24/audit.json`.
+- `native/tools/decode_registry.py`: сдвиг 16/20/21 + 0-базировка дают **141/141** class-16,
+  сдвиг 24 — 0/141, 1-базировка — 136/141. Кодировка `0x00200000 | row`, наш ID `0x00217FAE`
+  (совпал с кандидатом ревьюера); `list=` вне образа игры, заголовок
+  `0eaaaaaaaa8d00003d26200044262000`. `native/evidence/registry-decode.json`.
+- Ресурс `RADIO_STATIONS_01/02` не найден во всех проверенных индексах/архивах/exe
+  (`native/evidence/radio-stations-search.json`).
+
+### Изменено
+- `konchelga_native_register.rs`: `STATION_LIST_ID = 0x0021_7FAE` с доказательством; вместо записи
+  за границу — copy-on-write буфер (`VirtualAlloc`, копия + 142 ID, оригинал не трогается);
+  guard на точные 141 ID; расширенный лог; удалён непроверенный `diag_lookup`. `rustc --test` 4/4 OK.
+  DLL `2984b9762245170974b5e6409ed570a6b014adc91e2e52d5e122d2616ecd38c3` установлена,
+  старые DLL/лог сбэкачены, live-лог очищен; README обновлён.
+- Добавлены `SESSION24_CONTROL_RUN.md`, `capture-session24.ps1` (синтаксис OK) и временный
+  `external-native-radio/round4/` (54 файла, `MANIFEST.sha256.tsv`, `REPORT_FOR_REVIEWER.md`).
+- `.gitattributes`: бинарные правила для `.rel/.awc/.rpf/.dll/.bin`.
+
+### Не проверено
+- Контрольный запуск владельцем ещё не выполнялся: ни `list patch: OK`, ни 142-я станция,
+  ни нативное воспроизведение не подтверждены. Гейты F1–F3 не достигнуты.
+
 ## 2026-12-18 — сессия 23: расшифровка ID реестра и патч списка в памяти
 
 ### Проверено

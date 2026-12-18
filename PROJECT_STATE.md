@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 23).
+Обновлено: **18.12.2026** (сессия 24).
 
 ## Сделано и проверено
 
@@ -236,11 +236,36 @@
       сборка `work/runtime-register/konchelga_native_register.dll` SHA-256 `2b142bda…edc`,
       установлена в `VODKA\mods\konchelga_probe.dll`, лог очищен. README обновлён.
 
+### Сессия 24: декодировка ID, безопасная DLL, подготовка контрольного запуска
+- [x] Аудит без изменений: `konchelga_probe.dll` `2b142bda…edc`, `vicerpf_mods.dll` `0d09b392…`,
+      `custom_radio.dll` `681bc7de…`, `mods.ini`: `custom_radio.on = 0`, мод v0.5.0 (8 файлов).
+      Из установленного `audio.rpf` извлечён `music_v05` sha `049dc7c8…3ddcf3b`; `fix_registration.py check`:
+      ext row **98222**, всего **98223** ext-строк, 144/144 class-16. `work/session24/audit.json`.
+- [x] **Офлайн-декодировка 141 ID** (`native/tools/decode_registry.py`, `native/evidence/registry-decode.json`):
+      сдвиг 16/20/21 + **0-базировка** дают 141/141, сдвиг 24 — 0/141, 1-базировка — 136/141.
+      Кодировка `0x00200000 | row`; наш ID `0x00217FAE` (совпал с кандидатом ревьюера).
+      `list=0x10ded7b4c` вне образа игры (base `0x7fffc5630000`, SizeOfImage `0xb06d000`) — куча,
+      не статический ресурс; размер региона неизвестен. Заголовок: `0eaaaaaaaa8d00003d26200044262000`.
+- [x] Поиск ресурса `RADIO_STATIONS_01/02`: **не найден** (names-индекс, joaat `0x14DA885C`/`0xE39425D0`,
+      TOC всех архивов включая `levels.rpf`, exe, `radioschedule.zmt`, 57 извлечённых файлов).
+      Отчёт `native/evidence/radio-stations-search.json`; data-only путь остаётся закрытым.
+- [x] `native/runtime/konchelga_native_register.rs`: константа исправлена на `0x0021_7FAE` с доказательством;
+      запись за границу заменена copy-on-write (`VirtualAlloc`, копия заголовка + 142 ID, оригинал не трогается);
+      guard на точный список 141 ID; расширенный лог `list info`/`list patch`/`list_used`;
+      удалён непроверенный эксперимент `diag_lookup` с гадаемыми RVA. `rustc --test` — **4/4 OK**.
+      Новая DLL `2984b9762245170974b5e6409ed570a6b014adc91e2e52d5e122d2616ecd38c3` установлена,
+      старые DLL/лог сбэкачены, live-лог очищен; README обновлён.
+- [x] Подготовлены инструкция `native/runtime/SESSION24_CONTROL_RUN.md` и скрипт
+      `native/runtime/capture-session24.ps1` (синтаксис проверен). Временный пакет
+      `external-native-radio/round4/` (54 файла, манифест с хешами, отчёт ревьюеру) собран.
+
 ## Не проверено (честно)
 
-- **Патч списка в памяти ещё не проверялся в игре.** Ожидается `list patch: OK`, 142 станции,
-  KONCHELGA FM в колесе; запись ID основана на проверенном соответствии ext row → class-16,
-  но результат запуска неизвестен. Звук/нативное воспроизведение не подтверждены.
+- **Контрольный запуск сессии 24 владельцем ещё не выполнялся.** Ожидаются `list patch: OK …`,
+  `m_TotalStations=142`, `konchelga_station=true`, `STATION MATCH … WheelPosition=24000`,
+  станция в колесе и нативное воспроизведение двух треков. Гейты F1–F3 не достигнуты.
+- Ресурс `RADIO_STATIONS_01/02` не найден; постоянного data-only патча нет.
+- Старый патч в памяти (`2b142bda…edc`) в игре тоже не запускался.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
   G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
@@ -251,13 +276,15 @@
 ## Следующие шаги
 
 1. Владелец один раз запускает игру с модом v0.5.0, `vicerpf_mods.dll` и новой DLL
-   (`VODKA\mods\konchelga_probe.dll`, SHA-256 `2b142bda…edc`; Custom Radio выключен), затем
-   сообщает, появилась ли KONCHELGA FM в колесе.
-2. Снять `VODKA\logs\konchelga-probe.log`: ожидается `list patch: OK ...`, `m_TotalStations=142`,
-   `konchelga_station=true`, `STATION MATCH` с `WheelPosition=24000`. После этого проверить
-   нативное воспроизведение двух треков. Если патч не сработал — по логу смотреть, что именно
-   не так; стоковые станции/расписания не трогать.
-3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
+   (`VODKA\mods\konchelga_probe.dll`, SHA-256 `2984b976…38c3`; Custom Radio выключен) по
+   `native/runtime/SESSION24_CONTROL_RUN.md`: загрузить сейв в машине, радиоколесо → позиция
+   24000 → KONCHELGA FM → оба трека → выход из заведённой машины → стоковая и обратно → выкл/вкл.
+2. Снять логи скриптом `native/runtime/capture-session24.ps1` в `work\session24\logs\`.
+   Ожидается `list info: … inside_image=false … capacity=unknown`, `list patch: OK … copied=568 bytes`,
+   `m_TotalStations=142`, `konchelga_station=true`, `STATION MATCH … WheelPosition=24000`,
+   нативное воспроизведение. Если `SKIP`/`FAILED` — стоп, логи ревьюеру, ничего не чинить наугад.
+3. После ответа ревьюера временный `external-native-radio/round4/` удалить из git одним коммитом.
+4. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
    Вернуть v0.3.0 (для A/B): установить `work\konchelga-native\demo-mod-full` (сохранён локально).
@@ -275,7 +302,8 @@
   `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
   станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
-  `konchelga_probe.dll` (SHA-256 `2b142bda…edc`, патч списка станций в памяти; удалить после контрольного запуска) и установленный мод
+  `konchelga_probe.dll` (SHA-256 `2984b976…38c3`, copy-on-write патч списка + guard на 141 ID;
+  удалить после контрольного запуска) и установленный мод
   «Konchelga FM native demo» v0.5.0 (8 файлов):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш

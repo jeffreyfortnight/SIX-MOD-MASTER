@@ -36,11 +36,48 @@ const RVA_GAME_NEW: usize = 0x04F9_7130;
 const RVA_STATION_CTOR: usize = 0x0198_4410;
 const MUSIC_MAGIC: [u8; 8] = [0xEA, 0x88, 0x5A, 0x04, 56, 0, 0, 0]; // magic + schema 86
 const STATION_SIZE: usize = 0x660;
-// The radio list stores packed external-reference indices, not joaat hashes:
-// stock Flash FM is ext row 0x263d and the list's first ID is 0x0020263d.
-// Our v0.5.0 station owns ext row 98222 = 0x17FAE (bank 0).
-const STATION_LIST_ID: u32 = 0x0001_7FAE;
-// Append our ID to the in-memory list before the game iterates it; no memory scan,
+// The radio list stores 0x00200000 | external-reference row index (0-based),
+// NOT (bank<<24)|row. Proof (decode_registry.py, evidence/registry-decode.json):
+//  - raw list header at +8 is 3d 26 20 00 -> ID 0x0020263d; row 0x263d=9789
+//    resolves to Flash FM's class-16 hash 0x89290E4E in music_v05;
+//  - all 141 dumped IDs resolve 141/141 at row = id & 0xFFFF with the common
+//    prefix 0x00200000 (0-based). 1-based resolves only 136/141, (bank<<24)|row
+//    resolves 0/141. Our station owns ext row 98222 = 0x17FAE.
+// Row 0x17FAE is 17 bits; 0x00200000 | 0x17FAE = 0x00217FAE (no bit overlap).
+const STATION_LIST_ID: u32 = 0x0021_7FAE;
+// Exact 141 IDs dumped from RegisterRadioList #1 (work/backup/konchelga-probe-register-list.log).
+// decode_registry.py proved offline that every one resolves 0-based into a class-16 station
+// of the installed music_v05 resource. The guard below refuses to touch any other list
+// (e.g. RADIO_STATIONS_02 or a future game update) instead of guessing.
+const EXPECTED_PREFIX: u32 = 0x0020_0000;
+const EXPECTED_IDS: [u32; 141] = [
+    0x0020263d, 0x00202644, 0x00202659, 0x0020279e, 0x0020267e, 0x0020279f,
+    0x0020266a, 0x002027a0, 0x002027a1, 0x00202632, 0x002027a2, 0x002027a3,
+    0x00202636, 0x00202683, 0x002027a4, 0x002027a5, 0x0020266c, 0x002027a6,
+    0x002027a7, 0x002027a8, 0x002027a9, 0x0020266f, 0x00202670, 0x0020266e,
+    0x002027aa, 0x002027ab, 0x00202637, 0x002027ac, 0x00202633, 0x002027ad,
+    0x002027ae, 0x0020264e, 0x002027af, 0x002027b0, 0x002027b1, 0x0020265a,
+    0x002027b2, 0x002027b3, 0x0020266d, 0x002027b4, 0x002027b5, 0x00202677,
+    0x002027b6, 0x002027b7, 0x002027b8, 0x00202639, 0x00202654, 0x00202658,
+    0x002027b9, 0x002027ba, 0x002027bb, 0x002027bc, 0x002027bd, 0x002027be,
+    0x002027bf, 0x002027c0, 0x002027c1, 0x00202647, 0x00202641, 0x00202638,
+    0x0020263c, 0x00202649, 0x00202646, 0x0020263a, 0x00202634, 0x00202652,
+    0x0020264c, 0x0020265b, 0x0020265c, 0x00202640, 0x00202651, 0x0020265d,
+    0x00202662, 0x00202684, 0x0020265f, 0x0020264b, 0x002000a9, 0x0020263f,
+    0x0020264d, 0x0020265e, 0x002027c2, 0x00202665, 0x002027c3, 0x002027c4,
+    0x0020267f, 0x00202680, 0x00202681, 0x00202682, 0x002027c5, 0x002027c6,
+    0x002027c7, 0x002027c8, 0x002027c9, 0x00202648, 0x00202657, 0x00202672,
+    0x00202660, 0x00202655, 0x00202664, 0x00202666, 0x002027ca, 0x0020263b,
+    0x0020266b, 0x00202671, 0x00202645, 0x00202663, 0x00202675, 0x00202676,
+    0x002027cb, 0x002027cc, 0x0020263e, 0x00202673, 0x002027cd, 0x002027ce,
+    0x002027cf, 0x00202667, 0x002027d0, 0x002027d1, 0x002027d2, 0x00202678,
+    0x002027d3, 0x00202674, 0x00202679, 0x0020267a, 0x0020267b, 0x00202669,
+    0x00202668, 0x00202635, 0x00202661, 0x00202656, 0x00202650, 0x0020264f,
+    0x002027d4, 0x002027d5, 0x00202653, 0x002027d6, 0x002027d7, 0x0020267c,
+    0x002027d8, 0x0020267d, 0x00202685,
+];
+// Append our ID to a COPY of the in-memory list before the game iterates it; no memory scan,
+// no in-place write past the original resource's unknown capacity.
 // no manual constructor call. The game creates the station through its own path.
 const PATCH_LIST: bool = true;
 // Legacy scanner is intentionally disabled; kept only so the old diagnostic function compiles.
@@ -69,7 +106,9 @@ const UI_ENTRY_STRIDE: usize = 0x18;
 const MAX_STATIONS: usize = 256;
 
 const MEM_COMMIT: u32 = 0x1000;
+const MEM_RESERVE: u32 = 0x2000;
 const MEM_IMAGE: u32 = 0x100_0000;
+const PAGE_READWRITE: u32 = 0x04;
 const PAGE_EXECUTE_READWRITE: u32 = 0x40;
 
 static GAME_BASE: AtomicUsize = AtomicUsize::new(0);
@@ -175,6 +214,69 @@ fn hex(bytes: &[u8]) -> String {
         out.push_str(&format!("{b:02x}"));
     }
     out
+}
+
+/// Refuse to patch anything except the exact list whose 141 IDs were decoded offline
+/// to class-16 stations with the expected 0x00200000 bank prefix.
+fn list_guard(ids: &[u32]) -> Result<(), &'static str> {
+    if ids.len() != EXPECTED_IDS.len() {
+        return Err("count is not the verified 141");
+    }
+    for (i, &id) in ids.iter().enumerate() {
+        if id & 0xFFF0_0000 != EXPECTED_PREFIX {
+            return Err("unexpected bank prefix");
+        }
+        if id != EXPECTED_IDS[i] {
+            return Err("IDs differ from the offline-verified RADIO_STATIONS_01 dump");
+        }
+    }
+    Ok(())
+}
+
+/// Copy-on-write: header + count entries + one new ID. Never writes into `original`.
+fn build_patched_list(original: &[u8], count: usize, new_id: u32) -> Option<Vec<u8>> {
+    if count == 0 || count > u8::MAX as usize - 1 {
+        return None;
+    }
+    let needed = 8usize.checked_add(count.checked_mul(4)?)?;
+    if original.len() < needed {
+        return None;
+    }
+    let mut out = Vec::with_capacity(needed + 4);
+    out.extend_from_slice(&original[..needed]);
+    out[5] = (count + 1) as u8;
+    out.extend_from_slice(&new_id.to_le_bytes());
+    Some(out)
+}
+
+fn pe_image_size(base: usize) -> Option<usize> {
+    let pe = read_u32(base + 0x3C)? as usize;
+    if pe == 0 || pe > 0x1000 || read_u32(base + pe)? != 0x0000_4550 {
+        return None;
+    }
+    read_u32(base + pe + 24 + 56).map(|v| v as usize)
+}
+
+unsafe fn query_region(addr: usize) -> Option<MemoryBasicInformation> {
+    let mut mbi = MemoryBasicInformation {
+        base_address: std::ptr::null_mut(),
+        allocation_base: std::ptr::null_mut(),
+        allocation_protect: 0,
+        partition_id: 0,
+        _pad: 0,
+        region_size: 0,
+        state: 0,
+        protect: 0,
+        region_type: 0,
+    };
+    let n = unsafe {
+        VirtualQuery(
+            addr as *const c_void,
+            &mut mbi,
+            std::mem::size_of::<MemoryBasicInformation>(),
+        )
+    };
+    (n != 0).then_some(mbi)
 }
 
 fn log_line(msg: &str) {
@@ -632,30 +734,92 @@ unsafe fn register_native_station(mgr: usize) {
     ));
 }
 
-unsafe fn patch_station_list(list: usize) {
-    let count = read_u8(list + 5).unwrap_or(0) as usize;
-    if list < 0x10000 || count == 0 || count >= 200 {
-        log_line(&format!("list patch: SKIP invalid list={list:#x} count={count}"));
-        return;
+/// Build a private copy of the station list, append our ID there, and give the
+/// copy to the original RegisterRadioList. The original resource is never written,
+/// so an unknown capacity can no longer be overrun.
+unsafe fn patch_station_list(list: usize) -> usize {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    let image_size = if base != 0 { pe_image_size(base) } else { None };
+    let inside_image = match (base != 0, image_size) {
+        (true, Some(size)) => list >= base && list < base.saturating_add(size),
+        _ => false,
+    };
+    let region = unsafe { query_region(list) };
+    let region_text = match region {
+        Some(ref m) => format!(
+            "region_base={:#x} region_size={:#x} state={:#x} protect={:#x} type={:#x}",
+            m.base_address as usize, m.region_size, m.state, m.protect, m.region_type
+        ),
+        None => "region=unknown".to_string(),
+    };
+    let mut head = [0u8; 16];
+    let head_ok = unsafe { read_bytes(list, &mut head) };
+    log_line(&format!(
+        "list info: list_ptr={list:#x} game_base={base:#x} inside_image={inside_image} \
+         image_size={} header={} count_at_+5={} {region_text} capacity=unknown",
+        image_size.map_or("unknown".to_string(), |v| format!("{v:#x}")),
+        if head_ok { hex(&head) } else { "unreadable".to_string() },
+        head.get(5).copied().unwrap_or(0),
+    ));
+
+    if list < 0x10000 || !head_ok {
+        log_line(&format!("list patch: SKIP invalid list={list:#x}"));
+        return list;
     }
-    for i in 0..count {
-        if read_u32(list + 8 + i * 4) == Some(STATION_LIST_ID) {
-            log_line(&format!("list patch: station ID already present at index {i}"));
-            return;
-        }
+    let count = head[5] as usize;
+    if count == 0 || count >= 200 {
+        log_line(&format!("list patch: SKIP invalid count={count}"));
+        return list;
+    }
+    let needed = 8usize.saturating_add(count.saturating_mul(4));
+    let mut original = vec![0u8; needed];
+    if !unsafe { read_bytes(list, &mut original) } {
+        log_line("list patch: SKIP original list unreadable");
+        return list;
+    }
+    let ids: Vec<u32> = original[8..]
+        .chunks_exact(4)
+        .map(|c| u32::from_le_bytes(c.try_into().unwrap()))
+        .collect();
+    if let Err(reason) = list_guard(&ids) {
+        log_line(&format!("list patch: SKIP guard failed: {reason}"));
+        return list;
+    }
+    if let Some(index) = ids.iter().position(|&id| id == STATION_LIST_ID) {
+        log_line(&format!("list patch: station ID already present at index {index}"));
+        return list;
     }
     if !PATCH_LIST {
         log_line("list patch: disabled (dry run)");
-        return;
+        return list;
+    }
+    let Some(patched) = build_patched_list(&original, count, STATION_LIST_ID) else {
+        log_line("list patch: SKIP copy builder rejected the list");
+        return list;
+    };
+    let buffer = unsafe {
+        VirtualAlloc(
+            std::ptr::null_mut(),
+            patched.len(),
+            MEM_COMMIT | MEM_RESERVE,
+            PAGE_READWRITE,
+        )
+    };
+    if buffer.is_null() {
+        log_line("list patch: FAILED VirtualAlloc for copy");
+        return list;
     }
     unsafe {
-        std::ptr::write_volatile((list + 8 + count * 4) as *mut u32, STATION_LIST_ID);
-        std::ptr::write_volatile((list + 5) as *mut u8, (count + 1) as u8);
+        std::ptr::copy_nonoverlapping(patched.as_ptr(), buffer.cast::<u8>(), patched.len());
     }
+    let copy = buffer as usize;
     log_line(&format!(
-        "list patch: OK appended ID={STATION_LIST_ID:#010x} at index {count}; count {count} -> {}",
-        count + 1
+        "list patch: OK appended ID={STATION_LIST_ID:#010x} at index {count}; count {count} -> {}; \
+         buffer={copy:#x} copied={} bytes; original list at {list:#x} untouched",
+        count + 1,
+        patched.len()
     ));
+    copy
 }
 
 /// The game calls RegisterRadioList(manager, list) with `list[5] = count` and
@@ -687,14 +851,19 @@ unsafe extern "system" fn hook_register_list(mgr: usize, list: usize) {
             hex(&raw)
         ));
     }
-    unsafe { patch_station_list(list) };
+    let effective_list = unsafe { patch_station_list(list) };
     let tramp = REG_TRAMP.load(Ordering::SeqCst);
     if tramp == 0 {
         log_line("RegisterRadioList: no trampoline; original not called");
         return;
     }
     let orig: unsafe extern "system" fn(usize, usize) = unsafe { std::mem::transmute(tramp) };
-    unsafe { orig(mgr, list) };
+    unsafe { orig(mgr, effective_list) };
+    log_line(&format!(
+        "RegisterRadioList #{seq}: original returned; list_used={effective_list:#x} \
+         (original={list:#x}, replaced={})",
+        effective_list != list
+    ));
 }
 
 unsafe fn log_state(tag: &str, mgr: usize, base: usize, call_ui: bool) {
@@ -917,5 +1086,40 @@ mod tests {
         );
         assert_eq!(&stub16[10..12], &[0xFF, 0xE0]);
         assert_eq!(&REGISTER_BYTES[..], b"\x41\x57\x41\x56\x41\x55\x41\x54\x56\x57\x55\x53\x48\x83\xec\x58");
+    }
+
+    #[test]
+    fn copy_on_write_appends_without_touching_original() {
+        let mut original = vec![0u8; 8 + 2 * 4];
+        original[5] = 2;
+        original[8..12].copy_from_slice(&0x0020_263du32.to_le_bytes());
+        original[12..16].copy_from_slice(&0x0020_2644u32.to_le_bytes());
+        let snapshot = original.clone();
+        let copy = build_patched_list(&original, 2, STATION_LIST_ID).expect("copy");
+        assert_eq!(copy.len(), original.len() + 4);
+        assert_eq!(copy[5], 3);
+        assert_eq!(u32::from_le_bytes(copy[8..12].try_into().unwrap()), 0x0020_263d);
+        assert_eq!(u32::from_le_bytes(copy[12..16].try_into().unwrap()), 0x0020_2644);
+        assert_eq!(u32::from_le_bytes(copy[16..20].try_into().unwrap()), STATION_LIST_ID);
+        assert_eq!(original, snapshot, "original buffer must stay byte-identical");
+        assert_eq!(build_patched_list(&original[..15], 2, STATION_LIST_ID), None);
+        assert_eq!(build_patched_list(&original, 0, STATION_LIST_ID), None);
+        assert_eq!(build_patched_list(&original, 200, STATION_LIST_ID), None);
+    }
+
+    #[test]
+    fn guard_accepts_only_the_verified_class16_list() {
+        assert!(list_guard(&EXPECTED_IDS).is_ok());
+        let mut foreign = EXPECTED_IDS;
+        foreign[0] = 0x1234_5678;
+        assert_eq!(list_guard(&foreign), Err("unexpected bank prefix"));
+        foreign[0] = 0x0020_263e; // right prefix, wrong id
+        assert_eq!(
+            list_guard(&foreign),
+            Err("IDs differ from the offline-verified RADIO_STATIONS_01 dump")
+        );
+        assert_eq!(list_guard(&EXPECTED_IDS[..140]), Err("count is not the verified 141"));
+        assert_eq!(EXPECTED_IDS.len(), 141);
+        assert_eq!(STATION_LIST_ID, 0x0021_7fae);
     }
 }

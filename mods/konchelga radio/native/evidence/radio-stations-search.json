@@ -1,0 +1,80 @@
+{
+  "session": 24,
+  "stage": 2,
+  "result": "NOT FOUND",
+  "searches": [
+    {
+      "method": "vicerpf names index grep -i radio_stations",
+      "target": "%LOCALAPPDATA%/vicerpf/names.txt (1,255,039 names)",
+      "result": "0 matches"
+    },
+    {
+      "method": "vicerpf hash joaat",
+      "target": "radio_stations_01 / radio_stations_02",
+      "result": [
+        "0x14DA885C",
+        "0xE39425D0"
+      ],
+      "note": "reviewer hashes confirmed"
+    },
+    {
+      "method": "vicerpf find (TOC index, whole game)",
+      "target": "patterns 14da885c, e39425d0, RADIO_STATIONS*, *radio_stations*",
+      "result": "0 entries for every pattern"
+    },
+    {
+      "method": "TOC hex scan",
+      "target": "decrypted TOCs of levels.rpf, audio.rpf, data.rpf, packs.rpf, common.rpf, script.rpf, appdata0.rpf",
+      "result": "joaat bytes (LE and BE) and first two list IDs: 0 hits"
+    },
+    {
+      "method": "vicerpf refs",
+      "target": "0x14DA885C / 0xE39425D0",
+      "result": "no entry mentions it; no name in the list has this joaat"
+    },
+    {
+      "method": "vicerpf grep (levels.rpf)",
+      "target": "RADIO_STATIONS decoded text",
+      "result": "0 entries"
+    },
+    {
+      "method": "byte scan of game_scarlett_master.exe (120,181,760 bytes)",
+      "target": "ASCII/UTF-16 RADIO_STATIONS_01, joaats LE/BE, first two packed IDs, raw list header",
+      "result": "0 hits"
+    },
+    {
+      "method": "byte scan of 57 extracted files under work/session24/extract, work/konchelga-native/game-assets, audio-config, real-base-probe, round3-corpus",
+      "target": "first two packed IDs (3d 26 20 00 44 26 20 00)",
+      "result": "0 hits"
+    },
+    {
+      "method": "byte scan of levels.rpf/levels/americas/audio/radioschedule.rpf/radioschedule.zmt (2,646,032 bytes)",
+      "target": "joaats, first two packed IDs, 2106941, 0x20263D",
+      "result": "0 hits"
+    },
+    {
+      "method": "grep of converted radioschedule.zmt.xml",
+      "target": "0x20263D / 2106941",
+      "result": "0 matches"
+    }
+  ],
+  "incidental_matches": {
+    "description": "four-byte joaat01 pattern occurs 3 times in unrelated binary blobs (see below); no packed-ID sequence follows any of them, so these are coincidences, not the resource",
+    "files": [
+      "work/konchelga-native/audio-config/audio_config_blob.bin @0x1b3ef26",
+      "work/konchelga-native/real-base-probe/out/config/music_common.dat86.rel @0x643b0d",
+      "work/backup/round3-corpus/game-assets/audio.rpf/core.metadata.rpf/721304c4e3b39fd6.bin @0x643b0d"
+    ]
+  },
+  "conclusion": "RADIO_STATIONS_01/02 resource not found offline in the searched corpus. The runtime list pointer is a heap allocation outside the game image (see registry-decode.json), so no data-only additive patch is available. Proceed with the in-memory copy-on-write runtime patch only.",
+  "constraints": {
+    "game_files_written": false,
+    "stock_stations_changed": 0,
+    "stock_tracks_changed": 0
+  },
+  "artifacts": {
+    "radioschedule_zmt": "work/session24/radioschedule.zmt",
+    "toc_dumps": "work/session24/toc/*.toc",
+    "sha256_radioschedule_zmt": "faee762171755d5f81c2838ef70eb6354745399f292d0760075df17fa3bb8fb2"
+  }
+}

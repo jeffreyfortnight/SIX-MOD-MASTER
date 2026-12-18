@@ -1,0 +1,11 @@
+Session 24, Stage 2: RADIO_STATIONS_01 / RADIO_STATIONS_02 resource NOT FOUND.
+
+Verified offline: joaat 0x14DA885C / 0xE39425D0, names index, TOC index of all top-level
+archives (including levels.rpf), decrypted TOC byte scans, game executable byte scan,
+extracted radioschedule.zmt and converted XML. Zero matches for the 141 packed IDs.
+
+The runtime list pointer (list=0x10ded7b4c) is outside the game image
+(base=0x7fffc5630000, SizeOfImage=0xb06d000): it is a heap allocation, not a static
+resource. Therefore no additive data-only patch is available at this point.
+
+Full evidence: metadata/radio-stations-search.json and metadata/radio_stations_name_search.txt.

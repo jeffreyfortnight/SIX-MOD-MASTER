@@ -1,0 +1,2704 @@
+{
+  "session": 24,
+  "stage": 1,
+  "inputs": {
+    "music": "C:\\unreal_project\\SIX MOD MASTER\\work\\base\\music_v05.dat86.rel",
+    "music_sha256": "049dc7c85209fccc08f288a778f488a6a4f3e95fce75a6654463238fa3ddcf3b",
+    "log": "C:\\unreal_project\\SIX MOD MASTER\\work\\backup\\konchelga-probe-register-list.log",
+    "labels": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\game-assets\\converted\\metadata\\global.zldbmt.json",
+    "labels_patched": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.5.0\\data.rpf\\data\\lang\\american_final.rpf\\global.zldbmt.json",
+    "exe": "C:\\unreal_project\\jeff_alpha_project\\game_scarlett_master.exe",
+    "external_rows_total": 98223,
+    "class16_objects_total": 144
+  },
+  "dump": {
+    "count": 141,
+    "calls_in_log": 1,
+    "list_ptr": "0x10ded7b4c",
+    "game_base": "0x7fffc5630000",
+    "raw_header": "0eaaaaaaaa8d00003d26200044262000",
+    "raw_header_decoded": {
+      "byte0": 14,
+      "bytes_1_4": "aaaaaaaa",
+      "count_at_+5": 141,
+      "bytes_6_7": "0000",
+      "first_id_at_+8": "0x0020263d"
+    },
+    "region_size": "unknown (the log has no VirtualQuery record for list=)"
+  },
+  "image_check": {
+    "SizeOfImage": "0xb06d000",
+    "base": "0x7fffc5630000",
+    "base_plus_size": "0x7fffd069d000",
+    "list_inside_image": false,
+    "conclusion": "list= is a heap allocation; no static ID table in the exe image"
+  },
+  "hypotheses": [
+    {
+      "shift": 16,
+      "row_base": 0,
+      "resolved": 141,
+      "of": 141,
+      "distinct_banks": [
+        "0x20"
+      ],
+      "first10": [
+        {
+          "id": "0x0020263d",
+          "bank": "0x20",
+          "row": 9789,
+          "class16_hash": "0x89290e4e",
+          "name": "Flash FM"
+        },
+        {
+          "id": "0x00202644",
+          "bank": "0x20",
+          "row": 9796,
+          "class16_hash": "0xf7aa5da0",
+          "name": "Vice City FM"
+        },
+        {
+          "id": "0x00202659",
+          "bank": "0x20",
+          "row": 9817,
+          "class16_hash": "0x13302f6d",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279e",
+          "bank": "0x20",
+          "row": 10142,
+          "class16_hash": "0xf990f970",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020267e",
+          "bank": "0x20",
+          "row": 9854,
+          "class16_hash": "0xa4957f6f",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279f",
+          "bank": "0x20",
+          "row": 10143,
+          "class16_hash": "0x8fb1ebd3",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020266a",
+          "bank": "0x20",
+          "row": 9834,
+          "class16_hash": "0xc774fde1",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a0",
+          "bank": "0x20",
+          "row": 10144,
+          "class16_hash": "0x12533170",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a1",
+          "bank": "0x20",
+          "row": 10145,
+          "class16_hash": "0x5cb42e44",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x00202632",
+          "bank": "0x20",
+          "row": 9778,
+          "class16_hash": "0xf05a4d1c",
+          "name": "unknown (hash only)"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "shift": 16,
+      "row_base": 1,
+      "resolved": 136,
+      "of": 141,
+      "distinct_banks": [
+        "0x20"
+      ],
+      "first10": [
+        {
+          "id": "0x0020263d",
+          "bank": "0x20",
+          "row": 9788,
+          "class16_hash": "0xa9a65866",
+          "name": "Cocoteo FM"
+        },
+        {
+          "id": "0x00202659",
+          "bank": "0x20",
+          "row": 9816,
+          "class16_hash": "0xfd094486",
+          "name": "Thrillbilly Mud Club Radio"
+        },
+        {
+          "id": "0x0020267e",
+          "bank": "0x20",
+          "row": 9853,
+          "class16_hash": "0x89cf2cea",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279f",
+          "bank": "0x20",
+          "row": 10142,
+          "class16_hash": "0xf990f970",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020266a",
+          "bank": "0x20",
+          "row": 9833,
+          "class16_hash": "0xcbecb4f9",
+          "name": "Stockyard FM"
+        },
+        {
+          "id": "0x002027a0",
+          "bank": "0x20",
+          "row": 10143,
+          "class16_hash": "0x8fb1ebd3",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a1",
+          "bank": "0x20",
+          "row": 10144,
+          "class16_hash": "0x12533170",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a2",
+          "bank": "0x20",
+          "row": 10145,
+          "class16_hash": "0x5cb42e44",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a3",
+          "bank": "0x20",
+          "row": 10146,
+          "class16_hash": "0x3ffb342f",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x00202636",
+          "bank": "0x20",
+          "row": 9781,
+          "class16_hash": "0xe3d4f136",
+          "name": "Circoloco Records Radio"
+        }
+      ],
+      "unresolved": [
+        {
+          "id": "0x00202644",
+          "bank": "0x20",
+          "row": 9795,
+          "ext_entry": [
+            "0x73bbea9c",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x0020279e",
+          "bank": "0x20",
+          "row": 10141,
+          "ext_entry": [
+            "0x87bc987d",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x00202632",
+          "bank": "0x20",
+          "row": 9777,
+          "ext_entry": [
+            "0x14481456",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x0020264b",
+          "bank": "0x20",
+          "row": 9802,
+          "ext_entry": [
+            "0x8b8b5e49",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x002000a9",
+          "bank": "0x20",
+          "row": 168,
+          "ext_entry": [
+            "0x0003b128",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        }
+      ]
+    },
+    {
+      "shift": 20,
+      "row_base": 0,
+      "resolved": 141,
+      "of": 141,
+      "distinct_banks": [
+        "0x2"
+      ],
+      "first10": [
+        {
+          "id": "0x0020263d",
+          "bank": "0x2",
+          "row": 9789,
+          "class16_hash": "0x89290e4e",
+          "name": "Flash FM"
+        },
+        {
+          "id": "0x00202644",
+          "bank": "0x2",
+          "row": 9796,
+          "class16_hash": "0xf7aa5da0",
+          "name": "Vice City FM"
+        },
+        {
+          "id": "0x00202659",
+          "bank": "0x2",
+          "row": 9817,
+          "class16_hash": "0x13302f6d",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279e",
+          "bank": "0x2",
+          "row": 10142,
+          "class16_hash": "0xf990f970",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020267e",
+          "bank": "0x2",
+          "row": 9854,
+          "class16_hash": "0xa4957f6f",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279f",
+          "bank": "0x2",
+          "row": 10143,
+          "class16_hash": "0x8fb1ebd3",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020266a",
+          "bank": "0x2",
+          "row": 9834,
+          "class16_hash": "0xc774fde1",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a0",
+          "bank": "0x2",
+          "row": 10144,
+          "class16_hash": "0x12533170",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a1",
+          "bank": "0x2",
+          "row": 10145,
+          "class16_hash": "0x5cb42e44",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x00202632",
+          "bank": "0x2",
+          "row": 9778,
+          "class16_hash": "0xf05a4d1c",
+          "name": "unknown (hash only)"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "shift": 20,
+      "row_base": 1,
+      "resolved": 136,
+      "of": 141,
+      "distinct_banks": [
+        "0x2"
+      ],
+      "first10": [
+        {
+          "id": "0x0020263d",
+          "bank": "0x2",
+          "row": 9788,
+          "class16_hash": "0xa9a65866",
+          "name": "Cocoteo FM"
+        },
+        {
+          "id": "0x00202659",
+          "bank": "0x2",
+          "row": 9816,
+          "class16_hash": "0xfd094486",
+          "name": "Thrillbilly Mud Club Radio"
+        },
+        {
+          "id": "0x0020267e",
+          "bank": "0x2",
+          "row": 9853,
+          "class16_hash": "0x89cf2cea",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279f",
+          "bank": "0x2",
+          "row": 10142,
+          "class16_hash": "0xf990f970",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020266a",
+          "bank": "0x2",
+          "row": 9833,
+          "class16_hash": "0xcbecb4f9",
+          "name": "Stockyard FM"
+        },
+        {
+          "id": "0x002027a0",
+          "bank": "0x2",
+          "row": 10143,
+          "class16_hash": "0x8fb1ebd3",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a1",
+          "bank": "0x2",
+          "row": 10144,
+          "class16_hash": "0x12533170",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a2",
+          "bank": "0x2",
+          "row": 10145,
+          "class16_hash": "0x5cb42e44",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a3",
+          "bank": "0x2",
+          "row": 10146,
+          "class16_hash": "0x3ffb342f",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x00202636",
+          "bank": "0x2",
+          "row": 9781,
+          "class16_hash": "0xe3d4f136",
+          "name": "Circoloco Records Radio"
+        }
+      ],
+      "unresolved": [
+        {
+          "id": "0x00202644",
+          "bank": "0x2",
+          "row": 9795,
+          "ext_entry": [
+            "0x73bbea9c",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x0020279e",
+          "bank": "0x2",
+          "row": 10141,
+          "ext_entry": [
+            "0x87bc987d",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x00202632",
+          "bank": "0x2",
+          "row": 9777,
+          "ext_entry": [
+            "0x14481456",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x0020264b",
+          "bank": "0x2",
+          "row": 9802,
+          "ext_entry": [
+            "0x8b8b5e49",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x002000a9",
+          "bank": "0x2",
+          "row": 168,
+          "ext_entry": [
+            "0x0003b128",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        }
+      ]
+    },
+    {
+      "shift": 21,
+      "row_base": 0,
+      "resolved": 141,
+      "of": 141,
+      "distinct_banks": [
+        "0x1"
+      ],
+      "first10": [
+        {
+          "id": "0x0020263d",
+          "bank": "0x1",
+          "row": 9789,
+          "class16_hash": "0x89290e4e",
+          "name": "Flash FM"
+        },
+        {
+          "id": "0x00202644",
+          "bank": "0x1",
+          "row": 9796,
+          "class16_hash": "0xf7aa5da0",
+          "name": "Vice City FM"
+        },
+        {
+          "id": "0x00202659",
+          "bank": "0x1",
+          "row": 9817,
+          "class16_hash": "0x13302f6d",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279e",
+          "bank": "0x1",
+          "row": 10142,
+          "class16_hash": "0xf990f970",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020267e",
+          "bank": "0x1",
+          "row": 9854,
+          "class16_hash": "0xa4957f6f",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279f",
+          "bank": "0x1",
+          "row": 10143,
+          "class16_hash": "0x8fb1ebd3",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020266a",
+          "bank": "0x1",
+          "row": 9834,
+          "class16_hash": "0xc774fde1",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a0",
+          "bank": "0x1",
+          "row": 10144,
+          "class16_hash": "0x12533170",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a1",
+          "bank": "0x1",
+          "row": 10145,
+          "class16_hash": "0x5cb42e44",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x00202632",
+          "bank": "0x1",
+          "row": 9778,
+          "class16_hash": "0xf05a4d1c",
+          "name": "unknown (hash only)"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "shift": 21,
+      "row_base": 1,
+      "resolved": 136,
+      "of": 141,
+      "distinct_banks": [
+        "0x1"
+      ],
+      "first10": [
+        {
+          "id": "0x0020263d",
+          "bank": "0x1",
+          "row": 9788,
+          "class16_hash": "0xa9a65866",
+          "name": "Cocoteo FM"
+        },
+        {
+          "id": "0x00202659",
+          "bank": "0x1",
+          "row": 9816,
+          "class16_hash": "0xfd094486",
+          "name": "Thrillbilly Mud Club Radio"
+        },
+        {
+          "id": "0x0020267e",
+          "bank": "0x1",
+          "row": 9853,
+          "class16_hash": "0x89cf2cea",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020279f",
+          "bank": "0x1",
+          "row": 10142,
+          "class16_hash": "0xf990f970",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x0020266a",
+          "bank": "0x1",
+          "row": 9833,
+          "class16_hash": "0xcbecb4f9",
+          "name": "Stockyard FM"
+        },
+        {
+          "id": "0x002027a0",
+          "bank": "0x1",
+          "row": 10143,
+          "class16_hash": "0x8fb1ebd3",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a1",
+          "bank": "0x1",
+          "row": 10144,
+          "class16_hash": "0x12533170",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a2",
+          "bank": "0x1",
+          "row": 10145,
+          "class16_hash": "0x5cb42e44",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x002027a3",
+          "bank": "0x1",
+          "row": 10146,
+          "class16_hash": "0x3ffb342f",
+          "name": "unknown (hash only)"
+        },
+        {
+          "id": "0x00202636",
+          "bank": "0x1",
+          "row": 9781,
+          "class16_hash": "0xe3d4f136",
+          "name": "Circoloco Records Radio"
+        }
+      ],
+      "unresolved": [
+        {
+          "id": "0x00202644",
+          "bank": "0x1",
+          "row": 9795,
+          "ext_entry": [
+            "0x73bbea9c",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x0020279e",
+          "bank": "0x1",
+          "row": 10141,
+          "ext_entry": [
+            "0x87bc987d",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x00202632",
+          "bank": "0x1",
+          "row": 9777,
+          "ext_entry": [
+            "0x14481456",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x0020264b",
+          "bank": "0x1",
+          "row": 9802,
+          "ext_entry": [
+            "0x8b8b5e49",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        },
+        {
+          "id": "0x002000a9",
+          "bank": "0x1",
+          "row": 168,
+          "ext_entry": [
+            "0x0003b128",
+            4
+          ],
+          "reason": "hash is not a class-16 station"
+        }
+      ]
+    },
+    {
+      "shift": 24,
+      "row_base": 0,
+      "resolved": 0,
+      "of": 141,
+      "distinct_banks": [
+        "0x0"
+      ],
+      "first10": [],
+      "unresolved": [
+        {
+          "id": "0x0020263d",
+          "bank": "0x0",
+          "row": 2106941,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202644",
+          "bank": "0x0",
+          "row": 2106948,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202659",
+          "bank": "0x0",
+          "row": 2106969,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020279e",
+          "bank": "0x0",
+          "row": 2107294,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267e",
+          "bank": "0x0",
+          "row": 2107006,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020279f",
+          "bank": "0x0",
+          "row": 2107295,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266a",
+          "bank": "0x0",
+          "row": 2106986,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a0",
+          "bank": "0x0",
+          "row": 2107296,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a1",
+          "bank": "0x0",
+          "row": 2107297,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202632",
+          "bank": "0x0",
+          "row": 2106930,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a2",
+          "bank": "0x0",
+          "row": 2107298,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a3",
+          "bank": "0x0",
+          "row": 2107299,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202636",
+          "bank": "0x0",
+          "row": 2106934,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202683",
+          "bank": "0x0",
+          "row": 2107011,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a4",
+          "bank": "0x0",
+          "row": 2107300,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a5",
+          "bank": "0x0",
+          "row": 2107301,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266c",
+          "bank": "0x0",
+          "row": 2106988,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a6",
+          "bank": "0x0",
+          "row": 2107302,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a7",
+          "bank": "0x0",
+          "row": 2107303,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a8",
+          "bank": "0x0",
+          "row": 2107304,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a9",
+          "bank": "0x0",
+          "row": 2107305,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266f",
+          "bank": "0x0",
+          "row": 2106991,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202670",
+          "bank": "0x0",
+          "row": 2106992,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266e",
+          "bank": "0x0",
+          "row": 2106990,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027aa",
+          "bank": "0x0",
+          "row": 2107306,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ab",
+          "bank": "0x0",
+          "row": 2107307,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202637",
+          "bank": "0x0",
+          "row": 2106935,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ac",
+          "bank": "0x0",
+          "row": 2107308,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202633",
+          "bank": "0x0",
+          "row": 2106931,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ad",
+          "bank": "0x0",
+          "row": 2107309,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ae",
+          "bank": "0x0",
+          "row": 2107310,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264e",
+          "bank": "0x0",
+          "row": 2106958,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027af",
+          "bank": "0x0",
+          "row": 2107311,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b0",
+          "bank": "0x0",
+          "row": 2107312,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b1",
+          "bank": "0x0",
+          "row": 2107313,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265a",
+          "bank": "0x0",
+          "row": 2106970,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b2",
+          "bank": "0x0",
+          "row": 2107314,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b3",
+          "bank": "0x0",
+          "row": 2107315,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266d",
+          "bank": "0x0",
+          "row": 2106989,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b4",
+          "bank": "0x0",
+          "row": 2107316,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b5",
+          "bank": "0x0",
+          "row": 2107317,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202677",
+          "bank": "0x0",
+          "row": 2106999,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b6",
+          "bank": "0x0",
+          "row": 2107318,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b7",
+          "bank": "0x0",
+          "row": 2107319,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b8",
+          "bank": "0x0",
+          "row": 2107320,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202639",
+          "bank": "0x0",
+          "row": 2106937,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202654",
+          "bank": "0x0",
+          "row": 2106964,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202658",
+          "bank": "0x0",
+          "row": 2106968,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b9",
+          "bank": "0x0",
+          "row": 2107321,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ba",
+          "bank": "0x0",
+          "row": 2107322,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027bb",
+          "bank": "0x0",
+          "row": 2107323,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027bc",
+          "bank": "0x0",
+          "row": 2107324,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027bd",
+          "bank": "0x0",
+          "row": 2107325,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027be",
+          "bank": "0x0",
+          "row": 2107326,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027bf",
+          "bank": "0x0",
+          "row": 2107327,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c0",
+          "bank": "0x0",
+          "row": 2107328,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c1",
+          "bank": "0x0",
+          "row": 2107329,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202647",
+          "bank": "0x0",
+          "row": 2106951,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202641",
+          "bank": "0x0",
+          "row": 2106945,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202638",
+          "bank": "0x0",
+          "row": 2106936,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263c",
+          "bank": "0x0",
+          "row": 2106940,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202649",
+          "bank": "0x0",
+          "row": 2106953,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202646",
+          "bank": "0x0",
+          "row": 2106950,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263a",
+          "bank": "0x0",
+          "row": 2106938,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202634",
+          "bank": "0x0",
+          "row": 2106932,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202652",
+          "bank": "0x0",
+          "row": 2106962,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264c",
+          "bank": "0x0",
+          "row": 2106956,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265b",
+          "bank": "0x0",
+          "row": 2106971,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265c",
+          "bank": "0x0",
+          "row": 2106972,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202640",
+          "bank": "0x0",
+          "row": 2106944,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202651",
+          "bank": "0x0",
+          "row": 2106961,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265d",
+          "bank": "0x0",
+          "row": 2106973,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202662",
+          "bank": "0x0",
+          "row": 2106978,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202684",
+          "bank": "0x0",
+          "row": 2107012,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265f",
+          "bank": "0x0",
+          "row": 2106975,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264b",
+          "bank": "0x0",
+          "row": 2106955,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002000a9",
+          "bank": "0x0",
+          "row": 2097321,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263f",
+          "bank": "0x0",
+          "row": 2106943,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264d",
+          "bank": "0x0",
+          "row": 2106957,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265e",
+          "bank": "0x0",
+          "row": 2106974,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c2",
+          "bank": "0x0",
+          "row": 2107330,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202665",
+          "bank": "0x0",
+          "row": 2106981,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c3",
+          "bank": "0x0",
+          "row": 2107331,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c4",
+          "bank": "0x0",
+          "row": 2107332,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267f",
+          "bank": "0x0",
+          "row": 2107007,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202680",
+          "bank": "0x0",
+          "row": 2107008,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202681",
+          "bank": "0x0",
+          "row": 2107009,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202682",
+          "bank": "0x0",
+          "row": 2107010,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c5",
+          "bank": "0x0",
+          "row": 2107333,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c6",
+          "bank": "0x0",
+          "row": 2107334,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c7",
+          "bank": "0x0",
+          "row": 2107335,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c8",
+          "bank": "0x0",
+          "row": 2107336,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c9",
+          "bank": "0x0",
+          "row": 2107337,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202648",
+          "bank": "0x0",
+          "row": 2106952,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202657",
+          "bank": "0x0",
+          "row": 2106967,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202672",
+          "bank": "0x0",
+          "row": 2106994,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202660",
+          "bank": "0x0",
+          "row": 2106976,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202655",
+          "bank": "0x0",
+          "row": 2106965,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202664",
+          "bank": "0x0",
+          "row": 2106980,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202666",
+          "bank": "0x0",
+          "row": 2106982,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ca",
+          "bank": "0x0",
+          "row": 2107338,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263b",
+          "bank": "0x0",
+          "row": 2106939,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266b",
+          "bank": "0x0",
+          "row": 2106987,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202671",
+          "bank": "0x0",
+          "row": 2106993,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202645",
+          "bank": "0x0",
+          "row": 2106949,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202663",
+          "bank": "0x0",
+          "row": 2106979,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202675",
+          "bank": "0x0",
+          "row": 2106997,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202676",
+          "bank": "0x0",
+          "row": 2106998,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027cb",
+          "bank": "0x0",
+          "row": 2107339,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027cc",
+          "bank": "0x0",
+          "row": 2107340,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263e",
+          "bank": "0x0",
+          "row": 2106942,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202673",
+          "bank": "0x0",
+          "row": 2106995,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027cd",
+          "bank": "0x0",
+          "row": 2107341,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ce",
+          "bank": "0x0",
+          "row": 2107342,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027cf",
+          "bank": "0x0",
+          "row": 2107343,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202667",
+          "bank": "0x0",
+          "row": 2106983,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d0",
+          "bank": "0x0",
+          "row": 2107344,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d1",
+          "bank": "0x0",
+          "row": 2107345,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d2",
+          "bank": "0x0",
+          "row": 2107346,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202678",
+          "bank": "0x0",
+          "row": 2107000,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d3",
+          "bank": "0x0",
+          "row": 2107347,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202674",
+          "bank": "0x0",
+          "row": 2106996,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202679",
+          "bank": "0x0",
+          "row": 2107001,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267a",
+          "bank": "0x0",
+          "row": 2107002,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267b",
+          "bank": "0x0",
+          "row": 2107003,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202669",
+          "bank": "0x0",
+          "row": 2106985,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202668",
+          "bank": "0x0",
+          "row": 2106984,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202635",
+          "bank": "0x0",
+          "row": 2106933,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202661",
+          "bank": "0x0",
+          "row": 2106977,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202656",
+          "bank": "0x0",
+          "row": 2106966,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202650",
+          "bank": "0x0",
+          "row": 2106960,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264f",
+          "bank": "0x0",
+          "row": 2106959,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d4",
+          "bank": "0x0",
+          "row": 2107348,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d5",
+          "bank": "0x0",
+          "row": 2107349,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202653",
+          "bank": "0x0",
+          "row": 2106963,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d6",
+          "bank": "0x0",
+          "row": 2107350,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d7",
+          "bank": "0x0",
+          "row": 2107351,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267c",
+          "bank": "0x0",
+          "row": 2107004,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d8",
+          "bank": "0x0",
+          "row": 2107352,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267d",
+          "bank": "0x0",
+          "row": 2107005,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202685",
+          "bank": "0x0",
+          "row": 2107013,
+          "ext_entry": null,
+          "reason": "row out of range"
+        }
+      ]
+    },
+    {
+      "shift": 24,
+      "row_base": 1,
+      "resolved": 0,
+      "of": 141,
+      "distinct_banks": [
+        "0x0"
+      ],
+      "first10": [],
+      "unresolved": [
+        {
+          "id": "0x0020263d",
+          "bank": "0x0",
+          "row": 2106940,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202644",
+          "bank": "0x0",
+          "row": 2106947,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202659",
+          "bank": "0x0",
+          "row": 2106968,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020279e",
+          "bank": "0x0",
+          "row": 2107293,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267e",
+          "bank": "0x0",
+          "row": 2107005,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020279f",
+          "bank": "0x0",
+          "row": 2107294,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266a",
+          "bank": "0x0",
+          "row": 2106985,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a0",
+          "bank": "0x0",
+          "row": 2107295,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a1",
+          "bank": "0x0",
+          "row": 2107296,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202632",
+          "bank": "0x0",
+          "row": 2106929,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a2",
+          "bank": "0x0",
+          "row": 2107297,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a3",
+          "bank": "0x0",
+          "row": 2107298,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202636",
+          "bank": "0x0",
+          "row": 2106933,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202683",
+          "bank": "0x0",
+          "row": 2107010,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a4",
+          "bank": "0x0",
+          "row": 2107299,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a5",
+          "bank": "0x0",
+          "row": 2107300,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266c",
+          "bank": "0x0",
+          "row": 2106987,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a6",
+          "bank": "0x0",
+          "row": 2107301,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a7",
+          "bank": "0x0",
+          "row": 2107302,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a8",
+          "bank": "0x0",
+          "row": 2107303,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027a9",
+          "bank": "0x0",
+          "row": 2107304,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266f",
+          "bank": "0x0",
+          "row": 2106990,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202670",
+          "bank": "0x0",
+          "row": 2106991,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266e",
+          "bank": "0x0",
+          "row": 2106989,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027aa",
+          "bank": "0x0",
+          "row": 2107305,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ab",
+          "bank": "0x0",
+          "row": 2107306,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202637",
+          "bank": "0x0",
+          "row": 2106934,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ac",
+          "bank": "0x0",
+          "row": 2107307,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202633",
+          "bank": "0x0",
+          "row": 2106930,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ad",
+          "bank": "0x0",
+          "row": 2107308,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ae",
+          "bank": "0x0",
+          "row": 2107309,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264e",
+          "bank": "0x0",
+          "row": 2106957,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027af",
+          "bank": "0x0",
+          "row": 2107310,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b0",
+          "bank": "0x0",
+          "row": 2107311,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b1",
+          "bank": "0x0",
+          "row": 2107312,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265a",
+          "bank": "0x0",
+          "row": 2106969,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b2",
+          "bank": "0x0",
+          "row": 2107313,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b3",
+          "bank": "0x0",
+          "row": 2107314,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266d",
+          "bank": "0x0",
+          "row": 2106988,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b4",
+          "bank": "0x0",
+          "row": 2107315,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b5",
+          "bank": "0x0",
+          "row": 2107316,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202677",
+          "bank": "0x0",
+          "row": 2106998,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b6",
+          "bank": "0x0",
+          "row": 2107317,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b7",
+          "bank": "0x0",
+          "row": 2107318,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b8",
+          "bank": "0x0",
+          "row": 2107319,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202639",
+          "bank": "0x0",
+          "row": 2106936,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202654",
+          "bank": "0x0",
+          "row": 2106963,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202658",
+          "bank": "0x0",
+          "row": 2106967,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027b9",
+          "bank": "0x0",
+          "row": 2107320,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ba",
+          "bank": "0x0",
+          "row": 2107321,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027bb",
+          "bank": "0x0",
+          "row": 2107322,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027bc",
+          "bank": "0x0",
+          "row": 2107323,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027bd",
+          "bank": "0x0",
+          "row": 2107324,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027be",
+          "bank": "0x0",
+          "row": 2107325,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027bf",
+          "bank": "0x0",
+          "row": 2107326,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c0",
+          "bank": "0x0",
+          "row": 2107327,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c1",
+          "bank": "0x0",
+          "row": 2107328,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202647",
+          "bank": "0x0",
+          "row": 2106950,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202641",
+          "bank": "0x0",
+          "row": 2106944,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202638",
+          "bank": "0x0",
+          "row": 2106935,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263c",
+          "bank": "0x0",
+          "row": 2106939,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202649",
+          "bank": "0x0",
+          "row": 2106952,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202646",
+          "bank": "0x0",
+          "row": 2106949,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263a",
+          "bank": "0x0",
+          "row": 2106937,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202634",
+          "bank": "0x0",
+          "row": 2106931,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202652",
+          "bank": "0x0",
+          "row": 2106961,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264c",
+          "bank": "0x0",
+          "row": 2106955,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265b",
+          "bank": "0x0",
+          "row": 2106970,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265c",
+          "bank": "0x0",
+          "row": 2106971,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202640",
+          "bank": "0x0",
+          "row": 2106943,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202651",
+          "bank": "0x0",
+          "row": 2106960,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265d",
+          "bank": "0x0",
+          "row": 2106972,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202662",
+          "bank": "0x0",
+          "row": 2106977,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202684",
+          "bank": "0x0",
+          "row": 2107011,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265f",
+          "bank": "0x0",
+          "row": 2106974,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264b",
+          "bank": "0x0",
+          "row": 2106954,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002000a9",
+          "bank": "0x0",
+          "row": 2097320,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263f",
+          "bank": "0x0",
+          "row": 2106942,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264d",
+          "bank": "0x0",
+          "row": 2106956,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020265e",
+          "bank": "0x0",
+          "row": 2106973,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c2",
+          "bank": "0x0",
+          "row": 2107329,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202665",
+          "bank": "0x0",
+          "row": 2106980,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c3",
+          "bank": "0x0",
+          "row": 2107330,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c4",
+          "bank": "0x0",
+          "row": 2107331,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267f",
+          "bank": "0x0",
+          "row": 2107006,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202680",
+          "bank": "0x0",
+          "row": 2107007,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202681",
+          "bank": "0x0",
+          "row": 2107008,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202682",
+          "bank": "0x0",
+          "row": 2107009,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c5",
+          "bank": "0x0",
+          "row": 2107332,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c6",
+          "bank": "0x0",
+          "row": 2107333,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c7",
+          "bank": "0x0",
+          "row": 2107334,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c8",
+          "bank": "0x0",
+          "row": 2107335,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027c9",
+          "bank": "0x0",
+          "row": 2107336,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202648",
+          "bank": "0x0",
+          "row": 2106951,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202657",
+          "bank": "0x0",
+          "row": 2106966,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202672",
+          "bank": "0x0",
+          "row": 2106993,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202660",
+          "bank": "0x0",
+          "row": 2106975,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202655",
+          "bank": "0x0",
+          "row": 2106964,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202664",
+          "bank": "0x0",
+          "row": 2106979,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202666",
+          "bank": "0x0",
+          "row": 2106981,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ca",
+          "bank": "0x0",
+          "row": 2107337,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263b",
+          "bank": "0x0",
+          "row": 2106938,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020266b",
+          "bank": "0x0",
+          "row": 2106986,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202671",
+          "bank": "0x0",
+          "row": 2106992,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202645",
+          "bank": "0x0",
+          "row": 2106948,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202663",
+          "bank": "0x0",
+          "row": 2106978,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202675",
+          "bank": "0x0",
+          "row": 2106996,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202676",
+          "bank": "0x0",
+          "row": 2106997,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027cb",
+          "bank": "0x0",
+          "row": 2107338,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027cc",
+          "bank": "0x0",
+          "row": 2107339,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020263e",
+          "bank": "0x0",
+          "row": 2106941,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202673",
+          "bank": "0x0",
+          "row": 2106994,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027cd",
+          "bank": "0x0",
+          "row": 2107340,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027ce",
+          "bank": "0x0",
+          "row": 2107341,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027cf",
+          "bank": "0x0",
+          "row": 2107342,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202667",
+          "bank": "0x0",
+          "row": 2106982,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d0",
+          "bank": "0x0",
+          "row": 2107343,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d1",
+          "bank": "0x0",
+          "row": 2107344,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d2",
+          "bank": "0x0",
+          "row": 2107345,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202678",
+          "bank": "0x0",
+          "row": 2106999,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d3",
+          "bank": "0x0",
+          "row": 2107346,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202674",
+          "bank": "0x0",
+          "row": 2106995,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202679",
+          "bank": "0x0",
+          "row": 2107000,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267a",
+          "bank": "0x0",
+          "row": 2107001,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267b",
+          "bank": "0x0",
+          "row": 2107002,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202669",
+          "bank": "0x0",
+          "row": 2106984,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202668",
+          "bank": "0x0",
+          "row": 2106983,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202635",
+          "bank": "0x0",
+          "row": 2106932,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202661",
+          "bank": "0x0",
+          "row": 2106976,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202656",
+          "bank": "0x0",
+          "row": 2106965,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202650",
+          "bank": "0x0",
+          "row": 2106959,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020264f",
+          "bank": "0x0",
+          "row": 2106958,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d4",
+          "bank": "0x0",
+          "row": 2107347,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d5",
+          "bank": "0x0",
+          "row": 2107348,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202653",
+          "bank": "0x0",
+          "row": 2106962,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d6",
+          "bank": "0x0",
+          "row": 2107349,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d7",
+          "bank": "0x0",
+          "row": 2107350,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267c",
+          "bank": "0x0",
+          "row": 2107003,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x002027d8",
+          "bank": "0x0",
+          "row": 2107351,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x0020267d",
+          "bank": "0x0",
+          "row": 2107004,
+          "ext_entry": null,
+          "reason": "row out of range"
+        },
+        {
+          "id": "0x00202685",
+          "bank": "0x0",
+          "row": 2107012,
+          "ext_entry": null,
+          "reason": "row out of range"
+        }
+      ]
+    }
+  ],
+  "winner": {
+    "shift": 16,
+    "row_base": 0,
+    "resolved": 141,
+    "of": 141,
+    "tie_note": "shifts 16/20/21 with 0-based rows are numerically identical for this corpus (all IDs are 0x0020xxxx); shift 24 resolves 0/141. The canonical reading is the byte-aligned 24-bit [row u16][prefix byte 0x20] in raw header bytes.",
+    "prefix": "0x00200000",
+    "encoding": "(prefix 0x00200000 | external row index, 0-based); row may exceed 16 bits"
+  },
+  "our_station": {
+    "external_row": 98222,
+    "derived_id": "0x00217fae",
+    "reviewer_candidate": "0x00217fae",
+    "agrees_with_reviewer": true,
+    "class16_hash": "0xec536d31",
+    "name": "KONCHELGA FM"
+  },
+  "constraints": {
+    "game_files_written": false,
+    "stock_stations_changed": 0,
+    "stock_tracks_changed": 0,
+    "wasapi_or_external_player": false
+  }
+}

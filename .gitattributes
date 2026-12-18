@@ -16,3 +16,15 @@
 *.wav binary
 *.m4a binary
 *.zip binary
+
+# Session 24 round4: byte-exact derived game resources and DLLs (no CRLF conversion)
+*.rel binary
+*.dat86 binary
+*.dat166 binary
+*.awc binary
+*.rpf binary
+*.dll binary
+*.bin binary
+
+# round4 is a byte-exact evidence bundle: never normalize line endings there
+mods/konchelga?radio/external-native-radio/round4/** -text
