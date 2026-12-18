@@ -139,6 +139,9 @@ class NativeRoundTrip(unittest.TestCase):
         st_hash = nr.joaat("radio_konchelga_fm")
         st = music.objects[music.by_hash[st_hash]]
         self.assertEqual(st.cls, 16)
+        # Root registration: stock class-16 stations all have a type-4 external row;
+        # without it the object index contains the station but the game cannot enumerate it.
+        self.assertIn((st_hash, 4), music.ext)
         self.assertEqual(nr.u32(music.data, st.off + 0x0C), 24000)
         self.assertEqual(nr.u32(music.data, st.off + 0x3C), 1)
         tl_hash, kind = ext_at(music, st.off + 0x40)

@@ -1,18 +1,22 @@
 # KONCHELGA FM — native station candidate
 
-**Status: run E with mod v0.4.0 failed (KONCHELGA FM still absent from the wheel);
-read-only runtime probe installed in `VODKA\mods`, awaiting owner launch.**
+**Status: run E2 read-only probe isolated a registration gate; v0.5.0 fixes it offline and
+awaits one owner launch.** The probe found the wheel UI item at index 24
+(`GetRadioStationUiData(0xEC536D31)` succeeded), but no `audRadioStation` slot with
+`NameHash == 0xEC536D31` (`m_TotalStations=141`, `m_NumWheelStations=22`). Every stock
+class-16 station has a `(hash, 4)` row in the schema-86 external reference table; our
+appended station did not. `tools/fix_registration.py` inserts exactly that one row
+and stages v0.5.0 (`music_common` sha256 `049dc7c8…3ddcf3b`); `VODKA/mods` now holds
+"Konchelga FM native demo" v0.5.0 and the read-only probe for one verification launch.
+Native wheel enumeration, bank acceptance and playback remain **not tested in game**.
 Read [RESEARCH.md](RESEARCH.md), [AUTHORING.md](AUTHORING.md) and
 [round3-result/REPORT.md](round3-result/REPORT.md) before running anything. The icon field is
-strongly decoded. The round-two object-graph writer builds and reads back a KONCHELGA graph
-against the real named base resources from two real AWC banks (`tools/make_awc.py`); the
-round-three patch adds a nonzero wheel position (class-16 `+0x0C`, 24000) and the missing
-title/artist CText labels, and `VODKA/mods` holds "Konchelga FM native demo" v0.4.0.
+strongly decoded. The object-graph writer builds and reads back a KONCHELGA graph against
+the real named base resources from two real AWC banks (`tools/make_awc.py`); v0.4.0 added a
+nonzero wheel position (class-16 `+0x0C`, 24000) and the missing title/artist CText labels.
 Run E also revealed that the bbc-mods `xinput1_4.dll` loader stopped arming after
 `vicerpf_mods.dll` was installed, so `custom_radio.bbc_mod_init` no longer runs; the read-only
-probe in `probe/` does not depend on bbc-mods and records the four runtime values required by
-the round-three report. Native wheel enumeration, bank acceptance and playback remain unverified
-until the probe run and runs E/F.
+probe in `probe/` does not depend on bbc-mods.
 This folder therefore has no installable `vicerpf-mod.json`; the `.example` file cannot be
 consumed accidentally by `vicerpf mod install`.
 
@@ -37,14 +41,16 @@ native/
     vicerpf-mod.json.example           intentionally non-installable manifest
     native-audio-gates.example.json    evidence checklist, not proof
   tools/native_radio.py                round-one hashes, schedule analysis, Opus validation
-  tools/native_author.py               round-two schema-86/166 append writer and read-back
-  tools/test_native_author.py          round-two generated-fixture tests
+  tools/native_author.py               schema-86/166 append writer and read-back; now writes the station's root external row
+  tools/test_native_author.py          generated-fixture tests (station registration included)
+  tools/fix_registration.py            v0.4.0 -> v0.5.0 one-row registration fix and verifier
   tools/make_awc.py                    Ogg Opus -> streamed music AWC bank builder
   audio/                               generated AWC banks (owner audio; ignored by git)
   evidence/g0-corpus.json              round-two corpus/source pin and integrity result
   evidence/authoring-real-base-probe.json  real-base mechanics probe result
   evidence/authoring-demo-build.json   session 12 demo build, pack and install evidence
   evidence/round3-e0-verification.json session 17 offline E0 staging verification
+  evidence/registration-fix-e2.json    session 19 probe diagnosis and v0.5.0 offline gates
   integration/                       PROJECT_STATE and CHANGELOG append snippets
   dist/                                generated locally; ignored
 ```

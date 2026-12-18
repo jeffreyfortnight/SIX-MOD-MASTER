@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **18.12.2026** (сессия 18).
+Обновлено: **18.12.2026** (сессия 19).
 
 ## Сделано и проверено
 
@@ -141,12 +141,39 @@
       и результат `GetRadioStationUiData(0xEC536D31)`. Тесты 2/2 OK; DLL временно установлен в
       `VODKA\mods`, ждёт одного запуска игры владельцем.
 
+### Сессия 19: лог пробы E2, найден гейт регистрации, мод v0.5.0 установлен
+- [x] Владелец запустил игру с probe: `work/backup/konchelga-probe-runE2.log` (идентичен
+      `VODKA\logs\konchelga-probe.log`). Результат 4-сторонней проверки: UI-запись **есть**
+      (`UI[24] station_hash=0xec536d31`, `GetRadioStationUiData` вернул тот же хеш и иконку),
+      но в массиве станций **нет** (`m_TotalStations=141`, `m_NumWheelStations=22`,
+      `konchelga_station=false`, `station_slots_valid=141/141`). Значит PSIN/метка приняты,
+      блокер — discovery/registration class-16, а не иконка и не WheelPosition.
+- [x] Найдена причина в `music_common.dat86.rel` (schema 86): у всех 143 стоковых class-16
+      станций есть строка `(station_hash, kind=4)` в таблице внешних ссылок; у нашей станции
+      есть объект в индексе и `WheelPosition=24000`, но внешней строки нет. `native_author.py`
+      создавал строки только для объектов, на которые ссылаются другие объекты; станция —
+      корневой объект, на который никто не ссылается.
+- [x] Исправлено в источнике: `native/tools/native_author.py` теперь дописывает корневую
+      строку `(hash, 4)` для станции, `native/tools/test_native_author.py` проверяет её;
+      тесты 6/6 OK. Добавлен `native/tools/fix_registration.py` — точечныйapatч v0.4.0 → v0.5.0
+      точечный патч без пересборки графа: вставляет одну строку `(0xEC536D31, 4)` в конец таблицы ссылок.
+- [x] Офлайн-проверено: 143/144 → 144/144 class-16 зарегистрированы; байты объектов, индекс,
+      section-таблицы и таблица релокейтов не изменились; граф station → track → sound проходит
+      read-back; `music_common` sha256 `56f9ae91…0017` → `049dc7c8…3ddcf3b` (+8 байт).
+      `mod check`: 8 файлов, 0 ошибок, 3 ожидаемых warning.
+- [x] Мод «Konchelga FM native demo» **v0.5.0** установлен в `VODKA\mods`; `music_common`
+      внутри установленного `audio.rpf` совпадает с эталоном `049dc7c8…3ddcf3b`.
+      `verify --deep`: `audio.rpf` 105 архивов / 7286 записей / 0 проблем (3 note),
+      `data.rpf` 42 архива / 23075 записей / 0 проблем (2 note), `ttdb_ui.ttpf` 0 проблем.
+      Отчёт — `native/evidence/registration-fix-e2.json`, лог установки — `work/backup/install-v0.5.0.log`.
+- [x] Read-only probe временно переустановлен в `VODKA\mods` (SHA-256 `f3ba4782…0543`),
+      чтобы следующий запуск доказал появление станции в массиве даже при отсутствии в колесе.
+
 ## Не проверено (честно)
 
-- **Прогон E выполнен, станции в колесе нет** (сессия 18). Наличие KONCHELGA FM в колесе, чтение
-  `radiostationmetadata.zmt`/меток/иконки/банков и нативное воспроизведение не подтверждены. Read-only probe
-  установлен, но ещё не запущен владельцем — 4-сторонний результат (`m_TotalStations` / `m_Settings->NameHash`
-  / UI item / `m_NumWheelStations`) не снят; до него новые правки данных не вносить.
+- **Прогон E2 диагностирован, прогон v0.5.0 не выполнялся.** Probe доказал гейт регистрации;
+  исправление установлено офлайн и в VODKA, но в игре ещё не проверялось. Наличие KONCHELGA FM
+  в колесе, чтение банков и нативное воспроизведение не подтверждены.
 - G4 (сверка стоковых станций вторым читателем), G7 (приняты ли записи BankSizes движком), G8 (радиоколесо),
   G9 (воспроизведение), G10 (снятие/повторяемость) не выполнены.
 - Пересобранный патч bbc-mods (сессия 5) в игре проверен владельцем: затухание есть, но звук воспринимается
@@ -156,15 +183,16 @@
 
 ## Следующие шаги
 
-1. Владелец один раз запускает игру с временно установленным `VODKA\mods\konchelga_probe.dll` (мод v0.4.0
-   и `vicerpf_mods.dll` на месте, Custom Radio выключен) и сообщает результат; снять
-   `VODKA\logs\konchelga-probe.log` и `VODKA\mods\vicerpf_mods.log`, затем удалить probe DLL из `VODKA\mods`
-   (источник и инструкция сборки — `native/probe/`, сборка — `work/probe/`).
-2. По 4-сторонней таблице из `round3-result/REPORT.md` определить гейт: станции нет в массиве →
-   class-16 discovery/registration (`RegisterRadioList`); станция есть, UI item нет → PSIN/UI loading;
-   оба есть, но колесо пустое → visibility/order/count; всё есть → playback gate. Только после диагноза
-   менять данные (v0.5.0), проверить `verify --deep`, установить и повторить запуск. Стоковые
-   станции/расписания не трогать.
+1. Владелец один раз запускает игру с установленным модом v0.5.0, `vicerpf_mods.dll` и временным
+   `VODKA\mods\konchelga_probe.dll` (Custom Radio выключен) и сообщает: появилась ли KONCHELGA FM
+   в колесе. Затем снять `VODKA\logs\konchelga-probe.log` (вторая секция после `=== konchelga probe
+   attach`) и `VODKA\mods\vicerpf_mods.log`, удалить probe DLL из `VODKA\mods` и закоммитить логи
+   в `work/backup/`.
+2. Ожидаемый результат пробы: `konchelga_station=true`, `STATION MATCH` с `WheelPosition=24000`,
+   `visible=true`. Если станция в массиве есть, но в колесе нет — гейт видимости/порядка/count;
+   если массив по-прежнему пуст — external row принята не была, искать другой список регистрации.
+   Только после диагноза менять данные (v0.6.0), проверять `verify --deep` и ставить заново.
+   Стоковые станции/расписания не трогать.
 3. Откат текущего мода при необходимости: `work/vicerpf-src/target/release/vicerpf.exe --exe
    C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --layer vodka mod uninstall
    C:\unreal_project\jeff_alpha_project "Konchelga FM native demo" --mods C:\unreal_project\VODKA\mods`.
@@ -183,14 +211,15 @@
   `custom_radio.on = 0` (временно отключён для нативных тестов; бэкап `work/backup/vodka-mods.ini.before-native-test`);
   станции «Konchelga FM» и «POSHLAYA MOLLY» в `custom-radios\`; `stations.ini`: `play_on_foot = 0`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
-  `konchelga_probe.dll` (SHA-256 `f3ba4782…0543`; удалить после снятия лога) и установленный мод
-  «Konchelga FM native demo» v0.4.0 (8 файлов):
+  `konchelga_probe.dll` (SHA-256 `f3ba4782…0543`; удалить после контрольного запуска) и установленный мод
+  «Konchelga FM native demo» v0.5.0 (8 файлов):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 481.8 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
   патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —
   `native/round3-result/patches/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe`
-  (режимы `new|mod|cat`); `native/tools/native_author.py` (теперь пишет `WheelPosition`);
-  `native/round3-result/tools/round3_patch.py` (сборка/проверка v0.4.0). Релизный
+  (режимы `new|mod|cat`); `native/tools/native_author.py` (пишет `WheelPosition` и корневую external row);
+  `native/tools/fix_registration.py` (v0.4.0 → v0.5.0); `native/round3-result/tools/round3_patch.py`
+  (сборка/проверка v0.4.0). Релизный
   `tools/bin/vicerpf/.../vicerpf.exe` 0.4.0 не умеет patch.json и пишет TOC с новой записью в конце.
 - Рабочие сборки/исходники: `work/konchelga-native/` (`demo/opus`, `demo-mod*`, `build`, `build-c`,
   `meta-all`, `meta-orig`, `wheel`, `newpack`), бэкапы логов `work/backup/vicerpf_mods-run{A..D}.log`.

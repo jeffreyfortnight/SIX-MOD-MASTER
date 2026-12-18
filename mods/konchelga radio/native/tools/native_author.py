@@ -376,6 +376,13 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     st.data[0x4C:0x50] = p32(0)  # no category-rule additions
     st.data[0x50:0x54] = p32(0)  # no trailing-rule additions
 
+    # The station itself is a root object: nothing inside the config references it,
+    # so ref() above never creates its external row. Every stock class-16 station
+    # has a (hash, 4) row in this table; without one the game's station enumerator
+    # cannot discover the object even though the object index and wheel UI row exist.
+    # Append it after all reference rows so existing external indices stay valid.
+    ext_rows.append((st.hash, 4))
+
     # Attach tail information out-of-band without making it part of object bytes.
     build_music_objects.ext_rows = ext_rows  # type: ignore[attr-defined]
     build_music_objects.ext_rel = rel_file_offsets  # type: ignore[attr-defined]
@@ -687,6 +694,10 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
     st = music.objects[music.by_hash[st_hash]]
     if st.cls != 16 or u32(music.data, st.off + 8) != st_hash or u32(music.data, st.off + 0x3C) != 1:
         raise NativeError("read-back: malformed class-16 station")
+    if not any(h == st_hash and kind == 4 for h, kind in music.ext):
+        raise NativeError(
+            "read-back: station has no external reference row; native discovery will not find it"
+        )
     if u32(music.data, st.off + 0x0C) == 0:
         raise NativeError("read-back: new station has no native WheelPosition")
     new_flags = u32(music.data, st.off + 1)

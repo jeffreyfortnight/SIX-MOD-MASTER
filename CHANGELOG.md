@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026-12-18 — сессия 19: диагноз по probe, корневая external row, мод v0.5.0
+
+### Проверено по логу пробы (прогон E2) и в офлайн-инструментах
+- `work/backup/konchelga-probe-runE2.log`: `m_TotalStations=141`, `m_NumWheelStations=22`,
+  `konchelga_station=false`, но `UI[24] station_hash=0xec536d31` и
+  `GetRadioStationUiData(0xEC536D31)` вернул тот же хеш с иконкой `0x0f1bd6be66f3a428`.
+  Диагноз по таблице раунда 3: PSIN/UI приняты, блокер — class-16 discovery/registration.
+- В `music_common.dat86.rel` (schema 86) все 143 стоковые class-16 станции имеют строку
+  `(station_hash, kind=4)` в таблице внешних ссылок; наша станция имела объект и `WheelPosition=24000`,
+  но extern-строки не было. `native_author.py` создавал строки только для referencing-объектов.
+
+### Исправлено
+- `native/tools/native_author.py`: при сборке дописывает корневую `(station_hash, 4)` строку после
+  всех остальных external rows; `verify_graph` отказывается принимать граф без неё.
+  `native/tools/test_native_author.py` — новая проверка, 6/6 OK.
+- Добавлен `native/tools/fix_registration.py`: точечный переход v0.4.0 → v0.5.0, вставляет одну
+  строку `(0xEC536D31, 4)` в конец таблицы, сохраняя объекты, индекс, section-таблицы и relocations
+  байт-в-байт; проверяет граф и пишет отчёт. Отчёт — `native/evidence/registration-fix-e2.json`.
+
+### Проверено офлайн и установлено
+- `143/144 → 144/144` class-16 зарегистрированы; `music_common` sha256
+  `56f9ae915aa0cf1927916993c62c3993acdb42debeaec31e568b822e9bf20017` →
+  `049dc7c85209fccc08f288a778f488a6a4f3e95fce75a6654463238fa3ddcf3b` (+8 байт).
+- `mod check`: 8 файлов, 0 ошибок, 3 ожидаемых warning. Мод «Konchelga FM native demo» v0.5.0
+  установлен в `VODKA\mods`; `music_common` внутри установленного `audio.rpf` совпадает с эталоном.
+  `verify --deep`: `audio.rpf` 105 архивов / 7286 записей / 0 проблем (3 note), `data.rpf`
+  42 архива / 23075 записей / 0 проблем (2 note), `ttdb_ui.ttpf` 0 проблем.
+- Read-only probe временно переустановлен в `VODKA\mods` для контрольного запуска.
+
+### Не проверено
+- Прогон v0.5.0 в игре не выполнялся: появление станции в массиве/колесе, BankSizes и нативное
+  воспроизведение остаются непроверенными.
+
 ## 2026-12-18 — сессия 18: разбор прогона E, конфликт загрузчиков, read-only runtime probe
 
 ### Проверено в игре (прогон E)
