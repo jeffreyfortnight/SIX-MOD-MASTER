@@ -209,5 +209,5 @@ All verified still tracked in git at the time of this commit.
    the stream-open path, as a separate task).
 
 ## 9. Commit confirmation
-Bundle commit (round10 files + evidence + docs): `__COMMIT_SHA__`
+Bundle commit (round10 files + evidence + docs): `97058d7708cc9689aeddd595c285a70fef53ff9b`
 Report/docs follow-up commit: `__FOLLOWUP_SHA__`
