@@ -1,5 +1,7 @@
 # Task for external AI — native RPF9 radio station for Konchelga Radio
 
+**Status: result received 18.12.2026.** The external AI returned a research candidate, not an installable station; it is integrated in `../native/`. This brief is kept for context. The temporary `game-assets/` folder has been removed from git after integration.
+
 You are receiving this repository as the full context. Please work from the repo only; you probably do not have the game installed locally. We have added a **temporary** `game-assets/` folder next to this brief with the raw and converted native radio files you need (station metadata, schedule, language table, one small AWC pack, and the vicerpf name index). It will be removed after your result is integrated. Mark every conclusion as **verified by files/docs** or **hypothesis needing local test**. We will integrate and test your result locally.
 
 ## Goal

@@ -1,0 +1,12 @@
+# Generated files and all local game-derived material stay out of git.
+dist/
+work/
+*.rpf
+*.awc
+*.zmt
+*.zldbmt
+*.exe
+*.dll
+*.asi
+vicerpf-mod.json
+!vicerpf-mod.json.example

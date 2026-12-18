@@ -1,0 +1,11 @@
+{
+  "schema": "konchelga-native-audio-gates/1",
+  "game_build": "1.0.2.1",
+  "station_object": false,
+  "music_category": false,
+  "track_sound_records": false,
+  "audio_pack_mount": false,
+  "icon_read_back": false,
+  "stock_stations_unchanged": true,
+  "notes": "Set a gate true only with a saved command/report proving it. This file is an example, not evidence."
+}
