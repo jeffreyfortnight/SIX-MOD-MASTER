@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-19 — сессия 47, прогон 12: гейт пройден, stream не стартует; хуки v0.3.0
+
+- **Проверено запуском:** владелец был в игре (окно 08:25:33–08:28:07 локально, ~153.7 с):
+  POSHLAYA MOLLY без звука, стоковые станции в порядке. Логи `evidence/run12/run/` (probe 1 474 792 Б /
+  7 885 строк, runtime-hooks 239 512 Б / 1 819, c208 14 371 Б / 238, launcher 217 454 Б / 649,
+  vicerpf_mods 89 237 Б / 1 368, vise 7 094 Б / 86) закоммичены (`git add -f`); разбор —
+  `evidence/run12/ANALYSIS.md`, статус — `evidence/run12-result.json`.
+- **Исправление `byte1 0x05→0x04` сработало:** наш TL больше не исключается битом; для
+  `station=0xec536d31` идут `program_select`, `category_select result=0x2be42a81` (music; 383 из
+  439 строк — движок крутит нашу станцию каждые ~250 мс), `wrapper_enum count=1 ret=1`,
+  `tracklist_enum tl=0x00217faa byte1=0x04 count=2 ret=0x2` (376 строк). `class14_walk` — 0.
+- **Но stream не стартует:** probe `+0x657=0`, `+0x020` class-32, `+0x378=0x10e015108` (music),
+  при этом `+0x14` (число stream-объектов) всегда 1, `+0x028/+0x030/+0x038=0`; у контроля
+  Flash FM 4 объекта и звук. c208-hook: 117 A + 115 B, в вектор нашей станции ничего не попало.
+- **Место отказа (RE):** `0x245e150(st, out)` → `0x1168860` (гейт по `out+8`) → `0x11741b0`
+  (пул: case1 class-32, case2 class-208) → `0x11b0a90` → `[vtbl+0xb0] 0x11b13e0` (требует
+  `out+0x10/+0x18/+0x20`, затем `[out+0x20]->vtbl+0xa8`). Гипотезы: (а) имя банка
+  `budu_tvoim_pesikom` ≠ имя потока `konchelga_fm_budu_tvoim_pesikom` (у стока wave name = bank
+  name = joaat в leaf `+0x06`; в тесте подмены наши AWC играли только при имени потока = имени
+  банка); (б) `0x11b0a90` возвращает false.
+- **Хуки v0.3.0 (read-only, данные v0.22.0 без изменений):** +4 хука `0x245e150 stream_pick`,
+  `0x11b0a90 stream_setup`, `0x2199c0 station_tick`, `0x4f22990 wrapper_gate`; сборка `/W4 /WX`
+  чистая, ASI `9f93ee0d5c0509883b9ea6d0f089aaa1a5e6cac241cdfbd1a521f1fb8b838d4a` установлен.
+  `prerun_verify.py`: PASS (11/11 prologue, arity 0; поправлена регулярка `kExp10`), отчёт —
+  `evidence/run13/setup/prerun-report.json`. Логи прогона 12 убраны в
+  `work/session47/vodka-logs-run12-backup/`.
+- **Дальше:** диагностический прогон 13 (20–30 с; инструкция — `evidence/run13/RUN13_INSTRUCTIONS.md`).
+  По нему — v0.24.0 (если подтвердится гипотеза (а): пересборка AWC с именем потока = имени банка
+  и leaf `+0x06 = joaat(bank)`).
+
 ## 2026-12-19 — сессия 46: v0.22.0 установлен (TL `byte1 0x05 → 0x04`, одна переменная)
 
 - **Сборка (проверено офлайн):** `native_author.py patch-v0220` — у нашего TL `0x0f1bffd1`

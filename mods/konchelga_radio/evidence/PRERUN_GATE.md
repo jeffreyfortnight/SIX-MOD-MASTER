@@ -64,3 +64,12 @@ CHANGELOG. Rollback: staging-v0.18.0 + probe v0.18.
 - v0.22.0 (single data variable `byte1 0x05 -> 0x04`): Step 1 **PASS** with the corrected TL
   check — `evidence/run12/setup/prerun-report.json`; installed; awaiting run 12
   (`evidence/run12/RUN12_INSTRUCTIONS.md`).
+
+## Session 47 status (after run 12)
+
+- Run 12: the v0.22.0 TL `byte1=0x04` passed the wrapper gate; music category selected, 2 tracks
+  enumerated; stream start fails (`0x245e150` path) -> silence.
+- Hooks v0.3.0: 11 read-only hooks (7 old + `0x245e150`, `0x11b0a90`, `0x2199c0`, `0x4f22990`).
+  Gate: `prerun_verify.py` now parses multi-digit `kExp10`; `SIGNATURES` has arities 2/3/1/1.
+  Step 1 **PASS** — `evidence/run13/setup/prerun-report.json` (11/11 prologue, arity 0).
+  Awaiting run 13 (diagnostic, data unchanged): `evidence/run13/RUN13_INSTRUCTIONS.md`.

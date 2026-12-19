@@ -25,12 +25,15 @@
       перенесён в `mods/konchelga_radio/`, временные бандлы `external-native-radio/round4–13` удалены из
       репозитория; структура: `tools/`, `vise/`, `probe/`, `runtime/`, `evidence/`, `assets/`, `templates/`,
       `round3-result/`).
-- [x] Текущий мод: **v0.22.0** установлен в VODKA (см. «Окружение»): одна переменная данных —
-      `byte1` нашего TL `0x05 → 0x04` (music `bc72a9b9…f2ffe9`), остальное как v0.20.0/v0.21.0;
-      хуки v0.2.0 без изменений. Прогон 11 (v0.21.0) подтвердил: хуки 7/7 `ok(0)`, наш TL
-      зарегистрирован в wrapper'е, но исключён битом `byte1=0x05` → станция не активируется
-      (`evidence/run11/ANALYSIS.md`). Step 1 офлайн-гейт **PASS** с исправленной проверкой TL
-      (`evidence/run12/setup/prerun-report.json`); ждём N=1 прогон 12 (`evidence/run12/RUN12_INSTRUCTIONS.md`).
+- [x] Текущий мод: **v0.22.0** установлен в VODKA (см. «Окружение»): `byte1` нашего TL `0x05 → 0x04`
+      (music `bc72a9b9…f2ffe9`). **Прогон 12:** гейт пройден — категория music выбирается
+      (`category_select station=0xec536d31` 383 раза), перечисляются оба наших трека
+      (`tracklist_enum count=2 ret=2`), probe: `+0x657=0`, `+0x378=0x10e015108`, `+0x020` class-32;
+      но stream не стартует (`+0x14=1`, `+0x028/+0x030/+0x038=0`) → тишина. Разбор —
+      `evidence/run12/ANALYSIS.md`. Установлены read-only хуки **v0.3.0** (11 хуков, +4 на путь
+      `0x245e150`/`0x11b0a90`/`0x2199c0`/`0x4f22990`, ASI `9f93ee0d…838d4a`), гейт PASS
+      (`evidence/run13/setup/prerun-report.json`); ждём диагностический прогон 13
+      (`evidence/run13/RUN13_INSTRUCTIONS.md`).
 
 ### Нативный звук — единственное направление (с сессии 6)
 - [x] Требование владельца: **не имитация**, а нативное воспроизведение игровым аудиодвижком (мировой
@@ -992,6 +995,42 @@
   `+0x378=0x10e143748`, class-208, playlist, звук. Если снова тишина — хуки на
   `0x4f22990`/`0x93560`/`0x2199c0`. Откат: `staging-v0.21.0` / `staging-v0.18.0` + probe v0.18.
 
+## Сессия 47 (19.12.2026) — прогон 12: гейт пройден, stream не стартует; хуки v0.3.0
+
+- **Прогон 12 (проверено запуском; владелец: «POSHLAYA MOLLY без звука, стоковые в порядке»):**
+  окно 06:25:32.9–06:28:06.6 UTC (~153.7 с); probe 60 тиков `t=2..120 с`, хуки `17.5..150.5 с`.
+  Логи — `evidence/run12/run/` (6 файлов), разбор — `evidence/run12/ANALYSIS.md`, статус —
+  `evidence/run12-result.json`.
+- **Исправление `byte1 0x05→0x04` сработало:** item нашего TL больше не исключается; для
+  `station=0xec536d31` пошли `program_select`, `category_select result=0x2be42a81` (music, 383 из
+  439 строк — движок крутит нашу станцию каждые ~250 мс), `wrapper_enum count=1 ret=1`,
+  `tracklist_enum tl=0x00217faa byte1=0x04 count=2 ret=0x2` (376 строк). `class14_walk` — 0.
+- **Probe:** у нас `+0x657=0` с t=10, `+0x020=0x2930a3a60` (class-32), `+0x378=0x10e015108`
+  (music) с t=12, `+0x370` с t=16; но `+0x14` (число stream-объектов вектора `+0x10/+0x18`)
+  **всегда 1**, `+0x028/+0x030/+0x038=0`; у контроля Flash FM — 4 объекта (2×class-32 + class-64/208)
+  и звук. c208-hook: 117 A + 115 B конструкторов, в вектор нашей станции ничего не добавилось.
+- **Место отказа (RE):** `0x2199c0` (тик станции) → `0x245ddb0` (плейлист) → `0x245e150(st, out)`
+  → `0x1168860` (гейт по `out+8` type) → `0x11741b0` (пул: case1 class-32, case2 class-208) →
+  `0x11b0a90(obj, st, out)` → `[vtbl+0xb0] = 0x11b13e0(obj, out)`; тот требует `out+0x10/+0x18/+0x20`
+  и вызывает `[out+0x20]->vtbl+0xa8`. Ветки 2–4 (`0x53ea870`/`0x555dd80`/`0x4eddac0`) у нас
+  объектов не дали.
+- **Офлайн:** в паке лежат новые AWC (4-tag/0x48, cid `0x1da1805c`/`0x177c8c51`); BankSizes
+  содержит оба банка (`0xcd340973`/`0x420130`, `0x7ca79c8f`/`0x2bf120`); leaf `+0x02=0xcd340973`,
+  `+0x06=0x1da1805c`. Отклонение от стока: имя банка `budu_tvoim_pesikom` ≠ имя потока
+  `konchelga_fm_budu_tvoim_pesikom` (у стока wave name = bank name = `joaat` в leaf `+0x06`;
+  в тесте подмены наши AWC играли только с именем потока = имени банка) — **гипотеза (а)**.
+  Вторая гипотеза (б) — `0x11b0a90` возвращает false (в т.ч. из-за `out+0x20`).
+- **Сделано в этой сессии:** хуки **v0.3.0** — 11 read-only (`0x245e150 stream_pick`,
+  `0x11b0a90 stream_setup`, `0x2199c0 station_tick`, `0x4f22990 wrapper_gate`), сборка `/W4 /WX`
+  чистая, ASI `9f93ee0d5c0509883b9ea6d0f089aaa1a5e6cac241cdfbd1a521f1fb8b838d4a` установлен;
+  `prerun_verify.py` — PASS (11/11 prologue, arity 0, поправлена регулярка `kExp10`); логи
+  прогона 12 убраны в `work/session47/vodka-logs-run12-backup/`. Отчёты — `evidence/run13-result.json`,
+  `evidence/run13/setup/`, `evidence/run13/RUN13_INSTRUCTIONS.md`.
+- **Дальше:** прогон 13 (20–30 с, POSHLAYA MOLLY + переключение на Flash FM). По `stream_pick`/
+  `stream_setup`/`station_tick`/`wrapper_gate` определить, валится ли тип 1/2/3/4 и из-за чего.
+  Если подтвердится гипотеза (а) — v0.24.0: пересобрать AWC с именем потока = имени банка,
+  leaf `+0x06 = joaat(bank)`, class-8/class-19 хеши без изменений.
+
 ## Открытые вопросы к владельцу
 
 - NVIDIA Overlay (Alt+F1) в игре не работает (оверлей в desktop-режиме, к `vodka.exe` не цепляется);
@@ -1025,8 +1064,9 @@
   `work/session33/backup/konchelga-native-v11-package`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (class-208 A/B) и
-  `konchelga_runtime_hooks.asi` v0.2.0 (7 хуков registration/wrapper/category/playlist,
-  prologue/arity/u8/container fixes, SHA-256 `bb78acff23fc51a851d1aec3d08376845b7c687e422b136e636234f7b6fc305e`,
+  `konchelga_runtime_hooks.asi` v0.3.0 (11 read-only хуков: 7 registration/wrapper/category/playlist
+  + 4 stream-path `0x245e150`/`0x11b0a90`/`0x2199c0`/`0x4f22990`, SHA-256
+  `9f93ee0d5c0509883b9ea6d0f089aaa1a5e6cac241cdfbd1a521f1fb8b838d4a`),
   лог `VODKA\konchelga_runtime_hooks.log`); трейсер VISE выключен. Пакет v0.9.0 для отката —
   `work/session32/backup/konchelga-native-v09-package`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш

@@ -16,6 +16,11 @@
  *   0x1cb460   weighted program selection (program hash, chosen category)
  *   0x245f090  wrapper enumeration -> playlist entries
  *   0x1d29560  class-17 tracklist enumeration -> track entries
+*
+* Session 47 (run 12) adds four more read-only observers for the stream start path:/n*   0x245e150  stream_pick (station, out) -> stream object or 0
+*   0x11b0a90  stream_setup (obj, station, out) -> al
+*   0x2199c0   station tick (station)
+*   0x4f22990  wrapper gate (station) -> al
  *
  * Session 45 audit notes: 0x242ea80 is statically the class-14 walker (only caller
  * 0x1dff140, ids 2..16), but run10 had zero calls -> its runtime firing is a gate
@@ -31,7 +36,7 @@
 #include <stdarg.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 7u
+#define HOOK_COUNT 11u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -49,17 +54,25 @@ static const uint8_t kExp3[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0
 static const uint8_t kExp4[16] = {0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x48,0xC5,0xF8,0x29,0x74,0x24,0x30,0x48};
 static const uint8_t kExp5[16] = {0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x28,0x8B,0x41,0x04,0x85,0xC0,0x74,0x42};
 static const uint8_t kExp6[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x48};
+/* Session 47 (run 12): stream pick/setup path after the playlist build. */
+static const uint8_t kExp7[16] = {0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x20,0x48,0x89,0xD7,0x48,0x89,0xCE};
+static const uint8_t kExp8[16] = {0x56,0x57,0x53,0x48,0x83,0xEC,0x20,0x48,0x89,0xD7,0xBA,0x02,0x00,0x00,0x00,0x4C};
+static const uint8_t kExp9[16] = {0x56,0x57,0x48,0x81,0xEC,0x68,0x01,0x00,0x00,0x48,0x89,0xCE,0xE8,0xBF,0x8F,0xD0};
+static const uint8_t kExp10[16] = {0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x28,0x48,0x63,0x81,0xC0,0x03,0x00,0x00};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
-    0x1CB460ull, 0x245F090ull, 0x1D29560ull
+    0x1CB460ull, 0x245F090ull, 0x1D29560ull,
+    0x245E150ull, 0x11B0A90ull, 0x2199C0ull, 0x4F22990ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
-    "program_select", "wrapper_enum", "tracklist_enum"
+    "program_select", "wrapper_enum", "tracklist_enum",
+    "stream_pick", "stream_setup", "station_tick", "wrapper_gate"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
-    kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6
+    kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
+    kExp7, kExp8, kExp9, kExp10
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -129,6 +142,33 @@ static int rdptr(const void* p, void** out)
     if (!readable(p, sizeof(void*))) return 0;
     *out = *(void* const volatile*)p;
     return 1;
+}
+
+static int rd8(const void* p, uint8_t* out)
+{
+    if (!readable(p, 1)) return 0;
+    *out = *(const volatile uint8_t*)p;
+    return 1;
+}
+
+static int rd16(const void* p, uint16_t* out)
+{
+    if (!readable(p, 2)) return 0;
+    *out = *(const volatile uint16_t*)p;
+    return 1;
+}
+
+static int rd64(const void* p, uint64_t* out)
+{
+    if (!readable(p, 8)) return 0;
+    *out = *(const volatile uint64_t*)p;
+    return 1;
+}
+
+static double rdf64(const void* p)
+{
+    if (!readable(p, 8)) return 0.0;
+    return *(const volatile double*)p;
 }
 
 /* Runtime station: +0x360 points at the class-16 station descriptor. */
@@ -307,9 +347,90 @@ static uint64_t VISE_CALL detour6(void* a, void* b)
     return r;
 }
 
+/* 0x245e150(station, out): pick/create stream object. out: +0x00 double, +8 type,
+ * +0x10 category, +0x18 track, +0x20 provider, +0x46 flags. Returns the object or 0. */
+static uint64_t VISE_CALL detour7(void* a, void* b)
+{
+    fn2_t orig = (fn2_t)g_orig[7];
+    uint64_t r = orig(a, b);
+    uint32_t type = 0;
+    uint16_t w46 = 0, w44 = 0;
+    void* cat = NULL; void* trk = NULL; void* p20 = NULL;
+    rd32((const char*)b + 8, &type);
+    rdptr((const char*)b + 0x10, &cat);
+    rdptr((const char*)b + 0x18, &trk);
+    rdptr((const char*)b + 0x20, &p20);
+    rd16((const char*)b + 0x44, &w44);
+    rd16((const char*)b + 0x46, &w46);
+    mark_ours(7, station_hash(a));
+    if (should_log(7))
+        log_linef("%llu\t%lu\tstream_pick\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw44=0x%04x\tw46=0x%04x\tret=%p\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             station_hash(a), type, cat, trk, p20, rdf64(b), w44, w46, (void*)r);
+    return r;
+}
+
+/* 0x11b0a90(obj, station, out): init + [vtbl+0xb0](obj, out). Returns al. */
+static uint64_t VISE_CALL detour8(void* a, void* b, void* c)
+{
+    fn3_t orig = (fn3_t)g_orig[8];
+    uint64_t r = orig(a, b, c);
+    uint32_t type = 0;
+    uint16_t w46 = 0;
+    void* cat = NULL; void* trk = NULL; void* p20 = NULL;
+    rd32((const char*)c + 8, &type);
+    rdptr((const char*)c + 0x10, &cat);
+    rdptr((const char*)c + 0x18, &trk);
+    rdptr((const char*)c + 0x20, &p20);
+    rd16((const char*)c + 0x46, &w46);
+    mark_ours(8, station_hash(b));
+    if (should_log(8))
+        log_linef("%llu\t%lu\tstream_setup\tobj=%p\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw46=0x%04x\tret=0x%llx\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             a, station_hash(b), type, cat, trk, p20, rdf64(c), w46, (unsigned long long)r);
+    return r;
+}
+
+/* 0x2199c0(station): per-station tick (runs for the tuned station every frame). */
+static uint64_t VISE_CALL detour9(void* a)
+{
+    fn1_t orig = (fn1_t)g_orig[9];
+    uint32_t cnt14 = 0, f5ec = 0;
+    uint8_t f655 = 0, f657 = 0, f64f = 0, f651 = 0;
+    void* p388 = NULL;
+    rd32((const char*)a + 0x14, &cnt14);
+    rd32((const char*)a + 0x5ec, &f5ec);
+    rd8((const char*)a + 0x655, &f655);
+    rd8((const char*)a + 0x657, &f657);
+    rd8((const char*)a + 0x64f, &f64f);
+    rd8((const char*)a + 0x651, &f651);
+    rdptr((const char*)a + 0x388, &p388);
+    uint64_t r = orig(a);
+    mark_ours(9, station_hash(a));
+    if (should_log(9))
+        log_linef("%llu\t%lu\tstation_tick\tstation=0x%08x\tcount14=%u\tf5ec=%u\tf655=%u\tf657=%u\tf651=%u\tf64f=%u\tp388=%p\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             station_hash(a), cnt14, f5ec, f655, f657, f651, f64f, p388);
+    return r;
+}
+
+/* 0x4f22990(station): wrapper gate -> 1 if some bit-clear wrapper item has tracks. */
+static uint64_t VISE_CALL detour10(void* a)
+{
+    fn1_t orig = (fn1_t)g_orig[10];
+    uint64_t r = orig(a);
+    mark_ours(10, station_hash(a));
+    if (should_log(10))
+        log_linef("%llu\t%lu\twrapper_gate\tstation=0x%08x\tret=0x%llx\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             station_hash(a), (unsigned long long)r);
+    return r;
+}
+
 static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
-    (void*)&detour4, (void*)&detour5, (void*)&detour6
+    (void*)&detour4, (void*)&detour5, (void*)&detour6,
+    (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -323,7 +444,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.2.0";
+    static const char kVer[] = "0.3.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -361,7 +482,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.2.0 session 45 (read-only; prologue/arity/u8/container fixes)\n");
+    log_linef("# konchelga runtime hooks v0.3.0 session 47 (read-only; +4 stream path observers: 0x245e150/0x11b0a90/0x2199c0/0x4f22990)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

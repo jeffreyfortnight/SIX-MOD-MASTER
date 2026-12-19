@@ -192,3 +192,17 @@
   обновлённый `prerun_verify.py` (TL `byte1=0x04`, `eligible_slots=19`) — PASS. Хуки те же
   (7/7 в прогоне 11). Логи VODKA прогона 11 убраны в `work/session46/vodka-logs-run11-backup/`.
   Ждёт прогон 12 (владелец, 60–120 с).
+
+## Сессия 47 — прогон 12: гейт пройден, stream не стартует; хуки v0.3.0
+
+- `run12/ANALYSIS.md` — разбор прогона 12 (v0.22.0, ~154 с): `byte1=0x04` сработал — наш TL
+  перечисляется, `category_select` = music (383 из 439 строк для `0xec536d31`), `tracklist_enum`
+  count=2 ret=2 (376 строк), probe `+0x657=0`, `+0x378=0x10e015108`, `+0x020` class-32; но
+  `+0x14=1` (контроль 4), `+0x028/+0x030/+0x038=0` → stream не стартует. Место отказа —
+  `0x245e150` → `0x1168860` → `0x11741b0` → `0x11b0a90` → `0x11b13e0`; гипотезы: имя банка ≠ имя
+  потока, либо false в `0x11b0a90`.
+- `run12-result.json`, `run12/run/` — статус и логи прогона 12 (6 файлов, `-text` в .gitattributes).
+- `run13-result.json`, `run13/RUN13_INSTRUCTIONS.md`, `run13/setup/` — хуки v0.3.0 (11 read-only:
+  +`0x245e150 stream_pick`, `0x11b0a90 stream_setup`, `0x2199c0 station_tick`, `0x4f22990
+  wrapper_gate`), ASI `9f93ee0d…838d4a`, `prerun-report.json` PASS (11/11 prologue, arity 0),
+  `hooks-sha256.txt`, `VERIFICATION.md`. Данные v0.22.0 не менялись. Ждёт прогон 13 (20–30 с).
