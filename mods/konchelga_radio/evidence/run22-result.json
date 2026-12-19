@@ -1,0 +1,35 @@
+{
+  "schema": "run22-result/1",
+  "session": 65,
+  "date": "2026-12-20",
+  "status": "RUN 22 DONE (v0.28.0: class-12 sentinel FFx16 + hooks v0.5.4 17 hooks): kill(2) for our chain disappeared (218 -> 0; kills 12 all reason=7), but music is STILL SILENT on our station (both entry tracks in state 5, kill 7; only DJ jingles audible; our title never shown). NEW: after ~6 min owner reports music gone on ALL stock stations too (only DJ jingles). stream_ready 0x245ba80 returns 2 for both ours and Flash -> not a differentiator; our objects show f94=1.",
+  "owner_report": "30-40 с тишина, затем перебивка диджея (смена трека), 2 phones без звука; до перебивки другое название без звука; нашего названия не было; ~4 мин снова перебивка; музыки нет ни разу, только перебивки; через 6 мин на Flash FM — все стоковые радио только с перебивками, без музыки.",
+  "verified_by_run": {
+    "ours": {
+      "setups": 20,
+      "type1_tracks": {
+        "0x10E5BA54B": 3,
+        "0x10E4DB030": 4,
+        "0x10E4D0A48": 1
+      },
+      "type2": 6,
+      "type3": 4,
+      "kills": "12 x reason=7 (caller 0x4fd405c), reason=2: 0",
+      "eval": "ret0 27 / ret1 4",
+      "duration": "213.9910 x21 (entry1 stock), 169.5910 x6 (entry0 our chain), 13.3340 x1",
+      "stream_ready": "ret 2: 5375, ret 0: 1170; state=5, f94=1, handle 0x013c"
+    },
+    "flash": {
+      "setups": "14 music tracks, kills 18 all reason=7, eval ret0 2129/ret1 7, stream_ready ret2 893/ret0 363",
+      "owner": "after ~6 min: all stock stations only DJ jingles, no music"
+    },
+    "fps": "not recorded"
+  },
+  "conclusion": "Sentinel FFx16 removed kill(2) but did not restore music: both entries (ours 169.591 and stock 2 PHONES 213.991) run in state 5 to kill(7) yet are silent; only voice/jingles audible. Later music vanished on stock stations too. stream_ready is not a differentiator (2 for stock as well).",
+  "next": [
+    "check when/why stock music went silent (Flash position/duration timeline; possible global music-path failure in this session)",
+    "compare v0.27.0 (music audible on stock entry) vs v0.28.0 - consider revert of sentinel or test stock-only build to see if FF sentinel breaks music globally",
+    "re-check class-12 semantics (+0x50..+0x5F) - FF may mean something else than 'no ref'"
+  ],
+  "analysis": "evidence/run22/ANALYSIS.md"
+}
