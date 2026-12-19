@@ -26,7 +26,7 @@ def main():
     music, sounds = base/"music_common.dat86.rel", base/"sounds_common.dat166.rel"
     if sha(music.read_bytes()) != MUSIC_SHA: raise SystemExit("base music SHA mismatch")
     if sha(sounds.read_bytes()) != SOUNDS_SHA: raise SystemExit("base sounds SHA mismatch")
-    cfg = json.loads((MOD/"konchelga.json").read_text(encoding="utf-8")); cfg["playlist_sound_set"] = True
+    cfg = json.loads((MOD/"konchelga.json").read_text(encoding="utf-8"))  # session 41: direct tracklist (no sound-set)
     for t in cfg["tracks"]: t["awc"] = str(MOD/"assets/audio"/Path(t["awc"]).name)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     mf = out/"C.json"; mf.write_text(json.dumps(cfg, indent=2), encoding="utf-8")

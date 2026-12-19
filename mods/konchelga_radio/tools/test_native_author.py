@@ -172,7 +172,7 @@ class NativeRoundTrip(unittest.TestCase):
         nr.prove_original_objects_unchanged(old_sounds, sounds_raw)
         music = nr.Meta(music_raw)
         sounds = nr.Meta(sounds_raw)
-        self.assertEqual(len(music.objects), len(old_music.objects) + 5)
+        self.assertEqual(len(music.objects), len(old_music.objects) + 5)  # artist, title, track, direct tracklist, station (no class-2 set)
         self.assertEqual(len(sounds.objects), len(old_sounds.objects) + 2)
 
         def ext_at(meta, data_off):
@@ -216,8 +216,12 @@ class NativeRoundTrip(unittest.TestCase):
         self.assertEqual(kind, 4)
         tl = music.objects[music.by_hash[tl_hash]]
         self.assertEqual(tl.cls, 17)
+        self.assertEqual(tl.size, 0x4C + 4 * 1)  # direct array, no class-2 set
+        self.assertIn(music.data[tl.off + 1], (4, 5))
         self.assertEqual(nr.u32(music.data, tl.off + 0x10), 0x0A00)
+        self.assertEqual(nr.u32(music.data, tl.off + 0x44), 0xFFFFFFFF)
         self.assertEqual(nr.u32(music.data, tl.off + 0x48), 1)
+        self.assertNotIn(tl.off + 0x44 + 8, music.ext_rel)
         tr_hash, _ = ext_at(music, tl.off + 0x4C)
         tr = music.objects[music.by_hash[tr_hash]]
         self.assertEqual(tr.cls, 15)

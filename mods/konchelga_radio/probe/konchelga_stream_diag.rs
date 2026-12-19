@@ -50,7 +50,7 @@ const STATION_SIZE: usize = 0x660;
 // Row 0x17FAE is 17 bits; 0x00200000 | 0x17FAE = 0x00217FAE (no bit overlap).
 // Round 13 B (v0.12.0, sound-set) adds one external row: our station row is 98223
 // (0x17FAF), so the registry id is 0x00200000 | 98223 = 0x00217FAF.
-const STATION_LIST_ID: u32 = 0x0021_7FAF;
+const STATION_LIST_ID: u32 = 0x0021_7FAE; // session 41: class-2 set row removed -> station ext row 98222
 // Exact 141 IDs dumped from RegisterRadioList #1 (work/backup/konchelga-probe-register-list.log).
 // decode_registry.py proved offline that every one resolves 0-based into a class-16 station
 // of the installed music_v05 resource. The guard below refuses to touch any other list
@@ -1479,7 +1479,7 @@ mod tests {
         );
         assert_eq!(list_guard(&EXPECTED_IDS[..140]), Err("count is not the verified 141"));
         assert_eq!(EXPECTED_IDS.len(), 141);
-        assert_eq!(STATION_LIST_ID, 0x0021_7faf);
+        assert_eq!(STATION_LIST_ID, 0x0021_7fae);
     }
 
     #[test]

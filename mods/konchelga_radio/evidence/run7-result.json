@@ -2,7 +2,7 @@
   "schema": "run7-result/1",
   "session": 40,
   "date": "2026-12-19",
-  "status": "v0.17.0 installed (refinement: music-category tracklists -> our tracklist) + probe rebuilt with 480 s window; awaiting owner run 7",
+  "status": "run 7 done: POSHLAYA MOLLY still silent; probe (240 ticks) loaded, owner session ended ~100 s; no class-208 for our station -> gate is our tracklist object form",
   "change_v0_17_0": {
     "what": "in the Flash FM class-16 clone, all 7 tracklist refs of the music category 0x2be42a81 (+0x40, +0x4c, +0x58, +0x64, +0x70, +0xd0, +0xdc) now point to OUR tracklist (ext row 98222 -> 0x0f1bffd1, 2 tracks: budu_tvoim_pesikom + rayskiye_tsvety). The other 12 tracklists (other categories) and all category/class-23 pairs stay stock Flash FM.",
     "why": "run 6 played stock Flash FM LAZY from tracklist 0xd3413af0 at +0x64; with the music category pointing to our tracklist the engine should pick our tracks.",
@@ -34,9 +34,15 @@
       "probe log now covers 480 s: ours class-208 on +0x030/+0x038, playlist +0xB8/+0xC0/+0xC8/+0xD0 contents over time, class-13 on +0x1A8",
       "hook log class-208 ctors"
     ],
-    "outcome": null,
+    "outcome": "B: silence (no class-208 at +0x030 for our station, 0 occurrences)",
     "outcome_A": "our tracks play -> refine categories: restrict the 10 category pairs to the music category only (or replace remaining stock tracklists) so no stock Flash FM tracks are mixed in; fix title display (RTT title id placeholder 0x3EB shows a stock title)",
     "outcome_B": "silence or stock LAZY again -> our track graph (class-17/class-2/class-15/class-8/class-12 + our pack/AWC) does not resolve on the play path; use the 480 s probe + compare our track chain against stock LAZY chain step by step",
     "rollback": "work/session33/backup/konchelga-native-v11-package (only patched CLI); previous probe DLL backup work/backup/konchelga_probe_session34.dll"
+  },
+  "run7_observed": {
+    "owner": "Запуск 7: POSHLAYA MOLLY — тишина; стоковые станции в порядке.",
+    "logs": "evidence/run7/ (probe 89666236..., hook b842c5cb..., launcher 1507a723..., vicerpf_mods 60003679..., vise bca8a31d...)",
+    "probe_facts": "diag thread started ticks=240 (480 s build loaded); log covers t=2..100 s (owner quit ~100 s); ours class-208 at +0x030: 0 occurrences; playlist +0xB8 count=1 (44 ticks); no sound",
+    "root_cause_session41": "stock MUSIC tracklists are class-17 DIRECT arrays (LAZY 0xd3413af0: +0x44=0xFFFFFFFF, +0x48=count=1, +0x4C=[ext row of class-15 track]; multi 0x20388d12: byte1=0x05, count=4). Our tracklist was the class-2 sound-set form (+0x44 -> class-2 set, +0x48=0): the engine reads 0 tracks from it -> silence."
   }
 }

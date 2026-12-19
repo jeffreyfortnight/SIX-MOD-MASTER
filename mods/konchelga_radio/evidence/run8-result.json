@@ -1,0 +1,59 @@
+{
+  "schema": "run8-result/1",
+  "session": 41,
+  "date": "2026-12-19",
+  "status": "v0.18.0 installed (direct class-17 tracklist, class-2 set removed, STATION_LIST_ID 0x00217FAE, probe rebuilt); awaiting owner run 8",
+  "change_v0_18_0": {
+    "tracklist_direct_form": {
+      "native_author": "build_music_objects now writes the stock DIRECT class-17 tracklist: size 0x4C + 4*count (84 B for 2 tracks), header byte1=0x05, +0x08 ref category 0x2be42a81, +0x10=0x0A00, +0x44=0xFFFFFFFF (not relocated), +0x48=count, +0x4C.. = ext rows (kind 4) of our class-15 tracks; class-2 sound-set removed; playlist_sound_set flag retired (raises if true); verify_graph updated",
+      "tracklist_bytes": "11 05 80 aa aa 00 00 00 | row(0x2be42a81,4) | 0 | 00 0a 00 00 | zeros | ff ff ff ff | 02 00 00 00 | row(track1) | row(track2)",
+      "entries": [
+        "0x29c9079d (konchelga_fm_track_budu_tvoim_pesikom)",
+        "0x8f405242 (konchelga_fm_track_rayskiye_tsvety)"
+      ],
+      "tests": "test_native_author 7/7 OK (direct form assertions added)"
+    },
+    "class16": "full Flash FM clone (392 B, 47 refs), aligned 4 B (data offset 0x6d11b8), +0x08=0xEC536D31, +0x0C=24000, all 7 music-category tracklist refs (+0x40/4C/58/64/70/D0/DC) -> our direct tracklist ext row 98221; other 12 tracklists / 10 category pairs stock",
+    "class19": "RTT_/RTB_ full cue grid present; RTDJ_ absent; pad_before=16 kept",
+    "awc_banksizes": "unchanged from v0.17.0 (budu 4325680, rayskiye 2879776; full beat grid)",
+    "station_ext_row": 98222,
+    "station_list_id": "0x00217FAE (class-2 set row removed -> row shifted by 1)",
+    "probe": {
+      "dll_sha256": "8c3545c8a9ff2149...",
+      "change": "STATION_LIST_ID 0x00217FAF -> 0x00217FAE; DIAG_TICKS=240 (480 s); tests 7/7 OK; installed in VODKA\\mods"
+    },
+    "music_blob": {
+      "sha256": "69e0323aae8ee2d3050b8fd2bffe9df1f28ac947d03b2538499c9b0f743f69e2",
+      "bytes": 11032328
+    },
+    "sounds_blob": {
+      "sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe"
+    }
+  },
+  "installed_verification": {
+    "mod_list": "1 Konchelga FM native demo 0.18.0 (20 files)",
+    "extracted_music_sha256": "69e0323aae8ee2d3050b8fd2bffe9df1f28ac947d03b2538499c9b0f743f69e2",
+    "tracklist": "cls 17, byte1 0x05, +0x44 0xFFFFFFFF, count 2, entries -> 0x29c9079d / 0x8f405242",
+    "class16": "off 0x6d11b8 (mod4=0), hash 0xec536d31, wheel 24000, parse count@0x178=1, 7 music refs -> 0xf1bffd1",
+    "class19": "RTT/RTB present; RTDJ absent",
+    "station_ext_row": 98222,
+    "verify_deep_audio": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+    "logs": "evidence/run8/setup/"
+  },
+  "owner_run_plan": {
+    "steps": [
+      "Launch VODKA, sit in a car, switch to POSHLAYA MOLLY.",
+      "Listen ~60-120 s: is it OUR music (Буду твоим пёсиком / Райские цветы)? Full-length? Native world audio (step out of the car)?",
+      "Keep listening through a track change: does the next track play (no silence)?",
+      "Check stock stations are still normal."
+    ],
+    "telemetry": [
+      "probe 480 s: ours class-208 on +0x030/+0x038, playlist +0xB8/+0xC8 contents, class-13 on +0x1A8",
+      "hook log class-208 ctors"
+    ],
+    "outcome": null,
+    "outcome_A": "our tracks play -> refine categories (restrict to music category only) and fix title display (placeholder title id 0x3EB)",
+    "outcome_B": "silence -> dump which slot the engine picks and whether +0x4C entries resolve; compare byte-for-byte with stock 0xd3413af0",
+    "rollback": "work/session33/backup/konchelga-native-v11-package (only patched CLI); previous probe DLL work/probe/konchelga_probe_v40.dll"
+  }
+}

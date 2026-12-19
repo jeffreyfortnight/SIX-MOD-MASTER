@@ -1,0 +1,31 @@
+{
+  "tracklist": {
+    "hash": "0x0f1bffd1",
+    "ext_row": 98221,
+    "entries": [
+      "0x29c9079d",
+      "0x8f405242"
+    ],
+    "size": 84
+  },
+  "class16": {
+    "off": "0x6d11b8",
+    "size": 392,
+    "refs": 47,
+    "music_tl_fields": [
+      "0x40",
+      "0x4c",
+      "0x58",
+      "0x64",
+      "0x70",
+      "0xd0",
+      "0xdc"
+    ]
+  },
+  "station_ext_row": 98222,
+  "station_list_id": "0x217fae",
+  "music_sha256": "69e0323aae8ee2d3050b8fd2bffe9df1f28ac947d03b2538499c9b0f743f69e2",
+  "music_bytes": 11032328,
+  "sounds_sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe",
+  "staging": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.18.0"
+}

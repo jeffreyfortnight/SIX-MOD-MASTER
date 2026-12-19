@@ -6,7 +6,7 @@
     "pack": "core.radiostation.konchelga_fm"
   },
   "category": "radio_track_category_music",
-  "playlist_sound_set": true,
+  "playlist_sound_set": false,
   "tracks": [
     {
       "id": "budu_tvoim_pesikom",
