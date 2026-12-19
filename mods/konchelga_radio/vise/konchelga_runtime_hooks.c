@@ -255,6 +255,28 @@ static void mark_ours(unsigned idx, uint32_t hash)
         ++g_ours[idx];
 }
 
+/* --- v0.5.2: small hex dump + RNG snapshot (cold fields) --- */
+static int hexdump_small(char* dst, size_t cap, const void* p, size_t n)
+{
+    static const char hx[] = "0123456789abcdef";
+    unsigned char buf[64];
+    size_t i;
+    if (n > sizeof(buf)) n = sizeof(buf);
+    if (cap < n * 2 + 2) return 0;
+    if (!p || !safe_read(buf, p, n)) { dst[0] = '?'; dst[1] = 0; return 1; }
+    for (i = 0; i < n; ++i) { dst[2*i] = hx[buf[i] >> 4]; dst[2*i+1] = hx[buf[i] & 15]; }
+    dst[2*n] = 0;
+    return (int)(2 * n);
+}
+
+static void rng_snapshot(void* st, uint16_t* a618, uint16_t* a61a)
+{
+    *a618 = 0; *a61a = 0;
+    if (!st) return;
+    rd16((const char*)st + 0x618, a618);
+    rd16((const char*)st + 0x61a, a61a);
+}
+
 static uint64_t VISE_CALL detour0(void* mgr, void* list)
 {
     fn2_t orig = (fn2_t)g_orig[0];
@@ -350,15 +372,18 @@ static uint64_t VISE_CALL detour3(void* a)
     if (readable((const char*)a + 0x64E, 1)) f64e = *(const volatile uint8_t*)((const char*)a + 0x64E);
     if (readable((const char*)a + 0x652, 1)) f652 = *(const volatile uint8_t*)((const char*)a + 0x652);
     void* r14 = NULL; uint32_t r14h = 0, r14st = 0;
+    uint16_t rb618 = 0, rb61a = 0, ra618 = 0, ra61a = 0;
     active_stream_cat(a, &r14, &r14h, &r14st);
+    rng_snapshot(a, &rb618, &rb61a);
     uint64_t r = orig(a);
+    rng_snapshot(a, &ra618, &ra61a);
     uint32_t cat = 0, cls = 0, b1 = 0, cnt = 0;
     obj_info((void*)r, &cat, &cls, &b1, &cnt);
     mark_ours(3, station_hash(a)); mark_ours(3, cat);
     if (should_log(3))
-        log_linef("%llu\t%lu\tcategory_select\tstation=0x%08x\tflags=%u,%u,%u\tactive_cat=%p\tactive_cat_hash=0x%08x\tactive_state=%u\tresult=0x%08x\tresult_cls=%u\tret=%p\n",
+        log_linef("%llu\t%lu\tcategory_select\tstation=0x%08x\tflags=%u,%u,%u\tactive_cat=%p\tactive_cat_hash=0x%08x\tactive_state=%u\tresult=0x%08x\tresult_cls=%u\trng_before=0x%04x/0x%04x\trng_after=0x%04x/0x%04x\tret=%p\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             station_hash(a), f651, f64e, f652, r14, r14h, r14st, cat, cls, (void*)r);
+             station_hash(a), f651, f64e, f652, r14, r14h, r14st, cat, cls, (unsigned)rb618, (unsigned)rb61a, (unsigned)ra618, (unsigned)ra61a, (void*)r);
     return r;
 }
 
@@ -367,8 +392,11 @@ static uint64_t VISE_CALL detour4(void* a, void* b, void* c)
     fn3_t orig = (fn3_t)g_orig[4];
     ++g_calls[4];
     uint32_t prog = 0, cls = 0, b1 = 0, cnt = 0;
+    uint16_t rb618 = 0, rb61a = 0, ra618 = 0, ra61a = 0;
     obj_info(b, &prog, &cls, &b1, &cnt);
+    rng_snapshot(a, &rb618, &rb61a);
     uint64_t r = orig(a, b, c);
+    rng_snapshot(a, &ra618, &ra61a);
     uint32_t mask = scan_targets(c, 64);
     void* outcat = NULL; uint32_t outcat_h = 0, outcat_cls = 0;
     if (rdptr(c, &outcat) && outcat && readable(outcat, 0x10)) {
@@ -377,9 +405,9 @@ static uint64_t VISE_CALL detour4(void* a, void* b, void* c)
     }
     mark_ours(4, station_hash(a)); mark_ours(4, prog);
     if (should_log(4))
-        log_linef("%llu\t%lu\tprogram_select\tstation=0x%08x\tprogram=0x%08x\tprog_cls=%u\tout=%p\tout_cat=0x%08x\tout_cat_cls=%u\tout_hashes_mask=0x%x\tret=0x%llx\n",
+        log_linef("%llu\t%lu\tprogram_select\tstation=0x%08x\tprogram=0x%08x\tprog_cls=%u\tout=%p\tout_cat=0x%08x\tout_cat_cls=%u\tout_hashes_mask=0x%x\trng_before=0x%04x/0x%04x\trng_after=0x%04x/0x%04x\tret=0x%llx\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             station_hash(a), prog, cls, c, outcat_h, outcat_cls, mask, (unsigned long long)r);
+             station_hash(a), prog, cls, c, outcat_h, outcat_cls, mask, (unsigned)rb618, (unsigned)rb61a, (unsigned)ra618, (unsigned)ra61a, (unsigned long long)r);
     return r;
 }
 
@@ -445,6 +473,23 @@ static uint64_t VISE_CALL detour7(void* a, void* b)
         log_linef("%llu\t%lu\tstream_pick\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw44=0x%04x\tw46=0x%04x\tret=%p\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
              sh7, type, cat, trk, p20, rdf64(b), w44, w46, (void*)r);
+    }
+    if (type == 2u) {
+        uint32_t sht = station_hash(a);
+        if (sht == OUR_STATION || sht == FLASH_STATION) {
+            char ehex[132];
+            uint16_t r618 = 0, r61a = 0; uint32_t r61c = 0; uint8_t b650 = 0, b655 = 0;
+            ehex[0] = 0;
+            hexdump_small(ehex, sizeof(ehex), b, 0x40);
+            rd16((const char*)a + 0x618, &r618);
+            rd16((const char*)a + 0x61a, &r61a);
+            rd32((const char*)a + 0x61c, &r61c);
+            safe_read(&b650, (const char*)a + 0x650, 1);
+            safe_read(&b655, (const char*)a + 0x655, 1);
+            log_linef("%llu\t%lu\ttype2_entry\tstation=0x%08x\tentry=%p\thex=%s\tret=%p\trng618=0x%04x\trng61a=0x%04x\tst61c=%d\tst650=%u\tst655=%u\n",
+                 (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                 sht, b, ehex, (void*)r, (unsigned)r618, (unsigned)r61a, (int)r61c, (unsigned)b650, (unsigned)b655);
+        }
     }
     return r;
 }
@@ -551,6 +596,10 @@ static uint64_t VISE_CALL detour10(void* a, void* b, void* c)
              "%llu\t%lu\tweighted_list\tstation=0x%08x\tprog=0x%08x\tprog_entries=%u\tlist_count=%u\tentries=",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
              sh, ph, (unsigned)nent, ecnt);
+        {
+            uint16_t r618 = 0, r61a = 0; rng_snapshot(a, &r618, &r61a);
+            n += _snprintf(buf + n, sizeof(buf) - (size_t)n, "\trng=0x%04x/0x%04x", (unsigned)r618, (unsigned)r61a);
+        }
         if (rdptr((const char*)c + 8, &arr) && arr && ecnt && ecnt <= 64 && readable(arr, (size_t)ecnt * 0x18)) {
             for (i = 0; i < (int)ecnt && i < 10; i++) {
                 const char* e = (const char*)arr + (size_t)i * 0x18;
@@ -780,7 +829,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.5.1";
+    static const char kVer[] = "0.5.2";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -820,7 +869,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.5.1 session 59 (read-only; 16 hooks; SEH safe reads, obj->station cache, early exit for foreign stations, stats every 10 s; +kill/state5_eval/duration/position)\n");
+    log_linef("# konchelga runtime hooks v0.5.2 session 60 (read-only; 16 hooks; v0.5.1 fast path + type2_entry hex dump + rng before/after in category_select/program_select/weighted_list)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

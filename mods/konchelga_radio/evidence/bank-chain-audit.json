@@ -5,8 +5,8 @@
  "bank": "budu_tvoim_pesikom",
  "awc_flags": "0xFF250001",
  "awc_stream_words": [
-  "0x37082B91",
-  "0xC000006C"
+  "0x60000000",
+  "0x37082B91"
  ],
  "awc_cid": "0x17082B91",
  "joaat_bank": "0xD7082B91",
@@ -102,5 +102,24 @@
     ]
    }
   ]
- }
+ },
+ "group_test": {
+  "stock_music_records": 72,
+  "groups": {
+   "0x2df83b87": 72
+  },
+  "flags": [
+   "0x800"
+  ],
+  "kinds": [
+   2
+  ],
+  "ours": {
+   "flags": "0x800",
+   "group": "0x2df83b87",
+   "kind": 2
+  },
+  "conclusion": "identical to ours; group field is not a differentiator"
+ },
+ "note": "stream words read from 0x20: [0x60000000, 0x37082B91]; cid = words[1] & 0x1FFFFFFF = 0x17082B91; stock column is convention-derived (not stock bytes read)"
 }

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-19 — сессия 60: v0.26.0 + хуки v0.5.2 установлены (прогон 20 готов); type-2 RE; group-тест
+
+- **v0.26.0** (`tools/build_v0260.py`): одна переменная — 2 записи нашего TL → стоковые class-15 Flash FM
+  (row 9437 `0x3FDE28E0` 213.991 с, row 9433 `0x7E1DE288` 151.590 с; 6 байт; music `216fefd5…`); установлено
+  (`mod list` 0.26.0, 20 файлов), `mod check` 0 ошибок; гейт `prerun_verify.py` дополнен (TL entries →
+  class-15, не 98219/98220) — PASS.
+- **Хуки v0.5.2** (`8ef954da…600a85`, бэкап v0.5.1 в `work/session60/backup/`): `type2_entry` (hex entry +
+  rng), `rng_before/after` в category/program_select, `rng` в weighted_list; гейт PASS 16/16.
+- **`tools/run19_structure.py`** → `evidence/run19/structure.json` (F1–F4), `ANALYSIS_ADDENDUM.md` дополнен;
+  `tools/bank_ref_check.py` исправлен (stream words с 0x20, cid=words[1]&0x1FFFFFFF), `bank-chain-audit.json`
+  перегенерирован; `evidence/bank-group-test.json` — 72/72 стоковых музыкальных банка: group `0x2df83b87`,
+  flags `0x800`, kind 2 = у нас (D18).
+- **RE:** `SESSION60_TYPE2_RE.md` (гейт `0x1168a50`: `entry+0x122/0x123==1`, `0x1168b20/0x1168b80(st)`;
+  `out20` — double), `SESSION60_PROVIDER_RE.md` (ret 2 в `0x80ebb0` через `0x245ba80>=2`, частично).
+- **Не сделано:** `find_field_writers.py`, полная таблица ret 2, `awc_audit.py`, `PROJECT_STATE.md` за 54–59.
+
 ## 2026-12-19 — сессия 59: хуки v0.5.1 (fps), форензика run19, аудит адресации банков, поправки D15/D16
 
 - **Хуки v0.5.1** (16 хуков, те же RVA): SEH `safe_read` вместо `VirtualQuery` на скалярах, кэш

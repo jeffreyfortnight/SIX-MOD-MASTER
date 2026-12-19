@@ -1,0 +1,23 @@
+{
+  "schema": "build-v0260/1",
+  "session": 60,
+  "status": "v0.26.0 built: TL rows -> stock class-15; runtime NOT proven",
+  "music_sha256": "216fefd5b818af1b8237ed5d84d95a9181f5f00644729e404c0414f65ca7d913",
+  "music_bytes": 11032336,
+  "tl_hash": "0xf1bffd1",
+  "old_rows": [
+    98219,
+    98220
+  ],
+  "new_rows": [
+    9437,
+    9433
+  ],
+  "stock_class15": [
+    "0x3fde28e0",
+    "0x7e1de288"
+  ],
+  "changed_bytes": 6,
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.25.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.26.0"
+}

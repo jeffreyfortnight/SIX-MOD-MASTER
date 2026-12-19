@@ -1,0 +1,49 @@
+{
+ "schema": "bank-group-test/1",
+ "session": 60,
+ "source": "evidence/substitution-tracks.json container hashes -> staging BankSizes 85428c98e5b4a8a6",
+ "stock_music_records": 72,
+ "groups": {
+  "0x2df83b87": 72
+ },
+ "flags": [
+  "0x800"
+ ],
+ "kinds": [
+  2
+ ],
+ "ours": {
+  "container": "0xcd340973",
+  "size": 4325680,
+  "flags": "0x800",
+  "group": "0x2df83b87",
+  "kind": 2
+ },
+ "conclusion": "all 72 stock Flash FM music records have flags=0x800, group=0x2df83b87, kind=2 == ours; group field is NOT a differentiator",
+ "sample": [
+  {
+   "name": "1901",
+   "hash": "0xa38835ed",
+   "size": 3267184,
+   "flags": "0x800",
+   "group": "0x2df83b87",
+   "kind": 2
+  },
+  {
+   "name": "adventure_of_a_lifetime",
+   "hash": "0x5ee016a",
+   "size": 4356576,
+   "flags": "0x800",
+   "group": "0x2df83b87",
+   "kind": 2
+  },
+  {
+   "name": "all_again",
+   "hash": "0xd9d2ab82",
+   "size": 3697200,
+   "flags": "0x800",
+   "group": "0x2df83b87",
+   "kind": 2
+  }
+ ]
+}

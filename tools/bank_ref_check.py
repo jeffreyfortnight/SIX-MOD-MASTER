@@ -36,10 +36,10 @@ def main():
     at = 0x10
     if flags & 0x10000: at += 2 * n
     if flags & 0x200000: at += 4 * (n + 1)
-    words = struct.unpack_from(f"<{n}I", raw, 0x24)
+    words = struct.unpack_from(f"<{n}I", raw, 0x20)
     out["awc_flags"] = f"0x{flags:08X}"
     out["awc_stream_words"] = [f"0x{w:08X}" for w in words]
-    cid = words[0] & 0x1FFFFFFF
+    cid = words[1] & 0x1FFFFFFF
     out["awc_cid"] = f"0x{cid:08X}"
     j_bank = na.joaat(bank)
     out["joaat_bank"] = f"0x{j_bank:08X}"

@@ -160,6 +160,16 @@ def check_music(music: Path, report: dict):
         if (b1 & 3) == 1: fail("tl_byte1_excluded_by_wrapper_bit", f"0x{b1:02x}")
         if cnt != 2: fail("tl_count_expected_2", cnt)
         if p44 != 0xFFFFFFFF: fail("tl_plus44_expected_FFFFFFFF", f"0x{p44:08x}")
+        # Session 60 (v0.26.0): both entries must point to STOCK class-15 rows (not 98219/98220)
+        rows = [struct.unpack_from("<I", b, 0x4C + 4 * i)[0] for i in range(min(cnt, 2))]
+        ents = []
+        for r in rows:
+            if r >= len(m.ext): fail("tl_entry_row_out_of_range", r); continue
+            eh, ek = m.ext[r]; eo = m.objects[m.by_hash[eh]] if eh in m.by_hash else None
+            ents.append({"row": r, "hash": f"0x{eh:08x}", "class": eo.cls if eo else None})
+            if r in (98219, 98220): fail("tl_entry_still_our_class15", r)
+            if eo is None or eo.cls != 15: fail("tl_entry_not_class15", r)
+        report["music"]["our_tl"]["entries"] = ents
     else:
         fail("our_tl_missing", True)
     # gate 0x4f22990 / wrapper_enum 0x245f090 need at least one wrapper item whose bit is

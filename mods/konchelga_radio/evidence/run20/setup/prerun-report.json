@@ -188,7 +188,19 @@
       "byte1": "0x04",
       "eligible": true,
       "count": 2,
-      "plus44": "0xffffffff"
+      "plus44": "0xffffffff",
+      "entries": [
+        {
+          "row": 9437,
+          "hash": "0x3fde28e0",
+          "class": 15
+        },
+        {
+          "row": 9433,
+          "hash": "0x7e1de288",
+          "class": 15
+        }
+      ]
     },
     "eligible_slots": 15
   },
