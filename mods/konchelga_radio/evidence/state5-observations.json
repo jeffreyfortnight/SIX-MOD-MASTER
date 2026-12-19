@@ -1,0 +1,64 @@
+{
+  "schema": "state5-observations/1",
+  "date": "2026-12-19",
+  "session": 57,
+  "source": "evidence/run18/run/konchelga-probe.log (independent re-parse)",
+  "correction_to_agent_summary": "Our +0x020 class-32 stream DOES reach state 5 with a valid handle and flags +0x60=0x0101 MORE THAN ONCE: seg3 t=16-28 (handle 0x00b0->0x00a9) AND t=426+ (handle 0x009d, sustained to t=480). The claim 'state 5 only at t=14-28 then never' is inaccurate; it recovers late.",
+  "timeline_seg3_ours_0x020": [
+    {
+      "t": "10",
+      "state": 1,
+      "handle": "0xffff",
+      "flags": "00000000"
+    },
+    {
+      "t": "14",
+      "state": 4,
+      "handle": "0x00b0",
+      "flags": "01010000"
+    },
+    {
+      "t": "16-28",
+      "state": 5,
+      "handle": "0x00b0/0x00a9",
+      "flags": "01010000"
+    },
+    {
+      "t": "120-424",
+      "state": "0<->1",
+      "handle": "0xffff",
+      "flags": "00000000"
+    },
+    {
+      "t": "426-480",
+      "state": 5,
+      "handle": "0x009d",
+      "flags": "01010000"
+    }
+  ],
+  "key_facts": [
+    "reason field +0x58 = 0 in EVERY probe sample (even at the fall). The 2 s probe tick never catches the brief state-6 kill; it catches the post-reset state 0/1 (stream_setup 0x11b0b30 zeroes +0x60..+0x63, state=1). So existing dumps CANNOT tell which 0x126f60 branch fired.",
+    "+0x340/+0x348 (provider pointers, candidate 3) and +0x61c are BEYOND the probe dump range (probe dumps class-32 +0x0000..+0x0140 only). Existing dumps cannot compare them.",
+    "SILENCE PERSISTS AT STATE 5 with a valid handle (t=16-28, t=426+). So 'stream accepted (state 5)' is NOT sufficient for audio. The real silence gate is audio-data-to-voice (AWC provider supplying the voice), in addition to the kill loop."
+  ],
+  "implication": "Offline RE of 0x126f60 helpers + existing probe dumps is INSUFFICIENT to attribute the kill (reason never captured; provider fields not dumped). A targeted low-frequency read-only hook is required.",
+  "required_hooks_readonly_lowfreq": [
+    {
+      "rva": "0x127320",
+      "role": "kill",
+      "log": "obj, reason (edx), caller RVA; fires only on kill -> perf-safe. Gives the exact kill reason (7=0x126f60 ret1, 5=ret2, 2/3=earlier) and call site."
+    },
+    {
+      "rva": "0x126f60",
+      "role": "state-5 evaluator",
+      "log": "return value + fields read: [obj+0x94], [obj+0x340], [obj+0x348], [obj+0x61c], [obj+0x78]->station->[+0x650]; compare ours vs control. Fires on state-5 eval, throttle."
+    },
+    {
+      "rva": "0x4fc4550 / 0x51d3b90",
+      "role": "duration vs position (candidate 1)",
+      "log": "returned values for ours vs control; if duration==0 or position>=duration immediately -> data fix in AWC/class-8 duration."
+    }
+  ],
+  "priority": "Candidate 3 (+0x340/+0x348 provider empty) and candidate 1 (duration) are most data-actionable; the kill hook + evaluator hook will show which branch fires and why. Also investigate why a state-5 valid-handle stream is silent (AWC data supply to the voice).",
+  "discipline": "hooks must pass prerun_verify.py + register ok(0) before any run; low-frequency only (no per-tick hot hooks, D6). One data variable per run. D14: no radio wheel until window+class-208 live >=60s."
+}
