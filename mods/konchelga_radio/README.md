@@ -9,27 +9,27 @@
 
 | Что | Состояние |
 |---|---|
-| Регистрация в радиоколесе: 142 станции, `UI[24] match=true`, имя и иконка | **Проверено запуском** (v0.11.0; v0.12.0 B с пробой `0x00217FAF`) |
-| Class-13 на `+0x1A8` на окне выбора станции | **Проверено запуском** (v0.11.0; v0.12.0 B, t=40 с) |
-| Class-208 (`+0x030/+0x038`), чтения AWC, **звук в игре** | **Нет.** Прогон B (sound-set class-2) зарегистрировался, но class-208 не создались, чтений AWC 0. Установлен кандидат C (v0.13.0: music B + sounds по стоковой sref-конвенции); прогон ещё не выполнялся |
+| Регистрация в радиоколесе: 142 станции, `UI[24] match=true`, имя и иконка | **Проверено запуском** (v0.11.0; v0.12.0 B и v0.13.0 C с пробой `0x00217FAF`) |
+| Class-13 на `+0x1A8` на окне выбора станции | **Проверено запуском** (v0.11.0; B t=40 с; C t=34–58 с) |
+| Class-208 (`+0x030/+0x038`), чтения AWC, **звук в игре** | **Нет.** Прогоны B (sound-set class-2) и C (v0.13.0: music B + sounds по стоковой sref-конвенции) зарегистрировались, class-13 есть, но class-208 не создались, чтений AWC 0 (только 4 чтения TOC пака). Логи C — `evidence/run-c/` |
 | Read-only хук VISE на конструкторы class-208 | Работает; для нашей станции конструкторы не вызывались |
 
 ## Структура
 
 - `tools/` — `native_author.py` (writer графа audio-config), `build_c.py` (офлайн-сборка кандидата C),
-  `build_ab.py` (архивный A/B Round 13), `test_native_author.py`, `make_awc.py`, `fix_registration.py`,
-  `decode_registry.py`.
+  `test_native_author.py`, `make_awc.py`, `decode_registry.py`, `native_radio.py`.
 - `vise/` — `konchelga_c208_hook.c` (read-only хук конструкторов class-208), `konchelga_tracer_ctl.c`, SDK.
-- `probe/` — read-only диагностика (`konchelga_diag.rs`, `konchelga_stream_diag.rs`, `konchelga_probe.rs`).
-- `runtime/` — нативный runtime-register и планы запусков.
-- `evidence/` — JSON-доказательства сессий (`build-c-offline.json` — сессия 35).
-- `assets/` — временные ассеты владельца для `build_c.py` (`audio/*.awc`, `icons/*.png`, `demo/*`).
-- `templates/`, `round3-result/`, `station.json`, `konchelga.json`.
+- `probe/` — `konchelga_stream_diag.rs` (read-only проба, константа `STATION_LIST_ID = 0x00217FAF`).
+- `evidence/` — JSON-доказательства и планы (`build-c-offline.json`, `session36-c-run-result.json`,
+  `NEXT_DIAGNOSTIC.md`, `run-c/` — логи прогона C, `SESSION35_CANDIDATE_C.md`).
+- `assets/` — временные ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`; `demo/*`).
+- `research/` — выжимки и отчёты раундов 4–13; `templates/`, `round3-result/`, `konchelga.json`.
 
 ## Текущий шаг
 
-Кандидат C (v0.13.0) установлен в VODKA (патченный CLI, слой vodka), проба `4728cf60…` с
-`STATION_LIST_ID = 0x00217FAF` установлена, логи очищены. Сценарий прогона и откат описаны в
-`PROJECT_STATE.md` (сессия 35): Flash FM 20 с → POSHLAYA MOLLY 45 с → Flash FM 20 с; мерить class-208
-на `+0x030/+0x038`, чтения AWC (pack-rel ≥ `0x9000`), слышимость. Откат — на v0.11.0 из
-`work/session33/backup/konchelga-native-v11-package`.
+Прогон C (v0.13.0, логи 19.12 01:46–01:48) выполнен: регистрация и class-13 на `+0x1A8` есть,
+class-208 на `+0x030/+0x038` нет, чтений AWC 0 — тот же гейт, что у B. 14 раундов правок графа звука
+не дали; гейт — в пути инициализации воспроизведения. Дальше — read-only диагностика по
+`evidence/NEXT_DIAGNOSTIC.md` (`+0x018` class-96 vs class-16, `+0x358`, хук на путь открытия потока
+только по подтверждённой сигнатуре), без очередных правок графа вслепую. Мод v0.13.0 остаётся
+установленным; откат на v0.11.0 при необходимости — `work/session33/backup/konchelga-native-v11-package`.

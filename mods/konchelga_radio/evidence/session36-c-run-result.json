@@ -10,8 +10,19 @@
   },
   "owner_report": "Проверено запуском: наша радиостанция — только иконка и название, звука нет. Игровые (стоковые) станции в порядке.",
   "interpretation": "Регистрация/имя/иконка целы (проба с правильным ID). Комбинация видимый дескриптор + class-2 sound-set + стоковая sref-конвенция НЕ открыла поток. Гипотеза сессии 35 (orphan sref rows = gate) опровергнута как полное решение.",
-  "telemetry_pending": "class-208 на +0x030/+0x038 и чтения AWC по логам этого прогона ещё не сняты; словесный отчёт владельца — тишина. Снять konchelga-probe.log / vicerpf_mods.log / konchelga_c208_hook.log.",
+  "telemetry_pending": "снято 19.12 в 02:03 из VODKA\\logs и VODKA\\mods: логи прогона C лежат в evidence/run-c/ (konchelga-probe.log, vicerpf_mods.log, konchelga_c208_hook.log, vise.log, launcher.log, vise.ini, mods.json, install/, run-c-summary.json).",
+  "telemetry": {
+    "logs": "mods/konchelga_radio/evidence/run-c/",
+    "summary": "mods/konchelga_radio/evidence/run-c/run-c-summary.json",
+    "run_window_local": "2026-12-19 01:46-01:48 (+0200)",
+    "registration": "list patch OK appended ID=0x00217faf at index 141; count 141 -> 142; m_TotalStations=142; konchelga_station=true; visible_stations=23; max_visible_wheel_pos=24000; UI[24] match=true",
+    "ours_class13_at_1a8": "present, class=13, t=34,44,46,48,50,52,54,56,58 s (9 samples)",
+    "ours_class208_at_030_038": "absent (control Flash FM +0x038 class=208 x36; ours +0x358 is class=16 false heuristic x6)",
+    "pack_reads": "562 audio.rpf reads total; inside pack range (0x6A556F000, 7213184 B) only 4 reads at rel 0x0 (+0x1000 TOC); AWC data reads rel>=0x9000 = 0",
+    "hook_log": "151 events (A 74, B 77), class16 hints 0; vise plugin konchelga_c208_hook.asi loaded=1 failed=0, tracer disabled",
+    "fps": "32.5-60.2 (last 35.3)"
+  },
   "conclusion": "14 раундов одиночных правок графа (registration, descriptor, sref, sound-set) не дали звука. Гейт — в пути инициализации воспроизведения, не в форме графа.",
   "next": "read-only диагностика: +0x018 (class-96 vs class-16), +0x358 (uninitialized), stream-open hook. См. NEXT_DIAGNOSTIC.md. Не угадывать строку расписания.",
-  "status": "owner-reported by running; probe-log confirmation pending"
+  "status": "owner-reported by running; telemetry confirmed by logs (evidence/run-c/): class-13 present, class-208 on +0x030/+0x038 absent, 0 AWC reads"
 }

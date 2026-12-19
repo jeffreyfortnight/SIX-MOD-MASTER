@@ -1,0 +1,151 @@
+{
+  "schema": "konchelga-run-c/1",
+  "date": "2026-12-19",
+  "session": 35,
+  "candidate": "C (v0.13.0: music B + stock-sref sounds)",
+  "run_window_local": "2026-12-19 ~01:46-01:48 (+0200), logs written 01:46-01:48",
+  "installed": {
+    "mod": "Konchelga FM native demo 0.13.0 (20 files)",
+    "probe_sha256": "4728cf60c1b67ff83567a999002348017ac4d7bd4a6639ab0510822cfa0018ac",
+    "station_list_id": "0x00217FAF",
+    "music_sha256": "9c88d10750bf0ff81a1d89e4773c70b61cb4951d89c83a9b5614fd9009a03497",
+    "sounds_sha256": "d38c144455cc7858ba58203eef77e81d109b03dfa6e34413fbe6374593be3fbe",
+    "pack_offset": "0x6A556F000",
+    "pack_size": 7213184,
+    "awc_rel_ranges": [
+      "0x1000..0x2C0080 (rayskiye_tsvety)",
+      "0x2C1000..0x6E1080 (budu_tvoim_pesikom)"
+    ]
+  },
+  "registration": {
+    "list_patch": "OK appended ID=0x00217faf at index 141; count 141 -> 142",
+    "m_TotalStations": 142,
+    "m_NumWheelStations": 23,
+    "konchelga_station": true,
+    "station_slots_valid": "142/142",
+    "visible_stations": 23,
+    "max_visible_wheel_pos": 24000,
+    "ui24_match": true,
+    "ui_item_konchelga": "present index=24",
+    "GetRadioStationUiData": "returned_hash=0xec536d31"
+  },
+  "ours_station": {
+    "class13_at_1a8": {
+      "present": true,
+      "class": 13,
+      "times_s": [
+        34,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58
+      ],
+      "samples": 9
+    },
+    "class208_at_030_038": {
+      "present": false,
+      "note": "no pointer lines for ours +0x030/+0x038; only +0x358 (class=16 / heuristic class=208 x6) is present"
+    },
+    "playlist_020_028": "both point to class=32 objects",
+    "class21_at_380": "0xEAECC0F3 present",
+    "class16_at_360": "0xEC536D31 present"
+  },
+  "control_flash_fm": {
+    "class16_at_000": "class=16 x40",
+    "class208_at_038": "class=208 x36",
+    "class208_at_030": "mixed (class=64 x36, class=208 x1, class=32 x2)"
+  },
+  "pack_reads": {
+    "audio_rpf_reads_total": 562,
+    "reads_inside_pack_range": [
+      {
+        "rel": "0x0",
+        "size": "0x1000",
+        "count": 4
+      }
+    ],
+    "awc_data_reads_rel_ge_0x9000": 0
+  },
+  "hook_log": {
+    "events": 151,
+    "ctor_A": 74,
+    "ctor_B": 77,
+    "caller_rvas": {
+      "0x11742e7": 74,
+      "0x807c71": 77
+    },
+    "class16_hints": 0,
+    "hook_status": "A ok(0), B ok(0)"
+  },
+  "vise": {
+    "plugin_loaded": "konchelga_c208_hook.asi",
+    "loaded": 1,
+    "failed": 0,
+    "tracer": "enabled=false"
+  },
+  "launcher": {
+    "fps_samples": 25,
+    "fps_min": 32.5,
+    "fps_max": 60.2,
+    "fps_last": 35.3
+  },
+  "result": "same gate as B: station registers and class-13 appears, but no class-208 on +0x030/+0x038 and 0 AWC data reads (only 4 TOC reads) -> no sound; mod v0.13.0 left installed (not rolled back)",
+  "files": {
+    "install/install-v13.log": {
+      "bytes": 4142,
+      "sha256": "8254da26c68d1f23b67dfab3f6cb68801bbb0a0d152b01a83034d2793c977ce7"
+    },
+    "install/mod-check-v13.txt": {
+      "bytes": 329,
+      "sha256": "a4889db8eb95c099b457d9c1e1f227b3faf86675afbe7b313b0e0d304524e8d0"
+    },
+    "install/mod-list-v13.txt": {
+      "bytes": 64,
+      "sha256": "2c8cffba852b660f54c3cc9e8f3b19d806c6211f4807ea2f48f9c0c39051f80f"
+    },
+    "install/verify-deep-audio.txt": {
+      "bytes": 563,
+      "sha256": "84bc0793ff634620bb89ff5772a48c0d9a9e410746dbd0989d3666095e3d473b"
+    },
+    "install/verify-deep-data.txt": {
+      "bytes": 2566,
+      "sha256": "f243244465a2493d216e66a6c19e372a79381ad0d5a7b26b20bf683d3fb65225"
+    },
+    "install/verify-deep-ttdb.txt": {
+      "bytes": 28,
+      "sha256": "46ca184f0631c50b161e12e3bb8ed1840c0ef1f3efa5514103a41b6bacec1823"
+    },
+    "konchelga-probe.log": {
+      "bytes": 1064832,
+      "sha256": "7d0fd613f982fd9b66d425c701008762a12e9841cf4f82be738cb3cbbbb6e687"
+    },
+    "konchelga_c208_hook.log": {
+      "bytes": 8849,
+      "sha256": "2a5d4a80dd4e6c98c46a681ca9afda1cf2f15114419d76904c52d18a6018b5bf"
+    },
+    "launcher.log": {
+      "bytes": 150795,
+      "sha256": "c1dbffd7373ab27f3e43732279fabd5f5fa36d08aea5269e5b99ba9448e1006a"
+    },
+    "mods.json": {
+      "bytes": 2760,
+      "sha256": "5ed6bb1c0dc2d5818defe253fc06ca9bb6365d00f38151316aee512f3a5638a2"
+    },
+    "vicerpf_mods.log": {
+      "bytes": 89171,
+      "sha256": "e99e60faf71d6fbbb14050641908579e18fbd493888b01331ef99ddc6610bdd7"
+    },
+    "vise.ini": {
+      "bytes": 212,
+      "sha256": "bfe3aacab241aa18573ad83bcaa5d37a9df9ec6fbc9c3927daf78ec438841b27"
+    },
+    "vise.log": {
+      "bytes": 6957,
+      "sha256": "6c09e17ae4d585b70a25c15994b768d3e30f54f3e8ea92da8961830ce5f8b16c"
+    }
+  }
+}

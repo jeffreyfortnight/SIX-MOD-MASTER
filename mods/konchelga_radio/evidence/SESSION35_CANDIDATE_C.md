@@ -59,3 +59,21 @@ work\vicerpf-src\target\release\vicerpf.exe --exe C:\unreal_project\jeff_alpha_p
 
 `VODKA\logs\launcher.log`, `VODKA\logs\konchelga-probe.log`, `VODKA\mods\vicerpf_mods.log`,
 `VODKA\vise.log`, `VODKA\konchelga_c208_hook.log`, `VODKA\vise.ini` → `work/session35/run1/`.
+
+## Результат прогона C (19.12.2026, логи 01:46–01:48) — тот же гейт, что у B
+
+Логи и сводка: `evidence/run-c/` (`run-c-summary.json`).
+
+- Регистрация: `list patch: OK appended ID=0x00217faf at index 141; count 141 -> 142`;
+  `post#1 m_TotalStations=142 m_NumWheelStations=23`, `konchelga_station=true`, `visible_stations=23`,
+  `max_visible_wheel_pos=24000`, `UI[24] match=true`, `ui_item_konchelga=present index=24`.
+- Наша станция: class-13 на `+0x1A8` в t=34, 44, 46, 48, 50, 52, 54, 56, 58 с (9 замеров); class-21
+  `0xEAECC0F3` на `+0x380`; class-16 `0xEC536D31` на `+0x360`; `+0x020/+0x028` → class=32.
+  **Class-208 на `+0x030/+0x038` отсутствует** (у контроля Flash FM `+0x038` — class=208 в 36 замерах).
+  `+0x358` — ложная эвристика пробы (class=16).
+- `vicerpf_mods.log`: 562 чтения `audio.rpf`; внутри диапазона пака (`0x6A556F000`, 7213184 Б) только
+  4 чтения TOC (`rel 0x0`, `+0x1000`); **чтений AWC 0** (rel ≥ `0x9000` — 0).
+- `konchelga_c208_hook.log`: 151 событие (A 74, B 77), `class16`-подсказок 0. `vise.log`: плагин
+  `konchelga_c208_hook.asi` загружен (loaded=1, failed=0), трейсер выключен. FPS 32.5–60.2 (последний 35.3).
+- Мод v0.13.0 оставлен установленным (не откатывался). Вывод: смена sounds на стоковую sref-конвенцию
+  (C) не открыла class-208/AWC; гейт не в форме звуковых листьев sounds_common.

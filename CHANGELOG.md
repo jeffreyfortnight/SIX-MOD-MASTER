@@ -16,6 +16,14 @@
   инициализирован; меньше инициализированных полей) → следующий шаг read-only диагностика пути
   инициализации воспроизведения, а не правка графа. `evidence/NEXT_DIAGNOSTIC.md`,
   `evidence/session36-c-run-result.json`.
+- **Телеметрия прогона C снята и запушена (02:03):** логи из `VODKA\logs\` и `VODKA\mods\` лежат в
+  `mods/konchelga_radio/evidence/run-c/` (`konchelga-probe.log`, `vicerpf_mods.log`,
+  `konchelga_c208_hook.log`, `vise.log`, `launcher.log`, `vise.ini`, `mods.json`, `run-c-summary.json`,
+  `install/`). Подтверждено: регистрация (`m_TotalStations=142`, `konchelga_station=true`,
+  `UI[24] match=true`), class-13 на `+0x1A8` (t=34–58 с, 9 замеров), **class-208 на `+0x030/+0x038`
+  нет**, в `vicerpf_mods.log` только 4 чтения TOC пака (`0x6A556F000`, rel `0x0`) и **0 чтений AWC**
+  (rel ≥ `0x9000`); хук 151 событие (A 74, B 77), `class16`-подсказок 0. В `.gitignore` —
+  `!mods/konchelga_radio/evidence/run-c/**`, в `.gitattributes` — `-text` для точных байт логов.
 
 ## 2026-12-19 — сессия 35: рефактор репозитория (e735238), Round 14 (кандидат C, v0.13.0), офлайн-сборка и установка
 

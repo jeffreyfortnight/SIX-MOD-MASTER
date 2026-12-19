@@ -47,8 +47,10 @@ SIX MOD MASTER/
 ## Текущее состояние
 
 - Мод **«Konchelga FM native demo» v0.13.0 (кандидат C)** установлен в `C:\unreal_project\VODKA\mods`
-  (патченый `vicerpf`, `vicerpf_mods.dll`, rebuilt `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`); прогон ещё
-  не выполнялся.
+  (патченый `vicerpf`, `vicerpf_mods.dll`, rebuilt `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`). Прогон C
+  выполнен 19.12 в 01:46–01:48: регистрация и class-13 на `+0x1A8` есть, class-208 на `+0x030/+0x038`
+  и чтения AWC отсутствуют (только 4 чтения TOC пака); логи запушены в
+  `mods/konchelga_radio/evidence/run-c/`.
 - В VODKA установлен VISE v0.8.0; read-only плагин `konchelga_c208_hook.asi` наблюдает конструкторы
   class-208.
 - Станция регистрируется в радиоколесе (имя, иконка, категория, треклист, class-13), но **звука пока

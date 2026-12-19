@@ -87,4 +87,10 @@
   `0x20e07dff`, +2 sref-строки вместо +6); пакет v0.13.0, установка и проверки; контекст — прогон B
   с исправленной пробой `0x00217FAF` (142 станции, class-13, без class-208, 0 чтений AWC, откат 00:37).
 - `SESSION35_CANDIDATE_C.md` — план одного контрольного прогона C и откат на v0.11.0.
+- `run-c/` — **логи прогона C (19.12, 01:46–01:48):** `konchelga-probe.log`, `vicerpf_mods.log`,
+  `konchelga_c208_hook.log`, `vise.log`, `launcher.log`, `vise.ini`, `mods.json`,
+  `run-c-summary.json`, `install/`. Итог: регистрация и class-13 на `+0x1A8` (t=34–58 с) есть,
+  class-208 на `+0x030/+0x038` нет, чтений AWC 0 (только 4 чтения TOC) — тот же гейт, что у B.
+- `session36-c-run-result.json`, `NEXT_DIAGNOSTIC.md`, `refactor-audit.json` — итог сессии 36 и
+  план read-only диагностики (+0x018, +0x358, stream-open hook).
 - `probe-id-b13.json` / `probe-dynamic-id.json` — проба `STATION_LIST_ID` для B (сессия 34).

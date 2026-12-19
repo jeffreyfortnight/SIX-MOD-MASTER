@@ -84,9 +84,13 @@ What exists now (see `mods/konchelga_radio/README.md` for the honest status):
   `konchelga_c208_hook.asi` v0.1.0.
 - Status: station registers in the radio wheel (142 stations, `UI[24] match=true`, name, icon,
   category, tracklist; class-13 appears on selection). **Sound is not open yet**: class-208 stream/voice
-  objects are not created and AWC data is never read. Candidate C (v0.13.0: Round 13 sound-set music +
-  stock-shaped sounds with shared class-17 definitions) is installed and awaits one owner run
-  (`evidence/SESSION35_CANDIDATE_C.md`).
+  objects are not created and AWC data is never read. Run C (v0.13.0: Round 13 sound-set music +
+  stock-shaped sounds with shared class-17 definitions) was performed on 2026-12-19 01:46–01:48 and hit
+  the same gate: class-13 on `+0x1A8` present (t=34–58 s, 9 samples), no class-208 on `+0x030/+0x038`,
+  0 AWC data reads (only 4 TOC reads of the pack). Raw logs and summary for the external reviewer:
+  `mods/konchelga_radio/evidence/run-c/` (`konchelga-probe.log`, `vicerpf_mods.log`,
+  `konchelga_c208_hook.log`, `vise.log`, `run-c-summary.json`, plus `launcher.log`, `vise.ini`,
+  `mods.json`, `install/`). Pivot: read-only playback-path diagnosis — see `evidence/NEXT_DIAGNOSTIC.md`.
 
 ## Environment / tooling available on the owner's machine
 

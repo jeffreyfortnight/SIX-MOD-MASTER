@@ -37,3 +37,5 @@ mods/konchelga?radio/external-native-radio/round10/** -text
 mods/konchelga?radio/external-native-radio/round11/** -text
 mods/konchelga?radio/external-native-radio/round12/** -text
 mods/konchelga?radio/external-native-radio/round13/** -text
+# Session 36 run C logs: byte-exact evidence (BOM/CRLF in vicerpf_mods.log)
+mods/konchelga_radio/evidence/run-c/** -text

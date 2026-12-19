@@ -57,3 +57,6 @@ desktop.ini
 
 # --- Session 34 round13 temporary evidence bundle (rule 3: temporary, owner-approved) ---
 !mods/konchelga radio/external-native-radio/round13/**
+
+# --- Session 36 run C logs for the external reviewer (temporary, owner-approved) ---
+!mods/konchelga_radio/evidence/run-c/**

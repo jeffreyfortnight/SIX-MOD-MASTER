@@ -19,8 +19,13 @@
 
 ## План (один read-only прогон, по согласованию с владельцем)
 
-1. Снять логи прогона C: `konchelga-probe.log`, `vicerpf_mods.log`, `konchelga_c208_hook.log`.
-   Подтвердить: class-208 у нас нет, чтений AWC (pack-rel `0x1000..0x2C0080`, `0x2C1000..0x6E1080`) нет.
+1. **[сделано 19.12, 02:03] Сняты логи прогона C** — `evidence/run-c/` (`konchelga-probe.log`,
+   `vicerpf_mods.log`, `konchelga_c208_hook.log`, `vise.log`, `launcher.log`, `vise.ini`, `mods.json`,
+   `run-c-summary.json`, `install/`). **Подтверждено по логам:** станция зарегистрирована
+   (`m_TotalStations=142`, `konchelga_station=true`, `UI[24] match=true`), class-13 на `+0x1A8` есть
+   (t=34–58 с, 9 замеров), **class-208 на `+0x030/+0x038` отсутствует**, в `vicerpf_mods.log` только
+   4 чтения TOC пака (`0x6A556F000`, rel `0x0`) и **0 чтений AWC** (rel ≥ `0x9000`); хук 151 событие
+   (A 74, B 77), `class16`-подсказок 0.
 2. В `station-dumps-analysis.json` найти, какой класс/вызов стоит за `+0x018` и `+0x358` у стока;
    проследить в `game_scarlett_master.exe` (Capstone, только чтение) функцию, пишущую эти поля при
    инициализации станции, и условие, по которому она их пишет. Это даёт сигнатуру для хука.
