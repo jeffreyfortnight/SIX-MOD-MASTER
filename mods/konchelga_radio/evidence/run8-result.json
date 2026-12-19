@@ -2,7 +2,7 @@
   "schema": "run8-result/1",
   "session": 41,
   "date": "2026-12-19",
-  "status": "v0.18.0 installed (direct class-17 tracklist, class-2 set removed, STATION_LIST_ID 0x00217FAE, probe rebuilt); awaiting owner run 8",
+  "status": "run 8 done (v0.18.0): station registered and active (class-208 at +0x030), but advert/ident categories selected; our tracklist 0x0f1bffd1/tracks never referenced; root cause under investigation (session 42)",
   "change_v0_18_0": {
     "tracklist_direct_form": {
       "native_author": "build_music_objects now writes the stock DIRECT class-17 tracklist: size 0x4C + 4*count (84 B for 2 tracks), header byte1=0x05, +0x08 ref category 0x2be42a81, +0x10=0x0A00, +0x44=0xFFFFFFFF (not relocated), +0x48=count, +0x4C.. = ext rows (kind 4) of our class-15 tracks; class-2 sound-set removed; playlist_sound_set flag retired (raises if true); verify_graph updated",
@@ -51,9 +51,18 @@
       "probe 480 s: ours class-208 on +0x030/+0x038, playlist +0xB8/+0xC8 contents, class-13 on +0x1A8",
       "hook log class-208 ctors"
     ],
-    "outcome": null,
+    "outcome": "наблюдаемый итог по логам прогона 8: наша станция выбрала advert/ident-категории (0x949f37d0 / 0xef7ff3e4 / 0x56f6ab6f), музыкальная категория 0x2be42a81 не выбиралась, наш треклист/треки в телеметрии отсутствуют; см. run8_observed и SESSION42_RESEARCH.md",
     "outcome_A": "our tracks play -> refine categories (restrict to music category only) and fix title display (placeholder title id 0x3EB)",
     "outcome_B": "silence -> dump which slot the engine picks and whether +0x4C entries resolve; compare byte-for-byte with stock 0xd3413af0",
     "rollback": "work/session33/backup/konchelga-native-v11-package (only patched CLI); previous probe DLL work/probe/konchelga_probe_v40.dll"
+  },
+  "run8_observed": {
+    "logs": "evidence/run8/run/ (probe 4876017 B sha256 c0d614dbd7e9061b41c3f179583a660fe1502cfa9d975b8cb7d823c538574f6b; hook 35775 B sha256 4912ca5c23cdb2fb67b4c0debea9b5aad88f543b07cb1dbe899157a4f209fc60; launcher 300135 B sha256 b4b9b8c48350902f466f1b28f3b27d887b4f38618a870cf58aea11c6c09739ef); first Play 19.12.2026 02:39:05-02:46:53 UTC; probe t=2..374 s (tick 1..187, ticks=240); first-launch vise.log/vicerpf_mods.log overwritten by a later launch and not present in run8/run/",
+    "owner": "дословный отзыв владельца в evidence не зафиксирован; наблюдаемый итог по логам: наша музыка/треклист не выбирались",
+    "registration": "RegisterRadioList #1 count 141 -> 142 (probe appends 0x00217fae at idx 141, copy-on-write buffer 0x2ce06550000); InitStations post#1 m_TotalStations=142, m_NumWheelStations=23, m_UIStations.m_Count=25 (cap 25); STATION MATCH index=22 ptr=0x12efc13c0 settings=0x10e641908 NameHash=0xec536d31 WheelPosition=24000 flags=0xaaaaa000 visible=true",
+    "ours_telemetry": "class-208 at +0x030 continuous t=16..374 (ptr changes at t=16,52,62,160,294); +0x378 category: advert 0x949f37d0 t=14-52, identfromads 0xef7ff3e4 52-56, 0x56f6ab6f 56-62, advert 62-150, 0xef7ff3e4 150-156, 0x56f6ab6f 156-160, advert 160-276, 0xef7ff3e4 276-286, 0x56f6ab6f 286-294, advert 294-374; music 0x2be42a81 never selected; +0x64E=1, +0x64F=0, +0x651=0, +0x652=0; +0x1A8 class-13 0x08e8ad6c transient; 0 occurrences of our TL 0x0f1bffd1/track/sound hashes in first segment; playlist +0x020/+0x028 dump at t=14 named_hashes=0",
+    "control_telemetry": "Flash FM +0x378: music 0x2be42a81 t=14-238 (brief transitions ~116-118), advert 238-340, identfromads 340-346, 0x56f6ab6f 346-352, music 352-374; class-208 at +0x038 (e.g. t=14 0x2930fcb60)",
+    "hook_log": "633 ctor rows: 312 A (caller_rva 0x11742e7), 321 B (caller_rva 0x807c71), time_ms 28640..462531",
+    "root_cause_session42": "static RE: runtime stations and wrappers are populated by 0x1dff140 -> 0x242ea80 over class-14 station lists; v0.18 class-14 object 0x14da885c (572 B, count 141) equals base and does NOT contain our class-16 0xec536d31 -> main suspect: our station wrappers never receive our TL (0x14d88e0/0x14d8ab0); additionally initial category selection via 0x1cb250/0x1cb460 can pick default program 0x43623a0f categories (advert/ident) when station flags are 0. Details: evidence/SESSION42_RESEARCH.md"
   }
 }

@@ -94,3 +94,31 @@
 - `session36-c-run-result.json`, `NEXT_DIAGNOSTIC.md`, `refactor-audit.json` — итог сессии 36 и
   план read-only диагностики (+0x018, +0x358, stream-open hook).
 - `probe-id-b13.json` / `probe-dynamic-id.json` — проба `STATION_LIST_ID` для B (сессия 34).
+
+## Сессия 42 — прогон 8 (v0.18.0) и статический RE
+
+- `SESSION42_RESEARCH.md` — полный отчёт исследований сессии 42:
+  - **прогон 8 (проверено запуском):** станция зарегистрирована (`RegisterRadioList #1`
+    141→142, `m_TotalStations=142`, index 22, `NameHash=0xec536d31`, `flags=0xaaaaa000`),
+    class-208 на `+0x030` почти непрерывен `t=16..374 с`, но категория `+0x378` —
+    advert `0x949f37d0` / identfromads `0xef7ff3e4` / `0x56f6ab6f` (музыка `0x2be42a81`
+    не выбиралась); хешей нашего треклиста/треков в телеметрии 0. Контроль Flash FM играл
+    стоковую музыку. Логи — `run8/run/` (первый сегмент; `launcher.log`, `konchelga-probe.log`,
+    `konchelga_c208_hook.log`), установка — `run8/setup/`.
+  - **статический RE:** class-16/парсер `0xf3d620` (выравнивание mod4==0), все 19 слотов
+    Flash FM, путь `0x1dff140` → `0x242ea80` (class-14 списки → runtime-станции и
+    регистрация TL через `0x14d88e0`/`0x14d8ab0`, бит активности = `byte1&3==1`),
+    выбор категории `0x1cb250`/`0x1cb460`/`0x1cb630` + class-30 `0x230acf1d` и
+    default program `0x43623a0f`, обход треклиста `0x1d29560`/`0x245f090`,
+    `0xf3d4f0`/`0x133af30` (частично).
+  - **ключевое наблюдение:** class-14 объект `0x14da885c` (572 Б, count 141) в base и v0.18
+    идентичен и **не содержит** нашу class-16 `0xec536d31` → главный подозреваемый:
+    wrapper'ы нашей станции не получают наш TL; плюс гипотеза выбора стартовой категории
+    из default program при нулевых флагах.
+  - **отвергнуто/уточнено:** сырой `+0x08=0xb2` — no-op (ref резолвится через ext row 178);
+    глобальная карта wrapper'ов `0x133a950` — только news; `radioschedule.zmt` не нужен;
+    class-16 v0.18 = 392 Б ядро + 16 Б нулевого паддинга; TL = 84 Б ядро + 100 Б старый
+    дескриптор + 16 Б нулей.
+- `run8-result.json` — отчёт прогона 8, добавлен блок `run8_observed`.
+- `work/session42/` — дизассемблеры `dis_*.asm` (~84 файла), `objects_dump.txt`,
+  `cond_dump.txt`, `flash-slots-base.txt`, `class23_and_c16.txt` (вне git, как `work/`).

@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **19.12.2026** (сессия 41).
+Обновлено: **19.12.2026** (сессия 42).
 
 ## Сделано и проверено
 
@@ -25,11 +25,12 @@
       перенесён в `mods/konchelga_radio/`, временные бандлы `external-native-radio/round4–13` удалены из
       репозитория; структура: `tools/`, `vise/`, `probe/`, `runtime/`, `evidence/`, `assets/`, `templates/`,
       `round3-result/`).
-- [x] Текущий мод: **v0.13.0 (кандидат C)** установлен в VODKA (см. «Окружение»); прогон C выполнен
-      19.12 в 01:46–01:48 — тот же гейт, что у B: станция регистрируется, class-13 на `+0x1A8` есть,
-      class-208 на `+0x030/+0x038` и чтений AWC нет (только 4 чтения TOC пака), звук не открыт. Логи
-      прогона C — `mods/konchelga_radio/evidence/run-c/` (запушены для внешнего ИИ). Подробности — в
-      разделах сессий 19–36 ниже.
+- [x] Текущий мод: **v0.18.0** установлен в VODKA (см. «Окружение»); прогон 8 (19.12, первый Play
+      02:39–02:46 UTC) — станция зарегистрирована и активна (class-208 на `+0x030`, `t=16..374 с`),
+      но выбирает advert/ident-категории (`0x949f37d0` / `0xef7ff3e4` / `0x56f6ab6f`), музыкальная
+      категория `0x2be42a81` не выбирается, наш треклист/треки в телеметрии отсутствуют. Причина
+      исследуется в сессии 42 (см. `mods/konchelga_radio/evidence/SESSION42_RESEARCH.md`). Подробности —
+      в разделах сессий 19–42 ниже.
 
 ### Нативный звук — единственное направление (с сессии 6)
 - [x] Требование владельца: **не имитация**, а нативное воспроизведение игровым аудиодвижком (мировой
@@ -806,6 +807,56 @@
   очищены — `evidence/run8/setup/`). Отчёт — `evidence/run8-result.json`. Ждёт прогон 8: POSHLAYA MOLLY
   ~60–120 с (наша ли музыка, полный ли трек, продолжение после смены трека). Расписание не нужно.
 
+## Сессия 42 (19.12.2026) — прогон 8 (v0.18.0): станция активна, но выбирает advert/ident-категории; статический RE регистрации и выбора категорий
+
+- **Прогон 8 (v0.18.0), проверено запуском:** первый Play 02:39:05–02:46:53 UTC (локально
+  04:39–04:46); probe `ticks=240`, лог покрывает `t=2..374 с` (tick 1..187), без TIMEOUT.
+  `RegisterRadioList #1`: 141→142 (probe дописал ID `0x00217fae` в idx 141, copy-on-write,
+  буфер `0x2ce06550000`); `InitStations post#1`: `m_TotalStations=142`, `m_NumWheelStations=23`,
+  UI count 25/cap 25; `STATION MATCH index=22 ptr=0x12efc13c0 settings=0x10e641908
+  NameHash=0xec536d31 WheelPosition=24000 flags=0xaaaaa000 visible=true`.
+  Наша станция: class-208 на `+0x030` непрерывно `t=16..374` (указатель меняется на
+  t=16/52/62/160/294); категория `+0x378` — advert `0x949f37d0` (`14–52`, `62–150`,
+  `160–276`, `294–374`), identfromads `0xef7ff3e4` (`52–56`, `150–156`, `276–286`),
+  `0x56f6ab6f` (`56–62`, `156–160`, `286–294`); музыка `0x2be42a81` — 0 раз. Флаги:
+  `+0x64E=1`, `+0x64F=0`, `+0x651=0`, `+0x652=0`; `+0x1A8` (class-13 `0x08e8ad6c`) транзиентно;
+  playlist `+0x020/+0x028` появились на `t=14` (`named_hashes=0`); 0 вхождений хешей нашего
+  треклиста/треков в первом сегменте. Контроль Flash FM: `+0x378` музыка `0x2be42a81`
+  `t=14–238`, advert `238–340`, identfromads `340–346`, `0x56f6ab6f` `346–352`, музыка `352–374`;
+  class-208 на `+0x038`. Hook class-208: 633 строки (312 A / 321 B), 28 640..462 531 мс.
+  Логи первого сегмента выгружены в `evidence/run8/run/` (probe 4 876 017 Б sha `c0d614db…574f6b`,
+  hook 35 775 Б sha `4912ca5c…09fc60`, launcher 300 135 Б sha `b4b9b8c4…739ef`); общие логи позже
+  дописаны следующим запуском, `vise.log`/`vicerpf_mods.log` первого запуска не сохранились.
+- **Статический RE (`evidence/SESSION42_RESEARCH.md`):**
+  - class-16/`0xf3d620`: выравнивание `(ptr+7)&~3` (mod4==0), раскладка слотов/пар/третьего
+    массива; v0.18 объект 408 Б = 392 Б ядро-клон + 16 Б нулевого паддинга (off `0x6d11b8`);
+    наш TL 200 Б = 84 Б ядро (`byte1=0x05`, count 2) + 100 Б старый дескриптор с `+0x54` + 16 Б нулей.
+  - все 19 слотов Flash FM (`flash-slots-base.txt`), 7 музыкальных → наш TL, 12 стоковых.
+  - `0x1dff140` (цикл id 2..16) → `0x242ea80`: обходит **class-14 списки**, создаёт runtime-станции
+    (`0x9c9040`, alloc `0x660` + `0x1984410`) и для слотов class-16 вызывает
+    `0x14d88e0` → `0x14d8ab0`; бит активности item'а ставится только при `(byte1 TL & 3) == 1`
+    (стоковые 5 → активны; LAZY 4 и Flash slot0 0 → нет; наш 5 → был бы активен).
+  - **ключевое:** class-14 объект `0x14da885c` (572 Б, count 141, refs с `+8`) в base и v0.18
+    идентичен и **не содержит** нашу class-16 `0xec536d31`; наш хеш только в ext row 98222.
+    runtime-станция с нашим `NameHash` в прогоне 8 есть, но её wrapper'ы, вероятно, не получают
+    наш TL — главный подозреваемый (нужен хук/лог `0x14d88e0`/`0x242ea80`/`0x245f090`).
+  - выбор категории `0x1cb250`: `+0x368` guard; `+0x651==1` → advert; `0x1cb450(+0x64e,+0x652)`
+    → music (при `+0x64e=1,+0x652=0` = 0); иначе pair-программа или default program
+    `0x43623a0f` из class-30 `0x230acf1d` (10 пар категория/программа) → `0x1cb630`/`0x1cb460`
+    (взвешенный выбор). При нулевых флагах объясняет advert/ident в прогоне 8 vs музыка в
+    прогоне 6 (гипотеза, хук не ставился).
+  - глобальная карта wrapper'ов `0x133a950` (`[0xab5cdf8]+0x860`) строится только для news
+    playlists — для музыки не путь; `radioschedule.zmt` не нужен; сырой `+0x08=0xb2` — no-op
+    (резолвится через ext row 178 в `(0x2be42a81,4)`).
+  - `0x1d29560` (class-2 set + fallback direct TL), `0x245f090`/`0x245f180`/`0x2433f00`,
+    `0xf3d4f0` (третий массив; Flash music → 0), `0x2427500`; `0x133af30`/`0x133ac30`/`0x133ad10`,
+    `0x1cc4a0`, `0x1140970` — частично/не до конца проверены.
+- **Документы:** `evidence/SESSION42_RESEARCH.md` (полный отчёт с метками запуск/офлайн/RE/гипотеза),
+  `evidence/run8-result.json` (`run8_observed`), `evidence/README.md`; логи `evidence/run8/run/`.
+  Следующий шаг: read-only хуки/логи регистрации wrapper'ов + выбор категории, затем v0.19.0
+  (TZ1 дескриптор `+0x24/+0x28=FFFFFFFF`, TZ2 все слоты/пары → музыка/наш TL, TZ3 регистрация
+  class-16 в class-14 или иной путь wrapper'ов), N=1 прогон 9 (~60–120 с), `evidence/run9-result.json`.
+
 ## Открытые вопросы к владельцу
 
 - NVIDIA Overlay (Alt+F1) в игре не работает (оверлей в desktop-режиме, к `vodka.exe` не цепляется);
@@ -823,15 +874,17 @@
   `custom-radios\`, `mods.ini`, `character-swap.ini`, `intimacy-keys.ini`, `xinput1_4.dll.pre-vise.bak` и
   bbc-логов; в репозитории нет `studio/`, `packs/`, `runtime/`, `tools/install-bbc-runtime.ps1`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
-  `konchelga_probe.dll` (сессия 34, SHA-256 `4728cf60…0018ac`: `STATION_LIST_ID = 0x00217FAF` —
-  `0x200000 | 98223`, верен для B и C; copy-on-write патч списка + guard на 141 ID + read-only дампы
-  0x660 + playlist-дампы; прежние DLL `e5c32e33…c13c`, `e01a8791…9addf`, `1ad11875…5544`,
-  `2984b976…38c3` — в `work/session34/backup/`, `work/session35/backup/`, `work/backup/`; удалить
-  после диагностики)
+  `konchelga_probe.dll` (сессия 41, SHA-256 `8c3545c8a9ff2149da6445421b88146c104f6867f2d0a52f70d7a213ccb4b3cd`:
+  `STATION_LIST_ID = 0x00217FAE` — `0x200000 | 98222`, `DIAG_TICKS=240` (480 с); copy-on-write
+  патч списка + guard на 141 ID + read-only дампы 0x660 + playlist-дампы; бэкапы прежних DLL —
+  `work/session34/backup/`, `work/session35/backup/`, `work/backup/`, `work/probe/konchelga_probe_v40.dll`;
+  удалить после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.13.0** (кандидат C; 20 файлов: music `9c88d107…09a03497` — Round 13
-  sound-set B, sounds `d38c1444…4593be3fbe` — стоковая sref-конвенция, метки POSHLAYA MOLLY во всех
-  13 локалях, обложка владельца; пакет A v0.11.0 для отката — `work/session33/backup/konchelga-native-v11-package`):
+  «Konchelga FM native demo» **v0.18.0** (20 файлов: music `69e0323a…69e2` — прямой class-17
+  треклист + class-19 RTT/RTB (pad 16) + полный клон class-16 Flash FM, 7 музыкальных слотов → наш
+  треклист, ext row 98222; sounds `d38c1444…4593be3fbe` — стоковая sref-конвенция, метки POSHLAYA MOLLY
+  во всех 13 локалях, обложка владельца; пакет A v0.11.0 для отката —
+  `work/session33/backup/konchelga-native-v11-package`, staging — `work/konchelga-native/staging-v0.18.0`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (хуки на конструкторы
   class-208 A/B через VISE `register_hook`, лог `VODKA\konchelga_c208_hook.log`); трейсер VISE
