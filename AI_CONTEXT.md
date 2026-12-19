@@ -70,27 +70,33 @@ engine — world emitter, `audRadioStation`, AWC/audio-config. No external playe
 
 What exists now (see `mods/konchelga_radio/README.md` for the honest status):
 
-- `tools/` — `native_author.py` (audio-config graph writer schema 86/166), `build_c.py` (offline build
-  of candidate C), `build_ab.py` (archived Round 13 A/B), `make_awc.py` (Ogg Opus → streamed music AWC),
-  `test_native_author.py`, `fix_registration.py`, `decode_registry.py`.
-- `vise/` — read-only hook `konchelga_c208_hook.c`, `konchelga_tracer_ctl.c`, SDK.
-- `probe/` — read-only runtime probe (Rust); `runtime/konchelga_native_register.rs`.
-- `evidence/` — JSON facts (`build-c-offline.json`, `SESSION35_CANDIDATE_C.md`), `AUTHORING.md`,
-  `RESEARCH.md`, `round3-result/`.
-- `assets/` — temporary owner assets for `build_c.py` (`audio/*.awc`, `icons/`, `demo/`).
-- Installed in VODKA: mod **«Konchelga FM native demo» v0.13.0** (candidate C; patched `vicerpf` CLI,
-  rebuilt `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`), `vicerpf_mods.dll` v0.1.1, read-only probe
-  `konchelga_probe.dll` (`4728cf60…`, `STATION_LIST_ID = 0x00217FAF`), VISE v0.8.0 with
-  `konchelga_c208_hook.asi` v0.1.0.
-- Status: station registers in the radio wheel (142 stations, `UI[24] match=true`, name, icon,
-  category, tracklist; class-13 appears on selection). **Sound is not open yet**: class-208 stream/voice
-  objects are not created and AWC data is never read. Run C (v0.13.0: Round 13 sound-set music +
-  stock-shaped sounds with shared class-17 definitions) was performed on 2026-12-19 01:46–01:48 and hit
-  the same gate: class-13 on `+0x1A8` present (t=34–58 s, 9 samples), no class-208 on `+0x030/+0x038`,
-  0 AWC data reads (only 4 TOC reads of the pack). Raw logs and summary for the external reviewer:
-  `mods/konchelga_radio/evidence/run-c/` (`konchelga-probe.log`, `vicerpf_mods.log`,
-  `konchelga_c208_hook.log`, `vise.log`, `run-c-summary.json`, plus `launcher.log`, `vise.ini`,
-  `mods.json`, `install/`). Pivot: read-only playback-path diagnosis — see `evidence/NEXT_DIAGNOSTIC.md`.
+- `tools/` — `native_author.py` (audio-config graph writer schema 86/166; `patch-v0190`, `patch-v0220`),
+  `make_awc.py` (Ogg Opus -> stock-shaped streamed music AWC), `author_track_meta.py` (class-19
+  `RTT_/RTB_`), `build_v0240.py`, `prerun_verify.py` (mandatory pre-run gate), `decode_registry.py`,
+  `test_native_author.py`, `patches/vicerpf-core-toc-sort.patch`.
+- `vise/` — read-only VISE hooks: `konchelga_runtime_hooks.c` v0.3.1 (9 hooks: registration/wrapper/
+  category/playlist + `stream_pick 0x245e150` + `stream_setup 0x11b0a90`), `konchelga_c208_hook.c`
+  (class-208 constructors), `build-runtime-hooks.cmd`, SDK.
+- `probe/` — read-only Rust probe (`konchelga_stream_diag.rs`, `STATION_LIST_ID = 0x00217FAE`).
+- `evidence/` — run logs/analyses `run8`..`run14`, `run*-result.json`, `SESSION42_RESEARCH.md`
+  (class-16 / category / playlist static RE), `SESSION50_STATIC_RE.md` (station-tick stream branches,
+  class-208 gate), `playlist-population-re.json`, `track-meta-report.json`, etc.
+- `assets/` — owner assets (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/`).
+- Installed in VODKA: mod **«Konchelga FM native demo» v0.24.0** (patched `vicerpf` CLI, rebuilt
+  `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`), `vicerpf_mods.dll` v0.1.1, read-only probe
+  `konchelga_probe.dll` (`29e4eae6…775e50f`), VISE v0.8.0 with `konchelga_runtime_hooks.asi` v0.3.1
+  (`bed7f59b…bb9ab5`) and `konchelga_c208_hook.asi` v0.1.0.
+- Status (run 14, 2026-12-19): station registers in the radio wheel (142 stations, `UI[24] match=true`,
+  name POSHLAYA MOLLY, icon), category music and both tracks are enumerated, the scheduler creates a
+  class-32 type-1 stream and ticks its clock. **Sound is not open yet**: the class-208 voice stream is
+  never created, AWC data is never read. Session 50 static RE (no game runs): class-208 is produced
+  only by tick branch 4 (`0x4eddac0`, type=3, pool case 3 -> ctor `0x11746d0`); for "program" stations
+  like our Flash FM class-16 clone it needs two type-1 stream objects and `[first+0x3a4]==0`,
+  `[second+0x3a3]==0`, i.e. an entry with `w44=0x0000` built from a non-music category (e.g.
+  `0x68dcf72c`). Our `category_select` (`0x1cb250`) returned music `0x2be42a81` 460/460 times and
+  `program_select` the default program `0x002000b2` 467/467 times. Why is not proven yet; next step:
+  offline RE of `0x1cb910`/`0x1cb9c0`/class-30 `0x230acf1d`, and (only with the owner's agreement) one
+  short run with cold hooks on `0x1cb250`/`0x1cb630`.
 
 ## Environment / tooling available on the owner's machine
 

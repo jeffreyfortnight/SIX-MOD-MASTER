@@ -1,0 +1,1365 @@
+﻿vicerpf_mods: 3 rebuilt files under C:\unreal_project\VODKA\mods\rpf
+  \audio.rpf
+  \data\ttdb\ui\ttdb_ui.ttpf
+  \data.rpf
+loader notification: registered
+game image at 00007FFB46890000
+command line: "C:\unreal_project\VODKA\vodka.exe" run C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe --execute --console series-x -- -skipToIIS
+game folder key: \unreal_project\jeff_alpha_project
+original executable C:\unreal_project\jeff_alpha_project\game_scarlett_master.exe: read (MEM_MAPPED)
+entry RVA 0x56A1EC8, CreateFileW slot 0x6793900, CreateFile2 slot 0x0
+archive signature switch RVA 0x8EC200
+archive signature check off at 00007FFB4717C200
+entry point at 00007FFB4BF31EC8: MH_OK
+CreateFileW at 00007FF74EE820E0: MH_OK
+CreateFile2: not imported
+ReadFile at 00007FFC0CA4AE70: MH_OK
+CloseHandle at 00007FFC0CA4EA80: MH_OK
+open G:\appdata0.rpf
+open G:\appdata0.rpf
+open G:\common.rpf
+open G:\common.rpf
+open G:\movies.rpf
+open G:\movies.rpf
+open G:\shaders.rpf
+open G:\shaders.rpf
+open G:\anim.rpf
+open G:\anim.rpf
+open G:\data.rpf
+  -> C:\unreal_project\VODKA\mods\rpf\data.rpf
+open G:\data.rpf
+  -> C:\unreal_project\VODKA\mods\rpf\data.rpf
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x0 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x0 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1000 +0xF000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0xF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x10000 +0x1000
+open G:\levels.rpf
+open G:\levels.rpf
+open G:\navmeshes.rpf
+open G:\navmeshes.rpf
+open G:\packs.rpf
+open G:\packs.rpf
+open G:\textures.rpf
+open G:\textures.rpf
+open G:\audio.rpf
+  -> C:\unreal_project\VODKA\mods\rpf\audio.rpf
+open G:\audio.rpf
+  -> C:\unreal_project\VODKA\mods\rpf\audio.rpf
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x0 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x0 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x0 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1000 +0x1000
+open G:\script.rpf
+open G:\script.rpf
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4298000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4298000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4299000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4F98000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x5000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x402F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x402F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x5FB4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x5FB4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x5FB5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x956C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x956C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x956D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xDE53000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xDE53000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xE057000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xE057000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xE058000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1000DB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1000DB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1000DC000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DC5E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DC5E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF35000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF35000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF59000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF59000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF5A000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x112AE4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x112AE4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x112AE5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x11BC19000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x11BC19000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x11BC1A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x121DDB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x121DDB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12224E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12224E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x122640000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x122640000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x122641000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12A5EF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12A5EF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12A8E0000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12A8E0000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12B11B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12B11B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x131397000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x131397000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x131D2A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x131D2A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x13A3DD000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x13A3DD000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x13A3DE000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14143C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14143C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141903000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141903000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141986000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141986000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141987000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14DC6A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14DC6A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14DCE3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14DCE3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14F0B9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14F0B9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15E976000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15E976000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15F575000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15F575000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15F576000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16B216000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16B216000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16C1A1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16C1A1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16C1A2000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x17D54C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x17D54C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x17FBCB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x17FBCB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x180203000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x180203000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1805BA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1805BA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1805BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x186C40000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x186C40000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x189368000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x189368000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x18F54B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x18F54B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x19129F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x19129F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x19160B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x19160B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1916DD000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1916DD000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1916DE000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A713E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A713E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A754B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A754B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A9598000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A9598000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1AB5E5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1AB5E5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1AB5E6000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A556F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A556F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1B1F89000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1B1F89000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1B1F8A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BDD16000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BDD16000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE412000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE412000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE66F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE66F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE920000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE920000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BF089000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BF089000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C0130000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C0130000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C1331000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C1331000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C2458000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C2458000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C340D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C340D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C3F41000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C3F41000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C4FD1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C4FD1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C4FD2000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1CFCF4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1CFCF4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D02BC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D02BC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D2A49000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D2A49000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D5C7B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D5C7B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D9D1B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D9D1B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DBFCA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DBFCA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD7BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD7BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD99E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD99E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD99F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1E69FB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1E69FB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1E6F20000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1E6F20000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EA06E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EA06E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1ED8C8000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1ED8C8000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EED1E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EED1E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EED1F000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1F7B74000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1F7B74000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1F7B75000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x200E77000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x200E77000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x201706000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x201706000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x209F91000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x209F91000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x20A9FF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x20A9FF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x20AA00000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x211AF4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x211AF4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x211EA4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x211EA4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2170E9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2170E9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2170EA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2212F7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2212F7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2212F8000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2304F3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2304F3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x234688000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x234688000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x234689000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x24832A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x24832A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2486BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2486BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x249DB5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x249DB5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x249DB6000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x25E172000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x25E172000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x25EACB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x25EACB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x263AE1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x263AE1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x26B185000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x26B185000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x276B2A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x276B2A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x276B2B000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x30020B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x30020B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x27F416000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x27F416000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x27F417000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x303338000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x303338000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x303339000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x3056CC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x3056CC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x3056CD000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x651657000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x651657000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x651658000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683BD7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683BD7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683C64000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683C64000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683C65000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x68EC33000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x68EC33000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x68EC34000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6969B2000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6969B2000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69C934000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69C934000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69C935000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69A194000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69A194000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69A195000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A3433000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A3433000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A3773000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A3773000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12606000 +0xE000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12726000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13520000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x5000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x402F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x402F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x5FB4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x5FB4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x5FB5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x956C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x956C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x956D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xDE53000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xDE53000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xE057000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xE057000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0xE058000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1000DB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1000DB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1000DC000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1000E1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DC5E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DC5E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF35000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF35000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF59000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF59000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x10DF5A000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x112AE4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x112AE4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x112AE5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x11BC19000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x11BC19000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x11BC1A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x121DDB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x121DDB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12224E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12224E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x122640000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x122640000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x122641000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12A5EF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12A5EF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12A8E0000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12A8E0000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12B11B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x12B11B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x131397000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x131397000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x131D2A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x131D2A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x13A3DD000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x13A3DD000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x13A3DE000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14143C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14143C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141903000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141903000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141986000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141986000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x141987000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14DC6A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14DC6A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14DCE3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14DCE3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14F0B9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x14F0B9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15E976000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15E976000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15F575000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15F575000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x15F576000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16B216000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16B216000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16C1A1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16C1A1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x16C1A2000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x17D54C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x17D54C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x17FBCB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x17FBCB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x180203000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x180203000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1805BA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1805BA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1805BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x186C40000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x186C40000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x189368000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x189368000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x18F54B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x18F54B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x19129F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x19129F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x19160B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x19160B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1916DD000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1916DD000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1916DE000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1916DF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A713E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A713E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A754B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A754B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A9598000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1A9598000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1AB5E5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1AB5E5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1AB5E6000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A556F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A556F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1B1F89000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1B1F89000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1B1F8A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BDD16000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BDD16000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE412000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE412000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE66F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE66F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE920000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BE920000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BF089000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1BF089000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C0130000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C0130000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C1331000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C1331000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C2458000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C2458000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C340D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C340D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C3F41000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C3F41000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C4FD1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C4FD1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1C4FD2000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1CFCF4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1CFCF4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D02BC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D02BC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D2A49000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D2A49000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D5C7B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D5C7B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D9D1B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1D9D1B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DBFCA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DBFCA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD7BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD7BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD99E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD99E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1DD99F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1E69FB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1E69FB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1E6F20000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1E6F20000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EA06E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EA06E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1ED8C8000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1ED8C8000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EED1E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EED1E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EED1F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1EED20000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1F7B74000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1F7B74000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x1F7B75000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x200E77000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x200E77000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x201706000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x201706000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x209F91000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x209F91000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x20A9FF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x20A9FF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x20AA00000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x211AF4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x211AF4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x211EA4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x211EA4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2170E9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2170E9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2170EA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2212F7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2212F7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2212F8000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2304F3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2304F3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x234688000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x234688000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x234689000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x24832A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x24832A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2486BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x2486BB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x249DB5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x249DB5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x249DB6000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x25E172000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x25E172000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x25EACB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x25EACB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x263AE1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x263AE1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x26B185000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x26B185000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x276B2A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x276B2A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x276B2B000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x30020B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x30020B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x27F416000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x27F416000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x27F417000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x27F419000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x303338000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x303338000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x303339000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x3056CC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x3056CC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x3056CD000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x3056D5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x651657000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x651657000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x651658000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683BD7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683BD7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683C64000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683C64000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x683C65000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x68EC33000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x68EC33000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x68EC34000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6969B2000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6969B2000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69C934000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69C934000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69C935000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69A194000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69A194000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x69A195000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A3433000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A3433000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A3773000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A3773000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1274D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13525000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1365D000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12309000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A5546000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1364C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1230A000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1365E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A555A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A555B000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13663000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A556A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A556B000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1364D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1360D000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A429B000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1363A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1362D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13641000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13649000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13660000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1363E000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1363C000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13636000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1363A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1363A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13643000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1362A000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13661000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13621000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13621000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13622000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13644000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1360B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13608000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1364F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13628000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13658000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13659000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13658000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1360C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13626000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13647000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13617000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1362E000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13615000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13620000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1363B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13646000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13645000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13624000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1363A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13640000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13635000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1363A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13629000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13619000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13651000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13602000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13600000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13641000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13614000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13663000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13628000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13621000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13643000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1365C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13642000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1360C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1360A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1365C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13641000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1361B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42A9000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42C5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42C6000 +0xC000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42A7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4FA8000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A5199000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A519A000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A51D6000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A51D7000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A5370000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A5371000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A5389000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A538A000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A53C6000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A53C7000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A54B7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A54B8000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4A16000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4B3D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4B3E000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4B64000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4B65000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4B72000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4BDC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4BDD000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4BEC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4BED000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4C1F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4C20000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A49C0000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4A0D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4A0E000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124E3000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12536000 +0xF000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12451000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12461000 +0xC000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x18BC7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x18BC7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x18BC8000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x18BD8000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42D2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42E1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42E2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42F1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A42F2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4301000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4302000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A430A000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4642000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4643000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4652000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4653000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A470D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A470E000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4846000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4847000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A48A7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A48A8000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4925000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4926000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4C24000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4DC1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4DC2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4E4E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4E4F000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4ECD000 +0x1000
+open G:\.\data\ttdb\ui\ttdb_ui.ttpf
+  -> C:\unreal_project\VODKA\mods\rpf\data\ttdb\ui\ttdb_ui.ttpf
+open G:\.\data\ttdb\ui\ttdb_ui.ttpf
+  -> C:\unreal_project\VODKA\mods\rpf\data\ttdb\ui\ttdb_ui.ttpf
+read C:\unreal_project\VODKA\mods\rpf\audio.rpf 0x6A4ECE000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data\ttdb\ui\ttdb_ui.ttpf 0x0 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data\ttdb\ui\ttdb_ui.ttpf 0x1000 +0x17000
+open G:\.\data\ttdb\graphics\ttdb_graphics.ttpf
+open G:\.\data\ttdb\graphics\ttdb_graphics.ttpf
+open G:\.\data\ttdb\weapons\ttdb_weapons.ttpf
+open G:\.\data\ttdb\weapons\ttdb_weapons.ttpf
+open G:\.\data\ttdb\weapons\weapon_liveries.ttpf
+open G:\.\data\ttdb\weapons\weapon_liveries.ttpf
+open G:\.\data\ttdb\vehicles\ttdb_vehicles_loose_0_1.ttpf
+open G:\.\data\ttdb\vehicles\ttdb_vehicles_loose_0_1.ttpf
+open G:\.\data\ttdb\vehicles\ttdb_vehicles_loose_1_1.ttpf
+open G:\.\data\ttdb\vehicles\ttdb_vehicles_loose_1_1.ttpf
+open G:\.\data\ttdb\vehicles\ttdb_vehicles.ttpf
+open G:\.\data\ttdb\vehicles\ttdb_vehicles.ttpf
+open G:\.\data\ttdb\peds\peds_loose.ttpf
+open G:\.\data\ttdb\peds\peds_loose.ttpf
+open G:\.\data\ttdb\peds\ttdb_peds_0_3.ttpf
+open G:\.\data\ttdb\peds\ttdb_peds_0_3.ttpf
+open G:\.\data\ttdb\peds\ttdb_peds_1_3.ttpf
+open G:\.\data\ttdb\peds\ttdb_peds_1_3.ttpf
+open G:\.\data\ttdb\peds\ttdb_peds_2_3.ttpf
+open G:\.\data\ttdb\peds\ttdb_peds_2_3.ttpf
+open G:\.\data\ttdb\peds\ttdb_peds_3_3.ttpf
+open G:\.\data\ttdb\peds\ttdb_peds_3_3.ttpf
+open G:\.\data\ttdb\peds\decorations_0_3.ttpf
+open G:\.\data\ttdb\peds\decorations_0_3.ttpf
+open G:\.\data\ttdb\peds\decorations_1_3.ttpf
+open G:\.\data\ttdb\peds\decorations_1_3.ttpf
+open G:\.\data\ttdb\peds\decorations_2_3.ttpf
+open G:\.\data\ttdb\peds\decorations_2_3.ttpf
+open G:\.\data\ttdb\peds\decorations_3_3.ttpf
+open G:\.\data\ttdb\peds\decorations_3_3.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_image_based_0_1.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_image_based_0_1.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_image_based_1_1.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_image_based_1_1.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_0_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_0_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_1_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_1_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_2_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_2_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_3_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_3_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_4_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_4_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_5_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_5_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_6_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_6_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_7_7.ttpf
+open G:\.\data\ttdb\terrain\ttdb_terrain_7_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_0_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_0_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_1_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_1_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_2_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_2_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_3_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_3_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_4_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_4_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_5_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_5_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_6_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_6_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_7_7.ttpf
+open G:\.\data\ttdb\maps\ttdb_maps_7_7.ttpf
+open G:\.\data\ttdb\interiors\ttdb_interiors_0_3.ttpf
+open G:\.\data\ttdb\interiors\ttdb_interiors_0_3.ttpf
+open G:\.\data\ttdb\interiors\ttdb_interiors_1_3.ttpf
+open G:\.\data\ttdb\interiors\ttdb_interiors_1_3.ttpf
+open G:\.\data\ttdb\interiors\ttdb_interiors_2_3.ttpf
+open G:\.\data\ttdb\interiors\ttdb_interiors_2_3.ttpf
+open G:\.\data\ttdb\interiors\ttdb_interiors_3_3.ttpf
+open G:\.\data\ttdb\interiors\ttdb_interiors_3_3.ttpf
+open G:\.\data\ttdb\props\ttdb_props_0_3.ttpf
+open G:\.\data\ttdb\props\ttdb_props_0_3.ttpf
+open G:\.\data\ttdb\props\ttdb_props_1_3.ttpf
+open G:\.\data\ttdb\props\ttdb_props_1_3.ttpf
+open G:\.\data\ttdb\props\ttdb_props_2_3.ttpf
+open G:\.\data\ttdb\props\ttdb_props_2_3.ttpf
+open G:\.\data\ttdb\props\ttdb_props_3_3.ttpf
+open G:\.\data\ttdb\props\ttdb_props_3_3.ttpf
+open G:\.\data\ttdb\lighting\lighting.ttpf
+open G:\.\data\ttdb\lighting\lighting.ttpf
+open G:\.\data\ttdb\ui\platform.ttpf
+open G:\.\data\ttdb\ui\platform.ttpf
+open G:\.\data\ttdb\vfx\ttdb_vfx.ttpf
+open G:\.\data\ttdb\vfx\ttdb_vfx.ttpf
+open G:\.\data\ttdb\props\octa_imposters.ttpf
+open G:\.\data\ttdb\props\octa_imposters.ttpf
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x964000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x964000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x965000 +0x1000
+open G:\pack\core_bvh4\core_bvh4.rpf
+open G:\pack\core_bvh4\core_bvh4.rpf
+open G:\pack\core_licenses\core_licenses_data.rpf
+open G:\pack\core_licenses\core_licenses_data.rpf
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1351D000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x121AB000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11DA4000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11DBE000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12587000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12588000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13607000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12CE7000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12663000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B93000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11DCE000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12CF7000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D88000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B17000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F33000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D07000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x121B6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12C3E000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F66000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120D5000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B27000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D17000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B91000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F43000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12BD8000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12BD7000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12BDE000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x121C6000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12C0C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B37000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B8F000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12BDF000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F53000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F64000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B47000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B9B000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F63000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12BEF000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F71000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B57000 +0xE000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B99000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12BFF000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F72000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B9C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B9C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B9D000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B9F000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1219E000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F1C000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F2C000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1208D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1209D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1209E000 +0xE000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1205A000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1206A000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1207A000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1208A000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D9C000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x125D4000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BCC000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BE2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F7D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B6D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11DF6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11DA1000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12016000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11AFB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BDC000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12ABC000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BF2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F8D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x127E6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120CC000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11AFC000 +0xC000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12026000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12ACC000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11E06000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F9D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C02000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120D2000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x127F6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12AD9000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11FAD000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C12000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120C3000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12AE9000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12806000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C22000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11FBD000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12AF9000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12816000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11FCD000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B09000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C32000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11FDD000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B19000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12826000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11FED000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11FFD000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C42000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1200D000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A11000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D85000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12836000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B08000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120D4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B0A000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C52000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A21000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12846000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A31000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A41000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C62000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A51000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12856000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A61000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A71000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11AED000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C72000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12866000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B36000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C82000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12876000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11AF4000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B6A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120AC000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11C92000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12886000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B39000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11CA2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B09000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12896000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11CB2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A71000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x128A6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11CC2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12AAB000 +0xE000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x128B6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11CD2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x128C6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11CE2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B65000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x128D6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11CF2000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B66000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x128E6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D02000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B64000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x128F6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BA2000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D12000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12AAA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12906000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D22000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B33000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12916000 +0xF000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D32000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12AB9000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D42000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B6B000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D52000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A76000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D62000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D72000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A86000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D82000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A96000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12AA6000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B24000 +0xF000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B22000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A74000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B69000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12A72000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12AAA000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B42000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B63000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B41000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12926000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12936000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12946000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12956000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12966000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12976000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12986000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12996000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1279C000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x127AC000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x127BC000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x127CC000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x127DC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1299B000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x129AB000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x129BB000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x129CB000 +0xF000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1277C000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1278C000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12999000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x127DD000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x129DA000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1275A000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1276A000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1277A000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1274F000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F7C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B6C000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B7C000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x26BE000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x224F000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x21BF000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1D4F000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x17CB000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x2B2D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13700000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13708000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13674000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1366E000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x136AE000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13673000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13672000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1366D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13679000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1370F000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x136FF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13676000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x136FE000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x8BA3000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x8BA6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x8B52000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x8B3B000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13677000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13707000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13671000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x136FF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13689000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13683000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13688000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x136AF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1244D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1244A000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1240C000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x129E0000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1244D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1244E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x131B6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x131C6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x131D6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x131E6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x131F6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13206000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x125D3000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1274B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13606000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x125E9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x125E9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1263F000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1264F000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12CE7000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12CF7000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D07000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D17000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12C0D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12C1D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12C2D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12C3D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12CC5000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12CD5000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12CE5000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1272E000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12732000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12728000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13179000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13189000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1314E000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1315E000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13160000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13170000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13178000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1314D000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x121B5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12576000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124E5000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124F5000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12505000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124DF000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124E0000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1241D000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13F04000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13F06000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13607000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124CC000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124DC000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1246D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1247D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1248D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1249D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124AD000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124BD000 +0xF000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x124DE000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13F05000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12450000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12566000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12510000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12511000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12573000 +0x1000
+open G:\pack\core_restofworld001\core_restofworld001.rpf
+open G:\pack\core_restofworld001\core_restofworld001.rpf
+open G:\pack\core_restofworld001\data\ttdb\ui\ttdb_ui.ttpf
+open G:\pack\core_restofworld001\data\ttdb\ui\ttdb_ui.ttpf
+open G:\pack\core_restofworld\core_restofworld.rpf
+open G:\pack\core_restofworld\core_restofworld.rpf
+open G:\pack\core_restofworld\data\ttdb\peds\ttdb_peds.ttpf
+open G:\pack\core_restofworld\data\ttdb\peds\ttdb_peds.ttpf
+open G:\pack\core_restofworld\data\ttdb\props\ttdb_props.ttpf
+open G:\pack\core_restofworld\data\ttdb\props\ttdb_props.ttpf
+open G:\pack\core_restofworld\data\ttdb\textures_loose.ttpf
+open G:\pack\core_restofworld\data\ttdb\textures_loose.ttpf
+open G:\pack\core_restofworld\data\ttdb\ui\ttdb_ui.ttpf
+open G:\pack\core_restofworld\data\ttdb\ui\ttdb_ui.ttpf
+open G:\pack\core_restofworld\data\ttdb\vfx\ttdb_vfx.ttpf
+open G:\pack\core_restofworld\data\ttdb\vfx\ttdb_vfx.ttpf
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1274C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11DD7000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13145000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12635000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1310F000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13132000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13130000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12728000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120EB000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x131B5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D24000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12C41000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11E10000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12032000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12561000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12512000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12545000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12567000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12559000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12569000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12736000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1372B000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D25000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132D6000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12194000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1231A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x121D0000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D2B000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13E84000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1231B000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13527000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D29000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12BD6000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13517000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132F4000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132DB000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132DF000 +0xC000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132EB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132EC000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132EE000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132F5000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132F8000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132FF000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13302000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1330F000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13313000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1331E000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13323000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13333000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1333B000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13345000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13347000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13357000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13367000 +0xF000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13377000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13387000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13376000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1338D000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13391000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13503000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13513000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133AF000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13398000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1339C000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133A5000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133A6000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133A9000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133B2000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133B4000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133B8000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133B9000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133BE000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133C5000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133CC000 +0xC000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133E1000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133E4000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133E6000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133F0000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133F2000 +0xC000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x133FE000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13404000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13406000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13416000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1341B000 +0xC000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1341A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13427000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1342A000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1342F000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13430000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13431000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1271C000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1266C000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12195000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12719000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x126E8000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x126E2000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x126E5000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1266A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x126E1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11DA6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1274E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12729000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1314C000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12D19000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13432000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13433000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13456000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13461000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1348F000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13436000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13494000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13497000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134B0000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1349D000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134B6000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134C9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134CA000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134D2000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134D4000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134D8000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134DA000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134E8000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134ED000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134EF000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134F6000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x134F8000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1351B000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1351A000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BB7000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D9F000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11E13000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BA1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BC9000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11EC0000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F11000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F14000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F16000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11D89000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12033000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11F78000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13F00000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1258B000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120FD000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x125E9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12563000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12571000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12447000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1251B000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12531000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12565000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12564000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12578000 +0xE000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12556000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12548000 +0xE000
+open G:\pack\shared_minigame000_bvh4\shared_minigame000_bvh4.rpf
+open G:\pack\shared_minigame000_bvh4\shared_minigame000_bvh4.rpf
+open G:\pack\shared_minigame000\shared_minigame000.rpf
+open G:\pack\shared_minigame000\shared_minigame000.rpf
+open G:\pack\shared_minigame000\data\ttdb\maps\ttdb_maps.ttpf
+open G:\pack\shared_minigame000\data\ttdb\maps\ttdb_maps.ttpf
+open G:\pack\shared_minigame000\data\ttdb\terrain\ttdb_terrain_image_based.ttpf
+open G:\pack\shared_minigame000\data\ttdb\terrain\ttdb_terrain_image_based.ttpf
+open G:\pack\story000_restofworld\story000_restofworld.rpf
+open G:\pack\story000_restofworld\story000_restofworld.rpf
+open G:\pack\story000_bvh4\story000_bvh4.rpf
+open G:\pack\story000_bvh4\story000_bvh4.rpf
+open G:\pack\story000\story000_script.rpf
+open G:\pack\story000\story000_script.rpf
+open G:\pack\story000\story000.rpf
+open G:\pack\story000\story000.rpf
+open G:\pack\story000\data\ttdb\maps\ttdb_maps.ttpf
+open G:\pack\story000\data\ttdb\maps\ttdb_maps.ttpf
+open G:\pack\story000\data\ttdb\terrain\ttdb_terrain_image_based.ttpf
+open G:\pack\story000\data\ttdb\terrain\ttdb_terrain_image_based.ttpf
+open G:\pack\story000\data\ttdb\vfx\ttdb_vfx.ttpf
+open G:\pack\story000\data\ttdb\vfx\ttdb_vfx.ttpf
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12195000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13214000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1320E000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13211000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1321F000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1322C000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1322E000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13232000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13234000 +0xC000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13240000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13243000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1324A000 +0x6000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13250000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13253000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1325C000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1325E000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13263000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1326E000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13275000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1327A000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13281000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132A6000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132A8000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132AA000 +0xA000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132B4000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x132CB000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12614000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1230D000 +0xD000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x13521000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1314A000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B68000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B41000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B40000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1210B000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12427000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12CC2000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12195000 +0x9000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1364E000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B6E000 +0x7000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B75000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B7B000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B76000 +0x5000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11E18000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11E2F000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12C64000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11BA3000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11EA9000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11EA0000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11EA1000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11EA3000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11EA6000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11EBE000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120B1000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12428000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12444000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12574000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x11B89000 +0x3000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1202A000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x125E9000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12155000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12113000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x1218C000 +0x8000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12172000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12107000 +0x4000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B43000 +0x10000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x12B55000 +0xE000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120EE000 +0x2000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120F0000 +0xB000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x120FB000 +0x1000
+read C:\unreal_project\VODKA\mods\rpf\data.rpf 0x136FA000 +0x4000

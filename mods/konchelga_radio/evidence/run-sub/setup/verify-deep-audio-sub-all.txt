@@ -1,5 +1,0 @@
-audio.rpf: note: signature does not match (TOC in the clear: an archive vicerpf wrote, which the game loads only with the mod loader's signature switch)
-audio.rpf/core.metadata.rpf: note: signature does not match (TOC in the clear: an archive vicerpf wrote, which the game loads only with the mod loader's signature switch)
-audio.rpf/sfx/core.radiostation.flash_fm.rpf: note: signature does not match (TOC in the clear: an archive vicerpf wrote, which the game loads only with the mod loader's signature switch)
-audio.rpf/854b3f0cd21c8679.rpf: note: signature does not match (TOC in the clear: an archive vicerpf wrote, which the game loads only with the mod loader's signature switch)
-105 archives, 7286 entries decoded and read: 0 problems, 4 notes

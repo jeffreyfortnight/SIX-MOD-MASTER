@@ -36,27 +36,30 @@ SIX MOD MASTER/
 ├─ mods/
 │  ├─ README.md           список модов и правила оформления
 │  └─ konchelga_radio/    ★ мод: новая радиостанция нативным путём
-│     ├─ tools/           авторство audio-config (native_author.py, build_c.py), тесты, AWC
-│     ├─ vise/            read-only хук class-208 (konchelga_c208_hook.c), SDK
+│     ├─ tools/           native_author.py, make_awc.py, author_track_meta.py,
+│     │                   prerun_verify.py, build_v0240.py, decode_registry.py, тесты
+│     ├─ vise/            read-only хуки VISE (konchelga_runtime_hooks.c, konchelga_c208_hook.c)
 │     ├─ probe/           read-only диагностика (Rust)
-│     ├─ evidence/        JSON-доказательства сессий
-│     └─ assets/          временные ассеты владельца (AWC, иконки, демо)
+│     ├─ evidence/        отчёты, JSON-доказательства, логи прогонов 8–14
+│     └─ assets/          ассеты владельца (AWC, opus/mp3, иконки)
 └─ work/                  временная папка для извлечённых файлов игры (в git не хранится)
 ```
 
 ## Текущее состояние
 
-- Мод **«Konchelga FM native demo» v0.13.0 (кандидат C)** установлен в `C:\unreal_project\VODKA\mods`
-  (патченый `vicerpf`, `vicerpf_mods.dll`, rebuilt `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`). Прогон C
-  выполнен 19.12 в 01:46–01:48: регистрация и class-13 на `+0x1A8` есть, class-208 на `+0x030/+0x038`
-  и чтения AWC отсутствуют (только 4 чтения TOC пака); логи запушены в
-  `mods/konchelga_radio/evidence/run-c/`.
-- В VODKA установлен VISE v0.8.0; read-only плагин `konchelga_c208_hook.asi` наблюдает конструкторы
-  class-208.
-- Станция регистрируется в радиоколесе (имя, иконка, категория, треклист, class-13), но **звука пока
-  нет**: class-208 stream/voice объекты не создаются, данные AWC не читаются. Подробности, что
-  проверено запуском и что дальше — в [`PROJECT_STATE.md`](PROJECT_STATE.md) и
-  [`mods/konchelga_radio/README.md`](mods/konchelga_radio/README.md).
+- Мод **«Konchelga FM native demo» v0.24.0** установлен в `C://unreal_project//VODKA//mods`
+  (патченый `vicerpf`, `vicerpf_mods.dll`, rebuilt `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`); хуки
+  `konchelga_runtime_hooks.asi` v0.3.1 (9 read-only) и `konchelga_c208_hook.asi` v0.1.0; проба
+  `konchelga_probe.dll`.
+- Станция **POSHLAYA MOLLY** (`0xEC536D31`) регистрируется в радиоколесе (имя, иконка, категория,
+  треклист), планировщик выбирает музыку и создаёт class-32 (type=1), но **звука нет**: class-208
+  (голосовой поток) не создаётся. Прогон 14 (v0.24.0, 19.12.2026) — тишина, стоковые станции в
+  порядке.
+- Последний вывод (сессия 50, офлайн-RE): class-208 создаёт только ветка 4 тика `0x2199c0`
+  (type=3), а она требует второго type-1 объекта с `w44=0x0000` из немузыкальной категории; у нас
+  `category_select` всегда возвращает только музыку. Подробности и следующие шаги —
+  [`PROJECT_STATE.md`](PROJECT_STATE.md), [`mods/konchelga_radio/README.md`](mods/konchelga_radio/README.md)
+  и [`evidence/SESSION50_STATIC_RE.md`](mods/konchelga_radio/evidence/SESSION50_STATIC_RE.md).
 
 ## Инструменты
 
