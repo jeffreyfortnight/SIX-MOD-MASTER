@@ -13,7 +13,9 @@
 | Выбор станции, категория music, перечисление треков (2 трека) | **Проверено запуском** (v0.22.0+, `byte1=0x04` снял исключение item'а) |
 | AWC-формат: наши AWC звучат нативно в подмене Flash FM (прогон 4) | **Проверено запуском** |
 | `stream_pick` type=1: планировщик, class-32, часы, чередование треков | **Проверено запуском** (прогоны 13–14) |
-| class-208 (голосовой поток), **звук на нашей станции** | **НЕТ (стена 11).** Прогоны 6–15: class-208 не создаётся. Прогон 16: создан на t=239.6 с, жил 0.15 с (переключили). Прогон 17: до окна не хватило ~7 с. Прогон 18: станция играла 7:10, окно открылось на t=458.66 с, class-208 создан (0x293111020) и жил 158 с, но станция переключена через 0.1 с (радиоколесо); в попытке 19:55 — то же (2:15, class-208 жил 53 с). Улика probe: class-32 (type-1) не держит state 5 (handle `0xffff`, state 0/1) |
+| class-208 (голосовой поток) | **Проверено запуском** (прогоны 16, 18, 19): создаётся на окне немузыки (ветка 4 тика `0x2199c0`), живёт, пока станция включена |
+| Выдача голоса нашей цепочке (type-1, state 5) | **Проверено запуском** (прогон 22, v0.28.0): после class-12 `+0x50..+0x5F = FF×16` — kill(2) 218→0, handle валиден, state 5, полные треки до kill(7) |
+| **Звук на нашей станции (слышимая музыка)** | **НЕТ (стена 11).** Прогон 22 — `INVALID (control failed)`: молчали и наша станция, и стоковый контроль; влияние сентинела на слышимость не проверено (D25). Прогон 23 — контрольный (см. `evidence/run23/PROTOCOL.md`) |
 | Причина (сессия 50, офлайн-RE) | class-208 даёт только ветка 4 тика `0x2199c0` (type=3); ей нужен второй type-1 объект с `w44=0x0000` из немузыкальной категории; у нас до v0.25.0 `category_select` был только музыка. См. `evidence/SESSION50_STATIC_RE.md`, `evidence/SESSION54_STATIC_NOTES.md` |
 
 ## Структура
@@ -37,16 +39,41 @@
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `konchelga.json` — конфиг станции и треков.
 
-## Текущий шаг (сессия 55)
+## Текущий шаг (сессия 66)
 
-Прогон 16 пробил стену 10 (class-208 создаётся на окне немузыки). Прогон 17 не дошёл до окна
-(~7 с). **Прогон 18:** станция играла 7:10 (seg3) и 2:15 (seg2), звука нет; окно открылось на
-t=458.66 с / 163.94 с, class-208 создан и жил 158 с / 53 с, но станция переключена через 0.1–0.3 с
-после создания (радиоколесо). Улика probe: наш class-32 (type-1) не держит state 5 — `handle=0xffff`,
-state 0↔1, тик 3 раза/с перезапускает `stream_setup` (у Flash FM — state 5). Текущая стена —
-**11 (звук)**: следующий шаг — офлайн-RE state-машины class-32 (см. `docs/KONCHELGA_ROADMAP.md`,
-`evidence/run18/ANALYSIS.md`).
+- **Стена 11 (звук).** Прогон 21: наша цепочка объектов не получала голос (218× kill(2), handle 0xffff).
+  **Прогон 22 (v0.28.0):** сентинел class-12 `+0x50..+0x5F = FF×16` убрал kill(2) (218→0) и вернул голос
+  (state 5, полные треки, kill(7)) — но прогон `INVALID (control failed)`: стоковый контроль (entry 1
+  «2 PHONES») и затем Flash FM молчали так же, поэтому о слышимости выводов нет.
+- **Дальше — прогон 23** (контрольный, без пересборки: v0.28.0 + хуки v0.5.4): 6 минут только сток
+  (Flash FM), затем 60 с POSHLAYA MOLLY, затем 90 с Flash FM — протокол `evidence/run23/PROTOCOL.md`.
+- **v0.29.0 подготовлен, НЕ установлен** (`work/konchelga-native/staging-v0.29.0`, `tools/build_v0290.py`,
+  гейт `prerun_verify.py --profile v29` PASS): наша цепочка обратно на наш банк
+  (`container 0xCD340973` / `wave 0xD7082B91`, duration 196341 мс, RTT key `0x3EB`, наша сетка RTB,
+  FF×16 остаётся). Установка — только после прогона 23/24.
+- Аналитика сессии 66: `evidence/SESSION66_CHAIN_FULL.md`, `evidence/SESSION66_STREAM_RE.md`,
+  `evidence/SESSION66_MUSIC_HEALTH.md`, `tools/chain_audit.py`, `tools/run_music_health.py`,
+  `tools/stock_integrity.py`.
 
-Установлено в VODKA: мод v0.25.0, `vicerpf_mods.dll` v0.1.1, хуки v0.4.2 (`54747113…f8a`),
-c208-hook v0.1.0, проба `c7601fe4…671dd`. Откат: данные — `work/konchelga-native/staging-v0.24.0`;
-хуки v0.4.1 — `work/session52/backup/`; проба v0.18 — `work/session52/backup/`.
+Установлено в VODKA: мод v0.28.0 (`mod list`), `vicerpf_mods.dll` v0.1.1, хуки v0.5.4
+(`893d91f1…10a38`, 17 хуков), c208-hook v0.1.0, проба `c7601fe4…671dd`.
+
+## Откат и снятие мода
+
+1. **Откат данных на предыдущую версию:** переустановить staging тем же CLI:
+   `vicerpf.exe mod install "C:/unreal_project/jeff_alpha_project" "work/konchelga-native/staging-v0.25.0"`
+   (v0.25.0 — последняя версия с нашей цепочкой на наш банк; v0.27.0/v0.28.0 — с цепочкой на стоковый
+   банк good_4_u; v0.29.0 — подготовлена, наша цепочка на наш банк + FF×16).
+2. **Снять мод полностью (чистая игра):** `vicerpf.exe mod uninstall "Konchelga FM native demo" --mods
+   "C:/unreal_project/VODKA/mods"`; плагины `VODKA\plugins\konchelga_runtime_hooks.asi` и
+   `konchelga_c208_hook.asi` перенести в `VODKA\plugins\.disabled`, `VODKA\mods\konchelga_probe.dll`
+   — в `work\session66\backup\`. Логи — `VODKA\*.log`, `VODKA\logs\*`.
+3. **Резервные копии хуков/логов:** `work/sessionNN/backup/`, `work/session66/vodka-logs-backup/`.
+
+## Правила контента
+
+- Названия наших треков/станции — **всегда латиница (ASCII)**: `BUDU TVOIM PESIKOM`, `RAYSKIYE TSVETY`
+  (проверяется ассертом в `tools/author_track_meta.py`).
+- Стоковые станции не трогаем; перед прогоном — `python tools/stock_integrity.py` (стоковые объекты
+  `music_common`/`sounds_common` не изменены) и `vicerpf verify --deep` на собранном `audio.rpf`.
+- Если в прогоне стоковый контроль молчит — прогон `INVALID (control failed)`, выводов о переменной нет.

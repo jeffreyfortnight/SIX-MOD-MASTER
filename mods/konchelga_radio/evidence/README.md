@@ -326,3 +326,21 @@
   `0x51d3b90` (position = voice_time − out00 + `+0x88`), хуки v0.5.0 (16 read-only: +kill, state5_eval,
   duration, position).
 - `run19/setup/` — `VERIFICATION.md`, `prerun-report.json` (PASS 16/16), `hooks-sha256.txt`.
+
+## Сессия 66 — прогон 22 INVALID, цепочка/стриминг, v0.29.0 (не установлен), протокол прогона 23
+
+- `run22/ANALYSIS.md`, `run22-result.json` — `INVALID (control failed)`; доказанный подшаг: FF×16 убрал
+  kill(2) (218→0), голос выдан; поправки `f94` и источник заголовка (D26).
+- `SESSION66_CHAIN_FULL.md`, `chain-audit-v0280.json` — `class-8 +0x15` = строка sref (kind 2 → leaf);
+  v0.28.0 `+0x15`=198193 → наш leaf `0x3A80D69F` = байты стокового leaf `good_4_u`; `class-12 +0x50..+0x5F`
+  = 4 слота ссылок (FF = нет ссылки, 804/804); исправлен `stock-chain-9437.json` (RTT `0x1992C1CD`, vcrr).
+- `SESSION66_STREAM_RE.md` — пул 16×2048 слотов (`0xAB73AA0`, 0x8AD0), таблица хендлов 768 (`mgr+0x608`),
+  kill слот не освобождает; долг: очередь блоков AWC, читатель `+0x50..+0x5F`.
+- `SESSION66_MUSIC_HEALTH.md`, `run19–22/music-health.json`, `music-health-summary.json` — часы музыки не
+  вставали; run22 Flash FM 349.7–472.1 с — блок рекламы/джинглов, затем музыка вернулась.
+- `SESSION62_CHAIN_DIFF.md` (перегенерирован), `SESSION66_CHAIN_DIFF_GOOD4U.md`, `stock-chain-good4u.json`,
+  `ours-chain.json` (v0.28.0).
+- `build-v0290.json` — v0.29.0: v0.28.0 + наша цепочка → наш банк (container `0xCD340973`, wave `0xD7082B91`,
+  duration 196341, RTT `0x3EB`, наша сетка RTB, FF×16); staging-v0.29.0, НЕ установлен.
+- `stock-integrity.json` — гейт целостности стока (PASS).
+- `run23/PROTOCOL.md` — контрольный прогон 23 (v0.28.0 + хуки v0.5.4, без пересборки).

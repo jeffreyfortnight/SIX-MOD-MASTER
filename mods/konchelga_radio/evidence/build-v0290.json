@@ -1,0 +1,35 @@
+{
+  "schema": "build-v0290/1",
+  "session": 66,
+  "status": "v0.29.0 staging built (NOT installed): v0.28.0 + our chain -> our bank",
+  "music_sha256": "d45119c4c9ec6db579a026bd79507e48fbad56c0331b8eb3cf3fbbb004d2b844",
+  "sounds_sha256": "970dcf47390606e5b6de0cf1fec614baa3c824225073541e57c6bde94fea82f0",
+  "sounds_changed_bytes": 10,
+  "music_changed_bytes": 18,
+  "class8_duration": [
+    169591,
+    196341
+  ],
+  "leaf_container_wave": [
+    [
+      "0x819ecf49",
+      "0x4fa36bb9"
+    ],
+    [
+      "0xcd340973",
+      "0xd7082b91"
+    ]
+  ],
+  "sref_row": 198193,
+  "sref_target": [
+    "3a80d69f",
+    2
+  ],
+  "rtt_key": [
+    "0x1b65",
+    "0x3eb"
+  ],
+  "rtb_restored_from": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.25.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.29.0",
+  "installed": false
+}

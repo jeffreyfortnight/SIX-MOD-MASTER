@@ -1,0 +1,1268 @@
+{
+ "schema": "chain-audit/1",
+ "session": 66,
+ "base_sounds": {
+  "objects": 241999,
+  "sref_rows": 198193
+ },
+ "stock_class8": {
+  "count": 2717,
+  "row_min": 177186,
+  "row_max": 180166,
+  "rows_unique": 2717,
+  "sref_kind_hist": {
+   "2": 2717
+  },
+  "leaf_cls_size_hist": {
+   "12x21": 2289,
+   "12x16": 415,
+   "12x13": 13
+  }
+ },
+ "leaves_21b": {
+  "count": 2289,
+  "distinct_container_wave_pairs": 2289,
+  "row_pairs": {
+   "177187,177188": 2289
+  },
+  "row_177187": {
+   "cls": 17,
+   "size": 18,
+   "hex": "111100400100000000000000000000000000"
+  },
+  "row_177188": {
+   "cls": 17,
+   "size": 18,
+   "hex": "111100400201000000000000000000000000"
+  }
+ },
+ "name_resolution": {
+  "resolved": 111,
+  "unresolved": 2178,
+  "ambiguous_partial": 3,
+  "partial_examples": [
+   {
+    "sref_row": 177569,
+    "leaf": "579baab0",
+    "container": "bb024b94",
+    "wave": "3c47b4a0",
+    "wave_name": "candy (core.radiostation.flash_fm)",
+    "container_name": null
+   },
+   {
+    "sref_row": 178008,
+    "leaf": "0486f160",
+    "container": "e70253b0",
+    "wave": "ab3503ef",
+    "wave_name": null,
+    "container_name": "unwitten (core.radiostation.flash_fm)"
+   },
+   {
+    "sref_row": 178599,
+    "leaf": "0772ccd8",
+    "container": "5ad7cf50",
+    "wave": "2384536f",
+    "wave_name": "forever_more (core.radiostation.flash_fm)",
+    "container_name": null
+   }
+  ],
+  "known_banks_in_flash_pack": 159
+ },
+ "flash_pack": {
+  "resolved_music": 71,
+  "resolved_jingle": 39,
+  "music_rows": [
+   177940,
+   178011
+  ],
+  "music_rows_contiguous": false,
+  "jingle_rows": [
+   178069,
+   178113
+  ],
+  "music_alphabetical_adjacent": 69
+ },
+ "correlations": {
+  "n_music": 71,
+  "spearman_row_vs_duration": -0.1,
+  "spearman_row_vs_awc_size": -0.102,
+  "spearman_row_vs_listing_index": 0.097,
+  "spearman_row_vs_leaf_hash": -0.16,
+  "spearman_duration_vs_awc_size": 1.0,
+  "note": "только музыка Flash FM (duration >= 60 s); строка sref — индекс регистрации leaf в таблице, не номер банка/размер/длительность"
+ },
+ "resolved_sample": [
+  {
+   "bank": "1901",
+   "class8": "bc358bc2",
+   "duration_ms": 190500,
+   "sref_row": 177940,
+   "leaf": "a8fd7a74",
+   "container": "a38835ed",
+   "wave": "bdbb218c",
+   "awc_size": 3267184,
+   "listing_index": 63
+  },
+  {
+   "bank": "adventure_of_a_lifetime",
+   "class8": "c3173dd7",
+   "duration_ms": 254041,
+   "sref_row": 177941,
+   "leaf": "c14a4a5e",
+   "container": "05ee016a",
+   "wave": "9c2d75a2",
+   "awc_size": 4356576,
+   "listing_index": 144
+  },
+  {
+   "bank": "all_again",
+   "class8": "f8711e4c",
+   "duration_ms": 215265,
+   "sref_row": 177942,
+   "leaf": "3c45efae",
+   "container": "d9d2ab82",
+   "wave": "b0a4554f",
+   "awc_size": 3697200,
+   "listing_index": 36
+  },
+  {
+   "bank": "around_the_world",
+   "class8": "316ad269",
+   "duration_ms": 231021,
+   "sref_row": 177943,
+   "leaf": "a209c4b6",
+   "container": "1a7a2900",
+   "wave": "9431dbaa",
+   "awc_size": 3965440,
+   "listing_index": 51
+  },
+  {
+   "bank": "be_her",
+   "class8": "a86a0d89",
+   "duration_ms": 202209,
+   "sref_row": 177944,
+   "leaf": "b400caad",
+   "container": "8ae014c2",
+   "wave": "4fe8f9ff",
+   "awc_size": 3463824,
+   "listing_index": 22
+  },
+  {
+   "bank": "blow_my_mind",
+   "class8": "3781a333",
+   "duration_ms": 167076,
+   "sref_row": 177945,
+   "leaf": "9bc75afa",
+   "container": "5d815456",
+   "wave": "02b1e186",
+   "awc_size": 2863728,
+   "listing_index": 89
+  },
+  {
+   "bank": "break_free",
+   "class8": "936bceac",
+   "duration_ms": 213869,
+   "sref_row": 177946,
+   "leaf": "f384f825",
+   "container": "2718aec6",
+   "wave": "087d6710",
+   "awc_size": 3662240,
+   "listing_index": 7
+  },
+  {
+   "bank": "bulletproof",
+   "class8": "414cd367",
+   "duration_ms": 190811,
+   "sref_row": 177947,
+   "leaf": "9761bafd",
+   "container": "ccac087e",
+   "wave": "fbefab7b",
+   "awc_size": 3273104,
+   "listing_index": 154
+  },
+  {
+   "bank": "candy",
+   "class8": "b793e887",
+   "duration_ms": 209151,
+   "sref_row": 177948,
+   "leaf": "50f60849",
+   "container": "f0af6aeb",
+   "wave": "3c47b4a0",
+   "awc_size": 3582416,
+   "listing_index": 128
+  },
+  {
+   "bank": "cheap_thrills",
+   "class8": "dc8bc9e1",
+   "duration_ms": 182999,
+   "sref_row": 177949,
+   "leaf": "255498c9",
+   "container": "d5a0376c",
+   "wave": "e6ced19f",
+   "awc_size": 3127760,
+   "listing_index": 64
+  },
+  {
+   "bank": "cola",
+   "class8": "1be9b300",
+   "duration_ms": 213571,
+   "sref_row": 177950,
+   "leaf": "c5f9e888",
+   "container": "aaa46cc9",
+   "wave": "2da200ab",
+   "awc_size": 3668416,
+   "listing_index": 129
+  },
+  {
+   "bank": "cool_kids",
+   "class8": "b4bf0c5c",
+   "duration_ms": 209250,
+   "sref_row": 177951,
+   "leaf": "b0844924",
+   "container": "0773be1b",
+   "wave": "28d0b0eb",
+   "awc_size": 3600992,
+   "listing_index": 52
+  },
+  {
+   "bank": "crush",
+   "class8": "15a303aa",
+   "duration_ms": 189380,
+   "sref_row": 177952,
+   "leaf": "5ab8361b",
+   "container": "4c372d51",
+   "wave": "95b7a890",
+   "awc_size": 3244608,
+   "listing_index": 106
+  },
+  {
+   "bank": "dare",
+   "class8": "4e4460c9",
+   "duration_ms": 244073,
+   "sref_row": 177953,
+   "leaf": "c4530c22",
+   "container": "ac5a5507",
+   "wave": "ad3a0484",
+   "awc_size": 4180624,
+   "listing_index": 15
+  },
+  {
+   "bank": "disparate_youth",
+   "class8": "5e1e0153",
+   "duration_ms": 270513,
+   "sref_row": 177954,
+   "leaf": "dcb9d05a",
+   "container": "8e40134f",
+   "wave": "9e149330",
+   "awc_size": 4637184,
+   "listing_index": 13
+  },
+  {
+   "bank": "dj_got_us_fallin_in_love",
+   "class8": "41d83db7",
+   "duration_ms": 218990,
+   "sref_row": 177955,
+   "leaf": "62e05efa",
+   "container": "3da7c48f",
+   "wave": "b9e66352",
+   "awc_size": 3756480,
+   "listing_index": 67
+  },
+  {
+   "bank": "dvno",
+   "class8": "1d220fed",
+   "duration_ms": 230586,
+   "sref_row": 177956,
+   "leaf": "7256d655",
+   "container": "7fbcbd7c",
+   "wave": "bb47f694",
+   "awc_size": 3951040,
+   "listing_index": 53
+  },
+  {
+   "bank": "earthquake",
+   "class8": "e73272f9",
+   "duration_ms": 188315,
+   "sref_row": 177957,
+   "leaf": "7929e404",
+   "container": "0edc20cf",
+   "wave": "d8c2e5a9",
+   "awc_size": 3228144,
+   "listing_index": 41
+  },
+  {
+   "bank": "electric_feel",
+   "class8": "ec641ac6",
+   "duration_ms": 217384,
+   "sref_row": 177958,
+   "leaf": "69770758",
+   "container": "77936ecc",
+   "wave": "8766ccb9",
+   "awc_size": 3742176,
+   "listing_index": 9
+  },
+  {
+   "bank": "fame_is_a_gun",
+   "class8": "cde38a35",
+   "duration_ms": 181607,
+   "sref_row": 177959,
+   "leaf": "b524a218",
+   "container": "67aecd55",
+   "wave": "d37a3105",
+   "awc_size": 3111568,
+   "listing_index": 32
+  },
+  {
+   "bank": "fastlove",
+   "class8": "e8472407",
+   "duration_ms": 260885,
+   "sref_row": 177960,
+   "leaf": "b2dffd01",
+   "container": "5d3c6632",
+   "wave": "fa1636e1",
+   "awc_size": 4473200,
+   "listing_index": 46
+  },
+  {
+   "bank": "fast_emotion",
+   "class8": "2a291de2",
+   "duration_ms": 171200,
+   "sref_row": 177961,
+   "leaf": "0a4b2627",
+   "container": "c5d58ef0",
+   "wave": "a0b1bc6b",
+   "awc_size": 2933424,
+   "listing_index": 80
+  },
+  {
+   "bank": "feels",
+   "class8": "9cdca5f3",
+   "duration_ms": 200645,
+   "sref_row": 177962,
+   "leaf": "3e7bc249",
+   "container": "aebc4060",
+   "wave": "4f95f88f",
+   "awc_size": 3434912,
+   "listing_index": 141
+  },
+  {
+   "bank": "forever_more",
+   "class8": "16c018ec",
+   "duration_ms": 224635,
+   "sref_row": 177963,
+   "leaf": "b57ca307",
+   "container": "c3420d45",
+   "wave": "2384536f",
+   "awc_size": 3850576,
+   "listing_index": 74
+  },
+  {
+   "bank": "friends",
+   "class8": "e1fc44f3",
+   "duration_ms": 184844,
+   "sref_row": 177964,
+   "leaf": "4832159c",
+   "container": "a55b962d",
+   "wave": "dde5b9c3",
+   "awc_size": 3158432,
+   "listing_index": 135
+  },
+  {
+   "bank": "gabriela",
+   "class8": "68c8f1f9",
+   "duration_ms": 192710,
+   "sref_row": 177965,
+   "leaf": "a3bffa0e",
+   "container": "9a572d76",
+   "wave": "3217ebde",
+   "awc_size": 3311984,
+   "listing_index": 86
+  },
+  {
+   "bank": "girls",
+   "class8": "09748c62",
+   "duration_ms": 204081,
+   "sref_row": 177966,
+   "leaf": "88da2255",
+   "container": "20de507a",
+   "wave": "5eddd4f0",
+   "awc_size": 3494288,
+   "listing_index": 84
+  },
+  {
+   "bank": "give_me_all_your_luvin",
+   "class8": "5e6a223c",
+   "duration_ms": 200883,
+   "sref_row": 177967,
+   "leaf": "ac060af6",
+   "container": "a860bc8e",
+   "wave": "ede1fbed",
+   "awc_size": 3457472,
+   "listing_index": 151
+  },
+  {
+   "bank": "good_4_u",
+   "class8": "124ee6f9",
+   "duration_ms": 169590,
+   "sref_row": 177968,
+   "leaf": "915cb173",
+   "container": "819ecf49",
+   "wave": "4fa36bb9",
+   "awc_size": 2908736,
+   "listing_index": 1
+  },
+  {
+   "bank": "good_ones",
+   "class8": "aaa60f55",
+   "duration_ms": 132157,
+   "sref_row": 177969,
+   "leaf": "c06c396b",
+   "container": "9ed6adcd",
+   "wave": "e49913b4",
+   "awc_size": 2259344,
+   "listing_index": 33
+  },
+  {
+   "bank": "got_your_money",
+   "class8": "ddba6caf",
+   "duration_ms": 225000,
+   "sref_row": 177970,
+   "leaf": "21313e79",
+   "container": "a183a36e",
+   "wave": "0e510966",
+   "awc_size": 3856800,
+   "listing_index": 2
+  },
+  {
+   "bank": "green_light",
+   "class8": "38e848ef",
+   "duration_ms": 232420,
+   "sref_row": 177971,
+   "leaf": "32567e65",
+   "container": "f294c47d",
+   "wave": "f3973a5f",
+   "awc_size": 3983840,
+   "listing_index": 158
+  },
+  {
+   "bank": "heat",
+   "class8": "f3ca0233",
+   "duration_ms": 194460,
+   "sref_row": 177972,
+   "leaf": "1f2d9bea",
+   "container": "9ab40c44",
+   "wave": "deeb7478",
+   "awc_size": 3330432,
+   "listing_index": 16
+  },
+  {
+   "bank": "hold_on_were_going_home",
+   "class8": "e1638181",
+   "duration_ms": 203592,
+   "sref_row": 177973,
+   "leaf": "c8f9b41d",
+   "container": "5e48f949",
+   "wave": "116a7a24",
+   "awc_size": 3486080,
+   "listing_index": 27
+  },
+  {
+   "bank": "hot_to_go",
+   "class8": "725f38b2",
+   "duration_ms": 180721,
+   "sref_row": 177974,
+   "leaf": "398c2b87",
+   "container": "ecee9fcc",
+   "wave": "1332d9bc",
+   "awc_size": 3088752,
+   "listing_index": 25
+  },
+  {
+   "bank": "houdini",
+   "class8": "d2cd51ec",
+   "duration_ms": 182474,
+   "sref_row": 177975,
+   "leaf": "1c948e11",
+   "container": "4dc90ccf",
+   "wave": "e1879d47",
+   "awc_size": 3121552,
+   "listing_index": 83
+  },
+  {
+   "bank": "inner_smile",
+   "class8": "f7b723b6",
+   "duration_ms": 214835,
+   "sref_row": 177976,
+   "leaf": "2bd14cc9",
+   "container": "8ca577b8",
+   "wave": "d553551d",
+   "awc_size": 3682720,
+   "listing_index": 75
+  },
+  {
+   "bank": "jaded",
+   "class8": "b1bc4b3b",
+   "duration_ms": 248403,
+   "sref_row": 177977,
+   "leaf": "5e7752c3",
+   "container": "352e34d6",
+   "wave": "71ae6f1e",
+   "awc_size": 4260304,
+   "listing_index": 40
+  },
+  {
+   "bank": "last_thing_you_need",
+   "class8": "a24ee2a1",
+   "duration_ms": 188218,
+   "sref_row": 177978,
+   "leaf": "168fed8b",
+   "container": "a46fcd05",
+   "wave": "202ed124",
+   "awc_size": 3221856,
+   "listing_index": 85
+  },
+  {
+   "bank": "lean_on",
+   "class8": "4d660d45",
+   "duration_ms": 167884,
+   "sref_row": 177979,
+   "leaf": "48d4c6ab",
+   "container": "dc587d3e",
+   "wave": "e0b80b25",
+   "awc_size": 2884048,
+   "listing_index": 17
+  },
+  {
+   "bank": "lemon",
+   "class8": "3f6bdc8f",
+   "duration_ms": 262435,
+   "sref_row": 177980,
+   "leaf": "a6127289",
+   "container": "1de754fb",
+   "wave": "7c776303",
+   "awc_size": 4500112,
+   "listing_index": 59
+  },
+  {
+   "bank": "lost",
+   "class8": "8c669f3c",
+   "duration_ms": 212837,
+   "sref_row": 177981,
+   "leaf": "5047645e",
+   "container": "7d7bf506",
+   "wave": "f0509b0f",
+   "awc_size": 3637664,
+   "listing_index": 124
+  },
+  {
+   "bank": "love_sex_magic",
+   "class8": "934e0775",
+   "duration_ms": 217309,
+   "sref_row": 177982,
+   "leaf": "60383017",
+   "container": "d2389688",
+   "wave": "08828879",
+   "awc_size": 3711392,
+   "listing_index": 107
+  },
+  {
+   "bank": "lunch",
+   "class8": "ed5d9e58",
+   "duration_ms": 174341,
+   "sref_row": 177983,
+   "leaf": "aaadb6fa",
+   "container": "158d3e6a",
+   "wave": "0b5291e7",
+   "awc_size": 2982272,
+   "listing_index": 99
+  },
+  {
+   "bank": "midnight_sun",
+   "class8": "f9a8e86f",
+   "duration_ms": 168447,
+   "sref_row": 177984,
+   "leaf": "f2188c03",
+   "container": "b3010451",
+   "wave": "eb08a29a",
+   "awc_size": 2885952,
+   "listing_index": 93
+  },
+  {
+   "bank": "mine_o_mine",
+   "class8": "8afa7a3d",
+   "duration_ms": 183189,
+   "sref_row": 177985,
+   "leaf": "dc35232f",
+   "container": "42672387",
+   "wave": "e751646b",
+   "awc_size": 3150192,
+   "listing_index": 35
+  },
+  {
+   "bank": "motivation",
+   "class8": "710212aa",
+   "duration_ms": 226705,
+   "sref_row": 177986,
+   "leaf": "e651b003",
+   "container": "4c98e78b",
+   "wave": "6c6c596d",
+   "awc_size": 3885472,
+   "listing_index": 147
+  },
+  {
+   "bank": "move_your_body",
+   "class8": "501217c5",
+   "duration_ms": 214541,
+   "sref_row": 177987,
+   "leaf": "eacd39e6",
+   "container": "2bd1bbf6",
+   "wave": "065d2192",
+   "awc_size": 3676608,
+   "listing_index": 68
+  },
+  {
+   "bank": "mr_cool",
+   "class8": "a9640014",
+   "duration_ms": 216212,
+   "sref_row": 177988,
+   "leaf": "a3624da7",
+   "container": "fa1b772a",
+   "wave": "4ef86d8a",
+   "awc_size": 3705248,
+   "listing_index": 8
+  },
+  {
+   "bank": "no_rain_no_flowers",
+   "class8": "66e92900",
+   "duration_ms": 183156,
+   "sref_row": 177989,
+   "leaf": "07d71bc0",
+   "container": "479b4332",
+   "wave": "41b56b0b",
+   "awc_size": 3133808,
+   "listing_index": 110
+  },
+  {
+   "bank": "only_happy_when_it_rains",
+   "class8": "71e3d038",
+   "duration_ms": 219000,
+   "sref_row": 177990,
+   "leaf": "3038ab55",
+   "container": "7ee2bd48",
+   "wave": "f28c744f",
+   "awc_size": 3754624,
+   "listing_index": 103
+  },
+  {
+   "bank": "oyster",
+   "class8": "751d45c2",
+   "duration_ms": 173564,
+   "sref_row": 177991,
+   "leaf": "1e206128",
+   "container": "9f579fa6",
+   "wave": "e777820e",
+   "awc_size": 2972032,
+   "listing_index": 4
+  },
+  {
+   "bank": "people_watching",
+   "class8": "a34d9155",
+   "duration_ms": 297000,
+   "sref_row": 177992,
+   "leaf": "55783a67",
+   "container": "c7f1c04d",
+   "wave": "cfc41d84",
+   "awc_size": 5110288,
+   "listing_index": 45
+  },
+  {
+   "bank": "persuasive",
+   "class8": "25196267",
+   "duration_ms": 162334,
+   "sref_row": 177993,
+   "leaf": "1f428f89",
+   "container": "64bc4404",
+   "wave": "3f73ac36",
+   "awc_size": 2769280,
+   "listing_index": 91
+  },
+  {
+   "bank": "prove_it_to_you",
+   "class8": "6b095b22",
+   "duration_ms": 183223,
+   "sref_row": 177994,
+   "leaf": "68066eec",
+   "container": "1c5fccf7",
+   "wave": "a80a23e3",
+   "awc_size": 3133840,
+   "listing_index": 6
+  },
+  {
+   "bank": "pumped_up_kicks",
+   "class8": "6acf60a2",
+   "duration_ms": 215686,
+   "sref_row": 177995,
+   "leaf": "5f6ec814",
+   "container": "c674b98a",
+   "wave": "495627b0",
+   "awc_size": 3701168,
+   "listing_index": 56
+  },
+  {
+   "bank": "rich_girl",
+   "class8": "ecc4f1f3",
+   "duration_ms": 206541,
+   "sref_row": 177996,
+   "leaf": "a38fa06a",
+   "container": "a50f1dcc",
+   "wave": "413aa7b4",
+   "awc_size": 3545456,
+   "listing_index": 146
+  },
+  {
+   "bank": "robyn_show_me_love",
+   "class8": "f33e1def",
+   "duration_ms": 223512,
+   "sref_row": 177997,
+   "leaf": "478e8da9",
+   "container": "2e1ca258",
+   "wave": "9990379d",
+   "awc_size": 3830192,
+   "listing_index": 34
+  },
+  {
+   "bank": "shine",
+   "class8": "fbee1665",
+   "duration_ms": 192084,
+   "sref_row": 177998,
+   "leaf": "601b464a",
+   "container": "55710ef7",
+   "wave": "5522c401",
+   "awc_size": 3289728,
+   "listing_index": 156
+  },
+  {
+   "bank": "someday",
+   "class8": "ba377834",
+   "duration_ms": 233198,
+   "sref_row": 177999,
+   "leaf": "f085550c",
+   "container": "c35277b3",
+   "wave": "9e387b8d",
+   "awc_size": 3998144,
+   "listing_index": 81
+  }
+ ],
+ "stock_good_4_u": {
+  "class8": "124ee6f9",
+  "class8_hex": "080b000102aaaaaaaaaaa8aaaa0000769602000c0130b70200",
+  "duration_ms": 169590,
+  "sref_row": 177968,
+  "sref_hash": "915cb173",
+  "sref_kind": 2,
+  "leaf": "915cb173",
+  "leaf_fields": {
+   "container": 2174668617,
+   "wave": 1336110009,
+   "mid": "000002",
+   "container_row": 177187,
+   "wave_row": 177188
+  },
+  "leaf_hex": "0c0049cf9e81b96ba34f00000223b4020024b40200",
+  "container_name": "good_4_u (core.radiostation.flash_fm)",
+  "wave_name": "good_4_u (core.radiostation.flash_fm)",
+  "class15": {
+   "hash": "1b4e281e",
+   "cls": 15,
+   "size": 20,
+   "hex": "0faaaaaaaa0000001e284e1b3770010038700100"
+  },
+  "title": {
+   "hash": "8197888b",
+   "cls": 12,
+   "size": 108,
+   "hex": "0caaaaaaaa0000008b889781474f4f445f345f55000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffff01000000c061010000000000"
+  },
+  "rtt": {
+   "hash": "40142a88",
+   "cls": 19,
+   "size": 20,
+   "hex": "13aaaaaaaa0000000100000000000000651b0000"
+  },
+  "rtb": {
+   "hash": "0d60c6de",
+   "cls": 19,
+   "size": 68,
+   "hex": "13aaaaaaaa00000007000000a806000020000000695f0000500000005cd00000200000001e2901007000000033c70100100000006ef4010071000000f993020002000000"
+  },
+  "class15_refs": {
+   "ext_sound": 94263,
+   "ext_sound_value": [
+    "124ee6f9",
+    2
+   ],
+   "ext_title": 94264,
+   "ext_title_value": [
+    "8197888b",
+    4
+   ]
+  },
+  "title_fields": {
+   "title_str": "GOOD_4_U",
+   "u4c": 0,
+   "slots_50": "ffffffffffffffffffffffffffffffff",
+   "u60": 1,
+   "ext_64": 90560,
+   "u68": 0,
+   "ext_64_value": [
+    "0888d65f",
+    4
+   ],
+   "ext_64_object": {
+    "cls": 7,
+    "size": 76,
+    "hex": "07aaaaaaaa4f4c49564941524f445249474f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003f660100"
+   }
+  }
+ },
+ "stock_row_9437": {
+  "class8": "9fdf8718",
+  "class8_hex": "080b000102aaaaaaaaaaa8aaaa0000e74303000c0172bd0200",
+  "duration_ms": 213991,
+  "sref_row": 179570,
+  "sref_hash": "aa1ff558",
+  "sref_kind": 2,
+  "leaf": "aa1ff558",
+  "leaf_fields": {
+   "container": 2995414497,
+   "wave": 34431053,
+   "mid": "000002",
+   "container_row": 177187,
+   "wave_row": 177188
+  },
+  "leaf_hex": "0c00e1658ab24d600d0200000223b4020024b40200",
+  "container_name": "2_phones (core.radiostation.vcrr)",
+  "wave_name": "2_phones (core.radiostation.vcrr)",
+  "class15": {
+   "hash": "3fde28e0",
+   "cls": 15,
+   "size": 20,
+   "hex": "0faaaaaaaa000000e028de3f3a7b01003b7b0100"
+  },
+  "title": {
+   "hash": "927da905",
+   "cls": 12,
+   "size": 108,
+   "hex": "0caaaaaaaa00000005a97d92325f50484f4e4553000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffff01000000e362010000000000"
+  },
+  "rtt": {
+   "hash": "1992c1cd",
+   "cls": 19,
+   "size": 20,
+   "hex": "13aaaaaaaa000000010000000000000009060000"
+  },
+  "rtb": {
+   "hash": "907bf370",
+   "cls": 19,
+   "size": 28,
+   "hex": "13aaaaaaaa0000000200000017020000d80000000240030001000000"
+  },
+  "class15_refs": {
+   "ext_sound": 97082,
+   "ext_sound_value": [
+    "9fdf8718",
+    2
+   ],
+   "ext_title": 97083,
+   "ext_title_value": [
+    "927da905",
+    4
+   ]
+  },
+  "title_fields": {
+   "title_str": "2_PHONES",
+   "u4c": 0,
+   "slots_50": "ffffffffffffffffffffffffffffffff",
+   "u60": 1,
+   "ext_64": 90851,
+   "u68": 0,
+   "ext_64_value": [
+    "82e27622",
+    4
+   ],
+   "ext_64_object": {
+    "cls": 7,
+    "size": 76,
+    "hex": "07aaaaaaaa4b4556494e47415445530000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007f680100"
+   }
+  }
+ },
+ "class12_108b_base": {
+  "count": 575,
+  "slots_50_5f_hist": {
+   "ffffffffffffffffffffffffffffffff": 575
+  },
+  "u4c_hist": {
+   "0": 575
+  },
+  "u60_hist": {
+   "1": 575
+  },
+  "u68_hist": {
+   "0": 575
+  },
+  "ext_64_target": {
+   "kind4_cls7": 575
+  },
+  "ext0": {
+   "row": 0,
+   "value": [
+    "f7b52789",
+    4
+   ],
+   "object": {
+    "cls": 68,
+    "size": 64,
+    "hex": "4492aaaaaa000000000000000000000000000000000080bf0003000000000000ffffffffffffffffac0d0000ffffffffffffffffffffffff0300000002000000"
+   }
+  }
+ },
+ "staging": {
+  "v0.29.0": {
+   "tl_rows": [
+    98219,
+    9437
+   ],
+   "tl_row0_ext": [
+    "29c9079d",
+    4
+   ],
+   "class15": {
+    "hash": "29c9079d",
+    "hex": "0faaaaaaaa0000009d07c929a67f0100a77f0100",
+    "ext_sound": 98214,
+    "ext_sound_value": [
+     "852bf263",
+     2
+    ],
+    "ext_title": 98215,
+    "ext_title_value": [
+     "7d90a808",
+     4
+    ]
+   },
+   "class8": {
+    "hash": "852bf263",
+    "hex": "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c0131060300",
+    "duration_ms": 196341,
+    "sref_row": 198193,
+    "sref_value": [
+     "3a80d69f",
+     2
+    ],
+    "sref_target_is_our_leaf": true,
+    "sref_rows_total": 198195
+   },
+   "leaf": {
+    "hash": "3a80d69f",
+    "hex": "0c00730934cd912b08d700000223b4020024b40200",
+    "container": "cd340973",
+    "wave": "d7082b91",
+    "mid": "000002",
+    "container_row": "0002b423",
+    "wave_row": "0002b424",
+    "container_row_value": {
+     "cls": 17,
+     "size": 18,
+     "hex": "111100400100000000000000000000000000"
+    },
+    "wave_row_value": {
+     "cls": 17,
+     "size": 18,
+     "hex": "111100400201000000000000000000000000"
+    },
+    "equals_stock_good4u_leaf_bytes": false
+   },
+   "title": {
+    "hash": "7d90a808",
+    "title_str": "BUDU TVOIM PESIKOM",
+    "slots_50": "ffffffffffffffffffffffffffffffff",
+    "u60": 1,
+    "ext_64": 98212,
+    "ext_64_value": [
+     "2eebd017",
+     4
+    ]
+   },
+   "title2": {
+    "slots_50": "ffffffffffffffffffffffffffffffff"
+   },
+   "rtt_key": "03eb",
+   "rtb_equals_stock_good4u_rtb": false,
+   "sref_tail_rows": [
+    [
+     198193,
+     "3a80d69f",
+     2
+    ],
+    [
+     198194,
+     "70af47e1",
+     2
+    ]
+   ]
+  },
+  "v0.28.0": {
+   "tl_rows": [
+    98219,
+    9437
+   ],
+   "tl_row0_ext": [
+    "29c9079d",
+    4
+   ],
+   "class15": {
+    "hash": "29c9079d",
+    "hex": "0faaaaaaaa0000009d07c929a67f0100a77f0100",
+    "ext_sound": 98214,
+    "ext_sound_value": [
+     "852bf263",
+     2
+    ],
+    "ext_title": 98215,
+    "ext_title_value": [
+     "7d90a808",
+     4
+    ]
+   },
+   "class8": {
+    "hash": "852bf263",
+    "hex": "080b000102aaaaaaaaaaa8aaaa0000779602000c0131060300",
+    "duration_ms": 169591,
+    "sref_row": 198193,
+    "sref_value": [
+     "3a80d69f",
+     2
+    ],
+    "sref_target_is_our_leaf": true,
+    "sref_rows_total": 198195
+   },
+   "leaf": {
+    "hash": "3a80d69f",
+    "hex": "0c0049cf9e81b96ba34f00000223b4020024b40200",
+    "container": "819ecf49",
+    "wave": "4fa36bb9",
+    "mid": "000002",
+    "container_row": "0002b423",
+    "wave_row": "0002b424",
+    "container_row_value": {
+     "cls": 17,
+     "size": 18,
+     "hex": "111100400100000000000000000000000000"
+    },
+    "wave_row_value": {
+     "cls": 17,
+     "size": 18,
+     "hex": "111100400201000000000000000000000000"
+    },
+    "equals_stock_good4u_leaf_bytes": true
+   },
+   "title": {
+    "hash": "7d90a808",
+    "title_str": "BUDU TVOIM PESIKOM",
+    "slots_50": "ffffffffffffffffffffffffffffffff",
+    "u60": 1,
+    "ext_64": 98212,
+    "ext_64_value": [
+     "2eebd017",
+     4
+    ]
+   },
+   "title2": {
+    "slots_50": "ffffffffffffffffffffffffffffffff"
+   },
+   "rtt_key": "1b65",
+   "rtb_equals_stock_good4u_rtb": false,
+   "sref_tail_rows": [
+    [
+     198193,
+     "3a80d69f",
+     2
+    ],
+    [
+     198194,
+     "70af47e1",
+     2
+    ]
+   ]
+  },
+  "v0.27.0": {
+   "tl_rows": [
+    98219,
+    9437
+   ],
+   "tl_row0_ext": [
+    "29c9079d",
+    4
+   ],
+   "class15": {
+    "hash": "29c9079d",
+    "hex": "0faaaaaaaa0000009d07c929a67f0100a77f0100",
+    "ext_sound": 98214,
+    "ext_sound_value": [
+     "852bf263",
+     2
+    ],
+    "ext_title": 98215,
+    "ext_title_value": [
+     "7d90a808",
+     4
+    ]
+   },
+   "class8": {
+    "hash": "852bf263",
+    "hex": "080b000102aaaaaaaaaaa8aaaa0000779602000c0131060300",
+    "duration_ms": 169591,
+    "sref_row": 198193,
+    "sref_value": [
+     "3a80d69f",
+     2
+    ],
+    "sref_target_is_our_leaf": true,
+    "sref_rows_total": 198195
+   },
+   "leaf": {
+    "hash": "3a80d69f",
+    "hex": "0c0049cf9e81b96ba34f00000223b4020024b40200",
+    "container": "819ecf49",
+    "wave": "4fa36bb9",
+    "mid": "000002",
+    "container_row": "0002b423",
+    "wave_row": "0002b424",
+    "container_row_value": {
+     "cls": 17,
+     "size": 18,
+     "hex": "111100400100000000000000000000000000"
+    },
+    "wave_row_value": {
+     "cls": 17,
+     "size": 18,
+     "hex": "111100400201000000000000000000000000"
+    },
+    "equals_stock_good4u_leaf_bytes": true
+   },
+   "title": {
+    "hash": "7d90a808",
+    "title_str": "BUDU TVOIM PESIKOM",
+    "slots_50": "00000000000000000000000000000000",
+    "u60": 1,
+    "ext_64": 98212,
+    "ext_64_value": [
+     "2eebd017",
+     4
+    ]
+   },
+   "title2": {
+    "slots_50": "00000000000000000000000000000000"
+   },
+   "rtt_key": "1b65",
+   "rtb_equals_stock_good4u_rtb": false,
+   "sref_tail_rows": [
+    [
+     198193,
+     "3a80d69f",
+     2
+    ],
+    [
+     198194,
+     "70af47e1",
+     2
+    ]
+   ]
+  },
+  "v0.25.0": {
+   "tl_rows": [
+    98219,
+    98220
+   ],
+   "tl_row0_ext": [
+    "29c9079d",
+    4
+   ],
+   "class15": {
+    "hash": "29c9079d",
+    "hex": "0faaaaaaaa0000009d07c929a67f0100a77f0100",
+    "ext_sound": 98214,
+    "ext_sound_value": [
+     "852bf263",
+     2
+    ],
+    "ext_title": 98215,
+    "ext_title_value": [
+     "7d90a808",
+     4
+    ]
+   },
+   "class8": {
+    "hash": "852bf263",
+    "hex": "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c0131060300",
+    "duration_ms": 196341,
+    "sref_row": 198193,
+    "sref_value": [
+     "3a80d69f",
+     2
+    ],
+    "sref_target_is_our_leaf": true,
+    "sref_rows_total": 198195
+   },
+   "leaf": {
+    "hash": "3a80d69f",
+    "hex": "0c00730934cd912b08d700000223b4020024b40200",
+    "container": "cd340973",
+    "wave": "d7082b91",
+    "mid": "000002",
+    "container_row": "0002b423",
+    "wave_row": "0002b424",
+    "container_row_value": {
+     "cls": 17,
+     "size": 18,
+     "hex": "111100400100000000000000000000000000"
+    },
+    "wave_row_value": {
+     "cls": 17,
+     "size": 18,
+     "hex": "111100400201000000000000000000000000"
+    },
+    "equals_stock_good4u_leaf_bytes": false
+   },
+   "title": {
+    "hash": "7d90a808",
+    "title_str": "BUDU TVOIM PESIKOM",
+    "slots_50": "00000000000000000000000000000000",
+    "u60": 1,
+    "ext_64": 98212,
+    "ext_64_value": [
+     "2eebd017",
+     4
+    ]
+   },
+   "title2": {
+    "slots_50": "00000000000000000000000000000000"
+   },
+   "rtt_key": "03eb",
+   "rtb_equals_stock_good4u_rtb": false,
+   "sref_tail_rows": [
+    [
+     198193,
+     "3a80d69f",
+     2
+    ],
+    [
+     198194,
+     "70af47e1",
+     2
+    ]
+   ]
+  }
+ }
+}

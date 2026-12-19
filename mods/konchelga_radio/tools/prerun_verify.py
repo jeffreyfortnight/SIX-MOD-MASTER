@@ -121,7 +121,14 @@ def check_hooks(exe: Path, hooks: Path, report: dict):
     return ok
 
 
-def check_music(music: Path, report: dict):
+PROFILES = {
+    # profile: (rtt key, leaf container, leaf wave, description)
+    "v28": (0x1B65, 0x819ECF49, 0x4FA36BB9, "v0.27/v0.28: entry0 = our chain -> stock good_4_u bank"),
+    "v29": (0x03EB, 0xCD340973, 0xD7082B91, "v0.29: entry0 = our chain -> our konchelga_fm bank"),
+}
+
+
+def check_music(music: Path, report: dict, profile: str = "v28"):
     spec = importlib.util.spec_from_file_location("na", HERE / "native_author.py")
     na = importlib.util.module_from_spec(spec); sys.modules["na"] = na; spec.loader.exec_module(na)
     m = na.Meta(music.read_bytes(), str(music)); ok = True
@@ -179,9 +186,30 @@ def check_music(music: Path, report: dict):
             ro = m.objects[m.by_hash[rtt]]; rb = m.obj_bytes(ro)
             rkey = struct.unpack_from("<I", rb, 16)[0]
             report["music"]["rtt_852bf263_key"] = f"0x{rkey:x}"
-            if rkey != 0x1B65: fail("rtt_key_expected_0x1b65", f"0x{rkey:x}")
+            exp_key = PROFILES[profile][0]
+            if rkey != exp_key: fail(f"rtt_key_expected_0x{exp_key:x}", f"0x{rkey:x}")
         else:
             fail("rtt_852bf263_missing", True)
+        # Session 66: chain consistency in the sibling sounds resource (class-8 0x852BF263 -> sref row ->
+        # our leaf 0x3A80D69F -> container/wave per profile). Skipped silently if the sibling is absent.
+        sounds = music.parent / "eea904bacae41bbe"
+        if sounds.exists():
+            try:
+                sm = na.Meta(sounds.read_bytes(), str(sounds))
+                _, srows = na.sound_ref_table(sm)
+                b8 = sm.obj_bytes(sm.objects[sm.by_hash[0x852BF263]])
+                row = struct.unpack_from("<I", b8, 0x15)[0]
+                rh, rk = srows[row]
+                lf = sm.obj_bytes(sm.objects[sm.by_hash[rh]])
+                cont, wave = struct.unpack_from("<II", lf, 2)
+                report["music"]["chain"] = {"class8_sref_row": row, "leaf": f"0x{rh:08x}", "leaf_kind": rk,
+                                            "leaf_container": f"0x{cont:08x}", "leaf_wave": f"0x{wave:08x}",
+                                            "class8_duration_ms": struct.unpack_from("<I", b8, 0x0F)[0]}
+                if rh != 0x3A80D69F or rk != 2: fail("chain_leaf_unexpected", report["music"]["chain"])
+                if (cont, wave) != (PROFILES[profile][1], PROFILES[profile][2]):
+                    fail(f"leaf_expected_{PROFILES[profile][1]:08x}_{PROFILES[profile][2]:08x}", report["music"]["chain"])
+            except Exception as e:  # noqa: BLE001
+                fail("chain_check_error", str(e))
         report["music"]["our_tl"]["entries"] = ents
         # Session 64 (v0.28.0): both our class-12 title objects must carry the FF sentinel at +0x50..+0x5F
         for h in (0x7D90A808, 0x3AB8B6E1):
@@ -229,10 +257,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", required=True); ap.add_argument("--hooks", required=True)
     ap.add_argument("--music", required=True); ap.add_argument("--report", default="work/prerun/report.json")
+    ap.add_argument("--profile", choices=sorted(PROFILES), default="v28")
     a = ap.parse_args()
     report = {"schema": "prerun-verify/1", "hooks": [], "arity_errors": [], "music": {}}
     hok = check_hooks(Path(a.exe), Path(a.hooks), report)
-    mok = check_music(Path(a.music), report)
+    report["profile"] = a.profile
+    mok = check_music(Path(a.music), report, a.profile)
     report["PASS"] = bool(hok and mok)
     rp = Path(a.report); rp.parent.mkdir(parents=True, exist_ok=True)
     rp.write_text(json.dumps(report, indent=2), encoding="utf-8")

@@ -1,9 +1,15 @@
 {
   "schema": "run22-result/1",
   "session": 65,
+  "revised_in_session": 66,
   "date": "2026-12-20",
-  "status": "RUN 22 DONE (v0.28.0: class-12 sentinel FFx16 + hooks v0.5.4 17 hooks): kill(2) for our chain disappeared (218 -> 0; kills 12 all reason=7), but music is STILL SILENT on our station (both entry tracks in state 5, kill 7; only DJ jingles audible; our title never shown). NEW: after ~6 min owner reports music gone on ALL stock stations too (only DJ jingles). stream_ready 0x245ba80 returns 2 for both ours and Flash -> not a differentiator; our objects show f94=1.",
-  "owner_report": "30-40 с тишина, затем перебивка диджея (смена трека), 2 phones без звука; до перебивки другое название без звука; нашего названия не было; ~4 мин снова перебивка; музыки нет ни разу, только перебивки; через 6 мин на Flash FM — все стоковые радио только с перебивками, без музыки.",
+  "status": "INVALID (control failed) — v0.28.0 (class-12 sentinel FFx16) + hooks v0.5.4 (17 hooks). Stock control (entry 1 = 2 PHONES, then Flash FM) was silent too, so nothing can be concluded about the sentinel's effect on audibility. PROVEN progress: kill(2) for our chain disappeared (218 -> 0; 12 kills all reason=7) and our chain now gets a voice handle and plays to the end (state 5, full duration).",
+  "owner_report": "30-40 с тишина, затем перебивка диджея (смена трека), 2 phones без звука; до перебивки другое название без звука; нашего названия не было; ~4 мин снова перебивка; музыки нет ни разу, только перебивки; через ~6 мин на Flash FM — все стоковые радио только с перебивками, без музыки.",
+  "validity": {
+    "control_failed": true,
+    "control": "entry 1 (stock row 9437, 2 PHONES) silent on our station; later Flash FM and other stock stations silent (owner report)",
+    "conclusion": "INVALID (control failed): sentinel effect on audibility NOT TESTED (D25). Do not derive 'sentinel did not fix silence' from this run."
+  },
   "verified_by_run": {
     "ours": {
       "setups": 20,
@@ -14,22 +20,33 @@
       },
       "type2": 6,
       "type3": 4,
-      "kills": "12 x reason=7 (caller 0x4fd405c), reason=2: 0",
-      "eval": "ret0 27 / ret1 4",
-      "duration": "213.9910 x21 (entry1 stock), 169.5910 x6 (entry0 our chain), 13.3340 x1",
-      "stream_ready": "ret 2: 5375, ret 0: 1170; state=5, f94=1, handle 0x013c"
+      "kills": "12 x reason=7 (caller 0x4fd405c), reason=2: 0 (was 218 kill(2) on the same chain in run 21)",
+      "voice": "entry0 (our chain, d350=169.5910): handle 0x00b0 -> 0x013c -> 0x0289, state 5, kill(7); entry1 (stock 2 PHONES, 213.9910): handle 0xffff? no - state 5, kill(7)",
+      "eval": "ret0 27 / ret1 4 (f94=0 in state5_eval for both ours and Flash)",
+      "duration": "213.9910 x21 (entry1 stock), 169.5910 x6 (entry0 our chain), 13.3340 x1 (jingle)",
+      "stream_ready": "ret 2: 5375, ret 0: 1170 (Flash: ret 2: 893, ret 0: 363) -> not a differentiator",
+      "title_on_screen": "title comes from trackid -> title table (RTT key), NOT from our class-12 title string; owner saw '2 PHONES' (entry 1) and the good_4_u title (entry 0); our title never shown"
     },
     "flash": {
       "setups": "14 music tracks, kills 18 all reason=7, eval ret0 2129/ret1 7, stream_ready ret2 893/ret0 363",
+      "music_health": "3 music decks 297.0 (30.3-133.2), 215.686 (133.0-349.7), 248.132 (472.1-586.5) s, all advancing; 349.7-472.1 s = advert/jingle block (cats 0x949f37d0, 0xef7ff3e4), music resumed 477.3 s (0x2be42a81) to end of log",
       "owner": "after ~6 min: all stock stations only DJ jingles, no music"
     },
+    "instrumentation_load": "stats t=582.4s: state5_eval 2887609 calls, duration 2902920, position 3227028, stream_ready 116899, kill 1131 (~26000 detour calls/s)",
     "fps": "not recorded"
   },
-  "conclusion": "Sentinel FFx16 removed kill(2) but did not restore music: both entries (ours 169.591 and stock 2 PHONES 213.991) run in state 5 to kill(7) yet are silent; only voice/jingles audible. Later music vanished on stock stations too. stream_ready is not a differentiator (2 for stock as well).",
-  "next": [
-    "check when/why stock music went silent (Flash position/duration timeline; possible global music-path failure in this session)",
-    "compare v0.27.0 (music audible on stock entry) vs v0.28.0 - consider revert of sentinel or test stock-only build to see if FF sentinel breaks music globally",
-    "re-check class-12 semantics (+0x50..+0x5F) - FF may mean something else than 'no ref'"
+  "proven_progress": [
+    "class-12 sentinel FFx16 removed kill(2) on our chain (218 -> 0) and restored voice-handle grant for our chain (state 5, full tracks, kill(7))"
   ],
-  "analysis": "evidence/run22/ANALYSIS.md"
+  "not_concluded": [
+    "effect of the sentinel on audibility (control failed)",
+    "stream_ready ret>=2 and f94 are not differentiators (both ours and stock)"
+  ],
+  "next": [
+    "run 23 (control, no rebuild: v0.28.0 + hooks v0.5.4): 6 min stock Flash FM only, then 60 s POSHLAYA MOLLY, then 90 s Flash FM",
+    "run 24 only if run 23 is inconclusive: same data, hooks/probe disabled",
+    "v0.29.0 is prepared (staging-v0.29.0, NOT installed): our chain back to our bank"
+  ],
+  "analysis": "evidence/run22/ANALYSIS.md",
+  "music_health": "evidence/run22/music-health.json"
 }

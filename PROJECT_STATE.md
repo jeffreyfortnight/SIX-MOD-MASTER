@@ -1,8 +1,46 @@
 # Состояние проекта
 
-Обновлено: **19.12.2026** (сессия 58).
+Обновлено: **20.12.2026** (сессия 66).
 
 ## Сделано и проверено
+
+### Сессия 66 (20.12.2026, офлайн; прогона не было): прогон 22 — INVALID, цепочка и стриминг разобраны, v0.29.0 подготовлен
+- [x] **Прогон 22 → `INVALID (control failed)`**: молчали и наша цепочка (entry 0), и стоковый контроль
+      (entry 1 «2 PHONES»), затем и сток; вывод о сентинеле отозван (D25). **Доказанный подшаг:** сентинел
+      class-12 `+0x50..+0x5F = FF×16` убрал kill(2) (218→0) и вернул голос нашей цепочке (state 5, полные
+      треки, kill(7)). Поправки: `f94=0` в `state5_eval` у всех; заголовок на экране — от `trackid→таблица`
+      (D26). `evidence/run22/ANALYSIS.md`, `run22-result.json`.
+- [x] **Цепочка (`tools/chain_audit.py` → `evidence/chain-audit-v0280.json`, `SESSION66_CHAIN_FULL.md`):**
+      `class-8 +0x15..+0x18` = u32-строка sref (kind 2 → leaf): 2717/2717 стоковых class-8, строки
+      177186–180166, 1:1; Flash FM музыка — 72 банка, строки 177940–178011 по алфавиту; корреляции с
+      длительностью/размером AWC/листингом ≈ 0 (−0.10/+0.10). В v0.28.0 `+0x15` = 198193 → наш leaf
+      `0x3A80D69F`, побайтно равный стоковому leaf `good_4_u` (`0x915CB173`) — **рассогласования нет**.
+      `class-12 +0x50..+0x5F` = 4 слота ссылок, FF×16 = «нет ссылки» (804/804 стока), 00×16 = 4 ссылки на
+      ext[0] → class-68 `0xF7B52789`. Исправлен RTT в `stock-chain-9437.json`: 2_PHONES — пак
+      `core.radiostation.vcrr`, RTT `0x1992C1CD` (key 0x0609), RTB `0x907BF370`. Дифы: `SESSION62_CHAIN_DIFF.md`
+      (перегенерирован, +leaf/artist), `SESSION66_CHAIN_DIFF_GOOD4U.md` (leaf 21/21 MATCH, RTT MATCH).
+- [x] **Стриминг/провайдер (`evidence/SESSION66_STREAM_RE.md`):** пул голосов/потоков — 16 пулов × 2048
+      слотов (глобал `0xAB73AA0`, страйд `0x8AD0`, слот = `(provider−base)/stride & 0x7FF`), таблица
+      хендлов менеджера 768 (`mgr+0x608`, невалидный хендл — младшие 15 бит `0x7FFF`); `0x8404B0` (взвод,
+      ret 1/2), `0x80EAC0`/`0x245AE70` (освобождение провайдеров), `0x245BA80` → `0x149E6E0` (engine+0xB88)
+      → `0x8404B0`; **kill `0x127320` слот не освобождает** (`vtbl+0x30 = ret`), освобождение — в
+      `0x245AE70`/`0x80EAC0`/деструкторе `0x807B80→0x807DF0→0x8080A0`. Долг: очередь блоков AWC, код-читатель
+      `+0x50..+0x5F`, освобождение при kill(7)/kill(2) запуском не проверено.
+- [x] **Здоровье музыки (`tools/run_music_health.py`, `SESSION66_MUSIC_HEALTH.md`):** часы музыки не вставали
+      ни в run19–22; в run22 у Flash FM разрыв 349.7–472.1 с — блок рекламы/джинглов (категории
+      `0x949f37d0`, `0xef7ff3e4`), затем музыка вернулась (477.3 с, `0x2be42a81`) до конца лога. Часы не
+      отличают звук от тишины (F15). `music-health.json` в run19–22 + `music-health-summary.json`.
+- [x] **v0.29.0 подготовлен, НЕ установлен** (`tools/build_v0290.py`, `staging-v0.29.0`, `build-v0290.json`):
+      v0.28.0 + наша цепочка обратно на наш банк: leaf container `0xCD340973`/wave `0xD7082B91`, class-8
+      duration 196341, RTT key `0x3EB`, наша сетка RTB (v0.25.0), FF×16 остаётся; `mod check` 0 ошибок;
+      `prerun_verify.py --profile v29` PASS (`work/session66/prerun-v0290-hooks054.json`).
+- [x] **Гейты и дисциплина:** `tools/stock_integrity.py` (сток не тронут: только class-14 141→142 + 4 байта;
+      PASS), `prerun_verify.py --profile v28/v29`; `verify --deep` на `VODKA\modspfudio.rpf` — 0 problems.
+      В `KONCHELGA_ROADMAP.md`: D25, D26, правило валидного контроля, гейт целостности стока, откат, ASCII.
+      README мода обновлён (статус, откат/снятие мода, правила). `author_track_meta.py`: ASCII-ассерт.
+- [x] **Прогон 23 подготовлен** (`evidence/run23/PROTOCOL.md`): v0.28.0 + хуки v0.5.4 без пересборки; логи
+      VODKA сохранены в `work/session66/vodka-logs-backup/` и убраны. **Запуск — владельцем** по протоколу
+      (6 мин Flash FM → 60 с POSHLAYA MOLLY → 90 с Flash FM). Прогон 24 — только если нужен.
 
 ### Репозиторий и документация
 - [x] Репозиторий опубликован: <https://github.com/jeffreyfortnight/SIX-MOD-MASTER> (публичный, ветка `main`).

@@ -17,7 +17,7 @@ def main():
         for i in bad:
             diffs.append(f"| {name} | +0x{i:02X} | {ba[i]:02x} | {bb[i]:02x} |" if i < len(ba) and i < len(bb) else f"| {name} | +0x{i:02X} | {'--' if i>=len(ba) else format(ba[i],'02x')} | {'--' if i>=len(bb) else format(bb[i],'02x')} |")
         rows.append((name, len(ba), len(bb), len(bad), "MATCH" if not bad else "DIFF"))
-    out = ["# Диф цепочки: наш трек vs стоковый (сессия 62)", "", "| объект | наш, Б | сток, Б | различающихся байт | итог |", "|---|---|---|---|---|"]
+    out = [f"# Диф цепочки: {a.ours.name} vs {a.stock.name} (перегенерировано, сессия 66)", "", "| объект | наш, Б | сток, Б | различающихся байт | итог |", "|---|---|---|---|---|"]
     out += [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} |" for r in rows]
     out += ["", "## Побайтовые различия", "", "| объект | смещение | наш | сток |", "|---|---|---|---|"] + (diffs or ["| — | — | — | — |"])
     text = "\n".join(out) + "\n"; print(text)

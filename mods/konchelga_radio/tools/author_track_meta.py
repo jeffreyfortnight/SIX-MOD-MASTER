@@ -68,6 +68,18 @@ def main() -> int:
         raise SystemExit(f"expected schema-86 music blob, got schema {base.schema}")
     cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
     slug = cfg["station"]["slug"]
+    # Session 66 rule: our display names (titles / sound names / label) are ALWAYS ASCII (latin).
+    # The stock audio-config uses ASCII strings only; non-ASCII would be written as raw bytes into a
+    # fixed 64-byte title field and shown garbled (or not at all) by the engine/UI.
+    def _require_ascii(tag: str, value: str) -> None:
+        if not isinstance(value, str) or not value or any(ord(ch) > 127 for ch in value):
+            raise SystemExit(f"ASCII-only rule violated in {tag}: {value!r}")
+    _require_ascii("station.label", cfg["station"].get("label", f"radio_{slug}"))
+    for t in cfg["tracks"]:
+        _require_ascii(f"track[{t.get('id')}].sound_name", t.get("sound_name"))
+        for key in ("title_key", "artist_key"):
+            if t.get(key):
+                _require_ascii(f"track[{t.get('id')}].{key}", t[key])
     title_id = int(a.title_id)
     if not (RTT_KEY_MIN <= title_id <= RTT_KEY_MAX):
         raise SystemExit(f"title id 0x{title_id:x} outside observed stock range 0x{RTT_KEY_MIN:x}..0x{RTT_KEY_MAX:x}")
