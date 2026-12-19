@@ -601,10 +601,16 @@ def build_sound_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
     return out
 
 
-def append_objects(base: Meta, additions: list[NewObj], music_tail: bool = False) -> bytes:
+def append_objects(base: Meta, additions: list[NewObj], music_tail: bool = False, pad_before: int = 0) -> bytes:
     if not additions:
         raise NativeError("no objects to append")
     data = bytearray(base.data)
+    # pad_before: zero bytes inserted before the first appended object. Session 37 crash fix: the
+    # engine's category parser (RVA 0x133af30 -> 0xf3d620) reads a dword at class-16+0x61, i.e. one
+    # byte past our 100-byte minimal station object; without padding that byte is the class byte
+    # (0x13) of the next object and the count becomes 0x13000000. Zero padding keeps it 0.
+    if pad_before:
+        data.extend(b"\0" * pad_before)
     index_add: list[tuple[int, int]] = []
     for obj in additions:
         off = len(data)

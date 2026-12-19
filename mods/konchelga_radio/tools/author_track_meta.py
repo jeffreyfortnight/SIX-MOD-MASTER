@@ -106,7 +106,7 @@ def main() -> int:
     # No external rows / relocations are added: class-19 objects are self-contained.
     na.build_music_objects.ext_rows = []  # type: ignore[attr-defined]
     na.build_music_objects.ext_rel = []  # type: ignore[attr-defined]
-    result = na.append_objects(base, additions, music_tail=True)
+    result = na.append_objects(base, additions, music_tail=True, pad_before=16)
     check = na.Meta(result, "candidate")
     if len(check.objects) != len(base.objects) + len(additions):
         raise SystemExit("read-back object count mismatch")
@@ -140,6 +140,7 @@ def main() -> int:
             "title_id": f"0x{title_id:x} (unused in-range id; real semantics unresolved)",
             "beat values": "32.0 / 2.0 copied from stock good_4_u first/last beat; semantics unresolved",
         },
+        "pad_before": 16,
         "readback": "PASS (base objects unchanged, external tables unchanged, added objects byte-identical)",
     }
     rep = Path(a.report)

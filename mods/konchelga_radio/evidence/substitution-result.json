@@ -2,7 +2,7 @@
   "schema": "substitution-result/1",
   "date": "2026-12-19",
   "session": 37,
-  "status": "run 2 done (music still silent); make_awc.py fixed to stock music layout; run 3 installed: substitution v0.4.0 (72 fixed AWCs + BankSizes) and station v0.14.0 (fixed AWCs + class-19 RTT/RTB/RTDJ); awaiting owner run",
+  "status": "run 3 crashed on loading screen (cause found: class-19 objects placed right after our 100-byte class-16; engine over-reads dword at class-16+0x61 = 0x13000000); rolled back to v0.13.0 and verified; fixed (16 zero pad bytes), v0.14.0-fixed + sub v0.4.0 reinstalled, awaiting owner run 4",
   "goal": "Isolate whether our AWC bytes are engine-playable at all: substitute our audio into STOCK Flash FM music slots, leaving all stock scaffolding (station descriptor, tracklist, class-2 set, sound records, schedule, registration) untouched.",
   "adaptation_for_owner": "The owner cannot pick a specific track on Flash FM. Instead of replacing only good_4_u.awc (original handoff), ALL 72 Flash FM music track AWCs are replaced, each built with its own slot's stream id (stream name = bank name; bank unwitten.awc uses stream name 'unwritten' because wave_hash low29 0x0B3503EF = joaat('unwritten')&0x1FFFFFFF). Whichever music track Flash FM schedules, it is our AWC. Idents and DJ banter (97 entries) stay stock. First single-slot good_4_u install was tested and fully uninstalled before this (stock good_4_u restored: sha 701f8d53...).",
   "source_opus": {
@@ -228,5 +228,45 @@
       "logs": "evidence/run-sub/setup-v3/"
     },
     "owner_run_plan": "One session: (1) Flash FM, listen ~30 s: our track audible -> AWC layout fixed; (2) switch to POSHLAYA MOLLY, listen ~30 s: audible -> station works end to end. Report both. Then rollback: mod uninstall \"Konchelga substitution test - Flash FM all music\" (v0.14.0 stays unless station also failed; fallback v0.11.0 package work/session33/backup/konchelga-native-v11-package)."
+  },
+  "run3_crash": {
+    "symptom": "Owner launched 3 times: crash 0xC0000005 at lvp/larp image RVA 0x133af93 (read 0x16dd00000/4/8) during the loading screen, before the world; launcher reported it as crash inside game code.",
+    "stack": [
+      "0x133af93 (0x133af30, metadata category parser)",
+      "0x133ac87 (0x133ac30)",
+      "0x133aa64 (0x133a950)",
+      "0x1dff27c (InitStations)",
+      "konchelga_probe.dll+0x4478 (hook trampoline return)"
+    ],
+    "root_cause": "Function 0x133af30 parses [station+0x360] (our 100-byte class-16 object) with helper 0xf3d620: count at +0x3c (=1), then reads a dword at object+0x61, i.e. one byte past the 100-byte object. In v0.13.0 the station class-16 was the last object in the music data section and the byte after it was 0 at runtime -> count 0, no loop. In v0.14.0 the 6 appended class-19 objects followed it, so byte +0x64 = 0x13 (class of RTT_852BF263) -> count 0x13000000 (exactly the r12 value in the crash dump) -> loop runs away over unmapped memory -> crash.",
+    "evidence": {
+      "v0.13_music_dword_at_class16_plus_0x61": "0x04000000 in file, but 0 at runtime (data section end)",
+      "v0.14_music_dword_at_class16_plus_0x61": "0x13000000",
+      "crash_register_r12": "0x13000000"
+    },
+    "logs": "evidence/run-sub/crash-run3/",
+    "rollback": "uninstalled sub v0.4.0, installed v0.13.0; verified: mod list v0.13.0 only, good_4_u.awc stock sha 701f8d53..., music_common sha 9c88d107..., BankSizes sha a1dd1fae... (5957 entries, stock Flash FM sizes, our 2 banks old sizes), verify --deep 0 problems"
+  },
+  "run4": {
+    "fix": "tools/native_author.py append_objects(pad_before=16) + tools/author_track_meta.py pad_before=16: 16 zero bytes inserted between our class-16 object and the appended class-19 objects. Verified in rebuilt blob: dword at class-16+0x61 = 0x00000000.",
+    "station_v0_14_0_fixed": {
+      "music_blob_sha256": "bc4c1e8072dab76d66882d7d5ffd5ea62e1000ded657864274c482b861783089",
+      "bytes": 11031787,
+      "mod_check": "20 files: 0 errors, 2 warnings"
+    },
+    "substitution_v0_4_0": "unchanged (72 stock-shaped AWCs + BankSizes), reinstalled after v0.14.0-fixed",
+    "installed_verification": {
+      "mod_list": "1 Konchelga FM native demo 0.14.0 (20 files); 2 Konchelga substitution test - Flash FM all music 0.4.0 (73 files)",
+      "extracted_music_sha256": "bc4c1e8072dab76d66882d7d5ffd5ea62e1000ded657864274c482b861783089",
+      "layer_class16_dword_at_plus_0x61": "0x0",
+      "class19_objects_present": "RTT/RTB/RTDJ for both tracks",
+      "extracted_good_4_u_awc": {
+        "bytes": 4325968,
+        "sha256": "9a63f0d41e2da9e267c5dc87db10229286f77c06e697a1f76f2df0ef69021fce"
+      },
+      "verify_deep_audio": "105 archives, 7286 entries decoded and read: 0 problems, 4 notes",
+      "logs": "evidence/run-sub/setup-v4/"
+    },
+    "owner_run_plan": "Launch VODKA (should boot without crash now); Flash FM ~30 s (our track audible -> AWC layout works); then POSHLAYA MOLLY ~30 s (audible -> station works end to end). Report both; then rollback substitution mod."
   }
 }
