@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-19 — сессия 37 (продолжение): прогон 1 substitution-теста — исход B; причина: не обновлена таблица BankSizes; откат и прогон 2 (v0.3.0)
+
+- **Прогон 1 (мод v0.2.0, все 72 банка Flash FM = наши AWC) — исход B:** владелец в игре: на Flash FM
+  нет ни музыки, ни болтовни диджея; остальные станции в порядке; POSHLAYA MOLLY по-прежнему без звука.
+  Логи прогона сняты в `mods/konchelga_radio/evidence/run-sub/` (`konchelga-probe.log`, `launcher.log`,
+  `vicerpf_mods.log`, `konchelga_c208_hook.log`, `vise.log`, `mods.json`).
+- **Откат v0.2.0 выполнен и проверен:** `mod uninstall`; `mod list` — только `Konchelga FM native demo`
+  0.13.0; извлечённый из слоя `good_4_u.awc` — 2 908 736 Б sha `701f8d53…` (сток); 169/169 записей пака
+  Flash FM совпали со стоком по joaat/размерам; `verify --deep` audio.rpf — 0 проблем. Логи отката —
+  `evidence/run-sub/rollback-v1/`.
+- **Найденная причина тишины (ошибка конструкции теста):** `BankSizes`
+  (`audio.rpf/core.metadata.rpf/85428c98e5b4a8a6`) хранит для каждого радио-банка его точный размер
+  (`good_4_u`: `0x819ecf49`, `0x2C6240` = 2 908 736; всего 72 банка Flash FM — все совпали со стоком).
+  v0.2.0 заменил 72 AWC на файлы 4 325 504 Б, но таблицу не обновил → по документации vicerpf
+  («Such a bank must keep its size») банк по (hash, size) не находится → станция молчит целиком.
+  Значит прогон 1 **не доказывает** отказ формата AWC. Побочно замечено: чтения данных AWC в
+  `vicerpf_mods.log` не попадают и у рабочих станций (vcrr/shared/props — только header+TOC).
+- **Прогон 2 (мод v0.3.0) установлен, ждёт владельца:** те же 72 AWC + `BankSizes` с 72 записями
+  Flash FM, size/size2 = 4 325 504 (файл на базе v0.13.0: 5957 записей, наши 2 банка сохранены).
+  Проверено: `mod check` 73 файла 0 ошибок, `mod list` 2/2, извлечённые `good_4_u.awc` sha `8a2e9661…`
+  и `BankSizes` (72/72 записи обновлены, наши 2 банка целы), пак 169 записей (72 нашего размера, 97
+  стоковых), `verify --deep` 0 проблем; логи очищены. Сборка — `work/session37/build_sub_v2.py`,
+  логи — `evidence/run-sub/setup-v2/`.
+- **Если прогон 2 тоже молчит** — чинить `make_awc.py` под стоковую музыку: у стоковых треков (все 72
+  Flash FM и сэмплы других станций) header end `0x48`, 4-й тег `0xBD` = поток маркеров (16-байтные
+  записи `{u32 joaat-тип; u32 значение; u64 позиция в сэмплах}`: `trackid`, `intro`, `outro`, `beat`, `dj`
+  и др.), слово потока 1 = `cid | 0x20000000` (hash|tagcount<<29), layout `A3 → 0x48-тег → 0xBD → 0x55`;
+  у нашего `make_awc.py` 3 тега, stream1 без тегов и header end `0x40`. Стоковые маркеры `trackid/beat/dj`
+  совпадают с class-19 объектами `RTT_/RTB_/RTDJ_` (см. `evidence/playlist-population-re.json`).
+
 ## 2026-12-19 — сессия 37: substitution-тест (все 72 банка Flash FM) + офлайн-RE: заполнение class-32 идёт из class-19 RTT_/RTB_/RTDJ_
 
 - **Substitution-тест (задача 1), адаптирован под замечание владельца:** владелец не может выбрать трек

@@ -2,7 +2,7 @@
   "schema": "substitution-result/1",
   "date": "2026-12-19",
   "session": 37,
-  "status": "installed; awaiting owner run (outcome A/B not yet observed)",
+  "status": "run 1 (v0.2.0) outcome B observed: Flash FM silent; v0.2.0 rolled back and stock verified; run 2 (v0.3.0: same AWCs + BankSizes updated) installed, awaiting owner run",
   "goal": "Isolate whether our AWC bytes are engine-playable at all: substitute our audio into STOCK Flash FM music slots, leaving all stock scaffolding (station descriptor, tracklist, class-2 set, sound records, schedule, registration) untouched.",
   "adaptation_for_owner": "The owner cannot pick a specific track on Flash FM. Instead of replacing only good_4_u.awc (original handoff), ALL 72 Flash FM music track AWCs are replaced, each built with its own slot's stream id (stream name = bank name; bank unwitten.awc uses stream name 'unwritten' because wave_hash low29 0x0B3503EF = joaat('unwritten')&0x1FFFFFFF). Whichever music track Flash FM schedules, it is our AWC. Idents and DJ banter (97 entries) stay stock. First single-slot good_4_u install was tested and fully uninstalled before this (stock good_4_u restored: sha 701f8d53...).",
   "source_opus": {
@@ -64,7 +64,16 @@
     "Switch to Flash FM (stock station). Any music track it schedules now plays our AWC ('Budu tvoim pesikom', POSHLAYA MOLLY). Idents/DJ banter between songs remain stock.",
     "Listen ~30 s. Record what is heard."
   ],
-  "outcome": null,
+  "outcome": {
+    "run1_v0_2_0": "B (silence)",
+    "heard": "Owner, in game on Flash FM: neither DJ banter nor music; other stock stations play normally; POSHLAYA MOLLY (v0.13.0) still silent (icon and name only).",
+    "interpretation": "Outcome B, but the run is confounded: v0.2.0 replaced 72 AWC files with 4325504-byte files and did NOT update the BankSizes table (audio.rpf/core.metadata.rpf/85428c98e5b4a8a6), which lists every radio bank with its exact size (good_4_u: hash 0x819ecf49, size 0x2c6240=2908736). Per vicerpf docs the game bank table must match the bank size (\"Such a bank must keep its size\"); with stale sizes the game cannot find/load the replaced banks, which explains the complete silence (no track -> no DJ banter). Therefore run 1 does NOT prove that the AWC format is rejected.",
+    "log_analysis": {
+      "vicerpf_mods.log_sha256": "de777bb55dc2a1bdbba9bbffac3b3302c6e6d8ff4a5ab705dd4c7f7f947bbe63",
+      "flash_fm_pack_reads": "pack header 0x0 +0x1000 and TOC 0x1000 +0x1000 only (2 reads, no entry data)",
+      "caveat": "AWC data reads do not appear in this log for working stations either (vcrr/shared/props packs show only header+TOC reads), so read counts alone cannot prove the cause; the BankSizes size mismatch is the concrete documented confound."
+    }
+  },
   "outcome_A": "our track audible on Flash FM -> AWC bytes are engine-playable; gate is in new-station scaffolding (playlist not populated: tracklist/class-17 vs radioschedule.zmt). Rollback, then focus on playlist population.",
   "outcome_B": "silence / stock track / crash -> our AWC format rejected by engine; fix make_awc.py by byte-comparing with stock good_4_u.awc (ADAT header, flags 0xFF250001, channels, codec). Rollback.",
   "rollback": {
@@ -77,5 +86,50 @@
     "source": "evidence/playlist-population-re.json (session 37, static RE, offline)",
     "summary": "class-32 +0xC0 is filled at RVA 0x11B0BD0 from class-19 audio-config objects RTT_/RTB_/RTMCI_/RTA_/RTDJ_<sound_hash>; our tracks have none of them, so the arrays are empty. Not class-17, not radioschedule.zmt.",
     "meaning_for_outcome": "Outcome A (our track audible on Flash FM) -> AWC bytes are playable and the new-station gate is the missing class-19 track metadata (prepared, not installed: tools/author_track_meta.py). Outcome B -> the AWC format itself is rejected; fix make_awc.py before any further station work."
+  },
+  "rollback_verification": {
+    "command": "vicerpf --exe game_scarlett_master.exe --layer vodka mod uninstall <game> \"Konchelga substitution test - Flash FM all music\" --mods VODKA/mods",
+    "mod_list_after": "1 Konchelga FM native demo 0.13.0 (only)",
+    "good_4_u_awc_after": {
+      "bytes": 2908736,
+      "sha256": "701f8d53cec886a5baec47dd210ed7a3460326244f211ddc409a97e42ae072ac"
+    },
+    "flash_fm_pack_entries_after": "169/169 entries match stock sizes by joaat",
+    "verify_deep_audio_after": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+    "logs": [
+      "evidence/run-sub/rollback-v1/uninstall-sub-all.log",
+      "evidence/run-sub/rollback-v1/mod-list-after-uninstall.txt"
+    ]
+  },
+  "run1_logs": {
+    "dir": "evidence/run-sub/",
+    "files": {
+      "konchelga-probe.log": "4596c09d41b41d01296c0062f5b8ca3699a4e794804947051edaec1226a372f1",
+      "launcher.log": "b1890ca11a83c7ab945cd521d1e3732ec9d7468dcd813777e4b41adc45cc5027",
+      "vicerpf_mods.log": "de777bb55dc2a1bdbba9bbffac3b3302c6e6d8ff4a5ab705dd4c7f7f947bbe63",
+      "konchelga_c208_hook.log": "4ce5c9f59d44e85e55d3ee08704578161b990db9592b64af505ccddb9a8c71cd",
+      "vise.log": "5efe6dfbe3b637159167714d862c4050a1982fb941481c88244327812981cf26",
+      "mods.json": "4c2d57e0b699584c8c9556fce4d20a3ab65e2a1bdd45d1bc49062a020cccf33e"
+    }
+  },
+  "run2": {
+    "mod": {
+      "dir": "work/session37/sub-mod-all-v2",
+      "name": "Konchelga substitution test - Flash FM all music",
+      "version": "0.3.0",
+      "files": 73,
+      "mod_check": "73 files: 0 errors, 0 warnings"
+    },
+    "change_vs_run1": "same 72 AWC files (sha 8a2e9661... for good_4_u), plus audio.rpf/core.metadata.rpf/85428c98e5b4a8a6 with the 72 Flash FM music bank records size/size2 set to 4325504 (0x420080); based on v0.13.0 BankSizes so the 2 POSHLAYA MOLLY bank records stay (5957 entries).",
+    "installed_verification": {
+      "mod_list": "1 Konchelga FM native demo 0.13.0; 2 Konchelga substitution test - Flash FM all music 0.3.0",
+      "extracted_good_4_u_sha256": "8a2e96616029721ce3482076325971d714f55fcc3c0f825651d672fd3873591e",
+      "extracted_banksizes": "399588 bytes, 5957 entries, 72/72 Flash FM banks size 4325504, our 2 banks intact (4325504 / 2879616)",
+      "flash_fm_pack": "169 entries, 72 with size 4325504, 97 untouched",
+      "verify_deep_audio": "105 archives, 7286 entries decoded and read: 0 problems, 4 notes",
+      "logs": "evidence/run-sub/setup-v2/"
+    },
+    "owner_run_plan": "Launch VODKA, sit in a car, switch to Flash FM, listen ~30 s. Outcome A: our track audible -> AWC bytes are playable; the new-station gate is the missing class-19 RTT/RTB/RTDJ metadata (evidence/playlist-population-re.json, prepared tools/author_track_meta.py). Outcome B (still silent): AWC format itself is rejected -> next fix make_awc.py to match stock music AWC header (0xBD marker stream, stream table with stream1 = cid|0x20000000, header end 0x48; see evidence/playlist-population-re.json notes and stock comparison).",
+    "rollback_after_run2": "mod uninstall \"Konchelga substitution test - Flash FM all music\" + verify good_4_u.awc sha 701f8d53.../2908736 and BankSizes 5955 entries stock sizes."
   }
 }
