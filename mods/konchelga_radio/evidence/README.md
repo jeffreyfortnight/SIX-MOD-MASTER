@@ -151,3 +151,6 @@
   `verify-deep-v020.txt`, `v0.20.0-patch-report.json`, `hooks-sha256.txt`, `VERIFICATION.md`.
 - Исходник хуков — `../vise/konchelga_runtime_hooks.c` (VISE `register_hook`, 7 RVA,
   read-only, expected prologue 16 Б); лог прогона будет `VODKA\konchelga_runtime_hooks.log`.
+- **Прогон 10 провален:** владелец подтвердил тишину, стоковое радио работает; class-208 снова 0.
+  5 из 7 хуков не зарегистрировались из-за незаполненных до 16 Б expected-массивов; разбор и
+  логи — `run10/ANALYSIS.md`, `run10-result.json`, `run10/run/` (probe, launcher, hook-логи, vise).

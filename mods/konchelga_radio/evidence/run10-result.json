@@ -2,7 +2,8 @@
   "schema": "run10-result/1",
   "session": 44,
   "date": "2026-12-19",
-  "status": "v0.20.0 installed with mandatory read-only hooks; awaiting owner N=1 run 10",
+  "status": "RUN 10 FAILED: our station still silent; stock radio fine; 5 of 7 mandatory hooks failed to register",
+  "owner_report": "Результата нет, наше радио до сих пор без звука. Игровое радио в порядке.",
   "installed": {
     "mod": "Konchelga FM native demo",
     "version": "0.20.0",
@@ -13,57 +14,37 @@
     "hooks_asi": "C:/unreal_project/VODKA/plugins/konchelga_runtime_hooks.asi",
     "hooks_sha256": "96a04edcfc0638776e6c7b7c7b3dd8f89c0e937497a1219955842ec7bc08ae91",
     "mod_check": "20 files, 0 errors, 2 expected warnings",
-    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 signature notes",
-    "logs_cleared": [
-      "VODKA/logs/konchelga-probe.log",
-      "VODKA/logs/launcher.log",
-      "VODKA/konchelga_runtime_hooks.log",
-      "VODKA/konchelga_c208_hook.log",
-      "VODKA/vise.log"
-    ]
+    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 signature notes"
   },
-  "single_variable": {
-    "restored": "class-16 +0x18 -> 0x230acf1d (class-30) and its relocation",
-    "kept_from_v0_19": [
-      "class-14 registration 141->142, our ext row 98222 at +0x23C",
-      "all 19 class-16 content slots -> our TL 0x0f1bffd1 (row 98221)",
-      "all 10 category pairs -> music 0x2be42a81 + music class-23 0x27e7ef58",
-      "probe PATCH_LIST=false"
-    ],
-    "not_applied": "literal +0x08=0xb2 (no-op; +0x08 is an external-row index)"
+  "logs": {
+    "probe": "evidence/run10/run/konchelga-probe.log",
+    "probe_sha256": "5b5b1473159001c0e8a313e63f038999fa40c65ae29c9c6df80021eee84c7b4a",
+    "probe_lines": 4107,
+    "runtime_hooks": "evidence/run10/run/konchelga_runtime_hooks.log",
+    "runtime_hooks_sha256": "07ec2ba877b00392c914651f8f371381ae7b24b0b885d0361b96a7c45d76fabe",
+    "c208_hook": "evidence/run10/run/konchelga_c208_hook.log",
+    "c208_hook_sha256": "81f463e6301859c5bdc292dc35c14d54a18991f07954981ae86c37f8746fd887",
+    "launcher": "evidence/run10/run/launcher.log",
+    "launcher_sha256": "2c2e5d26f5f3a186dd9537a698dccaab92d130880d7cf692fa4a621ceb662aca",
+    "vise": "evidence/run10/run/vise.log",
+    "vise_sha256": "777d52ff17a69fbbdf5ed5a46b056541fceba9a9e1fe5aeb14eb07959349a67b",
+    "coverage": "probe t=2..72 s; all logs copied after the owner run"
   },
-  "mandatory_hooks": [
-    "0x242ea80 class14_walk",
-    "0x14d88e0 wrapper_register_tl",
-    "0x14d8ab0 wrapper_add_item",
-    "0x1cb250 category_select",
-    "0x1cb460 program_select",
-    "0x245f090 wrapper_enum",
-    "0x1d29560 tracklist_enum"
-  ],
-  "expected": {
-    "hook_log": "all 7 hooks status=ok(0); class14_walk count=142 our_ext_row_index>=0; wrapper_register_tl and wrapper_add_item show station/tl 0xec536d31 / 0x0f1bffd1 with byte1=0x05; tracklist_enum out_hashes_mask includes our TL and tracks",
-    "probe_log": "m_TotalStations=142 without 'list patch: OK appended'; class-208 present again; category music 0x2be42a81 selected",
-    "audio": "our two tracks 0x29c9079d / 0x8f405242 loop natively as the only content",
-    "duration_seconds": "60-120"
+  "verified_by_run": {
+    "registration": "PASS: station ID already present at index 141, observed_count=142, m_TotalStations=142, STATION MATCH index=22, no probe list patch",
+    "playback": "FAIL: 0 classes-208 for our station, 0 +0x378 categories, 0 TL 0x0f1bffd1 / track hashes 0x29c9079d / 0x8f405242 in probe log; c208 hook has no ec536d31 hint",
+    "stock_control": "PASS: owner confirms stock radio works; Flash FM class-208/category telemetry present",
+    "hooks": "PARTIAL: only 2 of 7 hooks registered (0x242ea80 class14_walk and 0x1d29560 tracklist_enum). Five hooks returned not_found(6): 0x14d88e0, 0x14d8ab0, 0x1cb250, 0x1cb460, 0x245f090. No class14_walk rows were logged. tracklist_enum logged rows but with non-class-17 arguments and out_hashes_mask=0x0, so its signature is also suspect.",
+    "class30_revert_effect": "INCONCLUSIVE: restoring class-30 did NOT restore class-208, but the five critical hooks were inactive, so this run cannot attribute the cause"
   },
-  "decision_tree": {
-    "success": "playback restored + our music -> finish; title_id cosmetic later",
-    "stock_content": "playback restored but stock content -> hooks identify remaining stock slot/category, convert it",
-    "no_class208": "class-14 path does not create playback objects -> fallback to v0.18 probe registration plus runtime wrapper via 0x14d88e0, or find data-only wrapper path"
+  "our_error": {
+    "expected_prologue_arrays": "Five kExpected arrays in vise/konchelga_runtime_hooks.c were underfilled: declared 16 bytes but only 15 (or 14 for 0x245f090) explicit bytes; the remaining bytes defaulted to 0x00. VISE correctly rejected those hooks with not_found(6). This is my mistake, not a game-build mismatch.",
+    "hook_signature": "The attached 0x1d29560 detour saw objects with cls=16/168/88/etc., not class-17 TLs, so the assumed signature or the RVA's role needs re-checking before trusting its output."
   },
-  "verified_offline": {
-    "patch_readback": "PASS",
-    "native_author_tests": "7/7",
-    "hooks_compile": "clean, no warnings",
-    "installed_music_hash": "matches built patch output",
-    "game_run": "NOT PERFORMED"
-  },
+  "next_step": "Fix the expected-byte arrays to the exact 16-byte prologues from work/session42/dis_*.asm; verify all 7 hooks report status=ok(0) before any new single-variable run. Re-check the 0x1d29560 signature. Until then, no playback conclusion can be attributed to class-30 vs class-14 path.",
   "rollback": {
     "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
     "probe_v0_18": "work/backup/konchelga_probe_v018.dll",
     "game_files_touched": false
-  },
-  "owner_report": null,
-  "logs": null
+  }
 }
