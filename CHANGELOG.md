@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-19 — сессия 37: substitution-тест (все 72 банка Flash FM) + офлайн-RE: заполнение class-32 идёт из class-19 RTT_/RTB_/RTDJ_
+
+- **Substitution-тест (задача 1), адаптирован под замечание владельца:** владелец не может выбрать трек
+  на Flash FM, поэтому вместо одного слота `good_4_u` заменены все 72 музыкальных банка пака Flash FM
+  нашими AWC («Буду твоим пёсиком», 196.341 с; stream id = `joaat(банк)&0x1FFFFFFF`, для `unwitten.awc`
+  stream name `unwritten`). Идентификаторы и DJ-болтовня (97 записей из 169) не тронуты. Мод
+  `Konchelga substitution test - Flash FM all music` v0.2.0 (72 файла) установлен рядом с v0.13.0;
+  `mod check` 0 ошибок, `mod list` 2/2, пак 169 записей (72 изменено, все 4 325 504 Б), `verify --deep`
+  audio.rpf 0 проблем; логи очищены. Ожидает прогон владельца (Flash FM → слушать ~30 с, исход A/B) и
+  **обязательный откат** с проверкой `good_4_u.awc` sha `701f8d53…`/2 908 736 Б. Отчёт:
+  `mods/konchelga_radio/evidence/substitution-result.json`, `substitution-tracks.json`, логи подготовки
+  `evidence/run-sub/setup/`.
+- **Офлайн-RE (задача 2), Capstone, read-only:** функция заполнения class-32 `+0xC0` — RVA **0x11B0BD0**
+  (слот 22 vtable `0x61DA120`; цепочка `0x11B0A90` ← `0x245E150` ← `0x2199C0`/`0x808300`/…). Она не
+  читает class-17 и не читает `radioschedule.zmt`: `id = 0x4E66270([desc+0x18]+0x0C)` = хеш звука трека
+  (`joaat(sound_name)`), затем поиск **class-19** объектов `RTT_/RTB_/RTMCI_/RTA_/RTDJ_<id>` через
+  `0x4E7E0F0(store 2, joaat(name), 0x13)`. RTT → `+0xB8/+0xBC/+0xC0`, RTB → `+0xC8/+0xCC/+0xD0`,
+  RTMCI → `+0xD8…+0xE0`, RTA → `+0xE8…+0xF0`, RTDJ → `+0x374/+0x378/+0x37C/+0x380` (ключи
+  `0x449687BA/0x2CC6E05E/0x7DCE9FA0/0x71D8DCAD`). Сток: 910/2704 class-15 имеют RTT, 809 RTB, 755 RTDJ,
+  0 RTMCI/RTA; Flash FM 72/72 RTT+RTDJ, 70/72 RTB. У наших треков (`0x852BF263`, `0xD1449318`) этих
+  объектов нет → массивы пусты (совпадает с прогоном C). Новые файлы:
+  `mods/konchelga_radio/evidence/playlist-population-re.json`,
+  `mods/konchelga_radio/tools/track_meta_report.py`, `mods/konchelga_radio/evidence/track-meta-report.json`.
+- **Подготовлен, но НЕ установлен эксперимент:** `mods/konchelga_radio/tools/author_track_meta.py`
+  (офлайн) добавляет class-19 `RTT_`/`RTB_` для двух наших треков в `music_common`; кандидат —
+  `work/session37/prep-v0.14.0/music_common.bin` (sha256 `c44d2827…86f6a0`), read-back PASS, в игру не
+  ставился; значения — плейсхолдеры (RTT key `0x3EB`, RTB `[{1000,0x220},{duration-1000,0x2}]`),
+  семантика RTT key и второго поля RTB не разобрана. Отчёт — `evidence/track-meta-prep-report.json`.
+  Строка `radioschedule.zmt` не нужна для этого пути — условный эксперимент не готовился.
+
 ## 2026-12-19 — сессия 36: прогон C — тишина; завершение рефакторинга; поворот к runtime-диагностике
 
 - **Проверено запуском (владелец):** C (v0.13.0, music B + стоковые sref-звуки, проба `0x00217FAF`) —

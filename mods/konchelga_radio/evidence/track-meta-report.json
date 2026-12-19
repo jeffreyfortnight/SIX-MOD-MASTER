@@ -1,0 +1,88 @@
+{
+  "schema": "track-meta-report/1",
+  "session": 37,
+  "status": "offline read-only; static RE finding, not verified by a game run",
+  "writer": "class-32 vtable slot 22, RVA 0x11B0BD0 (see evidence/playlist-population-re.json)",
+  "base": {
+    "music_objects": 86715,
+    "class15_tracks": 2704,
+    "class19_objects": 2474,
+    "tracks_with_prefix": {
+      "RTT": 910,
+      "RTB": 809,
+      "RTMCI": 0,
+      "RTA": 0,
+      "RTDJ": 755
+    }
+  },
+  "station": {
+    "slug": "konchelga_fm",
+    "pack": "core.radiostation.konchelga_fm",
+    "tracks": [
+      {
+        "id": "budu_tvoim_pesikom",
+        "sound_name": "konchelga_fm_sound_budu_tvoim_pesikom",
+        "sound_hash": "0x852bf263",
+        "objects": {
+          "RTT": {
+            "name": "RTT_852BF263",
+            "hash": "0xa0db2c35",
+            "present": false
+          },
+          "RTB": {
+            "name": "RTB_852BF263",
+            "hash": "0x6af066f7",
+            "present": false
+          },
+          "RTMCI": {
+            "name": "RTMCI_852BF263",
+            "hash": "0x6410e53d",
+            "present": false
+          },
+          "RTA": {
+            "name": "RTA_852BF263",
+            "hash": "0x4fd19742",
+            "present": false
+          },
+          "RTDJ": {
+            "name": "RTDJ_852BF263",
+            "hash": "0xed8ab03e",
+            "present": false
+          }
+        }
+      },
+      {
+        "id": "rayskiye_tsvety",
+        "sound_name": "konchelga_fm_sound_rayskiye_tsvety",
+        "sound_hash": "0xd1449318",
+        "objects": {
+          "RTT": {
+            "name": "RTT_D1449318",
+            "hash": "0x0a554f83",
+            "present": false
+          },
+          "RTB": {
+            "name": "RTB_D1449318",
+            "hash": "0x034858a1",
+            "present": false
+          },
+          "RTMCI": {
+            "name": "RTMCI_D1449318",
+            "hash": "0x83ac7cdd",
+            "present": false
+          },
+          "RTA": {
+            "name": "RTA_D1449318",
+            "hash": "0x1cc8a508",
+            "present": false
+          },
+          "RTDJ": {
+            "name": "RTDJ_D1449318",
+            "hash": "0x17257048",
+            "present": false
+          }
+        }
+      }
+    ]
+  }
+}

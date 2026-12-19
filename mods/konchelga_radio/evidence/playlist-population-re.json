@@ -1,0 +1,125 @@
+{
+  "schema": "playlist-population-re/1",
+  "session": 37,
+  "date": "2026-12-19",
+  "status": "verified offline: static RE of game_scarlett_master.exe (Capstone, read-only) + base audio-config data; NOT verified by a game run",
+  "question": "Which function writes class-32 playlist +0x0C0 (track array) and does it read the class-17 tracklist or a radioschedule.zmt row?",
+  "answer": "Neither directly. RVA 0x11B0BD0 (class-32 vtable slot 22) fills the class-32 arrays from class-19 audio-config objects named RTT_/RTB_/RTMCI_/RTA_/RTDJ_ + upper-case hex of the track's sound hash (joaat(sound_name)). The class-17 tracklist and radioschedule.zmt are not touched by this function. Our two tracks have no such class-19 objects, which explains the empty +0xB0/+0xC0/+0xD0 arrays seen in run C.",
+  "exe": {
+    "path": "C:/unreal_project/jeff_alpha_project/game_scarlett_master.exe",
+    "image_base": "0x140000000",
+    "note": "all addresses are RVAs; read-only, game files untouched"
+  },
+  "writer": {
+    "rva": "0x11b0bd0",
+    "symbol_role": "class-32 runtime track object: load/fill metadata arrays from descriptor",
+    "vtable": "0x61da120 (class-32), slot index 22 (vtable byte offset 0xB0)",
+    "call_chain": [
+      "0x11b0a90 (init: sets [obj+0x78]=station, calls 0x11b0b30(obj,2), 0x11b0ae0(obj), then tail-jmp [vtbl+0xB0])",
+      "0x245e150 (factory: creates object via 0x11741b0([desc+8]), then calls 0x11b0a90(obj, station, desc); on false destroys object via 0x807af0 + virtual [vtbl+0] with edx=1)",
+      "callers of 0x245e150: 0x219a62, 0x219abf, 0x219b23, 0x219b65 (function 0x2199c0, station update), 0x8084b9 (0x808300), 0x246060d, 0x2460ba0, 0x2460d65, 0x2461ef6, 0x2461f17"
+    ],
+    "descriptor": {
+      "built_by": "0x245ddb0(station, &desc) after 0x9b2ec0(&desc) in 0x2199c0",
+      "desc_plus_0x10": "class-28 category object (looked up via 0x4e7e0f0(store=0x4ddb100(2), hash, type=0x1C=28); e.g. 0x2BE42A81 / 0x949F37D0; branch 0x245e7d0 picks it from station+0x3b8 list)",
+      "desc_plus_0x18": "class-15 object (looked up with type=0x0F=15 or taken from station+0x388). Checked at 0x11b0be0: if NULL, 0x11b0bd0 returns false immediately and the class-32 object is destroyed (0x245e1d0..0x245e1e3). Our station's class-32 objects survived, so desc+0x18 was non-NULL for us.",
+      "desc_plus_0x20": "copied to obj+0x300; used with desc+0x10/0x18 in 0xbb1340 / 0xd6ae60 calls at 0x11b112d / 0x11b115d"
+    },
+    "id_derivation": {
+      "code": "mov rax,[rsi+0x2f8] (=[desc+0x18]); mov ecx,[rax+0xc]; call 0x4e66270",
+      "class15_plus_0xc": "external-row index of the class-15 object; its row hash is joaat(sound_name) (kind 2). Verified: stock good_4_u class-15 0x1b4e281e -> ext row 94263 = (0x124ee6f9, 2).",
+      "id": "0x4e66270 maps the class-15 +0x0C handle to the track sound hash (e.g. 0x124EE6F9); used as %08X in the five asset names"
+    },
+    "asset_names": {
+      "format_strings_in_rdata": {
+        "0x6786525": "RTT_%08X",
+        "0x6786576": "RTB_%08X",
+        "0x678656b": "RTMCI_%08X",
+        "0x678657f": "RTA_%08X",
+        "0x6786561": "RTDJ_%08X"
+      },
+      "hash": "0x4fc21d0 = joaat of the formatted string",
+      "lookup": "0x4e7e0f0(rcx=0x4ddb100(2), edx=joaat(name), r8d=0x13) -> class-19 audio-config object (0x13 = 19). 0x4e7e150/0x4e7e1b0 iterate the store's streaming modules; 0x4dd34d0 returns the object data pointer; object layout: [0]=0x13 class, [1..4]=AA AA AA AA, [8]=u32 count, [0xC..]=count * 8-byte entries {u32 value; u32 key}.",
+      "note": "0x4e7e0f0's type argument equals the audio-config class number: verified 0x1C=28 (0x2BE42A81, 0x949F37D0, 0xE6C6CA55 are class 28 in base music), 0x0F=15 (class-15 objects), 0x13=19 (class-19 objects)."
+    },
+    "arrays_written": {
+      "RTT_<id>": {
+        "fields": "+0xB8 count, +0xBC capacity, +0xC0 pointer (8-byte elements copied from object +0xC)",
+        "observed_stock": "count 1 for single tracks, entry {0x00000000, <small id 0x3E9..0x3AFE>}; DJ-mix tracks have count 22-41 with increasing first values (ms) and different small ids"
+      },
+      "RTB_<id>": {
+        "fields": "+0xC8 count, +0xCC capacity, +0xD0 pointer",
+        "observed_stock": "entries {first, second}: first values strictly increasing (ms; last value close to track duration, e.g. good_4_u 0x293F9=168953 ms vs AWC duration 169591 ms); second value varies 0..~0x220+ (unresolved semantics; not a simple bit flag)"
+      },
+      "RTMCI_<id>": {
+        "fields": "+0xD8 count, +0xDC capacity, +0xE0 pointer",
+        "observed_stock": "0 objects found in base music_common (schema 86) for any class-15 track"
+      },
+      "RTA_<id>": {
+        "fields": "+0xE8 count, +0xEC capacity, +0xF0 pointer",
+        "observed_stock": "0 objects found in base music_common (schema 86) for any class-15 track"
+      },
+      "RTDJ_<id>": {
+        "fields": "key/value pairs read at 0x11b12d5..0x11b1345; keys 0x449687BA -> station+0x374, 0x2CC6E05E -> +0x378, 0x7DCE9FA0 -> +0x37C, 0x71D8DCAD -> +0x380; other keys ignored",
+        "defaults": "if +0x378 != -1 and +0x374 == -1 then +0x374 = 0; if +0x37C != -1 and +0x380 == -1 then +0x380 = (int)([+0x350] * const)",
+        "observed_stock": "count 4 for all 72 Flash FM tracks; values in ms (e.g. good_4_u: 0x3EFE=16126, 0x5C0A=23562, 0x25E52=155218, 0x28FBD=167869); appears to be two DJ-overlay windows"
+      }
+    },
+    "return_value": "al = (desc+0x18 != NULL); the function does not fail when the five lookups miss, it just leaves the arrays empty"
+  },
+  "stock_verification": {
+    "track": "Flash FM good_4_u",
+    "class15_object": "0x1b4e281e (20 B: 0f aaaaaaaa 000000 1e284e1b 37700100 38700100)",
+    "ext_rows": {
+      "0xc": "94263 -> (0x124ee6f9, kind 2) sound hash joaat('good_4_u')",
+      "0x10": "94264 -> (0x8197888b, kind 4) class-12 title object 'GOOD_4_U'"
+    },
+    "class19_objects": {
+      "RTT_124EE6F9": {"hash": "0x40142a88", "store": "music", "class": 19, "size": 20, "count": 1, "entries": [["0x00000000", "0x00001b65"]]},
+      "RTB_124EE6F9": {"hash": "0x0d60c6de", "store": "music", "class": 19, "size": 68, "count": 7, "entries": [["0x000006a8", "0x00000020"], ["0x00005f69", "0x00000050"], ["0x0000d05c", "0x00000020"], ["0x0001291e", "0x00000070"], ["0x0001c733", "0x00000010"], ["0x0001f46e", "0x00000071"], ["0x000293f9", "0x00000002"]]},
+      "RTMCI_124EE6F9": {"hash": "0x40e01018", "present": false},
+      "RTA_124EE6F9": {"hash": "0x4d1c35b5", "present": false},
+      "RTDJ_124EE6F9": {"hash": "0x023ab8d0", "store": "music", "class": 19, "size": 44, "count": 4, "entries": [["0x00003efe", "0x449687ba"], ["0x00005c0a", "0x2cc6e05e"], ["0x00025e52", "0x7dce9fa0"], ["0x00028fbd", "0x71d8dcad"]]}
+    },
+    "flash_fm_coverage": {"tracks": 72, "RTT": 72, "RTB": 70, "RTMCI": 0, "RTA": 0, "RTDJ": 72},
+    "base_music_coverage": {"class15_tracks": 2704, "class19_objects": 2474, "RTT": 910, "RTB": 809, "RTMCI": 0, "RTA": 0, "RTDJ": 755},
+    "rtt_key_checks": "905 single-entry RTT objects, keys 0x3E9..0x3AFE (828 unique); not an object index, not a joaat value, not found in radioschedule.zmt fields. Semantics unresolved (likely a radio-track title/catalog id)."
+  },
+  "our_station": {
+    "source": "mods/konchelga_radio/evidence/track-meta-report.json (tools/track_meta_report.py, base schema-86 blob)",
+    "tracks": [
+      {"id": "budu_tvoim_pesikom", "sound_name": "konchelga_fm_sound_budu_tvoim_pesikom", "sound_hash": "0x852bf263", "RTT": "absent", "RTB": "absent", "RTMCI": "absent", "RTA": "absent", "RTDJ": "absent"},
+      {"id": "rayskiye_tsvety", "sound_name": "konchelga_fm_sound_rayskiye_tsvety", "sound_hash": "0xd1449318", "RTT": "absent", "RTB": "absent", "RTMCI": "absent", "RTA": "absent", "RTDJ": "absent"}
+    ],
+    "missing_hashes": {
+      "budu_tvoim_pesikom": {"RTT_852BF263": "0xa0db2c35", "RTB_852BF263": "0x6af066f7", "RTDJ_852BF263": "0xed8ab03e"},
+      "rayskiye_tsvety": {"RTT_D1449318": "0x0a554f83", "RTB_D1449318": "0x034858a1", "RTDJ_D1449318": "0x17257048"}
+    },
+    "native_author_gap": "native_author.py authors class-16/17/2/15/8/12 objects only; it never creates class-19 RTT_/RTB_/RTMCI_/RTA_/RTDJ_ objects.",
+    "run_c_match": "evidence/run-c/konchelga-probe.log t=50s tick=25: ours playlist +0x020/+0x028 have +0xB8..+0xF0 all zero; control Flash FM +0x020 has +0xB8 count=1 (RTT) and +0xC8 count=2 (RTB), +0x028 has +0xC8 count=14 (next track). Consistent with the missing class-19 objects."
+  },
+  "radioschedule_zmt": {
+    "used_by_this_function": false,
+    "conclusion": "No schedule row is read on the class-32 fill path; therefore no one-row schedule experiment was prepared (the conditional task did not apply). The unresolved schedule linkage (evidence/schedule-linkage.json) is not this gate."
+  },
+  "unresolved": [
+    "RTT entry key (small id 0x3E9..0x3AFE): which table it indexes is not identified; likely a track title/catalog id used for display.",
+    "RTB entry second u32 (0..~0x220+): meaning not decoded; first u32 is a monotonic ms timeline close to the track duration.",
+    "Whether the engine requires RTT/RTB/RTDJ to exist before it creates class-208 stream/voice is not proven statically; it is the next testable hypothesis."
+  ],
+  "next_experiment_prepared_not_installed": {
+    "idea": "Author class-19 RTT_<soundhash> and RTB_<soundhash> objects for our two tracks in music_common (schema 86), keeping everything else identical to candidate C (v0.13.0), and run one N=1 session to see whether class-208 appears and AWC is read.",
+    "shape": {
+      "RTT": "count 1, entry {value 0, key 0x3EB} (in-range unused placeholder id; documented as placeholder)",
+      "RTB": "count 2, entries [{1000, 0x220}, [duration_ms-1000, 0x2]] (stock count-2 shape; placeholder second field)",
+      "RTDJ": "omitted (our station has no DJ banter; 155 stock tracks also have no RTDJ)"
+    },
+    "tool": "mods/konchelga_radio/tools/author_track_meta.py (offline only; writes a candidate blob to work/, never installs)",
+    "status": "built offline; not installed; values marked as placeholders pending semantics",
+    "rollback": "nothing installed; if installed later, uninstall the mod and restore from work/session33/backup/konchelga-native-v11-package / mods.json backup"
+  },
+  "reproduction": {
+    "tools": ["mods/konchelga_radio/tools/track_meta_report.py"],
+    "work_scripts": ["work/session37/re_playlist_refs.py", "work/session37/re_vtable32.py", "work/session37/re_vtable32_detail.py", "work/session37/re_dis.py", "work/session37/re_func.py", "work/session37/re_xrefs.py", "work/session37/re_callers_11b0bd0.py"]
+  }
+}

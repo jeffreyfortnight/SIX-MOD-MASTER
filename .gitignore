@@ -60,3 +60,6 @@ desktop.ini
 
 # --- Session 36 run C logs for the external reviewer (temporary, owner-approved) ---
 !mods/konchelga_radio/evidence/run-c/**
+
+# --- Session 37 substitution run logs (setup now, run logs after owner run) ---
+!mods/konchelga_radio/evidence/run-sub/**

@@ -11,25 +11,31 @@
 |---|---|
 | Регистрация в радиоколесе: 142 станции, `UI[24] match=true`, имя и иконка | **Проверено запуском** (v0.11.0; v0.12.0 B и v0.13.0 C с пробой `0x00217FAF`) |
 | Class-13 на `+0x1A8` на окне выбора станции | **Проверено запуском** (v0.11.0; B t=40 с; C t=34–58 с) |
-| Class-208 (`+0x030/+0x038`), чтения AWC, **звук в игре** | **Нет.** Прогоны B (sound-set class-2) и C (v0.13.0: music B + sounds по стоковой sref-конвенции) зарегистрировались, class-13 есть, но class-208 не создались, чтений AWC 0 (только 4 чтения TOC пака). Логи C — `evidence/run-c/` |
+| Class-208 (`+0x030/+0x038`), чтения AWC, **звук в игре** | **Нет.** Прогоны B (sound-set class-2) и C (v0.13.0: music B + sounds по стоковой sref-конвенции) зарегистрировались, class-13 есть, но class-208 не создались, чтений AWC 0 (только 4 чтения TOC пака). Логи C — `evidence/run-c/`. **Сессия 37 (офлайн-RE):** массивы class-32 (`+0xB8…+0xF0`) заполняются из class-19 объектов `RTT_/RTB_/RTMCI_/RTA_/RTDJ_<sound_hash>`; у наших треков их нет (`evidence/playlist-population-re.json`) |
+| Substitution-тест: все 72 музыкальных банка Flash FM заменены нашими AWC (мод v0.2.0) | **Установлен, ждёт прогон владельца** (`evidence/substitution-result.json`); после прогона — обязательный откат |
 | Read-only хук VISE на конструкторы class-208 | Работает; для нашей станции конструкторы не вызывались |
 
 ## Структура
 
 - `tools/` — `native_author.py` (writer графа audio-config), `build_c.py` (офлайн-сборка кандидата C),
-  `test_native_author.py`, `make_awc.py`, `decode_registry.py`, `native_radio.py`.
+  `test_native_author.py`, `make_awc.py`, `decode_registry.py`, `native_radio.py`,
+  `track_meta_report.py` (отчёт по class-19 метаданным треков), `author_track_meta.py` (офлайн-прототип
+  добавления `RTT_`/`RTB_`, не установлен).
 - `vise/` — `konchelga_c208_hook.c` (read-only хук конструкторов class-208), `konchelga_tracer_ctl.c`, SDK.
 - `probe/` — `konchelga_stream_diag.rs` (read-only проба, константа `STATION_LIST_ID = 0x00217FAF`).
 - `evidence/` — JSON-доказательства и планы (`build-c-offline.json`, `session36-c-run-result.json`,
-  `NEXT_DIAGNOSTIC.md`, `run-c/` — логи прогона C, `SESSION35_CANDIDATE_C.md`).
+  `NEXT_DIAGNOSTIC.md`, `run-c/` — логи прогона C, `SESSION35_CANDIDATE_C.md`,
+  `playlist-population-re.json`, `track-meta-report.json`, `track-meta-prep-report.json`,
+  `substitution-result.json`, `substitution-tracks.json`, `run-sub/` — логи substitution-теста).
 - `assets/` — временные ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`; `demo/*`).
 - `research/` — выжимки и отчёты раундов 4–13; `templates/`, `round3-result/`, `konchelga.json`.
 
 ## Текущий шаг
 
-Прогон C (v0.13.0, логи 19.12 01:46–01:48) выполнен: регистрация и class-13 на `+0x1A8` есть,
-class-208 на `+0x030/+0x038` нет, чтений AWC 0 — тот же гейт, что у B. 14 раундов правок графа звука
-не дали; гейт — в пути инициализации воспроизведения. Дальше — read-only диагностика по
-`evidence/NEXT_DIAGNOSTIC.md` (`+0x018` class-96 vs class-16, `+0x358`, хук на путь открытия потока
-только по подтверждённой сигнатуре), без очередных правок графа вслепую. Мод v0.13.0 остаётся
-установленным; откат на v0.11.0 при необходимости — `work/session33/backup/konchelga-native-v11-package`.
+Сессия 37: (1) substitution-тест установлен — все 72 музыкальных банка Flash FM заменены нашими AWC
+(мод `Konchelga substitution test - Flash FM all music` v0.2.0 рядом с v0.13.0), ждёт прогон владельца;
+после прогона обязателен откат и сверка `good_4_u.awc` sha `701f8d53…`. (2) Офлайн-RE нашёл настоящий
+гейт заполнения class-32: функция `0x11B0BD0` читает class-19 объекты `RTT_/RTB_/RTMCI_/RTA_/RTDJ_`
+по хешу звука трека (не class-17 и не `radioschedule.zmt`); у наших треков их нет. Подготовлен, но не
+установлен эксперимент `tools/author_track_meta.py`. Мод v0.13.0 остаётся установленным; откат на
+v0.11.0 при необходимости — `work/session33/backup/konchelga-native-v11-package`.
