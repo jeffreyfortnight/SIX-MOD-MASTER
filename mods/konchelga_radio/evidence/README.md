@@ -318,3 +318,11 @@
   переходы (`0x1276e0`/`0x127760`/`0x127680`/`0x127220`/`0xc40e40`/`0x4fd4150`/`0x126f60`),
   предикат `0x51cc9a0` и таблица handle (`0x51cca70`/`0x51ccaa0`), сброс флагов `0x11b0b30`.
   Ветка отказа в `0x126f60` для нашего потока — не доказана (кандидаты перечислены). Прогона не было.
+
+## Сессия 57 — поправки run18, RE duration/position, хуки v0.5.0
+
+- `state5-observations.json`, `NEXT_STEP_KILL_HOOK.md` (fd7f8ae) — независимый переразбор probe run18.
+- `STATE_MACHINE_RE.md` п. 5–6 — `0x4fc4550` (duration, источник — class-8 через `0xe10050`),
+  `0x51d3b90` (position = voice_time − out00 + `+0x88`), хуки v0.5.0 (16 read-only: +kill, state5_eval,
+  duration, position).
+- `run19/setup/` — `VERIFICATION.md`, `prerun-report.json` (PASS 16/16), `hooks-sha256.txt`.

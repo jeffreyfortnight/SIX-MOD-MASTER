@@ -36,9 +36,10 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdarg.h>
+#include <intrin.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 12u
+#define HOOK_COUNT 16u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -65,24 +66,33 @@ static const uint8_t kExp9[16]  = {0x56,0x57,0x53,0x48,0x83,0xEC,0x30,0x48,0x89,
 static const uint8_t kExp10[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x81,0xEC,0xF8};
 /* Session 52: weighted track selection 0x1140970 (cold: once per category_select at most). */
 static const uint8_t kExp11[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x48};
+/* Session 57: class-32 rejection path (low-frequency, read-only): kill 0x127320,
+ * state-5 evaluator 0x126f60, duration 0x4fc4550, position 0x51d3b90. */
+static const uint8_t kExp12[16] = {0x56,0x57,0x48,0x83,0xEC,0x28,0x83,0x79,0x58,0x00,0x75,0x65,0x89,0xD6,0xBA,0x06};
+static const uint8_t kExp13[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x30,0xC5,0xF9,0x29,0x74,0x24};
+static const uint8_t kExp14[16] = {0x48,0x83,0xEC,0x38,0xC5,0xF8,0x29,0x74,0x24,0x20,0xC5,0xFB,0x10,0xB1,0x50,0x03};
+static const uint8_t kExp15[16] = {0x56,0x57,0x48,0x83,0xEC,0x38,0xC5,0xF8,0x29,0x74,0x24,0x20,0xC5,0xFB,0x10,0xB1};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
     0x1CB460ull, 0x245F090ull, 0x1D29560ull,
     0x245E150ull, 0x11B0A90ull,
     0x1CB9C0ull, 0x1CB630ull,
-    0x1140970ull
+    0x1140970ull,
+    0x127320ull, 0x126F60ull, 0x4FC4550ull, 0x51D3B90ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
     "program_select", "wrapper_enum", "tracklist_enum",
     "stream_pick", "stream_setup",
     "category_avail", "weighted_list",
-    "track_select"
+    "track_select",
+    "kill", "state5_eval", "duration", "position"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
     kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
-    kExp7, kExp8, kExp9, kExp10, kExp11
+    kExp7, kExp8, kExp9, kExp10, kExp11,
+    kExp12, kExp13, kExp14, kExp15
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -102,6 +112,7 @@ typedef uint64_t (VISE_CALL *fn1_t)(void*);
 typedef uint64_t (VISE_CALL *fn2_t)(void*, void*);
 typedef uint64_t (VISE_CALL *fn3_t)(void*, void*, void*);
 typedef uint64_t (VISE_CALL *fn4_t)(void*, void*, void*, void*);
+typedef double (VISE_CALL *fnd_t)(void*);
 typedef uint64_t (VISE_CALL *fn6_t)(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t);
 
 static FILE* g_log = NULL;
@@ -586,10 +597,109 @@ static uint64_t VISE_CALL detour11(void* a, void* b, void* c, void* d)
     return r;
 }
 
+
+/* ---- Session 57: class-32 rejection path (read-only, low frequency) ---- */
+static uint32_t st_hash_of_obj(const void* obj)
+{
+    void* st = NULL;
+    if (!rdptr((const char*)obj + 0x78, &st) || !st) return 0;
+    return station_hash(st);
+}
+
+/* 0x127320(obj, reason): kill - state=6, reason stored at +0x58. */
+static uint64_t VISE_CALL detour12(void* a, void* b)
+{
+    fn2_t orig = (fn2_t)g_orig[12];
+    uint64_t r = orig(a, b);
+    uint32_t reason = (uint32_t)(uintptr_t)b;
+    uint32_t sh = st_hash_of_obj(a), state = 0, r58 = 0;
+    uint16_t h = 0;
+    uint64_t caller = (uint64_t)(uintptr_t)_ReturnAddress() - g_base;
+    ++g_calls[12];
+    rd16((const char*)a + 0x50, &h);
+    rd32((const char*)a + 0x54, &state);
+    rd32((const char*)a + 0x58, &r58);
+    if (sh == OUR_STATION || sh == FLASH_STATION || should_log(12)) {
+        log_linef("%llu\t%lu\tkill\tobj=%p\tstation=0x%08x\treason=%u\tcaller=0x%llx\thandle=0x%04x\tstate=%u\tr58=0x%08x\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             a, sh, reason, (unsigned long long)caller, (unsigned)h, (unsigned)state, (unsigned)r58);
+    }
+    return r;
+}
+
+/* 0x126f60(obj): state-5 evaluator (returns 0 keep, 1 -> kill(7), 2 -> kill(5)). */
+static uint64_t VISE_CALL detour13(void* a)
+{
+    fn1_t orig = (fn1_t)g_orig[13];
+    uint64_t r = orig(a);
+    void* st = NULL; void* p340 = NULL; void* p348 = NULL;
+    uint32_t sh = 0, f94 = 0, st61c = 0, state = 0;
+    uint16_t h = 0;
+    uint8_t st650 = 0;
+    ++g_calls[13];
+    rdptr((const char*)a + 0x78, &st);
+    if (st) {
+        sh = station_hash(st);
+        rd32((const char*)st + 0x61c, &st61c);
+        if (readable((const char*)st + 0x650, 1)) st650 = *(const volatile uint8_t*)((const char*)st + 0x650);
+    }
+    rd32((const char*)a + 0x94, &f94);
+    rdptr((const char*)a + 0x340, &p340);
+    rdptr((const char*)a + 0x348, &p348);
+    rd16((const char*)a + 0x50, &h);
+    rd32((const char*)a + 0x54, &state);
+    if (r != 0 || sh == OUR_STATION || sh == FLASH_STATION || should_log(13)) {
+        log_linef("%llu\t%lu\tstate5_eval\tobj=%p\tstation=0x%08x\tret=0x%llx\tf94=%u\tp340=%p\tp348=%p\tst61c=%d\tst650=%u\thandle=0x%04x\tstate=%u\td350=%.4f\tout00=%.4f\tf88=%.4f\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             a, sh, (unsigned long long)r, (unsigned)f94, p340, p348, (int)st61c, (unsigned)st650,
+             (unsigned)h, (unsigned)state, rdf64((const char*)a + 0x350), rdf64((const char*)a + 0x80),
+             rdf64((const char*)a + 0x88));
+    }
+    return r;
+}
+
+/* 0x4fc4550(obj): duration (double, xmm0) = max([obj+0x350], 0x4fc4590([obj+0x328], +0x350)). */
+static double VISE_CALL detour14(void* a)
+{
+    fnd_t orig = (fnd_t)g_orig[14];
+    double r = orig(a);
+    uint32_t sh = st_hash_of_obj(a);
+    ++g_calls[14];
+    if (sh == OUR_STATION || sh == FLASH_STATION || should_log(14)) {
+        void* p328 = NULL;
+        float f18 = 0.0f;
+        rdptr((const char*)a + 0x328, &p328);
+        if (p328 && readable((const char*)p328 + 0x18, 4)) f18 = *(const volatile float*)((const char*)p328 + 0x18);
+        log_linef("%llu\t%lu\tduration\tobj=%p\tstation=0x%08x\tret=%.4f\td350=%.4f\tp328=%p\tf328_18=%.4f\tout00=%.4f\tf88=%.4f\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             a, sh, r, rdf64((const char*)a + 0x350), p328, (double)f18,
+             rdf64((const char*)a + 0x80), rdf64((const char*)a + 0x88));
+    }
+    return r;
+}
+
+/* 0x51d3b90(obj): position (double, xmm0) = voice_time - [obj+0x80] + [obj+0x88]. */
+static double VISE_CALL detour15(void* a)
+{
+    fnd_t orig = (fnd_t)g_orig[15];
+    double r = orig(a);
+    uint32_t sh = st_hash_of_obj(a);
+    void* p340 = NULL;
+    ++g_calls[15];
+    rdptr((const char*)a + 0x340, &p340);
+    if (sh == OUR_STATION || sh == FLASH_STATION || should_log(15)) {
+        log_linef("%llu\t%lu\tposition\tobj=%p\tstation=0x%08x\tret=%.4f\tout00=%.4f\tf88=%.4f\tp340=%p\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             a, sh, r, rdf64((const char*)a + 0x80), rdf64((const char*)a + 0x88), p340);
+    }
+    return r;
+}
+
 static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
     (void*)&detour4, (void*)&detour5, (void*)&detour6,
-    (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10, (void*)&detour11
+    (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10, (void*)&detour11,
+    (void*)&detour12, (void*)&detour13, (void*)&detour14, (void*)&detour15
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -603,7 +713,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.4.2";
+    static const char kVer[] = "0.5.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -643,7 +753,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.4.2 session 53 (read-only; 12 hooks; buffered log, category_avail change-only; stream_pick/stream_setup/track_select unthrottled for our station and Flash FM)\n");
+    log_linef("# konchelga runtime hooks v0.5.0 session 57 (read-only; 16 hooks; +kill 0x127320, state5_eval 0x126f60, duration 0x4fc4550, position 0x51d3b90; low-frequency)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **19.12.2026** (сессия 55).
+Обновлено: **19.12.2026** (сессия 57).
 
 ## Сделано и проверено
 
@@ -25,6 +25,24 @@
       перенесён в `mods/konchelga_radio/`, временные бандлы `external-native-radio/round4–13` удалены из
       репозитория; структура: `tools/`, `vise/`, `probe/`, `runtime/`, `evidence/`, `assets/`, `templates/`,
       `round3-result/`).
+- [x] **Сессия 57 (офлайн + хуки v0.5.0, прогона не было): поправки к run18, хуки kill/evaluator.**
+  Подтянут `fd7f8ae` (`evidence/state5-observations.json`, `NEXT_STEP_KILL_HOOK.md`): наш поток
+  достигает state 5 неоднократно (seg3 t=16–28 handle `0x00b0`/`0x00a9` и t=426–480 handle `0x009d`);
+  провал t=120–424 (state 0↔1, handle `0xffff`); `reason +0x58` в probe всегда 0; поля провайдера
+  `+0x340/+0x348` и `+0x61c` вне дампа; **тишина сохраняется и при state 5** — гейт тишины =
+  доставка AWC-данных голосу + цикл kill. RE: `0x4fc4550` (duration) = `max([obj+0x350],
+  [obj+0x350]-float[[obj+0x328]+0x18])`; `[obj+0x350]` в setup `0x11b0bd0` берётся из **class-8
+  streaming** (`0xe10050` → `[class8]` мс × 0.001; 0 если не найден); `0x51d3b90` (position) =
+  `[voice] - out00 + [obj+0x88]` (fallback через `+0x340`). **Хуки v0.5.0** (16 read-only:
+  +`kill 0x127320`, `state5_eval 0x126f60`, `duration 0x4fc4550`, `position 0x51d3b90`), ASI
+  `01a5c669…803d6f`, гейт `prerun_verify.py` PASS (16/16 prologue, `arity_errors=[]`, music v0.25.0),
+  установлены в `VODKA\plugins` (`evidence/run19/setup/`; копия v0.4.2 — `work/session57/backup/`).
+  Данные/проба/c208-хук без изменений. Дополнение — `evidence/STATE_MACHINE_RE.md` п. 5–6.
+- [x] **Прогон 19 (следующий шаг):** тот же build (v0.25.0 + хуки v0.5.0 + проба `c7601fe4…`); держать
+  POSHLAYA MOLLY включённой, **радиоколесо не открывать**, пока окно немузыки + class-208 не
+  проживут ≥ 60 с (D14; окно в произвольный момент — D13), затем Flash FM 20–30 с для контроля.
+  Смотреть: `kill` (reason 7/5/2/3, caller), `state5_eval` (ret, f94, p340/p348, st61c/st650, d350),
+  `duration`/`position` (d350=0? position>=duration?).
 - [x] **Сессия 56 (офлайн, без прогона): state-машина class-32 разобрана — путь отказа найден.**
       `evidence/STATE_MACHINE_RE.md`: сеттер `0x11b0bc0` (state только растёт), насос `0x4fd4020`
       (из `0x4fd3f20` ← цикл `0x219b80` по type-1 объектам станции): 0→kill(1); 1→2 при `+0x60!=0`

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-19 — сессия 57: поправки к run18, RE duration/position, хуки v0.5.0 (kill/eval/duration/position)
+
+- **`fd7f8ae`** (`evidence/state5-observations.json`, `NEXT_STEP_KILL_HOOK.md`): наш class-32 достигает
+  state 5 неоднократно (seg3 t=16–28 и t=426–480, handle `0x009d`); провал t=120–424; `reason +0x58`
+  в probe всегда 0; `+0x340/+0x348/+0x61c` вне дампа; тишина сохраняется при state 5 → нужны
+  низкочастотные хуки kill/evaluator/duration.
+- **RE (`evidence/STATE_MACHINE_RE.md` п. 5):** `duration 0x4fc4550` = `max([obj+0x350],
+  [obj+0x350]-float[[obj+0x328]+0x18])`; `[obj+0x350]` в `0x11b0bd0` берётся из class-8 streaming
+  (`0xe10050` → `[class8]` мс × 0.001, 0 если не найден); `position 0x51d3b90` = `[voice] - out00 +
+  [obj+0x88]` (fallback `+0x340`). Кандидат 1: duration==0 или position>=duration → `0x126f60`
+  ret 1 → kill(7).
+- **Хуки v0.5.0:** 16 read-only (+`kill 0x127320`, `state5_eval 0x126f60`, `duration 0x4fc4550`,
+  `position 0x51d3b90`), MSVC `/W4 /WX` чисто, ASI `01a5c669…803d6f`, гейт `prerun_verify.py` PASS
+  (16/16 prologue, `arity_errors=[]`, music v0.25.0), установлены; `evidence/run19/setup/`.
+  Откат: `work/session57/backup/konchelga_runtime_hooks-v0.4.2.asi`.
+- **Дальше:** прогон 19 (D14: радиоколесо не открывать до окна + class-208 ≥ 60 с; Flash FM контроль).
+
 ## 2026-12-19 — сессия 56: офлайн-RE state-машины class-32 (путь отказа найден, ветка отказа — нет)
 
 - **`evidence/NEXT_STEP_STATE_MACHINE.md`** (коммит `45d2a71`): фокус на путь отказа — поток

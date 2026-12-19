@@ -80,3 +80,32 @@
 - **Не доказано:** конкретная ветка `0x126f60`, возвращающая отказ для нашего потока; момент и
   причина «падения» state 5 (совпадает с 1.0/1.0 и стартом цикла setup — но причинность не доказана);
   что именно привязывает голос/провайдер (`+0x61`) у стока.
+
+## 5. Дополнение сессии 57: длительность/позиция и хуки kill/evaluator [RE]
+
+- **`0x4fc4550(obj)` = длительность (double, xmm0):** `max([obj+0x350], 0x4fc4590([obj+0x328], [obj+0x350]))`;
+  `0x4fc4590(ptr, d)` возвращает `d - float[ptr+0x18]`, если `ptr != 0`, иначе `d`.
+- **Откуда `[obj+0x350]`:** в setup `0x11b0bd0` (0x11b0cd0–0x11b0d01): `rax=[obj+0x2f8]` →
+  `ecx=[rax+0xc]` → `0x4dd3330(ecx,&out)` → `0xe10050(out)` — **поиск class-8 streaming-объекта**
+  (`byte[obj]==8` → `0x4ed7230`) → `eax=[class8]` (u32, мс) → `double * 0.001` → `[obj+0x350]` (сек).
+  Если `0xe10050` вернул 0 — `[obj+0x350]` остаётся 0. `[obj+0x88]` там же: `min([entry+0x38],
+  duration)` либо `duration * float[entry+0x40]`. В `0x11b13e0` (второй setup-путь) `[obj+0x350]`
+  пишется из xmm7.
+- **`0x51d3b90(obj)` = позиция (double, xmm0):** `xmm6=[obj+0x80]` (out00); если `xmm6 >= 0`:
+  `voice = 0x51d3c40(word[station+8])`; `xmm0 = [voice] - xmm6 + [obj+0x88]` → `max(0, xmm0)`. Иначе
+  fallback: `[obj+0x340]` (провайдер) → если `byte[+0xfe]&3==2` → `round([+0x170]*k)` иначе `[obj+0x88]`.
+- **Следствие для kill(7):** в `0x126f60` (sub-state `[obj+0x94]==0`, `byte[station+0x650]==0`):
+  `ret 1` (→ `0x127320(obj,7)`) если `0x51d3b90(obj) >= 0x4fc4550(obj)`. Если длительность = 0
+  (class-8 не найден `0xe10050`) или позиция сразу >= длительности — поток убивается на первом же
+  state-5 тике. Проверить хуками `duration`/`position`/`kill`/`state5_eval` (v0.5.0, прогон 19).
+
+## 6. Хуки v0.5.0 (сессия 57, установлены, гейт PASS, прогона не было)
+
+`konchelga_runtime_hooks.asi` v0.5.0: 16 read-only хуков (+4 низкочастотных):
+`kill 0x127320` (obj, reason, caller RVA, handle, state, r58), `state5_eval 0x126f60` (ret + f94,
+p340, p348, st61c, st650, handle, state, d350, out00, f88), `duration 0x4fc4550` (ret, d350, p328,
+f328_18, out00, f88), `position 0x51d3b90` (ret, out00, f88, p340). Наши/Flash — без троттлинга
+(kill/eval — только при state 5 или kill), остальные — 250 мс. SHA-256 ASI
+`01a5c6699b322d7121deb016d845878ff7db17bcf280caa62bc035b95f803d6f`; копия v0.4.2 —
+`work/session57/backup/konchelga_runtime_hooks-v0.4.2.asi`. Гейт `prerun_verify.py`: PASS, 16/16
+prologue match, `arity_errors=[]`, music v0.25.0 (`evidence/run19/setup/`).

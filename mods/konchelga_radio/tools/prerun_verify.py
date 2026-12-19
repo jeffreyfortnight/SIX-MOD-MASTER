@@ -42,6 +42,11 @@ SIGNATURES = {
     0x1CB630:  ("weighted_list", 3),     # (station, program, out_list)
     # Session 52 (run 16): weighted track selection inside a wrapper (cold path)
     0x1140970: ("track_select", 4),      # (station, out, category, entries)
+    # Session 57 (run 19): class-32 rejection path (low-frequency, read-only)
+    0x127320:  ("kill", 2),              # (obj, reason)
+    0x126F60:  ("state5_eval", 1),       # (obj) -> 0 keep, 1 kill(7), 2 kill(5)
+    0x4FC4550: ("duration", 1),          # (obj) -> double
+    0x51D3B90: ("position", 1),          # (obj) -> double
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242
@@ -104,7 +109,7 @@ def check_hooks(exe: Path, hooks: Path, report: dict):
     for rva, (name, arity) in SIGNATURES.items():
         if rva in rvas:
             i = rvas.index(rva)
-            dm = re.search(r"detour%d\b[^{]*\{.*?g_orig\[%d\];\s*uint64_t r = orig\(([^)]*)\)" % (i, i), src, re.S)
+            dm = re.search(r"detour%d\b[^{]*\{.*?g_orig\[%d\];\s*(?:uint64_t|double) r = orig\(([^)]*)\)" % (i, i), src, re.S)
             if dm:
                 nargs = len([a for a in dm.group(1).split(",") if a.strip()])
                 if nargs != arity:
