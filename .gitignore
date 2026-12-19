@@ -63,3 +63,7 @@ desktop.ini
 
 # --- Session 37 substitution run logs (setup now, run logs after owner run) ---
 !mods/konchelga_radio/evidence/run-sub/**
+
+# --- Session 38 run 4 logs (breakthrough) and run 5 logs (POSHLAYA MOLLY) ---
+!mods/konchelga_radio/evidence/run4/**
+!mods/konchelga_radio/evidence/run5/**
