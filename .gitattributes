@@ -44,3 +44,4 @@ mods/konchelga_radio/evidence/run-sub/** -text
 # Session 38 run 4/5 logs: byte-exact evidence
 mods/konchelga_radio/evidence/run4/** -text
 mods/konchelga_radio/evidence/run5/** -text
+mods/konchelga_radio/evidence/run6/** -text

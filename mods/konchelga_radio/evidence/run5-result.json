@@ -2,7 +2,7 @@
   "schema": "run5-result/1",
   "session": 38,
   "date": "2026-12-19",
-  "status": "v0.15.0 installed (station only, substitution mod removed); awaiting owner run 5",
+  "status": "run 5 done: POSHLAYA MOLLY still silent (icon+name only); all stock stations normal",
   "run4": {
     "summary": "Breakthrough: our AWC played natively as world audio via Flash FM substitution (v0.4.0). Fragmentary (start and end only), and after a track change stock music played. POSHLAYA MOLLY (v0.14.0-fixed) still silent.",
     "owner_words": "включил радио, переключил на flash fm и сразу услышал нашу музыку, затем вышел из машины и музыка играла из нее, звук был мировым; но музыка играла не полностью — только начало и конец трека, отрывисто; затем на flash fm поменялся трек и наша музыка не играла совсем, играла игровая; POSHLAYA MOLLY — только иконка и название, без звука",
@@ -13,11 +13,49 @@
   "changes_v0_15_0": {
     "cue_grid": {
       "source": "stock good_4_u RTB_124EE6F9 / AWC 0xBD beat markers (track 169591 ms)",
-      "stock_ms": [1704, 24425, 53340, 76062, 116531, 128110, 168953],
-      "flags": ["0x20", "0x50", "0x20", "0x70", "0x10", "0x71", "0x2"],
+      "stock_ms": [
+        1704,
+        24425,
+        53340,
+        76062,
+        116531,
+        128110,
+        168953
+      ],
+      "flags": [
+        "0x20",
+        "0x50",
+        "0x20",
+        "0x70",
+        "0x10",
+        "0x71",
+        "0x2"
+      ],
       "rule": "ms_i = round(duration_ms * stock_ms_i / 169591), duration_ms = samples*1000/48000",
-      "budu_tvoim_pesikom": {"duration_ms": 196340.583, "ms": [1973, 28278, 61753, 88059, 134911, 148317, 195602]},
-      "rayskiye_tsvety": {"duration_ms": 138512.667, "ms": [1392, 19949, 43565, 62123, 95176, 104633, 137992]}
+      "budu_tvoim_pesikom": {
+        "duration_ms": 196340.583,
+        "ms": [
+          1973,
+          28278,
+          61753,
+          88059,
+          134911,
+          148317,
+          195602
+        ]
+      },
+      "rayskiye_tsvety": {
+        "duration_ms": 138512.667,
+        "ms": [
+          1392,
+          19949,
+          43565,
+          62123,
+          95176,
+          104633,
+          137992
+        ]
+      }
     },
     "make_awc_py": {
       "beat_markers": "full 7-point cue grid (value = float flag, position = ms*48 samples)",
@@ -34,11 +72,24 @@
       "pad_before": 16
     },
     "awc": {
-      "budu_tvoim_pesikom.awc": {"bytes": 4325680, "markers": 10},
-      "rayskiye_tsvety.awc": {"bytes": 2879776, "markers": 10}
+      "budu_tvoim_pesikom.awc": {
+        "bytes": 4325680,
+        "markers": 10
+      },
+      "rayskiye_tsvety.awc": {
+        "bytes": 2879776,
+        "markers": 10
+      }
     },
-    "music_blob": {"sha256": "77fc59d4ebd575b7b9b5da3d06b95f5fea2952fcf2f648aec51f73481515e1e0", "bytes": 11031763},
-    "banksizes": {"budu_tvoim_pesikom": 4325680, "rayskiye_tsvety": 2879776, "entries": 5957}
+    "music_blob": {
+      "sha256": "77fc59d4ebd575b7b9b5da3d06b95f5fea2952fcf2f648aec51f73481515e1e0",
+      "bytes": 11031763
+    },
+    "banksizes": {
+      "budu_tvoim_pesikom": 4325680,
+      "rayskiye_tsvety": 2879776,
+      "entries": 5957
+    }
   },
   "installed_verification": {
     "mod_list": "1 Konchelga FM native demo 0.15.0 (20 files) - substitution mod uninstalled",
@@ -64,7 +115,12 @@
       "AWC reads rel >= 0x9000 (note: AWC data reads are not visible in vicerpf_mods.log for any station; use probe/hook evidence)",
       "playlist +0xB8/+0xC0 non-empty (RTT count 1) and +0xC8/+0xD0 non-empty (RTB count 7)"
     ],
-    "outcome": null,
+    "outcome": "silence",
     "rollback": "work/session33/backup/konchelga-native-v11-package (only patched CLI)"
+  },
+  "run5_observed": {
+    "owner": "Запуск 5: все игровые радиостанции в полном порядке; POSHLAYA MOLLY — только иконка и название, звука нет.",
+    "logs": "evidence/run5/ (probe sha 6e931fa9..., launcher 341f5e71..., vicerpf_mods fca0b8bd..., hook 416cc1d3..., vise bc0bb22b...)",
+    "probe_fact": "ours playlist +0x020 at t=14s tick=7: +0xB8 count=1 (RTT), +0xC8 count=7 / +0xCC 7 / +0xD0 ptr non-null (RTB full cue grid loaded), +0xC0 ptr non-null; class-13 on +0x1A8 present; class-208 for our station still absent -> gate is below playlist population, at the play trigger."
   }
 }

@@ -1,0 +1,52 @@
+{
+  "schema": "run6-result/1",
+  "session": 39,
+  "date": "2026-12-19",
+  "status": "v0.16.0 (experiment B-lite) installed; awaiting owner run 6",
+  "hypothesis": "The play trigger depends on the class-16 descriptor shape: Flash FM (full self-playing station) has 47 external refs (classes 3,17,21,22,23,28,30,31,56); our descriptor was a 100-byte clone of minimal WWFM 0xACBC6409 (~6 refs, no class-56/3/31 and no extra class-17s), so no playback path fires even though registration/UI/class-13/playlist (class-19 RTT/RTB) work.",
+  "experiment_b_lite": {
+    "source": "base music_common class-16 0x89290E4E (Flash FM, 392 bytes, data_offset 0x00113654, 47 refs)",
+    "changes": {
+      "+0x08": "0xEC536D31 (our station hash)",
+      "+0x0C": "24000 (wheel position)",
+      "+0x40": "our tracklist 0x0F1BFFD1 via ext row 98222"
+    },
+    "kept": "all other 44 refs are Flash FM's stock rows (class-3/17/21/22/23/28/30/31/56 + extra class-17 tracklists); Flash FM object itself untouched; class-19 RTT/RTB (full cue grid, no RTDJ), AWCs and BankSizes identical to v0.15.0",
+    "implementation": "work/session39/build_v0160.py (appends new 392-byte class-16 at data offset 0x6d11c3, re-points the object index entry for 0xec536d31, adds 47 ext_rel file offsets; old 100-byte object stays as orphan bytes)",
+    "readback": {
+      "class16": "size 392, class 16, hash@+0x08 0xec536d31, wheel@+0x0C 24000, +0x40 ext row 98222 -> (0x0f1bffd1, 4)",
+      "refs": "47/47 valid ext rows, 47/47 reloc offsets present",
+      "other_objects": "unchanged (prefix check)",
+      "ext_tables": "unchanged",
+      "native_author_tests": "7/7 OK"
+    }
+  },
+  "music_blob": {
+    "sha256": "e685abb98543827e548e76921770a074a058b12161ab2024ab830349ee5d91e7",
+    "bytes": 11032359
+  },
+  "installed_verification": {
+    "mod_list": "1 Konchelga FM native demo 0.16.0 (20 files) - station only, no substitution mod",
+    "extracted_music_sha256": "e685abb98543827e548e76921770a074a058b12161ab2024ab830349ee5d91e7",
+    "layer_class16": "size(gap) 408, class 16, hash@8 0xec536d31, wheel 24000, +0x40 row 98222, 47 refs valid",
+    "class19": "RTT_ and RTB_ present; RTDJ_ absent",
+    "verify_deep_audio": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+    "logs": "evidence/run6/setup/"
+  },
+  "owner_run_plan": {
+    "steps": [
+      "Launch VODKA, sit in a car, switch to POSHLAYA MOLLY.",
+      "Listen ~40 s: is there sound? Is the track full-length and native world audio (check from outside the car)?",
+      "Check stock stations are still normal and Flash FM is stock."
+    ],
+    "telemetry": [
+      "class-208 on +0x030/+0x038 for our station (hook log / probe)",
+      "playlist +0xB8 count=1, +0xC8 count=7 (already confirmed in run 5)",
+      "audibility"
+    ],
+    "outcome": null,
+    "outcome_A": "sound (even if stock Flash FM tracks are mixed in through the reused refs) -> descriptor shape is the gate; next: refine refs to our own tracks only",
+    "outcome_B": "silence -> descriptor shape is not the gate; Path A: reverse radioschedule.zmt row format from stock samples and add one row for our station (no blind guessing)",
+    "rollback": "work/session33/backup/konchelga-native-v11-package (only patched CLI)"
+  }
+}
