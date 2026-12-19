@@ -8,8 +8,8 @@ markers are embedded in the AWC 0xBD block (trackid/beat/dj) by tools/make_awc.p
 
 Values written per track (must match the markers make_awc.py writes):
   RTT_<h>: count 1, entry {0, title_id}                    (title_id default 0x3EB placeholder)
-  RTB_<h>: entries (1000 ms, 0x20), (duration-400 ms, 0x2) (matches beat markers 32.0 / 2.0)
-  RTDJ_<h>: 4 entries (round(dur*frac) ms, DJ_KEYS[i])     (matches the 4 dj markers)
+  RTB_<h>: full 7-point stock cue grid scaled to duration (same ms/flags as make_awc.py beat markers)
+  RTDJ_<h>: NOT created (no DJ banter on our station)
 
 OFFLINE ONLY: reads a schema-86 music blob (base or already built by native_author) and writes a
 candidate blob plus a report. It never touches game files, never installs a mod and never runs the game.
@@ -29,15 +29,10 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import native_author as na  # noqa: E402
-from make_awc import DJ_KEYS, DEFAULT_TITLE_ID, MK_TRACKID  # noqa: E402
+from make_awc import DEFAULT_TITLE_ID, MK_TRACKID, cue_grid  # noqa: E402
 
 RTT_KEY_MIN = 0x3E9
 RTT_KEY_MAX = 0x3AFE
-DJ_FRACTIONS = (0.095, 0.14, 0.915, 0.99)
-BEAT_START_MS = 1000
-BEAT_START_VALUE = 0x20
-BEAT_END_OFFSET_MS = 400
-BEAT_END_VALUE = 0x2
 
 
 def class19(entries: list[tuple[int, int]]) -> bytearray:
@@ -51,10 +46,11 @@ def class19(entries: list[tuple[int, int]]) -> bytearray:
 
 
 def track_meta_entries(dur_ms: int, title_id: int) -> dict[str, list[tuple[int, int]]]:
+    """RTT = {0, title_id}; RTB = full scaled cue grid (same ms/flags as make_awc.py beat markers);
+    no RTDJ (our tracks have no DJ banter; 155 stock tracks also lack it)."""
     rtt = [(0, title_id)]
-    rtb = [(BEAT_START_MS, BEAT_START_VALUE), (dur_ms - BEAT_END_OFFSET_MS, BEAT_END_VALUE)]
-    rtdj = [(int(round(dur_ms * f)), k) for f, k in zip(DJ_FRACTIONS, DJ_KEYS)]
-    return {"RTT": rtt, "RTB": rtb, "RTDJ": rtdj}
+    rtb = cue_grid(dur_ms)
+    return {"RTT": rtt, "RTB": rtb}
 
 
 def main() -> int:
@@ -78,7 +74,7 @@ def main() -> int:
     durations = {}
     for part in filter(None, (s.strip() for s in a.durations_ms.split(","))):
         k, v = part.split("=")
-        durations[k.strip()] = int(v)
+        durations[k.strip()] = float(v)
 
     additions: list[na.NewObj] = []
     plan = []
@@ -88,10 +84,10 @@ def main() -> int:
         dur = durations.get(tid)
         if dur is None:
             raise SystemExit(f"missing duration for {tid}; pass --durations-ms {tid}=<ms>")
-        if dur <= BEAT_START_MS + BEAT_END_OFFSET_MS + 1000:
-            raise SystemExit(f"duration {dur} ms too short for the default beat markers")
+        if dur <= 3000:
+            raise SystemExit(f"duration {dur} ms too short for the cue grid")
         entries = track_meta_entries(dur, title_id)
-        item: dict[str, Any] = {"id": tid, "sound_hash": f"0x{sh:08x}", "duration_ms": dur, "objects": {}}
+        item: dict[str, Any] = {"id": tid, "sound_hash": f"0x{sh:08x}", "duration_ms": round(dur, 3), "objects": {}}
         for prefix, rows in entries.items():
             name = f"{prefix}_{sh:08X}"
             h = na.joaat(name)
@@ -133,12 +129,12 @@ def main() -> int:
         "plan": plan,
         "markers_mirror": {
             "trackid": {"key": f"0x{MK_TRACKID:08x}", "value": title_id},
-            "beat": [[BEAT_START_MS, BEAT_START_VALUE], [f"dur-{BEAT_END_OFFSET_MS}", BEAT_END_VALUE]],
-            "dj": {"fractions": list(DJ_FRACTIONS), "keys": [f"0x{k:08x}" for k in DJ_KEYS]},
+            "beat": "full stock good_4_u cue grid scaled to duration (same ms/flags as make_awc.py)",
+            "dj": "not written (no RTDJ, no dj markers)",
         },
         "placeholders": {
             "title_id": f"0x{title_id:x} (unused in-range id; real semantics unresolved)",
-            "beat values": "32.0 / 2.0 copied from stock good_4_u first/last beat; semantics unresolved",
+            "cue grid": "stock good_4_u pattern (7 cues) scaled; flags 0x20/0x50/0x20/0x70/0x10/0x71/0x2 copied",
         },
         "pad_before": 16,
         "readback": "PASS (base objects unchanged, external tables unchanged, added objects byte-identical)",

@@ -11,9 +11,10 @@ Stock music banks (72/72 Flash FM tracks and samples from other packs) all have:
     tags at 0x28: 0x48 (music header), 0x55 (data), 0xA3 (block table), 0xBD (markers)
   layout: A3 table at 0x48, 0x48 block, 0xBD marker block, 0x55 data at the next 16-byte boundary.
 The 0xBD block holds 16-byte records {u32 joaat(type); u32 value (float or u32); u64 sample position}:
-trackid (value = float title id), intro, outro, beat (value = float; position/48 = RTB ms),
-dj (value = RTDJ key hash; position/48 = RTDJ ms); three further keys are not identified and are
-not written. The class-19 audio-config objects RTT_/RTB_/RTDJ_ mirror trackid/beat/dj markers.
+trackid (value = float title id), intro (position 0), outro (~end), beat (value = float flag;
+position/48 = RTB ms). Session 38: the beat markers are the full 7-point stock good_4_u cue grid
+scaled to the track duration; dj markers are NOT written (our tracks have no DJ banter). The class-19
+audio-config objects RTT_/RTB_ mirror trackid/beat markers byte-consistently (author_track_meta.py).
 
 Only the audio of the given Ogg Opus file is used; no game audio is read or copied.
 Standard library only. Output is deterministic for the same input file and options.
@@ -39,12 +40,18 @@ MK_TRACKID = 0xA6D93246  # joaat("trackid"), value = float title id (matches RTT
 MK_INTRO = 0xDA8F5F53    # joaat("intro")
 MK_OUTRO = 0x5D40B28D    # joaat("outro")
 MK_BEAT = 0xE89AE78C     # joaat("beat"), value = float (matches RTB_ entry second field)
-MK_DJ = 0x08DBA0F8       # joaat("dj"), value = RTDJ key hash
+MK_DJ = 0x08DBA0F8       # joaat("dj"), value = RTDJ key hash (not written for our DJ-less tracks)
 DJ_KEYS = (0x449687BA, 0x2CC6E05E, 0x7DCE9FA0, 0x71D8DCAD)
 MARKER_NAMES = {
     "trackid": MK_TRACKID, "intro": MK_INTRO, "outro": MK_OUTRO, "beat": MK_BEAT, "dj": MK_DJ,
 }
 DEFAULT_TITLE_ID = 0x3EB  # unused in-range placeholder (stock ids are 0x3E9..0x3AFE)
+# Session 38: stock good_4_u cue grid (7 beat markers across the whole 169591 ms track), measured from
+# its class-19 RTB_124EE6F9 / AWC 0xBD markers. Scaled to our track duration; flags unchanged.
+STOCK_GOOD_4_U_MS = 169591
+CUE_STOCK_MS = (1704, 24425, 53340, 76062, 116531, 128110, 168953)
+CUE_FLAGS = (0x20, 0x50, 0x20, 0x70, 0x10, 0x71, 0x2)
+OUTRO_LEAD_MS = 1000  # outro marker this far before the end (stock good_4_u: outro 1360 ms before the end)
 
 
 def joaat(text: str) -> int:
@@ -199,24 +206,27 @@ def music_data(packets: list[bytes], block: int = BLOCK) -> tuple[bytes, list[in
     return bytes(data), a3
 
 
+def cue_grid(dur_ms: float) -> list[tuple[int, int]]:
+    """Full stock-pattern beat cue grid scaled to dur_ms: [(ms, flag)] (7 points, last ~ duration)."""
+    if dur_ms <= 0:
+        raise ValueError("zero duration")
+    return [(int(round(dur_ms * stock_ms / STOCK_GOOD_4_U_MS)), flag) for stock_ms, flag in zip(CUE_STOCK_MS, CUE_FLAGS)]
+
+
 def default_markers(samples: int, title_id: int = DEFAULT_TITLE_ID) -> list[tuple[int, int, int]]:
-    """Stock-shaped marker list: (key, value, sample position). Placeholder timings scaled to duration."""
+    """Stock-shaped marker list: (key, value, sample position). Full scaled cue grid, no dj markers."""
     dur_ms = samples * 1000.0 / 48000.0
 
-    def ms(v: float) -> int:
+    def ms_to_pos(v: float) -> int:
         return int(round(v * 48))
 
     marks = [
         (MK_TRACKID, f32_bits(title_id), 0),
-        (MK_INTRO, f32_bits(0.0), ms(285)),
-        (MK_BEAT, f32_bits(32.0), ms(1000)),
-        (MK_DJ, DJ_KEYS[0], ms(dur_ms * 0.095)),
-        (MK_DJ, DJ_KEYS[1], ms(dur_ms * 0.14)),
-        (MK_DJ, DJ_KEYS[2], ms(dur_ms * 0.915)),
-        (MK_DJ, DJ_KEYS[3], ms(dur_ms * 0.99)),
-        (MK_OUTRO, f32_bits(0.0), ms(dur_ms - 1000)),
-        (MK_BEAT, f32_bits(2.0), ms(dur_ms - 400)),
+        (MK_INTRO, f32_bits(0.0), 0),
     ]
+    for cue_ms, flag in cue_grid(dur_ms):
+        marks.append((MK_BEAT, f32_bits(float(flag)), ms_to_pos(cue_ms)))
+    marks.append((MK_OUTRO, f32_bits(0.0), ms_to_pos(dur_ms - OUTRO_LEAD_MS)))
     return validate_markers(marks, samples)
 
 
@@ -230,8 +240,8 @@ def validate_markers(marks: list[tuple[int, int, int]], samples: int) -> list[tu
             raise ValueError("marker key/value out of u32 range")
         if not (0 <= pos < samples):
             raise ValueError(f"marker position {pos} outside the stream ({samples} samples)")
-        if pos <= prev:
-            raise ValueError("marker positions must be strictly increasing")
+        if pos < prev:
+            raise ValueError("marker positions must be non-decreasing")
         prev = pos
     if not any(k == MK_TRACKID for k, _, _ in out):
         raise ValueError("marker list must contain trackid")

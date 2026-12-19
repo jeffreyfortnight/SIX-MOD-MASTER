@@ -1,0 +1,70 @@
+{
+  "schema": "run5-result/1",
+  "session": 38,
+  "date": "2026-12-19",
+  "status": "v0.15.0 installed (station only, substitution mod removed); awaiting owner run 5",
+  "run4": {
+    "summary": "Breakthrough: our AWC played natively as world audio via Flash FM substitution (v0.4.0). Fragmentary (start and end only), and after a track change stock music played. POSHLAYA MOLLY (v0.14.0-fixed) still silent.",
+    "owner_words": "включил радио, переключил на flash fm и сразу услышал нашу музыку, затем вышел из машины и музыка играла из нее, звук был мировым; но музыка играла не полностью — только начало и конец трека, отрывисто; затем на flash fm поменялся трек и наша музыка не играла совсем, играла игровая; POSHLAYA MOLLY — только иконка и название, без звука",
+    "logs": "evidence/run4/",
+    "probe_fact_v0_14_fixed": "ours playlist +0x020 at t=14s tick=7: +0xB8 count=1 (RTT), +0xC8 count=2 (RTB placeholder), +0xC0/+0xD0 pointers non-null -> class-19 RTT/RTB ARE read by 0x11B0BD0 for our station; +0x1A8 class-13 present; still silent.",
+    "external_analysis": "evidence/run4-analysis.json, evidence/NEXT_STEP_FULL_TRACK.md"
+  },
+  "changes_v0_15_0": {
+    "cue_grid": {
+      "source": "stock good_4_u RTB_124EE6F9 / AWC 0xBD beat markers (track 169591 ms)",
+      "stock_ms": [1704, 24425, 53340, 76062, 116531, 128110, 168953],
+      "flags": ["0x20", "0x50", "0x20", "0x70", "0x10", "0x71", "0x2"],
+      "rule": "ms_i = round(duration_ms * stock_ms_i / 169591), duration_ms = samples*1000/48000",
+      "budu_tvoim_pesikom": {"duration_ms": 196340.583, "ms": [1973, 28278, 61753, 88059, 134911, 148317, 195602]},
+      "rayskiye_tsvety": {"duration_ms": 138512.667, "ms": [1392, 19949, 43565, 62123, 95176, 104633, 137992]}
+    },
+    "make_awc_py": {
+      "beat_markers": "full 7-point cue grid (value = float flag, position = ms*48 samples)",
+      "trackid": "value = float(title_id=0x3EB), pos 0",
+      "intro": "pos 0 (duplicate positions allowed; stock has tracks with intro pos 0)",
+      "outro": "pos = round((duration_ms - 1000)*48) (before the last beat, as in stock good_4_u)",
+      "dj_markers": "removed (our tracks have no DJ banter)",
+      "markers_per_track": 10
+    },
+    "author_track_meta_py": {
+      "RTT": "count 1 {0, 0x3EB}",
+      "RTB": "count 7, same ms/flags as AWC beat markers (verified equal)",
+      "RTDJ": "not created",
+      "pad_before": 16
+    },
+    "awc": {
+      "budu_tvoim_pesikom.awc": {"bytes": 4325680, "markers": 10},
+      "rayskiye_tsvety.awc": {"bytes": 2879776, "markers": 10}
+    },
+    "music_blob": {"sha256": "77fc59d4ebd575b7b9b5da3d06b95f5fea2952fcf2f648aec51f73481515e1e0", "bytes": 11031763},
+    "banksizes": {"budu_tvoim_pesikom": 4325680, "rayskiye_tsvety": 2879776, "entries": 5957}
+  },
+  "installed_verification": {
+    "mod_list": "1 Konchelga FM native demo 0.15.0 (20 files) - substitution mod uninstalled",
+    "extracted_music_sha256": "77fc59d4ebd575b7b9b5da3d06b95f5fea2952fcf2f648aec51f73481515e1e0",
+    "class16_dword_at_plus_0x61": "0x0 (crash fix kept)",
+    "class19": "RTT_ and RTB_ present for both tracks; RTDJ_ absent",
+    "awc_vs_rtb_consistency": "AWC beat markers (ms,flag) == RTB entries for both tracks",
+    "pack_entries": "budu 4325680, rayskiye 2879776",
+    "banksizes": "our 2 banks = new AWC sizes; 72 Flash FM banks stock sizes",
+    "verify_deep_audio": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+    "logs": "evidence/run5/setup/"
+  },
+  "owner_run_plan": {
+    "steps": [
+      "Launch VODKA, load into the world, sit in a car.",
+      "Switch to POSHLAYA MOLLY (the station with our icon).",
+      "Listen ~40 s: is the whole track playing (not only start/end)? Is the sound native world audio (leave the car and check it still plays from the car)?",
+      "Wait for a track change (~3 min) or switch stations and back: does the next track (rayskiye_tsvety) also play?",
+      "Also check that Flash FM is stock again (game music, no our track)."
+    ],
+    "telemetry_to_check_in_logs": [
+      "class-208 on +0x030/+0x038 for our station (hook log / probe)",
+      "AWC reads rel >= 0x9000 (note: AWC data reads are not visible in vicerpf_mods.log for any station; use probe/hook evidence)",
+      "playlist +0xB8/+0xC0 non-empty (RTT count 1) and +0xC8/+0xD0 non-empty (RTB count 7)"
+    ],
+    "outcome": null,
+    "rollback": "work/session33/backup/konchelga-native-v11-package (only patched CLI)"
+  }
+}
