@@ -1,0 +1,35 @@
+{
+  "schema": "playlist-gap-analysis/1",
+  "date": "2026-12-19",
+  "session": 37,
+  "source": "evidence/run-c/konchelga-probe.log (t=50s, tick 25)",
+  "status": "verified offline from run-C logs",
+  "finding": "Playlist class-32 objects ARE created for our station (+0x020/+0x028), but their track-content fields are EMPTY. The playing control's playlist objects are populated. This is the concrete gate, upstream of class-208/stream-open.",
+  "ours_playlist_0x020": {
+    "ptr": "0x2930a39a0",
+    "class": 32,
+    "vtable": "0x7ffa3186a120 (same as control)",
+    "+0x00C0_region": "all zeros",
+    "ptr_0x0B0": "absent",
+    "ptr_0x0C0": "absent",
+    "ptr_0x0D0": "absent",
+    "named_hashes": 0
+  },
+  "control_playlist_0x020": {
+    "ptr": "0x2930a0250",
+    "class": 32,
+    "vtable": "0x7ffa3186a120",
+    "+0x00C0_region": "{ptr 0x13215dbd0, count=2, count=2, ptr 0x132715a20} (resolved track array)",
+    "ptr_0x0B0": "0x1381bfc00 (track metadata: 0x210,0x3e5,4,0x3e5,...)",
+    "ptr_0x0C0": "0x13215dbd0 hash=0x47fa5a8e",
+    "ptr_0x0D0": "0x132715a20 (track data, ascii 'Ce...')"
+  },
+  "chain": "playlist created -> NOT populated with tracks -> no track scheduled -> class-208 stream/voice never created (+0x030/+0x038 empty) -> 0 AWC data reads -> silence. class-13 timeline (+0x1A8) still ticks.",
+  "two_candidate_causes": [
+    "(a) new-station tracklist (class-17 -> class-2 set -> class-15) not parsed by the playlist populator",
+    "(b) radioschedule.zmt row required to feed the playlist; our station has none"
+  ],
+  "not_yet_known": "whether our AWC bytes are engine-playable at all (never isolated: every round changed scaffolding AND assets together)",
+  "decisive_next": "substitution test — play our AWC through a STOCK station's existing scaffolding (see NEXT_STEP_SUBSTITUTION.md). Isolates assets vs scaffolding in one run.",
+  "debunked_lead": "the +0x040..+0x180 hash-pair difference is a probe memory artifact (control dump overlaps the UI station table: pairs = station_hash+icon), NOT a tracklist. Discard."
+}
