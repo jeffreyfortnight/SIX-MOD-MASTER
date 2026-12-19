@@ -17,5 +17,11 @@
     "dir": "evidence/run19/run/",
     "note": "appended logs: 4 segments (run17, 19:55, 20:00, 20:42); split in work/session58/split"
   },
-  "analysis": "evidence/run19/ANALYSIS.md"
+  "analysis": "evidence/run19/ANALYSIS.md",
+  "corrections": {
+    "duration": "NOT proof of AWC open: class-8 duration is authored by us; 0xe10050 found our sounds_common object. Metadata correct, AWC read still unproven.",
+    "p340_p348": "0x000F07FF00000000 is not a pointer (packed fields); Flash FM has 0x0005000B000615D7 in 87/828 -> candidate 3 not refuted, wrong field compared.",
+    "priority": "AWC container plays natively (run 4); station plays stock music (run 6) -> unproven link is bank addressing (class-15->class-8->leaf->pack/BankSizes->AWC) and 0x80ebb0 ret 2; see SESSION59_BANK_CHAIN.md, ANALYSIS_ADDENDUM.md, forensics.json"
+  },
+  "forensics": "evidence/run19/forensics.json"
 }

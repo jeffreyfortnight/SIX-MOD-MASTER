@@ -1,0 +1,106 @@
+{
+ "awc": "budu_tvoim_pesikom.awc",
+ "bytes": 4325680,
+ "pack": "konchelga_fm",
+ "bank": "budu_tvoim_pesikom",
+ "awc_flags": "0xFF250001",
+ "awc_stream_words": [
+  "0x37082B91",
+  "0xC000006C"
+ ],
+ "awc_cid": "0x17082B91",
+ "joaat_bank": "0xD7082B91",
+ "cid_eq_joaat_bank_low29": true,
+ "leaf_hash": "0x3A80D69F",
+ "leaf": {
+  "size": 21,
+  "container": "0xCD340973",
+  "wave": "0xD7082B91",
+  "wave_eq_joaat_bank": true,
+  "container_str": "core.radiostation.konchelga_fm/budu_tvoim_pesikom",
+  "container_eq_joaat_convention": true
+ },
+ "sound_hash": "0x852BF263",
+ "class8": {
+  "size": 25,
+  "duration_ms": 196341,
+  "bytes_hex": "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c0131060300",
+  "marker_0c01": "0c01",
+  "sref_byte_15": 49
+ },
+ "banksizes": [
+  {
+   "off": "0x4D6D4",
+   "u32": [
+    "0xCD340973",
+    "0x00420130",
+    "0x00420130",
+    "0x00000800",
+    "0x2DF83B87",
+    "0x00000002",
+    "0x7CA79C8F",
+    "0x002BF120"
+   ],
+   "size_match": true,
+   "size": 4325680,
+   "group": "0x2DF83B87",
+   "kind": 2
+  }
+ ],
+ "tl": {
+  "byte1": "0x04",
+  "count": 2,
+  "tracks": [
+   {
+    "entry": 0,
+    "row": 98219,
+    "hash": "0x29C9079D",
+    "class": 15,
+    "bytes_hex": "0faaaaaaaa0000009d07c929a67f0100a77f0100",
+    "refs": [
+     {
+      "field": "0xc",
+      "row": 98214,
+      "hash": "0x852BF263",
+      "kind": 2,
+      "class": null,
+      "size": null
+     },
+     {
+      "field": "0x10",
+      "row": 98215,
+      "hash": "0x7D90A808",
+      "kind": 4,
+      "class": 12,
+      "size": 108
+     }
+    ]
+   },
+   {
+    "entry": 1,
+    "row": 98220,
+    "hash": "0x8F405242",
+    "class": 15,
+    "bytes_hex": "0faaaaaaaa0000004252408fa87f0100a97f0100",
+    "refs": [
+     {
+      "field": "0xc",
+      "row": 98216,
+      "hash": "0xD1449318",
+      "kind": 2,
+      "class": null,
+      "size": null
+     },
+     {
+      "field": "0x10",
+      "row": 98217,
+      "hash": "0x3AB8B6E1",
+      "kind": 4,
+      "class": 12,
+      "size": 108
+     }
+    ]
+   }
+  ]
+ }
+}

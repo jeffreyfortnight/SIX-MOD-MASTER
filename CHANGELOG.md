@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-19 — сессия 59: хуки v0.5.1 (fps), форензика run19, аудит адресации банков, поправки D15/D16
+
+- **Хуки v0.5.1** (16 хуков, те же RVA): SEH `safe_read` вместо `VirtualQuery` на скалярах, кэш
+  `obj→station hash`, ранний выход для чужих станций в `state5_eval`/`duration`/`position`, `kill`
+  чужих только при `reason!=7`/250 мс, `stats` раз в 10 с, все detour'ы считают `g_calls`, `raw340`.
+  ASI `fd77e2b4…2635c35`, гейт PASS 16/16, установлен (`evidence/run20/setup/`, бэкап v0.5.0 —
+  `work/session59/backup/`).
+- **`tools/run19_forensics.py`** → `evidence/run19/forensics.json`, `ANALYSIS_ADDENDUM.md`: объект
+  `0x2930A39A0` живёт весь прогон (318× kill reason=2 caller `0x12775c`, 6× reason=7 caller `0x4fd405c`);
+  часы голоса замирают (position=178.2885 при неизменных out00/f88 → следующий setup out00=27.9360);
+  два режима отказа (f88 150.35/120.75 → 0, жизнь ~2 с); вставка `0x2930CBEF0` (6.0/20.2 с) тоже
+  доходит до state 5 и молчит. Поправки: duration не доказывает открытие AWC (D16); `+0x340/+0x348`
+  — упакованные поля, не указатели (сравнение с Flash: 0x000F07FF00000000 / 0x0005000B000615D7).
+- **`tools/bank_ref_check.py`** → `evidence/SESSION59_BANK_CHAIN.md`, `bank-chain-audit.json`:
+  все поля адресации MATCH (container joaat(`core.radiostation.konchelga_fm/<bank>`), wave=joaat(bank),
+  cid=joaat(bank)&0x1FFFFFFF, BankSizes size=size2=4 325 680/2 879 776, пак ec406d91/e9df0ab4).
+- **Не сделано:** `tools/awc_audit.py` (D) и таблица ret 2 в `0x80ebb0` + `find_field_writers.py` (B);
+  v0.26.0 не собиралась (MISMATCH в адресации не найден; прогон 20 — после B/D).
+
 ## 2026-12-19 — сессия 58: прогон 19 — state-машина исправна, duration верна, тишина в доставке AWC голосу
 
 - **Прогон 19 (20:42:20–21:09:20 UTC, 27 мин; v0.25.0 + хуки v0.5.0 16/16 ok(0)):** станция работала
