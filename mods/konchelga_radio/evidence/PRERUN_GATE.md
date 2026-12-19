@@ -73,3 +73,11 @@ CHANGELOG. Rollback: staging-v0.18.0 + probe v0.18.
   Gate: `prerun_verify.py` now parses multi-digit `kExp10`; `SIGNATURES` has arities 2/3/1/1.
   Step 1 **PASS** — `evidence/run13/setup/prerun-report.json` (11/11 prologue, arity 0).
   Awaiting run 13 (diagnostic, data unchanged): `evidence/run13/RUN13_INSTRUCTIONS.md`.
+
+## Session 48 status (after run 13)
+
+- Run 13: hooks v0.3.0 armed 11/11, diagnostic data captured, BUT per-station hooks `0x2199c0` and
+  `0x4f22990` (called for all 142 stations from job threads) caused ~1 fps in gameplay and slow world
+  load. Removed. Rule: never hook per-station per-tick functions.
+- Hooks v0.3.1: 9 read-only (7 base + `0x245e150`, `0x11b0a90`). Gate PASS (9/9 prologue, arity 0).
+- Data v0.24.0: wave/stream name = bank name (stock convention). Gate PASS; installed; awaiting run 14.

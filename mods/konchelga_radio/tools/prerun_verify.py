@@ -33,11 +33,10 @@ SIGNATURES = {
     0x1CB460:  ("program_select", 3),
     0x245F090: ("wrapper_enum", 2),
     0x1D29560: ("tracklist_enum", 2),
-    # Session 47 (run 12): stream start path observers
+    # Session 47 (run 12): stream start path observers (session 48: hot per-station
+    # hooks 0x2199C0/0x4F22990 removed - they caused ~1 fps in run 13)
     0x245E150: ("stream_pick", 2),       # (station, out)
     0x11B0A90: ("stream_setup", 3),      # (obj, station, out)
-    0x2199C0:  ("station_tick", 1),      # (station)
-    0x4F22990: ("wrapper_gate", 1),      # (station)
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242

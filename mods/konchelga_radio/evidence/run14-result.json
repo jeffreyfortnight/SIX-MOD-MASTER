@@ -1,0 +1,58 @@
+{
+  "schema": "run14-result/1",
+  "session": 48,
+  "date": "2026-12-19",
+  "status": "INSTALLED v0.24.0 + hooks v0.3.1, AWAITING RUN 14. Change: stream/wave name = bank name (stock convention); hot per-station hooks removed (1 fps fix)",
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.24.0",
+    "music_sha256": "bc72a9b9dc9a5fd1c8ded431d893a0ff8873e77ef7ec34073e21f38122f2ffe9",
+    "music_unchanged": true,
+    "sounds_sha256": "970dcf47390606e5b6de0cf1fec614baa3c824225073541e57c6bde94fea82f0",
+    "banksizes_sha256": "954192de338f992f477da42620308bbec1e1f44e6068585070ccac53cfd5de1d",
+    "awc": {
+      "budu_tvoim_pesikom": {"cid": "0x17082b91", "bytes": 4325680, "sha256": "015802c0523c903ee38a1d6047d16c5e8509f9bd4420e6df2df6c9d295b0718f"},
+      "rayskiye_tsvety": {"cid": "0x08de8da2", "bytes": 2879776, "sha256": "1ac0205d88dbf8e3f730a1a7f622ccef20c26885f353a447aba8bcce09523e45"}
+    },
+    "pack_sha256": "a6a8f4eed247ce430634b2dc08c7c73632e73de6683190654af4fe8d1ea9c5a2",
+    "pack_bytes": 7221536,
+    "hooks_asi_sha256": "bed7f59b3beed65c4aad8b736a2702dfc6aaf9ca403968edff6722f57bbb9ab5",
+    "hooks_version": "0.3.1",
+    "hooks_count": 9,
+    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f",
+    "mod_check": "20 files, 0 errors, 2 expected warnings",
+    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 notes",
+    "deployed_layer_verified": "music bc72a9b9.., sounds 970dcf47.., banksizes 954192de.., pack AWCs sha 015802c0../1ac0205d.. and stream1 0x37082b91/0x28de8da2 match"
+  },
+  "data_change": {
+    "variable": "wave/stream name := bank name for both tracks",
+    "details": "AWC rebuilt with --stream <bank> (cid 0x17082b91 / 0x08de8da2, same sizes 4325680 / 2879776); sounds leaf +0x06 0x1da1805c->0xd7082b91 and 0x977c8c51->0x08de8da2 (8 bytes total)",
+    "why": "stock convention: leaf +0x06 = joaat(bank) (polk_salad_annie 0xe841f640, angel_of_the_morning 0xb6df9bd8, good_4_u 0x4fa36bb9); ours had bank budu_tvoim_pesikom but stream konchelga_fm_budu_tvoim_pesikom; run 13 showed class-32 player ticks and tracks are picked but no class-208 voice is created; substitution run 4 (session 37) played our AWC only with stream name = bank name",
+    "unchanged": ["music resource (TL byte1=0x04, class-14 142, class-30, class-19 keys)", "BankSizes (sizes identical)", "class-8 sound hashes and class-12 leaf hashes", "pack entry names (name64 of bank.awc)"],
+    "script": "work/session48/build_v0240.py"
+  },
+  "hooks_change": {
+    "removed": ["0x2199c0 station_tick", "0x4f22990 wrapper_gate"],
+    "reason": "run 13: per-station per-tick hooks called for all 142 stations from job threads caused ~1 fps in gameplay and slow world load (VirtualQuery/address-space lock contention + logging)",
+    "kept": ["7 base hooks", "0x245e150 stream_pick", "0x11b0a90 stream_setup"]
+  },
+  "gate": {
+    "result": "PASS",
+    "report": "evidence/run14/setup/prerun-report.json",
+    "prologues": "9/9 match actual exe",
+    "arity_errors": []
+  },
+  "expected_in_run14": {
+    "perf": "gameplay ~17 fps as in run 12 (not 1 fps)",
+    "sound": "our two tracks audible on POSHLAYA MOLLY",
+    "logs": "stream_pick/stream_setup for 0xec536d31; probe +0x14 > 1 with class-208 at +0x30/+0x38/+0x40"
+  },
+  "if_still_silent": "next: inspect branches 0x53ea870/0x555dd80/0x4eddac0 predicates (0x5103030/0x4eddc00/0x4eddcc0) with a single low-rate hook or static RE; do NOT add per-station per-tick hooks",
+  "logs": null,
+  "rollback": {
+    "mod_v0_22": "work/konchelga-native/staging-v0.22.0",
+    "mod_v0_21": "work/konchelga-native/staging-v0.21.0",
+    "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
+    "hooks_v0_3_0": "work/session47/build/konchelga_runtime_hooks.asi"
+  }
+}

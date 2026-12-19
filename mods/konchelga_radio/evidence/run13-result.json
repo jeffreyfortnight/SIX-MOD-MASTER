@@ -1,42 +1,41 @@
 {
   "schema": "run13-result/1",
-  "session": 47,
+  "session": 48,
   "date": "2026-12-19",
-  "status": "INSTALLED hooks v0.3.0 (11 read-only), AWAITING RUN 13 (diagnostic run; data v0.22.0 unchanged)",
-  "installed": {
-    "mod": "Konchelga FM native demo",
-    "version": "0.22.0",
-    "music_sha256": "bc72a9b9dc9a5fd1c8ded431d893a0ff8873e77ef7ec34073e21f38122f2ffe9",
-    "music_bytes": 11032336,
-    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f",
-    "hooks_asi_sha256": "9f93ee0d5c0509883b9ea6d0f089aaa1a5e6cac241cdfbd1a521f1fb8b838d4a",
-    "hooks_asi_bytes": 171008,
-    "hooks_version": "0.3.0",
-    "c208_hook_sha256": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24"
+  "status": "RUN 13 DONE (v0.22.0 + hooks v0.3.0): DIAGNOSTIC SUCCESS, but 1 fps incident caused by hot per-station hooks 0x2199c0/0x4f22990 (removed in v0.3.1). Type-1 stream_pick works 5x (class-32 created), 405/410 return track=0; no class-208 ever created for our station; stock gets type 2/3 and class-208. Next: v0.24.0 wave name = bank name",
+  "owner_report": "Игра очень долго грузилась, а после загрузки был 1 fps в среднем, но я постарался выполнить задание и включил нашу радиостанцию на короткое время. Звука на нашем радио не было. Стоковое радио в порядке. В 1 fps это было пыткой.",
+  "launches": {
+    "A": "06:43:17-06:46:02 UTC (menu only, 60 fps)",
+    "B": "06:47:43-07:02:04 UTC: menu 60 fps ~3.8 min, gameplay from 06:51:31 at 0.7 fps (~1400-1500 ms/frame, ~8.6k draws) for ~10.5 min",
+    "baseline_run12": "same gameplay 17 fps at ~8.5k draws"
   },
-  "hooks": {
-    "old": ["0x242ea80 class14_walk", "0x14d88e0 wrapper_register_tl", "0x14d8ab0 wrapper_add_item", "0x1cb250 category_select", "0x1cb460 program_select", "0x245f090 wrapper_enum", "0x1d29560 tracklist_enum"],
-    "new": [
-      "0x245e150 stream_pick (station, out): out+0x00 double, out+8 type, out+0x10 category, out+0x18 track, out+0x20 provider, out+0x44/0x46 words, ret",
-      "0x11b0a90 stream_setup (obj, station, out): type, cat, track, out20, out00, ret al",
-      "0x2199c0 station_tick (station): count14, f5ec, f655, f657, f651, f64f, p388",
-      "0x4f22990 wrapper_gate (station): ret al"
-    ],
-    "log": "C:/unreal_project/VODKA/konchelga_runtime_hooks.log"
+  "incident_1fps": {
+    "cause": "hooks v0.3.0 on 0x2199c0 (station tick) and 0x4f22990 (wrapper gate): called by the radio manager for ALL 142 stations from job threads, thousands of calls/s; each detour did ~13-16 VirtualQuery (address-space lock contention across 16 threads) + logging -> frame stretched to ~1.4 s, world load slow too",
+    "fix": "hooks v0.3.1 (9 hooks): removed 0x2199c0 and 0x4f22990; kept 7 base + 0x245e150 stream_pick + 0x11b0a90 stream_setup (low rate ~1-2/frame)",
+    "rule": "never hook per-station per-tick functions on hot paths"
   },
-  "gate": {
-    "result": "PASS",
-    "report": "evidence/run13/setup/prerun-report.json",
-    "prologues": "11/11 match actual exe",
-    "arity_errors": [],
-    "fix": "prerun_verify.py kExp regex now accepts multi-digit indices (kExp10)"
+  "findings": {
+    "stream_pick_ours": "410 rows, all type=1, cat=0x10e39b0a8 (music), out20=0, w44=0x0101; 405 rows track=0 out00=-1.0 ret=0; 5 rows with real tracks (0x10E9549DB budu / 0x10E9549EF rayskiye), out00=16.94/102.84/241.78/438.74/636.33 s (deltas 138.9 s = rayskiye dur, 197.0/197.6 s = budu dur) -> station clock advances in real time, tracks alternate",
+    "stream_setup_ours": "5 rows, all ret=0x1, obj=0x2930A3A20 (type 1 -> class-32) -> type-1 path works",
+    "probe_ours": "t=2..480 s: +0x14=1 always, +0x020=0x2930a3a20 class-32, +0x028/+0x030/+0x038=0, +0x370/+0x378=music, +0x657=0",
+    "probe_control": "+0x14=4-5 incl. three class-208 (+0x30/+0x38/+0x40) and two class-32; plays",
+    "stock_types": "stream_pick types overall: 1 x1046, 2 x34, 3 x19; Flash FM first pick t=37266 type=2 ret=0x2930F8E28; ours never type 2/3 -> branches 0x53ea870/0x555dd80/0x4eddac0 never fire for ours",
+    "c208_hook": "1616 rows in run B; none added to our station vector",
+    "conclusion": "station scheduler plays (class-32, clock, tracks) but no voice stream (class-208) is opened -> silence; only data deviation from stock found: wave name != bank name"
   },
-  "why": "run 12 (v0.22.0): gate passed, category music selected 383x, tracklist_enum ret=2 376x, but probe +0x14 stays 1 (control 4), +0x028/+0x030/+0x038 stay 0 -> stream start fails inside 0x245e150 -> 0x1168860 -> 0x11741b0 -> 0x11b0a90 -> 0x11b13e0. Hypotheses: (a) wave name mismatch bank vs stream name, (b) 0x11b0a90 virtual start fails (out+0x20)",
-  "expected_in_run13": "stream_pick rows for station 0xec536d31 with type/cat/track/out20 and ret; stream_setup ret 0x0 vs 0x1; station_tick count14/f657; wrapper_gate ret",
-  "logs": null,
-  "rollback": {
-    "hooks_prev": "work/session45/build/konchelga_runtime_hooks.asi",
-    "mod_v0_21": "work/konchelga-native/staging-v0.21.0",
-    "mod_v0_18": "work/konchelga-native/staging-v0.18.0"
-  }
+  "hypothesis": {
+    "name": "wave name = bank name (stock convention)",
+    "evidence": "stock leaf +0x06 = joaat(bank): polk_salad_annie 0xe841f640, angel_of_the_morning 0xb6df9bd8, good_4_u 0x4fa36bb9; ours bank budu_tvoim_pesikom but stream konchelga_fm_budu_tvoim_pesikom (leaf +0x06 0x1da1805c, AWC cid 0x1da1805c); joaat(budu_tvoim_pesikom)=0xd7082b91; substitution run 4 (session 37) played our AWC only with stream name = bank name",
+    "tested_in": "v0.24.0 (run 14)"
+  },
+  "logs": {
+    "dir": "evidence/run13/run/",
+    "konchelga-probe.log": {"bytes": 7606458, "lines": 41417, "sha256": "aff57b8be4ca4d19d088e6b5b53507e506d726ecc1ffa5387bd97e2a348485a2"},
+    "konchelga_runtime_hooks.log": {"bytes": 1739453, "lines": 15285, "sha256": "ee6a5bf91df86c567a42c373058ec46406a3cb3c03472f98714d56069a9ca987"},
+    "konchelga_c208_hook.log": {"bytes": 95711, "lines": 1616, "sha256": "df17ddf710bb466050e6c947ad379fb53cac3651750b8769b4cfc185d69be1ab"},
+    "launcher.log": {"bytes": 667299, "lines": 1913, "sha256": "bde554a803851a928c6c252ed5c67ee02f501c81f3f3e60163d1fe785529923d"},
+    "vicerpf_mods.log": {"bytes": 89237, "lines": 1368, "sha256": "06f4e50d2b2e7602f23f3b0a7e45639a9a07a880b41836993fe892fc25bee957"},
+    "vise.log": {"bytes": 7068, "lines": 86, "sha256": "0ed3ac1168ef0b903ec5c07e4ff8286a023ebf9037392163d9f965d4ffe7cfdb"}
+  },
+  "analysis": "evidence/run13/ANALYSIS.md"
 }

@@ -206,3 +206,19 @@
   +`0x245e150 stream_pick`, `0x11b0a90 stream_setup`, `0x2199c0 station_tick`, `0x4f22990
   wrapper_gate`), ASI `9f93ee0d…838d4a`, `prerun-report.json` PASS (11/11 prologue, arity 0),
   `hooks-sha256.txt`, `VERIFICATION.md`. Данные v0.22.0 не менялись. Ждёт прогон 13 (20–30 с).
+
+## Сессия 48 — прогон 13: диагностика потока, инцидент 1 fps; v0.24.0 (имя волны = имя банка)
+
+- `run13/ANALYSIS.md` — разбор прогона 13 (v0.22.0 + хуки v0.3.0; два запуска): **1 fps в геймплее**
+  из-за горячих хуков `0x2199c0`/`0x4f22990` (вызываются для всех 142 станций с job-потоков;
+  VirtualQuery/лог на каждом вызове). Диагностика: type-1 `stream_pick` для `0xec536d31` успешен
+  5 раз (`stream_setup ret=0x1`, class-32 `0x2930A3A20`; часы станции идут, треки чередуются),
+  405/410 — `track=0 ret=0`; class-208 у нас не появляется (`+0x14=1`), у стока есть type 2/3
+  и 3 class-208. Вывод: планировщик играет, голосовой поток не открывается; отклонение от стока —
+  имя волны ≠ имя банка.
+- `run13-result.json`, `run13/run/` — статус и логи прогона 13 (6 файлов, `-text`).
+- `run14-result.json`, `run14/RUN14_INSTRUCTIONS.md`, `run14/setup/` — **v0.24.0**: AWC пересобраны
+  с `--stream <bank>` (cid `0x17082b91`/`0x08de8da2`, размеры те же), два leaf в sounds `+0x06` →
+  `0xd7082b91`/`0x08de8da2`; music/BankSizes/хеши/class-19 без изменений. Хуки **v0.3.1** (9):
+  удалены `0x2199c0`/`0x4f22990`. Гейт PASS (9/9 prologue, arity 0), `mod check` 0, `verify --deep`
+  0, слой сверен (music `bc72a9b9…`, sounds `970dcf47…`, AWC `015802c0…`/`1ac0205d…`). Ждёт прогон 14.

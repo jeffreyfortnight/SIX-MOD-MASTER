@@ -25,15 +25,12 @@
       перенесён в `mods/konchelga_radio/`, временные бандлы `external-native-radio/round4–13` удалены из
       репозитория; структура: `tools/`, `vise/`, `probe/`, `runtime/`, `evidence/`, `assets/`, `templates/`,
       `round3-result/`).
-- [x] Текущий мод: **v0.22.0** установлен в VODKA (см. «Окружение»): `byte1` нашего TL `0x05 → 0x04`
-      (music `bc72a9b9…f2ffe9`). **Прогон 12:** гейт пройден — категория music выбирается
-      (`category_select station=0xec536d31` 383 раза), перечисляются оба наших трека
-      (`tracklist_enum count=2 ret=2`), probe: `+0x657=0`, `+0x378=0x10e015108`, `+0x020` class-32;
-      но stream не стартует (`+0x14=1`, `+0x028/+0x030/+0x038=0`) → тишина. Разбор —
-      `evidence/run12/ANALYSIS.md`. Установлены read-only хуки **v0.3.0** (11 хуков, +4 на путь
-      `0x245e150`/`0x11b0a90`/`0x2199c0`/`0x4f22990`, ASI `9f93ee0d…838d4a`), гейт PASS
-      (`evidence/run13/setup/prerun-report.json`); ждём диагностический прогон 13
-      (`evidence/run13/RUN13_INSTRUCTIONS.md`).
+- [x] Текущий мод: **v0.24.0** установлен в VODKA (см. «Окружение»): имя волны = имя банка
+      (AWC cid `0x17082b91`/`0x08de8da2`, leaf `+0x06` `0xd7082b91`/`0x08de8da2`), music
+      `bc72a9b9…f2ffe9` без изменений. Хуки **v0.3.1** (9 read-only, ASI `bed7f59b…bb9ab5`):
+      удалены горячие `0x2199c0`/`0x4f22990` (инцидент 1 fps в прогоне 13). Прогон 13 (v0.22.0):
+      type-1 `stream_pick` работает (5 успехов, class-32, часы идут), но class-208 нет → тишина;
+      разбор — `evidence/run13/ANALYSIS.md`. Ждём прогон 14 (`evidence/run14/RUN14_INSTRUCTIONS.md`).
 
 ### Нативный звук — единственное направление (с сессии 6)
 - [x] Требование владельца: **не имитация**, а нативное воспроизведение игровым аудиодвижком (мировой
@@ -1031,6 +1028,36 @@
   Если подтвердится гипотеза (а) — v0.24.0: пересобрать AWC с именем потока = имени банка,
   leaf `+0x06 = joaat(bank)`, class-8/class-19 хеши без изменений.
 
+## Сессия 48 (19.12.2026) — прогон 13: 1 fps из-за горячих хуков; type-1 поток работает, class-208 нет; v0.24.0
+
+- **Прогон 13 (запуски A 06:43:17–06:46:02 и B 06:47:43–07:02:04 UTC):** 11/11 хуков v0.3.0 `ok(0)`.
+  **Инцидент:** в геймплее запуска B — 0.7 fps (~1.4 с/кадр, 8.6 тыс. draws) и медленная загрузка
+  мира; причина — хуки `0x2199c0`/`0x4f22990` (вызываются для всех 142 станций с job-потоков,
+  тысячи раз/с; `VirtualQuery` + лог на каждом вызове). Владелец: «в 1 fps это было пыткой».
+  В v0.3.1 эти два хука удалены (осталось 9); правило: не вешать хуки на per-station per-tick.
+- **Диагностика (запуск B):** для `0xec536d31` `stream_pick` type=1: 405/410 — `track=0 out00=-1
+  ret=0`; 5 успехов (t=60/160/299/496/693 с, треки `0x10E9549DB`/`0x10E9549EF`, `out00`
+  16.94→636.33 с, интервалы 138.9 с ≈ rayskiye, 197 с ≈ budu) → `stream_setup ret=0x1`,
+  obj `0x2930A3A20` (class-32). Probe: `+0x14=1`, `+0x020` class-32, `+0x370/+0x378`=music,
+  `+0x657=0`; `+0x028/+0x030/+0x038=0`. У стока в `stream_pick` есть type 2/3 (→ class-208),
+  `+0x14`=4–5 и три class-208; у нас type 2/3 нет. Вывод: планировщик «играет» (class-32, часы,
+  чередование треков), голосовой поток не открывается → тишина. Логи — `evidence/run13/run/`,
+  разбор — `evidence/run13/ANALYSIS.md`, статус — `evidence/run13-result.json`.
+- **v0.24.0 (сделано):** гипотеза «имя волны = имя банка» (сток: `leaf+0x06 = joaat(bank)` —
+  polk_salad_annie `0xe841f640`, angel_of_the_morning `0xb6df9bd8`, good_4_u `0x4fa36bb9`).
+  AWC пересобраны `--stream <bank>` (cid `0x17082b91`/`0x08de8da2`, размеры те же 4 325 680 /
+  2 879 776), два leaf в sounds `+0x06` → `0xd7082b91`/`0x08de8da2` (8 байт). Music, BankSizes,
+  хеши class-8/leaf, class-19 — без изменений. Скрипт `work/session48/build_v0240.py`, staging
+  `work/konchelga-native/staging-v0.24.0`.
+- **Хуки v0.3.1:** 9 read-only, ASI `bed7f59b…bb9ab5`; `prerun_verify.py` PASS (9/9 prologue,
+  arity 0; из `SIGNATURES` убраны 0x2199C0/0x4F22990). Установлено: mod list 0.24.0, mod check 0,
+  verify --deep 0 проблем; из слоя сверены music/sounds/BankSizes/AWC (sha и stream1). Логи
+  прогона 13 → `work/session48/vodka-logs-run13-backup/`. Отчёты — `evidence/run14-result.json`,
+  `evidence/run14/setup/`, `evidence/run14/RUN14_INSTRUCTIONS.md`.
+- **Дальше:** прогон 14 (30–60 с, POSHLAYA MOLLY; при снова медленной игре — сразу выйти).
+  Если звук есть — готово; если тишина — разбирать предикаты веток 2–4 (`0x53ea870`/`0x555dd80`/
+  `0x4eddac0` → `0x5103030`/`0x4eddc00`/`0x4eddcc0`), без горячих хуков.
+
 ## Открытые вопросы к владельцу
 
 - NVIDIA Overlay (Alt+F1) в игре не работает (оверлей в desktop-режиме, к `vodka.exe` не цепляется);
@@ -1056,7 +1083,7 @@
   `work/session35/backup/`, `work/backup/`, `work/probe/konchelga_probe_v40.dll`;
   удалить после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.22.0** (20 файлов: music `bc72a9b9dc9a5fd1c8ded431d893a0ff8873e77ef7ec34073e21f38122f2ffe9` (11 032 336 Б; от v0.21.0 отличается 1 байтом — `byte1` нашего TL `0x05 → 0x04`) —
+  «Konchelga FM native demo» **v0.24.0** (20 файлов: music `bc72a9b9dc9a5fd1c8ded431d893a0ff8873e77ef7ec34073e21f38122f2ffe9` (11 032 336 Б, без изменений с v0.22.0), sounds `970dcf47…` (leaf `+0x06` = joaat(bank)), AWC cid `0x17082b91`/`0x08de8da2` —
   class-14 0x14da885c 141→142/ref `+0x23C`→row 98222, все 19 слотов → наш прямой TL `0x0f1bffd1`,
   все 10 пар → music, class-30 ref `+0x18=0x230acf1d` + релокация восстановлены; class-19 RTT/RTB
   и AWC/BankSizes без изменений; sounds `d38c1444…4593be3fbe`, метки POSHLAYA MOLLY во всех
@@ -1064,9 +1091,9 @@
   `work/session33/backup/konchelga-native-v11-package`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (class-208 A/B) и
-  `konchelga_runtime_hooks.asi` v0.3.0 (11 read-only хуков: 7 registration/wrapper/category/playlist
-  + 4 stream-path `0x245e150`/`0x11b0a90`/`0x2199c0`/`0x4f22990`, SHA-256
-  `9f93ee0d5c0509883b9ea6d0f089aaa1a5e6cac241cdfbd1a521f1fb8b838d4a`),
+  `konchelga_runtime_hooks.asi` v0.3.1 (9 read-only хуков: 7 registration/wrapper/category/playlist
+  + `0x245e150 stream_pick` + `0x11b0a90 stream_setup`; горячие per-station `0x2199c0`/`0x4f22990`
+  удалены, SHA-256 `bed7f59b3beed65c4aad8b736a2702dfc6aaf9ca403968edff6722f57bbb9ab5`),
   лог `VODKA\konchelga_runtime_hooks.log`); трейсер VISE выключен. Пакет v0.9.0 для отката —
   `work/session32/backup/konchelga-native-v09-package`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
