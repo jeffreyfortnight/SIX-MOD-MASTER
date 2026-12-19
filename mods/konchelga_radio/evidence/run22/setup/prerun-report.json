@@ -1,0 +1,220 @@
+{
+  "schema": "prerun-verify/1",
+  "hooks": [
+    {
+      "rva": "0x242ea80",
+      "name": "class14_walk",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 88",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 88",
+      "match": true
+    },
+    {
+      "rva": "0x14d88e0",
+      "name": "wrapper_register_tl",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 56 57 55 53 48 83 ec 38 48 85 d2 0f",
+      "expected_bytes": "41 57 41 56 56 57 55 53 48 83 ec 38 48 85 d2 0f",
+      "match": true
+    },
+    {
+      "rva": "0x14d8ab0",
+      "name": "wrapper_add_item",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 56 57 55 53 48 83 ec 38 8b 41 04 44",
+      "expected_bytes": "41 57 41 56 56 57 55 53 48 83 ec 38 8b 41 04 44",
+      "match": true
+    },
+    {
+      "rva": "0x1cb250",
+      "name": "category_select",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 56 57 55 53 48 83 ec 48 48 8b 81 68",
+      "expected_bytes": "41 57 41 56 56 57 55 53 48 83 ec 48 48 8b 81 68",
+      "match": true
+    },
+    {
+      "rva": "0x1cb460",
+      "name": "program_select",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 56 56 57 53 48 83 ec 48 c5 f8 29 74 24 30 48",
+      "expected_bytes": "41 56 56 57 53 48 83 ec 48 c5 f8 29 74 24 30 48",
+      "match": true
+    },
+    {
+      "rva": "0x245f090",
+      "name": "wrapper_enum",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 56 56 57 53 48 83 ec 28 8b 41 04 85 c0 74 42",
+      "expected_bytes": "41 56 56 57 53 48 83 ec 28 8b 41 04 85 c0 74 42",
+      "match": true
+    },
+    {
+      "rva": "0x1d29560",
+      "name": "tracklist_enum",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48",
+      "match": true
+    },
+    {
+      "rva": "0x245e150",
+      "name": "stream_pick",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 56 56 57 55 53 48 83 ec 20 48 89 d7 48 89 ce",
+      "expected_bytes": "41 56 56 57 55 53 48 83 ec 20 48 89 d7 48 89 ce",
+      "match": true
+    },
+    {
+      "rva": "0x11b0a90",
+      "name": "stream_setup",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "56 57 53 48 83 ec 20 48 89 d7 ba 02 00 00 00 4c",
+      "expected_bytes": "56 57 53 48 83 ec 20 48 89 d7 ba 02 00 00 00 4c",
+      "match": true
+    },
+    {
+      "rva": "0x1cb9c0",
+      "name": "category_avail",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "56 57 53 48 83 ec 30 48 89 cf 48 89 d3 48 8b 0a",
+      "expected_bytes": "56 57 53 48 83 ec 30 48 89 cf 48 89 d3 48 8b 0a",
+      "match": true
+    },
+    {
+      "rva": "0x1cb630",
+      "name": "weighted_list",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec f8",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec f8",
+      "match": true
+    },
+    {
+      "rva": "0x1140970",
+      "name": "track_select",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48",
+      "match": true
+    },
+    {
+      "rva": "0x127320",
+      "name": "kill",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "56 57 48 83 ec 28 83 79 58 00 75 65 89 d6 ba 06",
+      "expected_bytes": "56 57 48 83 ec 28 83 79 58 00 75 65 89 d6 ba 06",
+      "match": true
+    },
+    {
+      "rva": "0x126f60",
+      "name": "state5_eval",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 56 57 53 48 83 ec 30 c5 f9 29 74 24",
+      "expected_bytes": "41 57 41 56 56 57 53 48 83 ec 30 c5 f9 29 74 24",
+      "match": true
+    },
+    {
+      "rva": "0x4fc4550",
+      "name": "duration",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "48 83 ec 38 c5 f8 29 74 24 20 c5 fb 10 b1 50 03",
+      "expected_bytes": "48 83 ec 38 c5 f8 29 74 24 20 c5 fb 10 b1 50 03",
+      "match": true
+    },
+    {
+      "rva": "0x51d3b90",
+      "name": "position",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "56 57 48 83 ec 38 c5 f8 29 74 24 20 c5 fb 10 b1",
+      "expected_bytes": "56 57 48 83 ec 38 c5 f8 29 74 24 20 c5 fb 10 b1",
+      "match": true
+    },
+    {
+      "rva": "0x245ba80",
+      "name": "stream_ready",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 18",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 18",
+      "match": true
+    }
+  ],
+  "arity_errors": [],
+  "music": {
+    "class14_count": 142,
+    "class14_our_ref_at_0x23C": "0x17fae",
+    "class16_off_mod4": 0,
+    "class16_plus18_raw": "0x00002865",
+    "our_tl": {
+      "byte1": "0x04",
+      "eligible": true,
+      "count": 2,
+      "plus44": "0xffffffff",
+      "entries": [
+        {
+          "row": 98219,
+          "hash": "0x29c9079d",
+          "class": 15
+        },
+        {
+          "row": 9437,
+          "hash": "0x3fde28e0",
+          "class": 15
+        }
+      ]
+    },
+    "rtt_852bf263_key": "0x1b65",
+    "eligible_slots": 15
+  },
+  "PASS": true
+}

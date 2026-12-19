@@ -47,6 +47,8 @@ SIGNATURES = {
     0x126F60:  ("state5_eval", 1),       # (obj) -> 0 keep, 1 kill(7), 2 kill(5)
     0x4FC4550: ("duration", 1),          # (obj) -> double
     0x51D3B90: ("position", 1),          # (obj) -> double
+    # Session 64 (run 22): stream readiness score
+    0x245BA80: ("stream_ready", 1),      # (obj) -> u64
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242
@@ -181,6 +183,14 @@ def check_music(music: Path, report: dict):
         else:
             fail("rtt_852bf263_missing", True)
         report["music"]["our_tl"]["entries"] = ents
+        # Session 64 (v0.28.0): both our class-12 title objects must carry the FF sentinel at +0x50..+0x5F
+        for h in (0x7D90A808, 0x3AB8B6E1):
+            if h in m.by_hash:
+                cb = m.obj_bytes(m.objects[m.by_hash[h]])
+                sent = cb[0x50:0x60]
+                if sent != b"\xff" * 16: fail("class12_sentinel_not_ff", f"0x{h:08x}:{sent.hex()}")
+            else:
+                fail("class12_missing", f"0x{h:08x}")
     else:
         fail("our_tl_missing", True)
     # gate 0x4f22990 / wrapper_enum 0x245f090 need at least one wrapper item whose bit is

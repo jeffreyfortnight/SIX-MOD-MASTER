@@ -1,0 +1,13 @@
+{
+  "schema": "build-v0280/1",
+  "session": 64,
+  "status": "v0.28.0 built: class-12 sentinel 00x16 -> FFx16 (2 objects)",
+  "music_sha256": "64bafd6caa6b51b4b1be14790832ba988bb64a22655f385fc6cfab8d5b4f1b2e",
+  "music_bytes": 11032336,
+  "changed_bytes": 32,
+  "objects": [
+    "0x7d90a808",
+    "0x3ab8b6e1"
+  ],
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.28.0"
+}

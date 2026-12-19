@@ -2,7 +2,7 @@
   "schema": "run21-result/1",
   "session": 63,
   "date": "2026-12-20",
-  "status": "RUN 21 DONE (v0.27.0 + hooks v0.5.3, 22:22:55-22:36:51 UTC, 14 min): entry 0 (OUR class-15/class-8/leaf -> STOCK good_4_u bank) PLAYED (duration 169.591, state 5, eval ret 1 at 86.2 s, kill(7)); entry 1 (stock row 9437 = 2 PHONES - KEVIN GATES) played and looped >10 min. Owner heard ad ~15 s, DJ talk, stock music, world sound, on/off OK, Flash FM OK. City fps 33-37. => FORM of our chain is correct; silence of v0.25.0 is in OUR AWC bytes / bank / pack storage.",
+  "status": "RUN 21 (v0.27.0) CORRECTED in session 64: entry0/entry1 were swapped. 0x10E4B4380 (213.991 s) = entry 1 = STOCK row 9437 (played, 2 PHONES); 0x10E59389B (169.591 s) = entry 0 = OUR chain -> stock good_4_u bank: 218 setups, 218 kill(2) handle=0xffff state=6 (no voice); once state 5 (36.8-86.2 s) then kill(7). kill(2) on stock track: 0. Dose-response 0/219/318. Conclusion 'form is correct' RETRACTED (D24): our chain objects break voice allocation even with a stock bank; candidate: class-12 sentinel +0x50..+0x5F 00 vs stock FF.",
   "owner_report": "Включил POSHLAYA MOLLY: ~15 с тишина, затем реклама ~15 с, диджейская болтовня, пошла местная музыка (не наша) по кругу (2 PHONES - KEVIN GATES); >10 мин; мировой звук нашего радио; вкл/выкл работает; Flash FM ок; возврат — тот же трек по кругу.",
   "verified_by_run": {
     "fps": "city 33-37, menu 60, hitch 327",
@@ -17,5 +17,10 @@
     "PACK_STORAGE: compare our pack entry ec406d91 storage vs stock good_4_u.awc in flash_fm.rpf (flags, compression, alignment, sizes)",
     "v0.28.0 one variable (AWC unk8 or pack storage) then run 22"
   ],
-  "analysis": "evidence/run21/ANALYSIS.md"
+  "analysis": "evidence/run21/ANALYSIS.md",
+  "corrections_session64": {
+    "mapping": "0x10E4B4380=entry1(stock,213.991); 0x10E59389B=entry0(our chain,169.591)",
+    "our_chain_kills": "218 x kill(2) caller 0x12775c handle=0xffff state=6; 1 x state5 then kill(7)",
+    "candidate": "class-12 +0x50..+0x5F: ours 00x16 vs stock FFx16"
+  }
 }
