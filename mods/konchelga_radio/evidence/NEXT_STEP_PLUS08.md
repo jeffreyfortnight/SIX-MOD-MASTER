@@ -1,5 +1,9 @@
 # NEXT STEP - one-field fix: tracklist +0x08 (session 42)
 
+> **SUPERSEDED by session 43.** `+0x08` is an external-row index, not a literal
+> category id. Our row 98218 already resolves to music `0x2be42a81`, so writing
+> `0xb2` literally is a no-op. See `SESSION43_PLAN.md` and `run9-result.json`.
+
 Run 8: our station plays a full native Flash FM broadcast (DJ/jingles/stock music) non-stop, but NOT
 our music. The 7 music slots point to our tracklist, yet the engine did not select it.
 

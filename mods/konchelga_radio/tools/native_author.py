@@ -49,6 +49,13 @@ SHARED_DESC_REFS = (
     (0x58, SHARED_DESC_CLASS28_B, 4, 28),
     (0x5C, SHARED_DESC_CLASS23_B, 4, 23),
 )
+# Session 43: class-14 station list (RE 0x1dff140 -> 0x242ea80). Runtime station
+# wrappers are populated only from these lists; a class-16 object appended without a
+# class-14 entry is visible in the wheel but never receives its tracklists.
+CLASS14_HASH = 0x14DA885C
+CLASS14_SIZE_BASE = 572
+CLASS14_COUNT_BASE = 141
+CLASS14_NEW_FIELD = 0x23C  # +0x08 + 141*4
 # Stock radio music (measured on Flash FM in schema-166): 25-byte class-8 header form,
 # duration u32 at +0x0F, marker 0C 01 at +0x13, sound-reference index at +0x15.
 SOUND_CLASS8_HEADER = bytes.fromhex("080b000102aaaaaaaaaaa8aaaa0000")
@@ -1030,6 +1037,272 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
                 raise NativeError(f"read-back: track {i} song metadata mismatch")
 
 
+def _unique_ext_row(meta: Meta, target_hash: int, kind: int, what: str) -> int:
+    """Return the only external row for a hash/kind pair; fail closed on ambiguity."""
+    rows = [i for i, (h, k) in enumerate(meta.ext) if h == target_hash and k == kind]
+    if len(rows) != 1:
+        raise NativeError(
+            f"{what}: expected exactly one external row (0x{target_hash:08x}, kind {kind}) "
+            f"in {meta.name}, found {len(rows)}"
+        )
+    return rows[0]
+
+
+def _resolved_row(meta: Meta, data: bytes | bytearray, data_off: int, what: str) -> tuple[int, tuple[int, int]]:
+    if 8 + data_off not in meta.ext_rel:
+        raise NativeError(f"{what}: data 0x{data_off:x} is not an external relocation")
+    row = u32(data, data_off)
+    if row >= len(meta.ext):
+        raise NativeError(f"{what}: external row {row} is out of range")
+    return row, meta.ext[row]
+
+
+def patch_class14_register_and_content(
+    raw: bytes,
+    station_label: str = "radio_konchelga_fm",
+    tracklist_label: str = "konchelga_fm_music_tracklist",
+    clear_class30: bool = True,
+) -> tuple[bytes, dict[str, Any]]:
+    """Session 43 data-only patch of an already-built v0.18 music resource.
+
+    TZ3: append our class-16 external row to the stock class-14 station list
+    (141 -> 142 refs, 572 -> 576 bytes) with its own relocation, so
+    0x1dff140 -> 0x242ea80 registers our tracklists into runtime wrappers.
+    TZ2: point every class-16 content slot to our tracklist, and every category
+    pair to music.  When ``clear_class30`` is true the copied class-30 reference
+    at +0x18 is removed: disassembly of 0x1cb250 shows a missing class-30 object
+    takes the branch at 0x1cb2e3 -> 0x1cb3f8, which returns the music category
+    directly.  Stock objects are never modified; our class-16 clone is the only
+    station object whose bytes are intentionally changed.
+    """
+    before = Meta(raw, "v0.18-input")
+    if before.schema != SCHEMA_MUSIC:
+        raise NativeError(f"expected schema 86 music resource, got {before.schema}")
+    if CLASS14_HASH not in before.by_hash:
+        raise NativeError("class-14 station list 0x14da885c is absent; refusing to guess")
+
+    st_hash = joaat(station_label)
+    tl_hash = joaat(tracklist_label)
+    if st_hash not in before.by_hash or tl_hash not in before.by_hash:
+        raise NativeError("our station or tracklist object is absent from the built resource")
+
+    c14 = before.objects[before.by_hash[CLASS14_HASH]]
+    st = before.objects[before.by_hash[st_hash]]
+    tl = before.objects[before.by_hash[tl_hash]]
+    if c14.cls != 14 or c14.size != CLASS14_SIZE_BASE or before.data[c14.off + 5] != CLASS14_COUNT_BASE:
+        raise NativeError(
+            f"class-14 shape changed: cls={c14.cls} size={c14.size} "
+            f"count={before.data[c14.off + 5]}; expected 14/{CLASS14_SIZE_BASE}/{CLASS14_COUNT_BASE}"
+        )
+    if st.cls != 16 or st.size < 0x188 or st.off % 4:
+        raise NativeError("our class-16 clone is missing, truncated or not 4-byte aligned")
+    if tl.cls != 17 or u32(before.data, tl.off + 0x48) == 0:
+        raise NativeError("our class-17 direct tracklist is missing or empty")
+
+    st_row = _unique_ext_row(before, st_hash, 4, "station registration")
+    tl_row = _unique_ext_row(before, tl_hash, 4, "our tracklist")
+    category_hash = joaat("radio_track_category_music")
+    # Session 43: +0x08 is an external-row index, not the literal 0xb2. Our tracklist
+    # already resolves through its own row (98218) to the same music category as the
+    # stock row 178; reuse OUR row so the patch never invents a category reference.
+    music_row, resolved = _resolved_row(before, before.data, tl.off + 8, "our tracklist category")
+    if resolved != (category_hash, 4):
+        raise NativeError("our tracklist +0x08 does not resolve to the music category")
+
+    c14_refs = [u32(before.data, c14.off + 8 + 4 * i) for i in range(CLASS14_COUNT_BASE)]
+    if st_row in c14_refs:
+        raise NativeError("our station is already in class-14; refusing to append it twice")
+    for i, row in enumerate(c14_refs):
+        _resolved_row(before, before.data, c14.off + 8 + 4 * i, f"class-14 ref {i}")
+
+    nslots = u32(before.data, st.off + 0x3C)
+    npairs = u32(before.data, st.off + 0x124)
+    if nslots != 19 or npairs != 10:
+        raise NativeError(f"unexpected Flash FM clone shape: {nslots} slots, {npairs} pairs")
+    slot_offsets = [st.off + 0x40 + 12 * i for i in range(nslots)]
+    pair_offsets = [st.off + 0x128 + 8 * i for i in range(npairs)]
+    for off in slot_offsets + pair_offsets:
+        _resolved_row(before, before.data, off, "class-16 slot/pair")
+    # Derive the music class-23 row from the clone's own first (music) pair instead
+    # of hard-coding a row number; both halves must be unique in the resource.
+    _, first_pair = _resolved_row(before, before.data, pair_offsets[0], "music pair category")
+    if first_pair != (category_hash, 4):
+        raise NativeError("first class-16 category pair is not music; refusing to guess the music pair")
+    c23_row = u32(before.data, pair_offsets[0] + 4)
+    c23_hash = before.ext[c23_row][0]
+    if _unique_ext_row(before, c23_hash, 4, "music class-23") != c23_row:
+        raise NativeError("music class-23 row is not unique")
+
+    insert_at = c14.off + CLASS14_SIZE_BASE
+    if not any(off == insert_at for _, off in before.index):
+        raise NativeError("class-14 is not followed by an indexed object; cannot extend it safely")
+    removed_relocs: set[int] = set()
+    data = bytearray(before.data)
+    # TZ2: every content slot becomes our tracklist; every category pair music.
+    for off in slot_offsets:
+        struct.pack_into("<I", data, off, tl_row)
+    for off in pair_offsets:
+        struct.pack_into("<I", data, off, music_row)
+        struct.pack_into("<I", data, off + 4, c23_row)
+    if clear_class30:
+        class30_off = st.off + 0x18
+        _resolved_row(before, before.data, class30_off, "class-30 reference")
+        struct.pack_into("<I", data, class30_off, 0xFFFFFFFF)
+        removed_relocs.add(8 + class30_off)
+    # TZ3: grow the class-14 list in place by inserting the new reference at its
+    # end, shift all following objects/relocations, and reuse the station's
+    # existing type-4 external row (no new ext row, no duplicate station id).
+    data[c14.off + 5] = CLASS14_COUNT_BASE + 1
+    data[insert_at:insert_at] = p32(st_row)
+    shift_at = 8 + insert_at
+    relocations = [f + (4 if f >= shift_at else 0) for f in before.ext_rel if f not in removed_relocs]
+    relocations.append(shift_at)
+    relocations.sort()
+    entries = [(h, off + (4 if off >= insert_at else 0)) for h, off in before.index]
+    index_key = before.index_sort_key()
+    entries.sort(key=lambda pair: index_key(pair[0]))
+
+    out = bytearray()
+    out.extend(p32(before.schema))
+    out.extend(p32(len(data)))
+    out.extend(data)
+    for table in before.tables:
+        out.extend(table)
+    out.extend(p32(len(entries)))
+    for h, off in entries:
+        out.extend(p32(h) + p32(off))
+    for section in before.sections:
+        out.extend(section)
+    out.extend(p32(len(before.ext)))
+    for h, kind in before.ext:
+        out.extend(p32(h) + p32(kind))
+    out.extend(p32(len(relocations)))
+    for file_off in relocations:
+        out.extend(p32(file_off))
+    result = bytes(out)
+
+    report = verify_class14_patch(before, Meta(result, "session43-readback"), st_hash, tl_hash,
+                                  category_hash, c23_hash, st_row, tl_row, insert_at,
+                                  clear_class30, removed_relocs)
+    report.update({
+        "status": "class-14 registration + music-only slots authored; mount/runtime NOT proven",
+        "station": station_label,
+        "station_hash": f"0x{st_hash:08x}",
+        "tracklist_hash": f"0x{tl_hash:08x}",
+        "station_ext_row": st_row,
+        "tracklist_ext_row": tl_row,
+        "music_category_row": music_row,
+        "music_class23_row": c23_row,
+        "class14": {"hash": f"0x{CLASS14_HASH:08x}", "off": hex(c14.off), "count": 141,
+                    "new_count": 142, "size": 572, "new_size": 576,
+                    "new_field": hex(CLASS14_NEW_FIELD), "new_ref_row": st_row},
+        "tz2": {"slots_redirected": nslots, "pairs_set_to_music": npairs,
+                "class30_cleared": clear_class30},
+        "music_sha256": sha256(result),
+        "music_bytes": len(result),
+    })
+    return result, report
+
+
+def verify_class14_patch(before: Meta, after: Meta, st_hash: int, tl_hash: int,
+                         category_hash: int, c23_hash: int, st_row: int, tl_row: int,
+                         insert_at: int, clear_class30: bool,
+                         removed_relocs: set[int]) -> dict[str, Any]:
+    """Fail-closed read-back of the session-43 patch."""
+    if after.schema != before.schema or after.ext != before.ext:
+        raise NativeError("read-back: schema or external table changed")
+    if after.tables != before.tables or after.sections != before.sections:
+        raise NativeError("read-back: pre-index tables or sections changed")
+    c14 = after.objects[after.by_hash[CLASS14_HASH]]
+    if c14.size != CLASS14_SIZE_BASE + 4 or after.data[c14.off + 5] != CLASS14_COUNT_BASE + 1:
+        raise NativeError("read-back: class-14 count/size is wrong")
+    old = before.objects[before.by_hash[CLASS14_HASH]]
+    old_bytes = before.obj_bytes(old)
+    new_bytes = after.obj_bytes(c14)
+    # The only intentional in-place change is the one-byte count at +5; the new
+    # fourth-byte reference lives at +0x23C (the first appended byte).
+    if new_bytes[:5] != old_bytes[:5] or new_bytes[6:CLASS14_SIZE_BASE] != old_bytes[6:CLASS14_SIZE_BASE]:
+        raise NativeError("read-back: class-14 stock bytes changed")
+    if struct.unpack_from("<I", after.data, c14.off + CLASS14_NEW_FIELD)[0] != st_row:
+        raise NativeError("read-back: class-14 new ref is not our station row")
+    if 8 + c14.off + CLASS14_NEW_FIELD not in after.ext_rel:
+        raise NativeError("read-back: class-14 new ref has no relocation")
+    refs = [u32(after.data, c14.off + 8 + 4 * i) for i in range(CLASS14_COUNT_BASE + 1)]
+    if refs[:-1] != [u32(before.data, old.off + 8 + 4 * i) for i in range(CLASS14_COUNT_BASE)]:
+        raise NativeError("read-back: a stock class-14 reference changed")
+    if refs[-1] != st_row or after.ext[refs[-1]] != (st_hash, 4):
+        raise NativeError("read-back: last class-14 reference is not our station")
+
+    st = after.objects[after.by_hash[st_hash]]
+    if st.cls != 16 or st.off % 4:
+        raise NativeError("read-back: station object is not an aligned class-16")
+    st_before = before.objects[before.by_hash[st_hash]]
+    expected_st_off = st_before.off + (4 if st_before.off >= insert_at else 0)
+    if st.off != expected_st_off:
+        raise NativeError("read-back: station object offset shift is wrong")
+    # Only the 19 slot refs, 10 category pairs and (optionally) +0x18 may change;
+    # the rest of the 392-byte Flash FM clone core stays byte-identical.
+    changed = set()
+    for i in range(19):
+        changed.update(range(0x40 + 12 * i, 0x44 + 12 * i))
+    for i in range(10):
+        changed.update(range(0x128 + 8 * i, 0x130 + 8 * i))
+    if clear_class30:
+        changed.update(range(0x18, 0x1C))
+    for i in range(392):
+        if i not in changed and after.data[st.off + i] != before.data[st_before.off + i]:
+            raise NativeError(f"read-back: station core byte 0x{i:x} changed unexpectedly")
+    for i in range(u32(after.data, st.off + 0x3C)):
+        _, resolved = _resolved_row(after, after.data, st.off + 0x40 + 12 * i, "read-back slot")
+        if resolved != (tl_hash, 4):
+            raise NativeError("read-back: a content slot does not point at our tracklist")
+    for i in range(u32(after.data, st.off + 0x124)):
+        off = st.off + 0x128 + 8 * i
+        if _resolved_row(after, after.data, off, "read-back pair")[1] != (category_hash, 4):
+            raise NativeError("read-back: a category pair is not music")
+        if _resolved_row(after, after.data, off + 4, "read-back class-23")[1] != (c23_hash, 4):
+            raise NativeError("read-back: a category pair has the wrong class-23")
+    if clear_class30:
+        if u32(after.data, st.off + 0x18) != 0xFFFFFFFF:
+            raise NativeError("read-back: class-30 reference was not cleared")
+        if 8 + st.off + 0x18 in after.ext_rel:
+            raise NativeError("read-back: cleared class-30 still has a relocation")
+
+    expected_rel = {f + (4 if f >= 8 + insert_at else 0)
+                    for f in before.ext_rel if f not in removed_relocs}
+    expected_rel.add(8 + insert_at)
+    if set(after.ext_rel) != expected_rel:
+        raise NativeError("read-back: relocation set does not match the patch")
+    for old_obj in before.objects:
+        shifted = old_obj.off + (4 if old_obj.off >= insert_at else 0)
+        new_obj = after.objects[after.by_hash[old_obj.hash]]
+        if new_obj.off != shifted:
+            raise NativeError(f"read-back: object 0x{old_obj.hash:08x} offset shift is wrong")
+        if old_obj.hash in (CLASS14_HASH, st_hash):
+            continue
+        if after.obj_bytes(new_obj) != before.obj_bytes(old_obj):
+            raise NativeError(f"read-back: stock object 0x{old_obj.hash:08x} changed")
+    return {
+        "readback": "PASS",
+        "class14_refs": len(refs),
+        "relocations": len(after.ext_rel),
+        "objects": len(after.objects),
+    }
+
+
+def cmd_patch_v0190(args: argparse.Namespace) -> int:
+    raw = Path(args.music).read_bytes()
+    result, report = patch_class14_register_and_content(
+        raw, args.station_label, args.tracklist_label, not args.keep_class30
+    )
+    atomic_write(Path(args.out), result)
+    if args.report:
+        write_json(Path(args.report), report)
+    print(json.dumps({k: report[k] for k in ("status", "readback", "class14", "tz2",
+                                             "music_sha256", "music_bytes")}, indent=2))
+    return 0
+
+
 def cmd_hash(args: argparse.Namespace) -> int:
     for text in args.names:
         h = joaat(text)
@@ -1341,6 +1614,15 @@ def make_parser() -> argparse.ArgumentParser:
     r.add_argument("--sounds-layout", choices=("stock", "v09"), default="stock",
                    help="sound-leaf layout to verify (v09 = legacy leaves kept unchanged)")
     r.set_defaults(fn=cmd_readback)
+    q = sub.add_parser("patch-v0190", help="session 43: class-14 registration + music-only slots")
+    q.add_argument("--music", required=True, help="built v0.18 schema-86 resource")
+    q.add_argument("--out", required=True)
+    q.add_argument("--report")
+    q.add_argument("--station-label", default="radio_konchelga_fm")
+    q.add_argument("--tracklist-label", default="konchelga_fm_music_tracklist")
+    q.add_argument("--keep-class30", action="store_true",
+                   help="keep the copied class-30 reference (default: clear it to force music)")
+    q.set_defaults(fn=cmd_patch_v0190)
     v = sub.add_parser("verify-blob", help="verify supplied blob identity and list diagnostic resource candidates")
     v.add_argument("--blob", required=True)
     v.add_argument("--sha256")

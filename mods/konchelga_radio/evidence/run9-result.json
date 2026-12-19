@@ -1,0 +1,42 @@
+{
+  "schema": "run9-result/1",
+  "session": 43,
+  "date": "2026-12-19",
+  "status": "v0.19.0 installed and verified offline; awaiting owner N=1 run 9",
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.19.0",
+    "music_sha256": "f225e65579f1bc23230dae6a804fe5d965d3488dbfce8857ca551aa7da28fc39",
+    "music_bytes": 11032332,
+    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f",
+    "patch_list": false,
+    "mod_check": "20 files, 0 errors, 2 expected warnings",
+    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 signature notes",
+    "logs_cleared": ["konchelga-probe.log", "launcher.log"]
+  },
+  "changes": {
+    "tz3_class14": "0x14da885c: count 141->142, class-16 ext row 98222 appended at +0x23C with relocation, object 572->576 B; 141 stock refs and all other objects/ext rows byte-identical",
+    "tz2_content": "all 19 class-16 tracklist slots -> our TL 0x0f1bffd1 (row 98221); all 10 category pairs -> music 0x2be42a81 + music class-23 0x27e7ef58; class-30 ref at +0x18 cleared to 0xFFFFFFFF (RE branch 0x1cb2e3 -> 0x1cb3f8 returns music)",
+    "no_op_rejected": "literal +0x08=0xb2 fix from session 42 is NOT applied: +0x08 is a relocation row index; our row 98218 already resolves to music"
+  },
+  "verified_offline": {
+    "native_author_patch_readback": "PASS (class14 142 refs, new ref resolves to 0xec536d31, all slots/pairs music, relocation set exact)",
+    "native_author_tests": "7/7",
+    "probe_tests": "7/7",
+    "installed_music_hash": "matches built patch output",
+    "game_run": "NOT PERFORMED"
+  },
+  "expected_run9": {
+    "registration": "m_TotalStations=142 with NO 'list patch: OK appended'; log should show station ID already present / observed_count=142",
+    "playback": "our two tracks 0x29c9079d / 0x8f405242 via TL 0x0f1bffd1; music category 0x2be42a81; no stock advert/ident/DJ content on our station",
+    "duration_seconds": "60-120",
+    "cosmetic_deferred": "title_id=0x3EB stock title"
+  },
+  "rollback": {
+    "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
+    "probe_v0_18": "work/backup/konchelga_probe_v018.dll",
+    "game_files_touched": false
+  },
+  "owner_report": null,
+  "logs": null
+}

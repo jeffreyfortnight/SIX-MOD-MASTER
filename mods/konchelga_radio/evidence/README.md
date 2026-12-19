@@ -122,3 +122,19 @@
 - `run8-result.json` — отчёт прогона 8, добавлен блок `run8_observed`.
 - `work/session42/` — дизассемблеры `dis_*.asm` (~84 файла), `objects_dump.txt`,
   `cond_dump.txt`, `flash-slots-base.txt`, `class23_and_c16.txt` (вне git, как `work/`).
+
+## Сессия 43 — class-14 регистрация + только наша музыка (v0.19.0)
+
+- `SESSION43_PLAN.md` — принятая поправка: литеральная правка `+0x08=0xb2` — no-op
+  (это индекс строки релокации; наш row 98218 уже резолвится в music); TZ3 — data-only
+  добавление нашей class-16 в class-14 `0x14da885c` (141→142, 572→576 Б, `+0x23C`,
+  релокация); TZ2 — все 19 слотов → наш TL, все 10 пар → music, class-30 ref снят
+  (ветка `0x1cb2e3 → 0x1cb3f8` возвращает music). Граница доказательностей и откат — там же.
+- `run9-result.json` — статус «установлено и проверено офлайн, ждёт прогон 9»;
+  ожидаемые признаки в логе и rollback. `run9/RUN9_INSTRUCTIONS.md` — инструкция владельцу
+  (N=1, 60–120 с, копирование логов в `run9/run/`).
+- `run9/setup/` — `install-v019.log`, `mod-check-v019.txt`, `mod-list-v019.txt`,
+  `verify-deep-v019.txt`, `v0.19.0-patch-report.json`, `probe-sha256.txt`,
+  `VERIFICATION.md`. Игра не запускалась; логи VODKA очищены.
+- `NEXT_STEP_PLUS08.md`, `NEXT_STEP_ALL_SLOTS.md`, `tracklist-plus08-fix.json`
+  помечены как частично/superseded сессией 43.

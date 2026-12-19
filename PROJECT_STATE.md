@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **19.12.2026** (сессия 42).
+Обновлено: **19.12.2026** (сессия 43).
 
 ## Сделано и проверено
 
@@ -25,12 +25,12 @@
       перенесён в `mods/konchelga_radio/`, временные бандлы `external-native-radio/round4–13` удалены из
       репозитория; структура: `tools/`, `vise/`, `probe/`, `runtime/`, `evidence/`, `assets/`, `templates/`,
       `round3-result/`).
-- [x] Текущий мод: **v0.18.0** установлен в VODKA (см. «Окружение»); прогон 8 (19.12, первый Play
-      02:39–02:46 UTC) — станция зарегистрирована и активна (class-208 на `+0x030`, `t=16..374 с`),
-      но выбирает advert/ident-категории (`0x949f37d0` / `0xef7ff3e4` / `0x56f6ab6f`), музыкальная
-      категория `0x2be42a81` не выбирается, наш треклист/треки в телеметрии отсутствуют. Причина
-      исследуется в сессии 42 (см. `mods/konchelga_radio/evidence/SESSION42_RESEARCH.md`). Подробности —
-      в разделах сессий 19–42 ниже.
+- [x] Текущий мод: **v0.19.0** установлен в VODKA (см. «Окружение»); исправление сессии 43 —
+      data-only регистрация через class-14 `0x14da885c` + все 19 контентных слотов и 10 пар категорий
+      переведены на нашу музыку, патч списка пробы отключён. Проверено офлайн (read-back PASS,
+      `mod check` 0 ошибок, `verify --deep` 0 проблем), **прогон 9 ещё не выполнен**.
+      Литеральная правка `+0x08=0xb2` из двух коммитов сессии 42 отвергнута как no-op.
+      Подробности — `evidence/SESSION43_PLAN.md` и `evidence/run9-result.json`.
 
 ### Нативный звук — единственное направление (с сессии 6)
 - [x] Требование владельца: **не имитация**, а нативное воспроизведение игровым аудиодвижком (мировой
@@ -857,6 +857,34 @@
   (TZ1 дескриптор `+0x24/+0x28=FFFFFFFF`, TZ2 все слоты/пары → музыка/наш TL, TZ3 регистрация
   class-16 в class-14 или иной путь wrapper'ов), N=1 прогон 9 (~60–120 с), `evidence/run9-result.json`.
 
+## Сессия 43 (19.12.2026) — class-14 регистрация + только наша музыка; v0.19.0 установлен, ждёт прогон 9
+
+- **Принятая поправка (проверено офлайн/RE):** литеральная правка треклиста `+0x08=0xb2` из коммитов
+  `6759305`/`6ada732` — no-op. `+0x08` — индекс external row, а не категория: у LAZY raw `0xb2`
+  резолвится через row 178 в music `0x2be42a81`; у нашего TL raw — row 98218 и резолвится в ту же
+  категорию. Документы `NEXT_STEP_PLUS08.md`, `NEXT_STEP_ALL_SLOTS.md`, `tracklist-plus08-fix.json`
+  помечены как superseded.
+- **TZ3 (проверено офлайн):** `native_author.py patch-v0190` добавляет нашу class-16 `0xec536d31`
+  в class-14 `0x14da885c`: count `+5` 141→142, новая ссылка на ext row 98222 в `+0x23C`,
+  релокация `8+off+0x23C`, объект 572→576 Б. Все следующие объекты/релокации сдвинуты на +4 Б,
+  141 стоковая ссылка, остальные объекты, ext-таблица, tables/sections — байт-в-байт. Read-back
+  PASS; новый ext row не создаётся.
+- **TZ2 (проверено офлайн):** все 19 слотов клона class-16 → наш TL `0x0f1bffd1` (row 98221);
+  все 10 пар → music `0x2be42a81` + music class-23 `0x27e7ef58`; class-30 ref в `+0x18` снят
+  (`0xFFFFFFFF`, релокация удалена) — по static RE `0x1cb250` это даёт ветку `0x1cb2e3→0x1cb3f8`
+  (music). Сами объекты class-30/31 и play-trigger инфраструктура не тронуты.
+- **Проба (проверено сборкой/тестами):** `PATCH_LIST=false`, до legacy guard'а пишется наличие
+  нашего ID и `observed_count`; copy-on-write патч не дублирует станцию. Тесты 7/7, DLL
+  `29e4eae6…50f775e50f` установлена в `VODKA\mods\konchelga_probe.dll`.
+- **Установка (проверено):** v0.19.0, `mod list` 20 файлов, `mod check` 0 ошибок (2 warning),
+  `verify --deep` 147 архивов/30361 запись/0 проблем; из слоя извлечён music sha
+  `f225e655…da28fc39` (совпал), логи VODKA очищены. Отчёты — `evidence/run9/setup/`.
+- **Не проверено:** запуск игры; нативная регистрация через class-14, выбор music и наши треки.
+  Нужны N=1 прогон 9 (~60–120 с), лог в `evidence/run9/run/` и отзыв владельца.
+  Если ID не появится в списке — read-only хуки `0x14d88e0`/`0x242ea80`/`0x1cb250`/`0x245f090`.
+- **Откат:** `work/konchelga-native/staging-v0.18.0`, `work/backup/konchelga_probe_v018.dll`;
+  папка игры не изменялась.
+
 ## Открытые вопросы к владельцу
 
 - NVIDIA Overlay (Alt+F1) в игре не работает (оверлей в desktop-режиме, к `vodka.exe` не цепляется);
@@ -874,17 +902,20 @@
   `custom-radios\`, `mods.ini`, `character-swap.ini`, `intimacy-keys.ini`, `xinput1_4.dll.pre-vise.bak` и
   bbc-логов; в репозитории нет `studio/`, `packs/`, `runtime/`, `tools/install-bbc-runtime.ps1`.
 - В `VODKA\mods`: загрузчик `vicerpf_mods.dll` v0.1.1, временный диагностический
-  `konchelga_probe.dll` (сессия 41, SHA-256 `8c3545c8a9ff2149da6445421b88146c104f6867f2d0a52f70d7a213ccb4b3cd`:
-  `STATION_LIST_ID = 0x00217FAE` — `0x200000 | 98222`, `DIAG_TICKS=240` (480 с); copy-on-write
-  патч списка + guard на 141 ID + read-only дампы 0x660 + playlist-дампы; бэкапы прежних DLL —
-  `work/session34/backup/`, `work/session35/backup/`, `work/backup/`, `work/probe/konchelga_probe_v40.dll`;
+  `konchelga_probe.dll` (сессия 43, SHA-256 `29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f`:
+  `PATCH_LIST=false` — class-14 регистрирует станцию нативно; `STATION_LIST_ID = 0x00217FAE`
+  (`0x200000 | 98222`) только для диагностики, `DIAG_TICKS=240` (480 с); до guard'а пишется
+  `station ID already present/NOT present` и `observed_count`; read-only дампы 0x660 + playlist;
+  бэкапы прежних DLL — `work/backup/konchelga_probe_v018.dll`, `work/session34/backup/`,
+  `work/session35/backup/`, `work/backup/`, `work/probe/konchelga_probe_v40.dll`;
   удалить после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.18.0** (20 файлов: music `69e0323a…69e2` — прямой class-17
-  треклист + class-19 RTT/RTB (pad 16) + полный клон class-16 Flash FM, 7 музыкальных слотов → наш
-  треклист, ext row 98222; sounds `d38c1444…4593be3fbe` — стоковая sref-конвенция, метки POSHLAYA MOLLY
-  во всех 13 локалях, обложка владельца; пакет A v0.11.0 для отката —
-  `work/session33/backup/konchelga-native-v11-package`, staging — `work/konchelga-native/staging-v0.18.0`):
+  «Konchelga FM native demo» **v0.19.0** (20 файлов: music `f225e655…da28fc39` (11 032 332 Б) —
+  class-14 0x14da885c 141→142/ref `+0x23C`→row 98222, все 19 слотов → наш прямой TL `0x0f1bffd1`,
+  все 10 пар → music, class-30 ref снят; class-19 RTT/RTB и AWC/BankSizes без изменений; sounds
+  `d38c1444…4593be3fbe`, метки POSHLAYA MOLLY во всех 13 локалях, обложка владельца;
+  откат — `work/konchelga-native/staging-v0.18.0`, пакет A v0.11.0 —
+  `work/session33/backup/konchelga-native-v11-package`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (хуки на конструкторы
   class-208 A/B через VISE `register_hook`, лог `VODKA\konchelga_c208_hook.log`); трейсер VISE
@@ -892,7 +923,8 @@
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
   патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —
   `native/round3-result/patches/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe`
-  (режимы `new|mod|cat`); `native/tools/native_author.py` (пишет `WheelPosition`, корневую external row,
+  (режимы `new|mod|cat`);   `mods/konchelga_radio/tools/native_author.py` (пишет `WheelPosition`, корневую external row,
+  сессия 43: `patch-v0190` для class-14 registration + music-only слотов),
   тело class-16/17, переиспользует общие external-строки, header-форму class-8 и sound-reference rows);
   `native/tools/fix_registration.py` (v0.4.0 → v0.5.0); `native/round3-result/tools/round3_patch.py`
   (сборка/проверка v0.4.0). Релизный

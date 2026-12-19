@@ -1,9 +1,10 @@
 //! Session 30 read-only playback diagnostics (no WASAPI, no external player).
 //!
-//! This is the runtime-register DLL plus a diagnostic dump layer. The copy-on-write station-list
-//! patch is REQUIRED for the diagnostic: without it our station is not in g_RadioStationManager
-//! and there is no runtime audRadioStation object to inspect. It is unchanged from session 24
-//! (exact 141-ID guard, private list copy, no write to the original resource).
+//! This is a diagnostic dump layer. Session 43 registers our station natively through the
+//! class-14 station list in music_common, so the copy-on-write `RegisterRadioList` patch is
+//! DISABLED (`PATCH_LIST = false`): keeping it would append our ID a second time and create
+//! a duplicate runtime station. The legacy patch builder and exact 141-ID guard are retained
+//! (dry-run only) so the log still reports whether the native list is the stock one.
 //!
 //! New in session 28: after InitStations, a read-only thread dumps the full 0x660-byte
 //! audRadioStation of our station (NameHash 0xEC536D31) and of Flash FM (0x89290E4E,
@@ -50,7 +51,7 @@ const STATION_SIZE: usize = 0x660;
 // Row 0x17FAE is 17 bits; 0x00200000 | 0x17FAE = 0x00217FAE (no bit overlap).
 // Round 13 B (v0.12.0, sound-set) adds one external row: our station row is 98223
 // (0x17FAF), so the registry id is 0x00200000 | 98223 = 0x00217FAF.
-const STATION_LIST_ID: u32 = 0x0021_7FAE; // session 41: class-2 set row removed -> station ext row 98222
+const STATION_LIST_ID: u32 = 0x0021_7FAE; // session 41 row 98222; session 43: diagnostic only, patch disabled
 // Exact 141 IDs dumped from RegisterRadioList #1 (work/backup/konchelga-probe-register-list.log).
 // decode_registry.py proved offline that every one resolves 0-based into a class-16 station
 // of the installed music_v05 resource. The guard below refuses to touch any other list
@@ -85,7 +86,7 @@ const EXPECTED_IDS: [u32; 141] = [
 // Append our ID to a COPY of the in-memory list before the game iterates it; no memory scan,
 // no in-place write past the original resource's unknown capacity.
 // no manual constructor call. The game creates the station through its own path.
-const PATCH_LIST: bool = true;
+const PATCH_LIST: bool = false; // session 43: class-14 registers our station natively
 // Legacy scanner is intentionally disabled; kept only so the old diagnostic function compiles.
 const DO_REGISTER: bool = false;
 // Never scan more than this much committed memory, and never walk a huge heap region:
@@ -803,16 +804,20 @@ unsafe fn patch_station_list(list: usize) -> usize {
         .chunks_exact(4)
         .map(|c| u32::from_le_bytes(c.try_into().unwrap()))
         .collect();
-    if let Err(reason) = list_guard(&ids) {
-        log_line(&format!("list patch: SKIP guard failed: {reason}"));
-        return list;
-    }
+    // Session 43: report native registration BEFORE the legacy 141-ID guard. When
+    // class-14 works the list already has 142 entries, so the old guard would fail
+    // and hide the evidence that our station is present.
     if let Some(index) = ids.iter().position(|&id| id == STATION_LIST_ID) {
         log_line(&format!("list patch: station ID already present at index {index}"));
-        return list;
+    } else {
+        log_line("list patch: station ID NOT present in the observed list");
     }
     if !PATCH_LIST {
-        log_line("list patch: disabled (dry run)");
+        log_line(&format!("list patch: disabled (dry run); observed_count={count}"));
+        return list;
+    }
+    if let Err(reason) = list_guard(&ids) {
+        log_line(&format!("list patch: SKIP guard failed: {reason}"));
         return list;
     }
     let Some(patched) = build_patched_list(&original, count, STATION_LIST_ID) else {

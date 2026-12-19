@@ -1,5 +1,10 @@
 # NEXT STEP - replace ALL stock content with ours (session 42)
 
+> **Partially superseded by session 43.** Fix 1 (all content slots) was applied,
+> together with class-14 registration and music category pairs. Fix 2 (literal
+> `+0x08=0xb2`) was rejected as a no-op: `+0x08` is a relocation row index.
+> See `SESSION43_PLAN.md`.
+
 Run 8: our station broadcasts stock Flash FM content (music/DJ/jingles/ads) non-stop, native sound.
 The audio path WORKS. The engine plays the STOCK tracklists still in the descriptor clone: v0.18
 redirected only 7 music slots; the other 12 tracklists + category pairs are still stock Flash FM.

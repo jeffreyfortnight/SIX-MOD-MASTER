@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-19 — сессия 43: class-14 регистрация + только наша музыка; v0.19.0 установлен, ждёт прогон 9
+
+- **Принята поправка к сессии 42:** правка `+0x08=0xb2` литералом — no-op. Это external-row index:
+  у стокового LAZY raw `0xb2` → row 178 → music `0x2be42a81`; у нашего TL raw → row 98218 → та же
+  категория. `NEXT_STEP_PLUS08.md`, `NEXT_STEP_ALL_SLOTS.md`, `tracklist-plus08-fix.json` помечены
+  как superseded; литеральная правка **не** применялась.
+- **TZ3, проверено офлайн:** `native_author.py patch-v0190` добавляет нашу class-16 `0xec536d31`
+  в class-14 `0x14da885c`: count 141→142, новая ref row 98222 в `+0x23C`, relocation, размер
+  572→576 Б, сдвиг следующих объектов/релокаций на +4 Б; 141 stock ref, ext-таблица и прочие объекты
+  байт-в-байт. Read-back PASS. Так как class-14 регистрирует станцию нативно, `PATCH_LIST=false` в
+  пробе (иначе дубликат); до guard'а пишутся `station ID already present/NOT present` и `observed_count`.
+- **TZ2, проверено офлайн:** все 19 слотов клона → наш TL `0x0f1bffd1`, все 10 пар → music
+  `0x2be42a81` + class-23 `0x27e7ef58`; class-30 ref в `+0x18` снят (`0xFFFFFFFF`, relocation
+  удалена) по ветке `0x1cb250`: `0x1cb2e3 → 0x1cb3f8` возвращает music. class-30/31 объекты и
+  play-trigger инфраструктура сохранены.
+- **Сборка/установка, проверено:** music sha `f225e65579f1bc23230dae6a804fe5d965d3488dbfce8857ca551aa7da28fc39`
+  (11 032 332 Б), probe sha `29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f`,
+  тесты `test_native_author.py` 7/7 и пробы 7/7. `mod list` — 0.19.0 (20 файлов), `mod check`
+  0 ошибок/2 warning, `verify --deep` 147 архивов/30 361 запись/0 проблем/17 note; установленный
+  music_common из слоя совпадает по хешу. Логи VODKA очищены.
+- **Не проверено:** прогон 9 в игре. Ожидаются `m_TotalStations=142` без `list patch: OK appended`,
+  music `0x2be42a81`, TL `0x0f1bffd1` и треки `0x29c9079d`/`0x8f405242` в телеметрии, отсутствие
+  стоковых advert/ident/DJ на нашей станции. Инструкция — `evidence/run9/RUN9_INSTRUCTIONS.md`,
+  статус — `evidence/run9-result.json`, установка — `evidence/run9/setup/`.
+- **Откат:** `work/konchelga-native/staging-v0.18.0`, `work/backup/konchelga_probe_v018.dll`;
+  папка игры не тронута.
+
 ## 2026-12-19 — сессия 42: прогон 8 (v0.18.0) — станция активна, но выбирает advert/ident-категории; статический RE регистрации и выбора категорий (без изменений игры/мода)
 
 - **Прогон 8 (v0.18.0), проверено запуском:** первый Play 02:39:05–02:46:53 UTC; probe

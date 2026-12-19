@@ -4,9 +4,10 @@
 Read-only: не пишет файлы игры/архивы/ресурсы/аудио, не содержит gameplay/playback-кода.
 
 Что делает:
-- патчит список `RegisterRadioList` copy-on-write, добавляя ID нашей станции; **`STATION_LIST_ID =
-  0x00217FAF`** (`0x200000 | 98223`) — соответствует раскладке external-строк графа B/C
-  (98221 set, 98222 tracklist, 98223 station). Для графа A (direct-track) ID был бы `0x00217FAE`.
+- **сессия 43:** патч `RegisterRadioList` отключён (`PATCH_LIST = false`) — станция регистрируется
+  data-only через class-14 `0x14da885c` в `music_common`; повторный патч создал бы дубликат.
+  Проба остаётся чистой телеметрией и в логе пишет `list patch: disabled (dry run)`.
+  `STATION_LIST_ID = 0x00217FAE` (`0x200000 | 98222`) сохранён только для диагностики/Guard.
 - снимает read-only дампы `0x660`-байтных объектов нашей станции и играющего стока, playlist-объекты,
   UI-таблицу, `GetRadioStationUiData`; логирует в `VODKA\logs\konchelga-probe.log`.
 
