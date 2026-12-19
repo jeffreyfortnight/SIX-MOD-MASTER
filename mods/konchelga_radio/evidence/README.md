@@ -130,11 +130,13 @@
   добавление нашей class-16 в class-14 `0x14da885c` (141→142, 572→576 Б, `+0x23C`,
   релокация); TZ2 — все 19 слотов → наш TL, все 10 пар → music, class-30 ref снят
   (ветка `0x1cb2e3 → 0x1cb3f8` возвращает music). Граница доказательностей и откат — там же.
-- `run9-result.json` — статус «установлено и проверено офлайн, ждёт прогон 9»;
-  ожидаемые признаки в логе и rollback. `run9/RUN9_INSTRUCTIONS.md` — инструкция владельцу
-  (N=1, 60–120 с, копирование логов в `run9/run/`).
+- `run9-result.json` — **прогон 9 провален по звуку**: владелец подтвердил тишину, стоковое радио
+  работает. Регистрация 142/наша станция подтверждена, но class-208/`+0x378`/наш TL отсутствуют;
+  подробности и подозреваемые — `run9/ANALYSIS.md`. `run9/RUN9_INSTRUCTIONS.md` — исходная инструкция.
 - `run9/setup/` — `install-v019.log`, `mod-check-v019.txt`, `mod-list-v019.txt`,
   `verify-deep-v019.txt`, `v0.19.0-patch-report.json`, `probe-sha256.txt`,
-  `VERIFICATION.md`. Игра не запускалась; логи VODKA очищены.
+  `VERIFICATION.md`. Проверки до запуска; логи VODKA тогда были очищены.
+- `run9/run/` — фактические логи прогона 9 (`konchelga-probe.log`, `launcher.log`,
+  sha256 и разбор в `run9/ANALYSIS.md`).
 - `NEXT_STEP_PLUS08.md`, `NEXT_STEP_ALL_SLOTS.md`, `tracklist-plus08-fix.json`
   помечены как частично/superseded сессией 43.

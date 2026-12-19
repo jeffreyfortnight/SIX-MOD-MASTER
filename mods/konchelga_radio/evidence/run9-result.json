@@ -2,7 +2,8 @@
   "schema": "run9-result/1",
   "session": 43,
   "date": "2026-12-19",
-  "status": "v0.19.0 installed and verified offline; awaiting owner N=1 run 9",
+  "status": "RUN 9 FAILED: our station is silent; native registration works but playback objects are not created",
+  "owner_report": "Проверил в игре: наше радио без звука; стоковое игровое радио в полном порядке.",
   "installed": {
     "mod": "Konchelga FM native demo",
     "version": "0.19.0",
@@ -11,32 +12,45 @@
     "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f",
     "patch_list": false,
     "mod_check": "20 files, 0 errors, 2 expected warnings",
-    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 signature notes",
-    "logs_cleared": ["konchelga-probe.log", "launcher.log"]
+    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 signature notes"
+  },
+  "logs": {
+    "probe": "evidence/run9/run/konchelga-probe.log",
+    "probe_sha256": "d9bc4f9e79fab0db609008150ef0745c271950471e28c8a0121086bf7441d5e4",
+    "probe_bytes": 959108,
+    "probe_lines": 5313,
+    "launcher": "evidence/run9/run/launcher.log",
+    "launcher_sha256": "bf07fbc6d91bd1b4e903022843bfe44162747aa4a76cc90471d0e40674c251a1",
+    "launcher_bytes": 158139,
+    "launcher_lines": 479,
+    "coverage": "probe t=2..92 s (about 46 periodic ticks); no crash/timeout in probe log"
+  },
+  "verified_by_run": {
+    "registration": "PASS: 'list patch: station ID already present at index 141'; 'list patch: disabled (dry run); observed_count=142'; no 'list patch: OK appended'; post#1 m_TotalStations=142, m_NumWheelStations=23, UI 25/25; STATION MATCH index=22 NameHash=0xec536d31, WheelPosition=24000, flags=0xaaaaa000",
+    "stock_control": "PASS: Flash FM has class-208 objects and music category 0x2be42a81 in telemetry; owner confirms stock radio works",
+    "playback_ours": "FAIL: 0 occurrences of 'ours ptr +0x030 ->', 'ours playlist +0x020 ptr +0x150', 'ours +0x378 class=28', our TL 0x0f1bffd1, or our track hashes 0x29c9079d / 0x8f405242. Runtime station +0x3B8 wrapper map exists but no playback/class-208 objects were created.",
+    "category_ours": "not observable in this run because +0x378 lives on the absent class-208; no advert/ident cycling either"
+  },
+  "run8_vs_run9": {
+    "run8": "probe list-patch path: class-208 hits 181, category hits 181 (advert 0x949f37d0 / identfromads 0xef7ff3e4 / 0x56f6ab6f), but our TL/tracks never selected",
+    "run9": "class-14 native path: class-208 hits 0, category hits 0, no sound; registration itself is correct"
   },
   "changes": {
-    "tz3_class14": "0x14da885c: count 141->142, class-16 ext row 98222 appended at +0x23C with relocation, object 572->576 B; 141 stock refs and all other objects/ext rows byte-identical",
-    "tz2_content": "all 19 class-16 tracklist slots -> our TL 0x0f1bffd1 (row 98221); all 10 category pairs -> music 0x2be42a81 + music class-23 0x27e7ef58; class-30 ref at +0x18 cleared to 0xFFFFFFFF (RE branch 0x1cb2e3 -> 0x1cb3f8 returns music)",
-    "no_op_rejected": "literal +0x08=0xb2 fix from session 42 is NOT applied: +0x08 is a relocation row index; our row 98218 already resolves to music"
+    "tz3_class14": "applied as planned: 0x14da885c count 141->142, ext row 98222 at +0x23C with relocation, size 572->576 B",
+    "tz2_content": "applied: all 19 slots -> our TL 0x0f1bffd1, all 10 pairs -> music 0x2be42a81 + class-23 0x27e7ef58",
+    "class30_ref_cleared": "EXTRA CHANGE beyond the plan's 'Keep full class-16 play-trigger infra': +0x18 set to 0xFFFFFFFF with relocation removed. This is the highest-suspicion regression candidate.",
+    "no_op_rejected": "literal +0x08=0xb2 fix was NOT applied (correct: it is a relocation row index)"
   },
-  "verified_offline": {
-    "native_author_patch_readback": "PASS (class14 142 refs, new ref resolves to 0xec536d31, all slots/pairs music, relocation set exact)",
-    "native_author_tests": "7/7",
-    "probe_tests": "7/7",
-    "installed_music_hash": "matches built patch output",
-    "game_run": "NOT PERFORMED"
-  },
-  "expected_run9": {
-    "registration": "m_TotalStations=142 with NO 'list patch: OK appended'; log should show station ID already present / observed_count=142",
-    "playback": "our two tracks 0x29c9079d / 0x8f405242 via TL 0x0f1bffd1; music category 0x2be42a81; no stock advert/ident/DJ content on our station",
-    "duration_seconds": "60-120",
-    "cosmetic_deferred": "title_id=0x3EB stock title"
-  },
+  "suspects": [
+    "Clearing class-30 ref at class-16 +0x18 (extra change, may be needed by the play-trigger path; read-only RE branch reasoning did not prove runtime safety).",
+    "class-14 registration creates the runtime station but does not create the class-208 playback objects that the probe-list path created in run8; both paths may be needed, or a different trigger must be found.",
+    "19 duplicate slots all pointing to one TL and/or all 10 category pairs set to music may be rejected by wrapper selection; no read-only hook was installed to check."
+  ],
+  "next_step_evidence_needed": "read-only hooks on 0x242ea80 / 0x14d88e0 / 0x14d8ab0 / 0x1cb250 / 0x245f090 and a controlled variant with --keep-class30 (restore class-30 ref while keeping class-14 registration and music-only slots). No speculative game-file write.",
   "rollback": {
     "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
     "probe_v0_18": "work/backup/konchelga_probe_v018.dll",
     "game_files_touched": false
   },
-  "owner_report": null,
-  "logs": null
+  "honesty_note": "Offline checks (read-back, mod check, verify --deep, hashes) were all PASS, but they did not prove in-game playback. This run disproved the expected outcome; no claim of success is made."
 }
