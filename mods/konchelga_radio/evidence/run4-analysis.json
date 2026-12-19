@@ -1,0 +1,16 @@
+{
+  "schema": "run4-analysis/1",
+  "date": "2026-12-19",
+  "session": 38,
+  "owner_report": {
+    "flash_fm_substitution_v0.4.0": "OUR music played immediately, native world audio (heard from car after exiting). BUT fragmentary: only beginning and end of the track ('отрывисто'). After a track change our music stopped (stock played).",
+    "poshlaya_molly_v0.14.0_fixed": "still no sound (icon+name only).",
+    "other_stations": "normal."
+  },
+  "breakthrough": "Our AWC bytes ARE engine-playable as native world audio (proven via Flash FM stock scaffolding). make_awc.py format (0xBD markers + stream word cid|0x20000000 + header 0x48) basically works. The earlier 'AWC rejected' conclusion (run2/run3) is superseded: it was BankSizes size mismatch, then sparse cue grid.",
+  "fragmentary_cause_hypothesis": "The AWC 0xBD beat markers and class-19 RTB use only 2 placeholder cue points (1000 ms and dur-400). Stock good_4_u RTB has 7 cue points spread across the track (1704/24425/53340/76062/116531/128110/168953 ms; flags 0x20/0x50/0x20/0x70/0x10/0x71/0x2). With only start+end cues the engine plays/streams only near those regions -> beginning+end. Leading hypothesis; falsifiable by authoring a full stock-pattern grid.",
+  "new_station_silence_cause": "class-19 RTT_/RTB_ for our tracks are still placeholders (author_track_meta.py: RTB 2 entries, RTDJ 4 dj windows). Playlist +0xB8/+0xC0 (RTT) and +0xC8/+0xD0 (RTB) need correct full-track values. Our station has no DJ banter -> RTDJ and dj markers should be OMITTED (155 stock tracks lack RTDJ).",
+  "marker_consistency_requirement": "AWC 0xBD markers (make_awc.py) and class-19 RTB/RTT (author_track_meta.py) MUST describe the SAME cue positions/flags. Mismatch (stock RTB 7 vs our AWC 2) is the likely fragmentary trigger on the substitution.",
+  "crash_fix_keep": "16-byte padding after class-16 (engine reads dword at class-16+0x61, byte 100 spills into next object). Keep pad_before=16.",
+  "next": "v0.15.0 = candidate C music + correct full-track class-19 (RTT/RTB, no RTDJ) + AWC with matching full beat grid + BankSizes. Install NEW STATION ONLY (remove substitution mod). One run: POSHLAYA MOLLY full track. See NEXT_STEP_FULL_TRACK.md."
+}
