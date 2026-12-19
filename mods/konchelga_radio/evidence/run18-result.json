@@ -1,0 +1,64 @@
+{
+  "schema": "run18-result/1",
+  "session": 55,
+  "date": "2026-12-19",
+  "status": "RUN 18 DONE (v0.25.0 + hooks v0.4.2; logs contain 3 segments: run17 + seg2 19:55 + seg3 20:00). NO SOUND. Our station was tuned 7 min 10 s (seg3) and 2 min 15 s (seg2); the non-music window opened only at the very end of each segment (seg2 t=163.94 s, clock 128.49; seg3 t=458.66 s, clock 424.03) and class-208 was created (seg2 0x2930fdae0, seg3 0x293111020) exactly when the owner opened the radio wheel and switched station (Radio context +164.99 s in seg2, +459.95 s in seg3). class-208 never ran with the station tuned. NEW LEAD from the probe: our class-32 type-1 stream never stays in state 5 - handle 0xffff, state 0/1 toggling for the whole run (Flash FM control: state 5 with valid handles), so tick branch 1 re-picks and calls stream_setup 3 times/s forever. Wall 11 still open.",
+  "owner_report": "Прогон 18. Чуть больше 5 минут держал наше радио, звука не было вообще. Затем переключился на flash fm и тоже держал чуть больше 5 минут, стоковые радио в порядке.",
+  "log_segments": "VODKA appends logs across launches: seg1 = run 17 (19:40:41-19:44:32 UTC), seg2 = 19:55:20-19:59:02 UTC (222 s), seg3 = 20:00:23-20:13:25 UTC (782 s). All counts below are per segment (split in work/session55/split).",
+  "game_window": {
+    "seg2": "19:55:20.1 .. 19:59:02.4 UTC (222 s); probe t=2..190; 740 hitches / 386 frames >100 ms; city ~8 fps, menu 60 fps",
+    "seg3": "20:00:23.5 .. 20:13:25.7 UTC (782 s); probe t=2..480 (480 s window finished); 3813 hitches / 1974 frames >100 ms; city ~8 fps (7.4-9.0), menu 60 fps"
+  },
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.25.0",
+    "hooks_version": "0.4.2 (12 read-only hooks, 12/12 ok(0))",
+    "c208_hook_version": "0.1.0 (A/B ok(0))",
+    "probe_sha256": "c7601fe475b67342009d9c112a8b986aa88408bc55cb5e067c713d76544671dd"
+  },
+  "seg2_verified_by_run": {
+    "tuned": "t=28.8 .. 164.0 s (2 min 15 s); stream obj=0x2930A3A60 cat=0x10DE7F9B8 (music) tracks 0x10E4392FF / 0x10E4392EB, out00 0 -> 128.49; 151 type=1 music setups (picks only started at ~135 s: 1364 track_select entries=0 fails before)",
+    "weighted_list": "389 rows: list_count=1 music (1.0/0.0 -> 1.0/1.0 at t=146.171); ONE row list_count=2 at t=163937 [music 1.0/3.0; 0xaca2a0c4 1.0/1.0]",
+    "window_chain": "t=163953 program_select -> 0xaca2a0c4; t=163968 track_select entries=33 track=0x10E34F900 (stock); type=1 stream obj=0x2930DC1D0 cat=0x10DE7FAB8 w44=0 out00=267.00; t=163984 type=2 ret=0; type=3 stream obj=0x2930FDAE0 cat=0x10DE6F9F0 track=0x2930A3A60 out20=0x2930DC1D0 out00=265.50",
+    "class208": "c208 hook A at t=164078 rcx=0x2930fdae0 rdx=0xb; probe +0x028=0x2930dc1d0 (class-32, state 1, handle 0xffff) and +0x030=0x2930fdae0 (class-208) from probe t=142 to the end (t=190; game closed at 217.4 s) - class-208 stayed in the station object ~53 s",
+    "switch": "our station events stop at t=163984; station 0x8d7f685c gets a full chain at 164.328; launcher: right-stick Radio context at +164.99..+171.92 s -> the station was switched 0.3 s after class-208 was created",
+    "probe_class32_state": "t=10-28 s: state 1->4 (handle 0x00b0)->5, then 4->5 (handle 0x00a8); t=124 s: handle 0xffff state 0; t=142 s: handle 0x00d2 state 5"
+  },
+  "seg3_verified_by_run": {
+    "tuned": "t=28.5 .. 458.6 s (7 min 10 s); stream obj=0x2930A39A0 cat=0x10E212488 (music) tracks 0x10E7CBDBB / 0x10E7CBDCF, out00 0 -> 424.03; 2636 type=1 setups (all ret=0x1); stream_pick 2636 ok + 1133 ret=0; track_select 2631 ok entries=2 + 2264 fails entries=0",
+    "categories": "category_select 1434 rows: 1429 music + 5 non-music; program_select 1418: 1413 music + 5 non-music; probe +0x378 = 0x10e212488 (music 0x2be42a81) for the whole probe window",
+    "weighted_list": "1535 rows, ALL list_count=1 up to t=458.6 s (1.0/0.0 -> 1.0/1.0 at t=142.453); no lc>1 while tuned",
+    "window_chain": "t=458657 program_select -> 0x949f37d0 (advert); category_select -> 0x949f37d0; track_select entries=69 track=0x10E6E97D0 (stock); t=458688 type=1 stream obj=0x2930DC110 cat=0x10E2124E8 w44=0 out00=562.54; type=2 ret=0; type=3 stream obj=0x293111020 cat=0x10E2027B4 track=0x2930A39A0 out20=0x2930DC110 out00=562.54",
+    "class208": "c208 hook A at t=458797 rcx=0x293111020 rdx=0x5b; probe +0x028=0x2930dc110 (class-32, state 1, handle 0xffff) and +0x030=0x293111020 (class-208) from probe t=426 to probe end t=480; B (release) at t=617109 -> lived ~158 s; later A/B cycles 617203/646141/646219/682469/683047/695453/695797 and A 703406",
+    "switch": "our main stream last setup t=458532; launcher: Radio context at +459.95..+466.73 s (and brief Radio opens at +111.48..114.80 and +306.89..308.02 s without switching) -> station switched right after the window; stock station then played fine for 5.3 min",
+    "background_after_switch": "our station only gets periodic ticks: 597.1 s advert 0x949f37d0 (program 0x00202626, type=1 obj=0x2930A39A0 track 0x10E6E9848 + type=3 0x293111020), 617.1 s advert (0x10E6E9280), 646.1 s 0xef7ff3e4 (0x10E6E2308), 682.9 s 0x56f6ab6f (0x10E6E1F7C), 695.7 s type=3; from 700.9 s weighted_list 258x list_count=3 [music 1.0/0.0; 0x68dcf72c 4.5/1.0; 0xaca2a0c4 1.0/1.0], stream_pick fails (track=0, entries=0)",
+    "probe_class32_state": "obj 0x2930a39a0: t=10-28 s state 1->4 (handle 0x00b0)->5, then 4->5 (handle 0x00a9); t=120..424 s handle 0xffff, state 0<->1, +0x60=0 (never accepted by 0x51cc9a0); t=426 s handle 0x009d state 5 +0x60=0x0101",
+    "control_flash_fm": "class-32 (0x2930a0250 / 0x2930becc0): state 5 with valid handles throughout (0x00a1, 0x0123, 0x00cd, 0x013a, 0x00ba, 0x00bf, 0x0123, 0x00a9), +0x60=0x0101"
+  },
+  "common": {
+    "second_type1": "never in state 4/5: seg2 0x2930dc1d0 state 1 handle 0xffff; seg3 0x2930dc110 state 1 handle 0xffff",
+    "pack_reads": "vicerpf_mods.log (seg3 only): our pack 0x6A556F000 - 4 TOC reads (rel 0), AWC reads (rel >= 0x9000) 0; audio.rpf 568 lines vs 563 in run 17 despite 5.3 min of stock playback -> stock AWC reads are not visible in this log either (DirectStorage/cache), so the log cannot prove or disprove our AWC reads",
+    "c208_hook_lines": "seg2 398 (A 213 / B 179), seg3 1189 (A 606 / B 577)"
+  },
+  "conclusion": "Run 18 tested class-208 lifetime properly for the first time and failed: class-208 was created for our station in both segments (seg2 0x2930fdae0, seg3 0x293111020) and lived 53 s / 158 s, but in both cases the station was switched away 0.1-0.3 s after creation (radio wheel 'Radio' context logged +164.99 s in seg2, +459.95 s in seg3; run 16: +0.15 s) - class-208 never ran while our station was tuned, and there was no sound at all during 7 min 10 s of music. The probe reveals a new lead: our class-32 type-1 stream never stays in state 5 - handle 0xffff and state 0/1 toggling for the whole run, while the Flash FM control sits in state 5 with valid handles. Predicate 0x51cc9a0 therefore treats our stream as not accepted and tick branch 1 re-picks/re-sets-up the stream 3 times per second forever (out00 just ticks as a clock). Also the non-music window timing is not fixed at the end of track 1: clock 128.49 (seg2), 199.42 (run 16), 424.03 (seg3), none by 192.68 (run 17).",
+  "open_questions": [
+    "Why does our class-32 stream stay in state 0/1 (handle 0xffff) instead of reaching/staying in state 5? What sets state 5 in setup 0x11b0bd0 / 0x11b13e0 and what resets it (stream open/provider/AWC)?",
+    "Why did the owner open the radio wheel 0.1-0.3 s after the window opened in seg2 and seg3 (and 0.15 s after class-208 in run 16)? Coincidence or something visible/audible on screen?",
+    "What determines the window time (128.49 / 199.42 / 424.03 s)?"
+  ],
+  "next": {
+    "data": "v0.25.0 unchanged; hooks v0.4.2 unchanged; no reinstall needed",
+    "research": "static RE of class-32 state machine: 0x11b0bd0 (setup, vtbl+0xb0), 0x11b13e0, 0x51cc9a0 (accept predicate), 0x51cca70 (handle check), 0x1168950/0x11688a0 gate, what makes state 4->5 and what drops it to 0; compare our class-32 handle lifecycle (0xffff) with stock",
+    "run19": "not before the state-5 cause is understood; if a run is needed, keep the station on without opening the radio wheel until the window + class-208 have lived >= 60 s"
+  },
+  "logs": {
+    "dir": "evidence/run18/run/",
+    "konchelga-probe.log": {"bytes": 10748479, "lines": 57018, "sha256": "51d736ecf5ed552415cb5b58e57a112fa70bcbd5afbfb2216e3487ae4845f214"},
+    "konchelga_runtime_hooks.log": {"bytes": 5595445, "lines": 36611, "sha256": "8443846d9e864ed66bd7995cce12457b4d8f8e3efb6e7449fe9e77e24caa2b7b"},
+    "konchelga_c208_hook.log": {"bytes": 116199, "lines": 1988, "sha256": "56188fe3b57a8d36cb0414ce2afb78af85bac8241655ad19d98375ed589898e9"},
+    "launcher.log": {"bytes": 3458611, "lines": 10803, "sha256": "1414162951ec5fd92df8aafe88cd3e4117a566be5efcf0f90c05e1148ec5d77f"},
+    "vicerpf_mods.log": {"bytes": 89237, "lines": 1368, "sha256": "62414f8d2179dc13bc7c0d4e73fe6fbe1154af93f0ffb997193966f6946a7f5d"},
+    "vise.log": {"bytes": 7079, "lines": 86, "sha256": "f7b67bcee09d67625c27afe5dfa50faa9b374465dfd99e81a67cef1ea9f0a672"}
+  },
+  "analysis": "evidence/run18/ANALYSIS.md"
+}
