@@ -7,7 +7,7 @@
 //!
 //! New in session 28: after InitStations, a read-only thread dumps the full 0x660-byte
 //! audRadioStation of our station (NameHash 0xEC536D31) and of Flash FM (0x89290E4E,
-//! owner-confirmed playback) every ~2 s for ~90 s. Pointer fields are validated with
+//! owner-confirmed playback) every ~2 s for ~480 s. Pointer fields are validated with
 //! VirtualQuery and their targets are read with ReadProcessMemory only. No game file, archive,
 //! station resource, schedule or stock object is written. There is NO speculative hook: the
 //! session 28 Capstone pass found no stored vtable in the station constructor, so no method
@@ -104,7 +104,7 @@ const STATION_HASH: u32 = 0xEC53_6D31;
 const CONTROL_HASH: u32 = 0x8929_0E4E;
 const STATION_OBJECT_SIZE: usize = 0x660;
 const DIAG_INTERVAL_MS: u32 = 2000;
-const DIAG_TICKS: usize = 45; // ~90 s
+const DIAG_TICKS: usize = 240; // ~480 s (session 40: cover full stock track + next track pick)
 
 const MGR_UI_TABLE_PTR: usize = 0x08;
 const MGR_UI_TABLE_COUNT: usize = 0x10;
@@ -1318,7 +1318,7 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
             *prev = bytes;
         }
     }
-    log_line("diag thread finished (90 s window)");
+    log_line("diag thread finished (480 s window)");
     0
 }
 
@@ -1499,7 +1499,7 @@ mod tests {
         assert_eq!(CONTROL_HASH, 0x8929_0E4E);
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
-        assert_eq!(DIAG_TICKS, 45);
+        assert_eq!(DIAG_TICKS, 240);
         assert_eq!(
             known_hash_label(STATION_HASH),
             Some("our station 0xEC536D31")

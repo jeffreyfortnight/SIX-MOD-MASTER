@@ -2,7 +2,7 @@
   "schema": "run6-result/1",
   "session": 39,
   "date": "2026-12-19",
-  "status": "run 6 first attempt crashed on loading screen (class-16 clone was not 4-byte aligned -> parser read count 0xb2000000); fixed by aligning the appended class-16 to 4 bytes; v0.16.0 re-installed, awaiting owner retry",
+  "status": "run 6 done: BREAKTHROUGH - music played natively on POSHLAYA MOLLY (play trigger works with Flash FM class-16 clone), but the track played was STOCK Flash FM \"LAZY\" (from reused stock tracklists), and after it ended there was silence; stock stations fine",
   "hypothesis": "The play trigger depends on the class-16 descriptor shape: Flash FM (full self-playing station) has 47 external refs (classes 3,17,21,22,23,28,30,31,56); our descriptor was a 100-byte clone of minimal WWFM 0xACBC6409 (~6 refs, no class-56/3/31 and no extra class-17s), so no playback path fires even though registration/UI/class-13/playlist (class-19 RTT/RTB) work.",
   "experiment_b_lite": {
     "source": "base music_common class-16 0x89290E4E (Flash FM, 392 bytes, data_offset 0x00113654, 47 refs)",
@@ -44,7 +44,7 @@
       "playlist +0xB8 count=1, +0xC8 count=7 (already confirmed in run 5)",
       "audibility"
     ],
-    "outcome": null,
+    "outcome": "A: sound heard (stock Flash FM track LAZY via reused refs); silence after it",
     "outcome_A": "sound (even if stock Flash FM tracks are mixed in through the reused refs) -> descriptor shape is the gate; next: refine refs to our own tracks only",
     "outcome_B": "silence -> descriptor shape is not the gate; Path A: reverse radioschedule.zmt row format from stock samples and add one row for our station (no blind guessing)",
     "rollback": "work/session33/backup/konchelga-native-v11-package (only patched CLI)"
@@ -69,6 +69,30 @@
       "class19": "RTT_ and RTB_ present; RTDJ_ absent",
       "verify_deep_audio": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
       "logs": "evidence/run6/setup/"
+    }
+  },
+  "run6_observed": {
+    "owner": "Один раз играла музыка на нашем радио (скриншот: колесо, станция POSHLAYA MOLLY, трек \"LAZY\" / \"X-PRESS 2 FT. DAVID BYRNE\"). После этой музыки не было никаких звуков, тишина. Игровые радиостанции в порядке.",
+    "logs": "evidence/run6/run/ (probe 2532a7fe..., launcher 9ac7a93c..., vicerpf_mods 9f042b02..., hook 21633748..., vise 0a38460d...)",
+    "probe_facts": {
+      "class208_at_0x030": "present for our station from t=16s through t=90s (38 ticks); +0x038 absent (only one of the two slots used)",
+      "playlist_0x020": "+0xB8 count=1 (RTT {0,0x3EB}), +0xC8 count=7 (RTB = rayskiye grid 1392/19949/43565/62123/95176/104633/137992), +0xC0/+0xD0 pointers non-null",
+      "class13": "present on +0x1A8",
+      "vicerpf_mods": "Flash FM pack header+TOC read (0x16c1a1000 +0x1000/+0x2000), our pack header read only (4x 0x6a556f000 +0x1000)"
+    },
+    "interpretation": "Descriptor shape WAS the gate: with the full Flash FM class-16 (47 refs) the play trigger fired, class-208 was created and native world audio played. The track heard was stock Flash FM \"LAZY\" (its RTT key 7018 / title \"LAZY\" / artist \"X-PRESS 2 FT. DAVID BYRNE\"), because the clone still referenced Flash FM stock tracklists: LAZY sits in Flash FM tracklist 0xd3413af0 (class-17, category 0x2be42a81, single track) at class-16 +0x64. Our own tracklist (at +0x40) was not picked. After LAZY ended (234.5 s; probe window 90 s had already closed) there was silence - likely the next pick was our tracklist and our track did not play, or the station stalled.",
+    "flash_fm_class16_tracklist_map": {
+      "category_0x2be42a81 (music)": {
+        "+0x40": "tl0 0x62ceee4d 72 tracks (REPLACED with our tracklist 0x0f1bffd1)",
+        "+0x4c": "tl1 0x20388d12 4 tracks",
+        "+0x58": "tl2 0x285f37bf 1 track",
+        "+0x64": "tl3 0xd3413af0 1 track [LAZY 0x759512c5]",
+        "+0x70": "tl4 0x6bb2c8de 1 track",
+        "+0xd0": "tl12 0x3164d32e 3 tracks",
+        "+0xdc": "tl13 0xf65be619 1 track"
+      },
+      "other_categories": "+0x7c 0xfd40959f 70t (0x949f37d0); +0x88 0xd96ffb9d set8 (0xe6c6ca55); +0x94..+0xb8 singles (0x2bcbae7c); +0xc4 0xe3e4c682 set35 (0x68dcf72c); +0xe8 0x6a034479 set5 (0x56f6ab6f); +0xf4 0x51b63100 set5 (0x6b540834); +0x100 0x42d14038 set33 (0xef7ff3e4); +0x10c 0xf16bfe18 set33 (0x4888d0ab); +0x118 0x1a2e0c1d set33 (0xaca2a0c4)",
+      "category_pairs": "10 pairs (class-28, class-23) at +0x128..+0x174; +0x178=1; +0x17c=class-28 0x2be42a81"
     }
   }
 }
