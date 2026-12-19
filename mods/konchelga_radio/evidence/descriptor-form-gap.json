@@ -1,0 +1,64 @@
+{
+  "schema": "descriptor-form-gap/1",
+  "date": "2026-12-19",
+  "session": 39,
+  "status": "verified offline (stock template + run4 logs); play-trigger hypothesis",
+  "run4_facts": {
+    "our_playlist_0x020": {
+      "RTT_count_0xB8": 1,
+      "RTT_ptr_0xC0": "0x1350f3718",
+      "RTB_count_0xC8": 2,
+      "RTB_ptr_0xD0": "0x133f53230"
+    },
+    "control_playlist_0x020": {
+      "RTT_count": 1,
+      "RTB_count": 4
+    },
+    "our_class208": "absent",
+    "our_pack_awc_reads": 0,
+    "our_class13": "present",
+    "meaning": "class-19 populated and playlist non-empty, AWC proven playable via Flash FM, yet our station creates no class-208 and reads no AWC. Gate is downstream of playlist, at the play-trigger."
+  },
+  "descriptor_gap": {
+    "flash_fm_class16": {
+      "ext_refs": 47,
+      "classes": [
+        3,
+        17,
+        21,
+        22,
+        23,
+        28,
+        30,
+        31,
+        56
+      ],
+      "key_refs": {
+        "plus_0x1C": "class-56 0xee8b0571",
+        "plus_0x20": "class-3 0x9b354ad6",
+        "plus_0x24": "class-31 0xba3d1a4b",
+        "plus_0x28": "class-31 0xf23fd06f",
+        "plus_0x40": "class-17 tracklist 0x62ceee4d",
+        "plus_0x4C_to_0x7C": "6+ extra class-17 tracklists"
+      }
+    },
+    "our_class16": {
+      "form": "100-byte clone of WWFM 0xACBC6409 (minimal visible stock)",
+      "ext_refs": "~6",
+      "missing": "class-56, class-3, class-31 x2, extra class-17; our +0x1C..+0x2C = 0xFFFFFFFF"
+    }
+  },
+  "unification_hypothesis": {
+    "statement": "WWFM (0xACBC6409, our template) is a minimal schedule-driven station: its hash IS in radioschedule.zmt (schedule-linkage 1/79). Flash FM is a full self-playing music station (class-3/31/56). We cloned WWFM minimal descriptor but added no schedule row, so neither play path fires. Explains all runs: registration/UI/playlist/timeline work, play-trigger does not.",
+    "fix_paths": {
+      "A": "add a radioschedule.zmt row for our station (WWFM-style), keep minimal descriptor",
+      "B": "use full music-station descriptor form (Flash FM-style class-3/31/56), self-playing, no schedule"
+    },
+    "note": "session 32 refuted only the MINIMAL descriptor form, never the FULL form."
+  },
+  "next_experiment_B_lite": "Clone Flash FM full class-16 object from base music_common (0x89290E4E, data_offset 0x00113654, 47 refs); reuse stock class-3/31/56/22/23/28 + extra class-17 refs unchanged; swap only +0x08 to 0xEC536D31, +0x0C to 24000, +0x40 to our tracklist 0x0F1BFFD1. New object, Flash FM unchanged. Keep class-19/AWC/BankSizes v0.15.0. One variable = descriptor form, no new authoring.",
+  "expected": {
+    "plays_anything": "descriptor form is the gate; refine to our tracks only",
+    "still_silent": "descriptor form not the gate; go Path A (schedule row)"
+  }
+}
