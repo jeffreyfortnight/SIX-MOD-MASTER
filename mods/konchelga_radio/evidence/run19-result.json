@@ -1,0 +1,21 @@
+{
+  "schema": "run19-result/1",
+  "session": 58,
+  "date": "2026-12-19",
+  "status": "RUN 19 DONE (v0.25.0 + hooks v0.5.0, 20:42:20-21:09:20 UTC, 27 min): station tuned continuously, window opened (0xaca2a0c4, 0x68dcf72c), class-208 created 5x; stream reaches state 5 with valid handle, duration correct (196.341/138.513), state5_eval behaves like stock (ret 0 mostly, ret 1 at position>=duration); still NO SOUND. Candidate 1 (duration==0) and 3 (provider empty) refuted; state machine not the silence gate -> audio delivery AWC->voice. Distinct: 318 kills reason=2 (caller 0x12775c, 0x80ebb0 ret 2) vs stock 0. City fps 0.5.",
+  "owner_report": "Прогон 19. Это пытка в 1 fps, но я включил наше радио и ждал в этот раз чуть больше 10 минут, звука не было. Стоковые радио в порядке.",
+  "verified_by_run": {
+    "hooks": "16/16 ok(0)",
+    "duration": "ours 0x2930A39A0: ret=d350=196.3410 (track 1), 138.5130 (track 2), 6.0000/20.2000 (inserts); p328=0 -> class-8 found, duration correct (candidate 1 refuted)",
+    "state5_eval": "ours ret 0:487 / ret 1:8; Flash 0:816 / 1:12; ret=1 when position>=duration (end of track); f94=0, st61c=-1, st650=0; p340/p348=0x000F07FF00000000 for ours (all 495) and Flash (741/828) -> candidate 3 not a differentiator",
+    "kill": "ours 330: 12 x reason=7 caller 0x4fd405c (end of track), 318 x reason=2 caller 0x12775c (0x1276e0 state 2->3, 0x80ebb0 ret 2); Flash 31 x reason=7, 0 x reason=2",
+    "station": "stream_setup 332 (type=1 music 326, type=3 5), category_select 561/563 music, window: 0xaca2a0c4 x1, 0x68dcf72c x1",
+    "performance": "menu 60 fps to +282 s, city 0.5 fps to end; 658 hitches / 326 frames >100 ms"
+  },
+  "conclusion": "State machine is healthy: stream accepted (state 5), valid handle, correct duration, eval like stock, ends by kill(7) at track end; yet silent. Silence is in audio data delivery to the voice (AWC->voice), not in state machine/duration/+0x340. Secondary anomaly: 318 kills reason=2 (0x80ebb0 ret 2 at state 2->3) for ours, 0 for stock.",
+  "logs": {
+    "dir": "evidence/run19/run/",
+    "note": "appended logs: 4 segments (run17, 19:55, 20:00, 20:42); split in work/session58/split"
+  },
+  "analysis": "evidence/run19/ANALYSIS.md"
+}

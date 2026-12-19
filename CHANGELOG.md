@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-19 — сессия 58: прогон 19 — state-машина исправна, duration верна, тишина в доставке AWC голосу
+
+- **Прогон 19 (20:42:20–21:09:20 UTC, 27 мин; v0.25.0 + хуки v0.5.0 16/16 ok(0)):** станция работала
+  непрерывно, окно немузыки открывалось (`0xaca2a0c4`, `0x68dcf72c`), class-208 создан 5×,
+  `stream_setup` 332; звука нет. `duration` = `d350` = 196.3410/138.5130/6.0/20.2, `p328=0`
+  (кандидат 1 опровергнут); `p340/p348` = `0x000F07FF00000000` у нас и у стока (кандидат 3 не
+  отличает); `state5_eval` ret 0/1 как у стока (ret 1 при `position>=duration`); kill: 12× reason=7
+  (конец трека) + 318× reason=2 (`0x80ebb0` ret 2 на 2→3, у стока 0). Город 0.5 fps.
+  Логи — `evidence/run19/run/`, разбор — `evidence/run19/ANALYSIS.md`, `run19-result.json`.
+- **Документы:** `docs/KONCHELGA_ROADMAP.md` (стена 11), `PROJECT_STATE.md`.
+
 ## 2026-12-19 — сессия 57: поправки к run18, RE duration/position, хуки v0.5.0 (kill/eval/duration/position)
 
 - **`fd7f8ae`** (`evidence/state5-observations.json`, `NEXT_STEP_KILL_HOOK.md`): наш class-32 достигает
