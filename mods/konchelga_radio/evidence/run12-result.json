@@ -1,47 +1,62 @@
 {
   "schema": "run12-result/1",
-  "session": 46,
+  "session": 47,
   "date": "2026-12-19",
-  "status": "INSTALLED v0.22.0, AWAITING RUN 12 (owner listening run). Single data variable: our TL byte1 0x05 -> 0x04 (wrapper exclude bit cleared)",
+  "status": "RUN 12 DONE (v0.22.0): gate PASSED - our TL is enumerated, music category selected, 2 tracks enumerated; stream does NOT start -> still silent; next: v0.23.0 read-only hooks on 0x245e150/0x11b0a90/0x2199c0/0x4f22990",
+  "owner_report": "Проверил в игре, POSHLAYA MOLLY без звука. Стоковые радиостанции в порядке.",
   "installed": {
     "mod": "Konchelga FM native demo",
     "version": "0.22.0",
     "music_sha256": "bc72a9b9dc9a5fd1c8ded431d893a0ff8873e77ef7ec34073e21f38122f2ffe9",
     "music_bytes": 11032336,
     "music_changed_bytes": 1,
-    "deployed_music_sha256_verified": true,
-    "previous_music_sha256": "61bb434ce0af513df14ea8c054e50fde6f58e8d7ec8fdcad4e27fe2435a6e9c0",
-    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f",
-    "patch_list": false,
+    "change": "class-17 tracklist 0x0f1bffd1 byte1 0x05 -> 0x04 (wrapper exclude bit cleared)",
     "hooks_asi_sha256": "bb78acff23fc51a851d1aec3d08376845b7c687e422b136e636234f7b6fc305e",
-    "c208_hook_sha256": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24",
-    "mod_check": "20 files, 0 errors, 2 expected warnings",
-    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 notes"
+    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f"
   },
-  "data_change": {
-    "variable": "class-17 tracklist 0x0f1bffd1 byte1: 0x05 -> 0x04",
-    "why": "0x14d8ab0 sets the wrapper item bit iff (byte1 & 3) == 1; 0x245f090 (wrapper_enum) and 0x93560 (gate 0x4f22990 in 0x2199c0) SKIP items with the bit set. In v0.21 all 19 slots pointed to the single TL with byte1=0x05 -> the only wrapper item was excluded -> 0x245ddb0/0x1cb250 never ran (run 11: no category, no class-208, silence). 0x04 matches stock playable direct music TLs (LAZY 0xd3413af0, 17 multi-track direct music TLs).",
-    "unchanged": ["class-14 list 142 + ref 0x17fae", "19 slots -> our TL", "10 music pairs", "class-30 restored at +0x18 (0x2865)", "class-16 off mod4=0", "all other data bytes"],
-    "report": "evidence/run12/setup/v0.22.0-patch-report.json"
+  "game_window": {
+    "utc": "06:25:32.9 .. 06:28:06.6 (about 153.7 s; local 08:25:33-08:28:07)",
+    "probe_coverage": "60 ticks, t=2..120 s",
+    "hooks_coverage_ms": "17500..150484"
   },
-  "step1_offline": {
-    "result": "PASS",
-    "report": "evidence/run12/setup/prerun-report.json",
-    "gate_update": "prerun_verify.py: our_tl must have (byte1 & 3) != 1 (eligible=true) and eligible_slots >= 1",
-    "checks": "7/7 prologue match, arity_errors=[], class14_count=142, ref 0x17fae, class16_plus18_raw=0x2865, class16_off_mod4=0, our_tl byte1=0x04 eligible count=2 +0x44=ffffffff, eligible_slots=19",
-    "unit_tests": "test_native_author.py 7/7 OK"
+  "verified_by_run": {
+    "registration": "PASS: station ID already present at index 141; observed_count=142; STATION MATCH index=22 NameHash=0xec536d31; UI[24] match=true",
+    "our_tl_item": "byte1=0x04: wrapper_add_item wrapper=0x12F4FF570 ptr=0x00217faa cls=17 byte1=0x04 count=1->1 ret=0x0 (t=21250); wrapper_register_tl station=0xec536d31 tl_byte1=0x04 tl_count=2 ret=0x0 (t=21265)",
+    "gate_passed": "PASS: program_select station=0xec536d31 (t=36640); category_select station=0xec536d31 flags=0,1,0 result=0x2be42a81 (music) (t=36922); wrapper_enum wrapper=0x12F4FF570 count=1 ret=1; tracklist_enum tl=0x00217faa cls=17 byte1=0x04 count=2 ret=0x2 (t=37781)",
+    "engine_loop": "category_select rows: 439 total, 383 for 0xec536d31 (interval ~250 ms = log throttle cap); 56 rows for 49 other stations (1-3 each). tracklist_enum with our TL: 376 rows all ret=2. wrapper_enum of our wrapper: 379 rows count=1 ret=1. class14_walk: 0 calls",
+    "probe_ours": "PASS(partial): +0x657=0 from t=10; +0x020=0x2930a3a60 (class-32) from t=10; +0x378=0x10e015108 (class-28 music) at t=12; +0x370 at t=16; +0x398/+0x39C change at t=16; class-13 +0x1A8 t=44..78, 94. FAIL: +0x14 stays 1 (control 4); +0x028/+0x030/+0x038 stay 0 (control has 2x class-32 + class-64/208)",
+    "probe_control": "PASS: +0x14=4 at t=12 with +0x28=0x2930be620, +0x30=0x2930f8fa0, +0x38=0x2930fbfc0; later 2-4 objects; plays",
+    "c208_hook": "117 A + 115 B class-208 constructors; none added to our station vector (+0x14 stays 1)",
+    "offline_checks": "installed pack AWC = new 4-tag/0x48 layout (budu 4325680 B sha dfae9d77.., rayskiye 2879776 B sha c5d8816a..); BankSizes has our banks 0xcd340973 size 0x420130 and 0x7ca79c8f size 0x2bf120; leaf +0x02=0xcd340973 (container), +0x06=0x1da1805c (wave=cid); pack TOC read by engine (audio.rpf 0x6A556F000 +0x1000 x4)"
   },
-  "expected_in_run12": {
-    "hooks": "category_select station=0xec536d31 (music 0x2be42a81); wrapper_enum/tracklist_enum for our TL (count=2, ret=2)",
-    "probe": "ours +0x657 -> 0; +0x378=0x10e143748; +0x030/+0x038 class-208; +0x020/+0x028 playlist; +0x14=4",
-    "audible": "our 2 tracks (Neon Drift, Midnight Coast) as native world sound"
+  "failure_localization": {
+    "where": "after playlist build and track enumeration, inside 0x245e150(station, out) -> 0x1168860(type gate) -> 0x11741b0(pool) -> 0x11b0a90(obj, station, out) -> [vtbl+0xb0] 0x11b13e0(obj, out)",
+    "detail": "0x11b13e0 requires out+0x10, out+0x18, out+0x20 non-null and then calls [out+0x20]->vtbl+0xa8. out+0x20 is zeroed by 0x9b2ec0 and not filled by 0x245ddb0/0x245e7b0 for the main branch - needs runtime logging.",
+    "hypothesis_a": "wave name mismatch: stock wave name = bank name (entry stem); ours bank=budu_tvoim_pesikom, stream=konchelga_fm_budu_tvoim_pesikom (leaf +0x06 = joaat(stream) = 0x1da1805c, while joaat(bank)=0xd7082b91). Substitution test (session 37) played our AWC only with stream name = bank name.",
+    "hypothesis_b": "0x11b0a90 returns false on the virtual start (out+0x20 or the stream open), object is released and the station tick retries"
   },
-  "if_still_silent": "add read-only hooks on 0x4f22990 (gate), 0x93560 (wrapper predicate), 0x2199c0 (per-station tick, check [station+0x5ec] and +0x3b8 map)",
-  "logs": null,
+  "next_step": {
+    "version": "v0.23.0 diagnostics only (data v0.22.0 unchanged)",
+    "hooks_to_add": [
+      "0x245e150 stream_pick (2 args): out double/type/category/track/out+0x20/out+0x46, ret",
+      "0x11b0a90 stream_setup (3 args): obj, station, out+8/+0x18/+0x20, ret al",
+      "0x2199c0 station_tick (1 arg): station hash, +0x14, +0x5ec, +0x655, +0x657, +0x388, +0x64f",
+      "0x4f22990 wrapper_gate (1 arg): station hash, ret al"
+    ],
+    "then": "if hypothesis_a confirmed: v0.24.0 rebuild AWC with stream_name = bank name, leaf +0x06 = joaat(bank), keep class-8/class-19 hashes"
+  },
+  "logs": {
+    "dir": "evidence/run12/run/",
+    "konchelga-probe.log": {"bytes": 1474792, "lines": 7885, "sha256": "a969e2fc1dbd83ed9ad650ab8fadbe4fcca6a1b1bed915057cc7a5d0f1268d53"},
+    "konchelga_runtime_hooks.log": {"bytes": 239512, "lines": 1819, "sha256": "2b4eae85baff6e8e10489fab9efeaf002134e19e1b13f0f8d64ad7f1733d7b86"},
+    "konchelga_c208_hook.log": {"bytes": 14371, "lines": 238, "sha256": "3e616dc060b58f904140a5023d0aa1f316fd33a670504a30e5f20961fbd83136"},
+    "launcher.log": {"bytes": 217454, "lines": 649, "sha256": "468f040140599bddc934b14b952d241a1103feca5d00a74416e6f6585b058c48"},
+    "vicerpf_mods.log": {"bytes": 89237, "lines": 1368, "sha256": "88d73498a4492234b14fc4acfa38e299bd62d34c3ab7e02ddb0910b6ac4b4c1f"},
+    "vise.log": {"bytes": 7094, "lines": 86, "sha256": "4217112aa84582b89e4533596feea1483b7f0c340887d1692aae849b090cbc46"}
+  },
   "rollback": {
     "mod_v0_21": "work/konchelga-native/staging-v0.21.0",
     "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
-    "probe_v0_18": "work/backup/konchelga_probe_v018.dll",
-    "game_files_touched": false
+    "probe_v0_18": "work/backup/konchelga_probe_v018.dll"
   }
 }
