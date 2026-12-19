@@ -1,0 +1,60 @@
+{
+  "schema": "run15-result/1",
+  "session": 52,
+  "date": "2026-12-19",
+  "status": "RUN 15 DONE (v0.24.0 + hooks v0.4.0): STILL SILENT, mechanism CONFIRMED - our station owns only the music wrapper, weighted_list has 1 entry, category_select/program_select always music, only type-1 w44=0x0101, no class-208. Hook logging caused a performance regression (797 hitches vs 160 in run 14). Next: v0.25.0 (our TL in music slots + stock TLs/pairs in non-music slots) + hooks v0.4.1",
+  "owner_report": "Прогон 15. Наша радиостанция без звука. Стоковые радиостанции в порядке.",
+  "game_window": {
+    "utc": "19:01:58.8 .. 19:06:58.1 UTC (21:01:58-21:06:58 local), ~300 s",
+    "launcher_part": "launcher.log lines 719+ (VODKA 0.8.1); lines 1-718 are the old run 14 launch (VODKA 0.8.0)",
+    "probe": "119 ticks, t=2..238 s",
+    "performance": "797 frame hitches (run 14: 160), 397 frames > 100 ms (run 14: 53); hitches per minute 19:03: 1, 19:04: 137, 19:05: 203, 19:06: 456; hook log lines per 30 s grew 534 -> 1976; category_avail was unthrottled (5862 lines) and every log line reopened the file"
+  },
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.24.0",
+    "music_sha256": "bc72a9b9dc9a5fd1c8ded431d893a0ff8873e77ef7ec34073e21f38122f2ffe9",
+    "sounds_sha256": "970dcf47390606e5b6de0cf1fec614baa3c824225073541e57c6bde94fea82f0",
+    "hooks_asi_sha256": "411969bc711eea5fb89ab18cc5b97581885f749e6938b8f0fa3551a77c34e51d",
+    "hooks_version": "0.4.0 (11 read-only hooks)",
+    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f"
+  },
+  "verified_by_run": {
+    "hooks": "11/11 status=ok(0)",
+    "ours_category_avail": "977 checks per category: music 0x2be42a81 ret=1; 0xf2e0deb8 ret=1; advert 0x949f37d0, 0x68dcf72c, 0x2bcbae7c, 0xaca2a0c4 ret=0",
+    "ours_weighted_list": "513 rows, list_count=1 always, entries=[music 0x2be42a81] only (w 1.0/0.0, 1.0/1.0, 1.0/3.0)",
+    "ours_category_select": "472 rows, all result=0x2be42a81 (music), active_state=5",
+    "ours_program_select": "464 rows, all out_cat=0x2be42a81 (music)",
+    "ours_tracklist_enum": "485 rows tl=0x00217faa cls=17 byte1=0x04 count=2 ret=0x2; wrapper_enum count=1 (484 rows)",
+    "ours_stream_pick": "460 rows, all type=1 w44=0x0101; 1 success at t=185000 ms (track=0x10EDB031B out00=104.5280 ret=0x2930A39E0; setup t=184953 obj=0x2930A39E0 ret=0x1); 459 rows track=0 out00=-1.0 ret=0; no type=2/type=3 pick, only 1 stream_setup row",
+    "ours_probe": "+0x020=0x2930a39e0 class-32 (state +0x54 1->4->5, 0 at t=132 then 5), +0x60=0x0101, +0x62=0; +0x030/+0x038 never present; +0x370/+0x378 = 0x10e7f69e8 (music)",
+    "control_flash_fm": {
+      "station": "0x89290e4e",
+      "category_avail": "5 of 6: music, advert 0x949f37d0, 0xf2e0deb8, 0x68dcf72c, 0xaca2a0c4 = 1; 0x2bcbae7c = 0; class-29 categories 0x8c521f20, 0xa69cd028, 0x826c1fd1, 0xa838719f, 0x3f7364c0, 0xe1ff3928, 0x14398f13 = 1",
+      "weighted_list": "list_count=4: music 1.0/3.0, advert 3.0/1.0, 0x68dcf72c 4.5/1.0, 0xaca2a0c4 1.0/1.0",
+      "program_select": "t=191547 out_cat=0x68dcf72c; t=216937 out_cat=0xa69cd028 cls=29",
+      "stream_pick": "t=191687 type=1 cat=0x68dcf72c w44=0x0000 track=0x10ECC6354 out00=406.8562 ret=0x2930A0290; t=217000 type=3 cat=0x10E7E9AA8 track=0x2930BED00 out20=0x2930A0290 w44=0x0000 ret=0x293100120",
+      "stream_setup": "t=191656 type=1 cat=0x68dcf72c w44=0; t=216969 type=3 obj=0x293100120 out20=0x2930A0290 out00=405.3562",
+      "probe": "class-208 present at +0x030/+0x038 (0x2930fbf40, 0x2930fc700, 0x293100120) and +0x190"
+    },
+    "c208_hook": "440 rows (A 235 / B 205), stock stations only; no hint for our station",
+    "pack_reads": "our pack (0x6A556F000): only 4 TOC header reads at rel 0; AWC reads 0"
+  },
+  "conclusion": "Session 51 hypothesis confirmed by run 15: v0.24.0 gave our station a single wrapper (music), so category_avail/weighted_list return only music, category_select/program_select pick music 472/472 and 464/464, every stream entry is type=1 w44=0x0101, there is never a second type-1 stream object with w44=0, branch 4 of 0x2199c0 never fires and class-208 is never created. Flash FM (control) has 5/6 categories available, weighted_list=4, picks 0x68dcf72c (w44=0) and then type=2/type=3 -> class-208 -> sound.",
+  "open_question": "Our type-1 stream_pick fails 459 of 460 sampled calls: entry.track=0 and out00=-1.0 because the filler 0x245ddb0 -> 0x245e880 returns no track for our 2-track music wrapper. Static trace: wrapper_enum yields 2 track entries, 0x245e880 calls 0xf3d4f0 / 0xd6aea0 / 0x1140970; 0x1140970 returns empty when 0xbb1380(global, cat) and 0xd6aeb0(station, cat) are both 0 (or all candidates are skipped and the 0x245f000 fallback is 0). Probe shows our st+0x3d0 (per-station category state table) differs from Flash FM (empty vs populated). Not proven; hooks v0.4.1 adds track_select 0x1140970 to observe it.",
+  "next": {
+    "experiment": "v0.25.0 installed: our TL (byte1=0x04, count 2) in the 7 music slots (0-4,12,13) + Flash FM's 12 stock tracklists and 10 category pairs restored in the other slots (run-8 layout + v0.22-v0.24 fixes)",
+    "hooks": "v0.4.1: 12 read-only hooks (+track_select 0x1140970), buffered log file, category_avail logged only on change / every 3 s",
+    "expectation": "our station: weighted_list has 4 entries, program_select picks non-music (w44=0) -> second type-1 object -> type=2/type=3 -> class-208 appears, sound plays (music picks should use our TL, non-music picks still Flash FM content)"
+  },
+  "logs": {
+    "dir": "evidence/run15/run/",
+    "konchelga-probe.log": {"bytes": 4796549, "lines": 26116, "sha256": "ff31f1dac4fba31023a749198ecd8c029708c1675212f960de1dccedce430c0c"},
+    "konchelga_runtime_hooks.log": {"bytes": 1288811, "lines": 10174, "sha256": "90e9cfb79ba0941185bd5d60de491ebd6862fca54449ce2790eba0d15c793e2b"},
+    "konchelga_c208_hook.log": {"bytes": 26551, "lines": 446, "sha256": "ee97eba1a6c9339709495a06bb0c969d96f877a9bd332ef9e21e344895db855d"},
+    "launcher.log": {"bytes": 805593, "lines": 2467, "sha256": "28a902e630d737d255aef159b260dc127f0ba0b07816135301ffae8480cf8765"},
+    "vicerpf_mods.log": {"bytes": 89237, "lines": 1368, "sha256": "c7cb361caebc9e1b7dc558644a2d88627498ba53de076d5a82264269ffe4b391"},
+    "vise.log": {"bytes": 6848, "lines": 83, "sha256": "3c0b8fbcddfdcc488cf3bd4e1080aed05e71c8a5ece2fd1a68966d7d140c2a99"}
+  },
+  "analysis": "evidence/run15/ANALYSIS.md"
+}

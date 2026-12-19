@@ -70,3 +70,7 @@ desktop.ini
 !mods/konchelga_radio/evidence/run6/**
 !mods/konchelga_radio/evidence/run7/**
 !mods/konchelga_radio/evidence/run8/**
+
+# --- Session 52: run 15 logs (analysis) and run 16 setup/logs (v0.25.0 + hooks v0.4.1) ---
+!mods/konchelga_radio/evidence/run15/**
+!mods/konchelga_radio/evidence/run16/**

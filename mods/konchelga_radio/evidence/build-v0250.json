@@ -1,0 +1,190 @@
+{
+  "schema": "build-v0250/1",
+  "session": 52,
+  "status": "v0.25.0 built; slots/pairs = run-8 layout + v0.22-v0.24 fixes; runtime NOT proven",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.24.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.25.0",
+  "music_sha256": "85c45bc421835d4cf0d3bcc58631672acee90af9a41f6d30941284d29a985439",
+  "music_bytes": 11032336,
+  "sounds_sha256": "970dcf47390606e5b6de0cf1fec614baa3c824225073541e57c6bde94fea82f0",
+  "banksizes_sha256": "954192de338f992f477da42620308bbec1e1f44e6068585070ccac53cfd5de1d",
+  "pack_sha256": "a6a8f4eed247ce430634b2dc08c7c73632e73de6683190654af4fe8d1ea9c5a2",
+  "our_slots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    12,
+    13
+  ],
+  "slots": [
+    {
+      "slot": 0,
+      "row": 98221,
+      "hash": "0x0f1bffd1",
+      "ours": true
+    },
+    {
+      "slot": 1,
+      "row": 98221,
+      "hash": "0x0f1bffd1",
+      "ours": true
+    },
+    {
+      "slot": 2,
+      "row": 98221,
+      "hash": "0x0f1bffd1",
+      "ours": true
+    },
+    {
+      "slot": 3,
+      "row": 98221,
+      "hash": "0x0f1bffd1",
+      "ours": true
+    },
+    {
+      "slot": 4,
+      "row": 98221,
+      "hash": "0x0f1bffd1",
+      "ours": true
+    },
+    {
+      "slot": 5,
+      "row": 10347,
+      "hash": "0xfd40959f",
+      "ours": false
+    },
+    {
+      "slot": 6,
+      "row": 10348,
+      "hash": "0xd96ffb9d",
+      "ours": false
+    },
+    {
+      "slot": 7,
+      "row": 10349,
+      "hash": "0x03988039",
+      "ours": false
+    },
+    {
+      "slot": 8,
+      "row": 10350,
+      "hash": "0x552339ea",
+      "ours": false
+    },
+    {
+      "slot": 9,
+      "row": 10351,
+      "hash": "0x37aa8946",
+      "ours": false
+    },
+    {
+      "slot": 10,
+      "row": 10352,
+      "hash": "0xb615c84e",
+      "ours": false
+    },
+    {
+      "slot": 11,
+      "row": 10353,
+      "hash": "0xe3e4c682",
+      "ours": false
+    },
+    {
+      "slot": 12,
+      "row": 98221,
+      "hash": "0x0f1bffd1",
+      "ours": true
+    },
+    {
+      "slot": 13,
+      "row": 98221,
+      "hash": "0x0f1bffd1",
+      "ours": true
+    },
+    {
+      "slot": 14,
+      "row": 10356,
+      "hash": "0x6a034479",
+      "ours": false
+    },
+    {
+      "slot": 15,
+      "row": 10357,
+      "hash": "0x51b63100",
+      "ours": false
+    },
+    {
+      "slot": 16,
+      "row": 10358,
+      "hash": "0x42d14038",
+      "ours": false
+    },
+    {
+      "slot": 17,
+      "row": 10359,
+      "hash": "0xf16bfe18",
+      "ours": false
+    },
+    {
+      "slot": 18,
+      "row": 10360,
+      "hash": "0x1a2e0c1d",
+      "ours": false
+    }
+  ],
+  "pairs": [
+    {
+      "pair": 0,
+      "cat_hash": "0x2be42a81",
+      "c23_hash": "0x27e7ef58"
+    },
+    {
+      "pair": 1,
+      "cat_hash": "0x949f37d0",
+      "c23_hash": "0x2c638f55"
+    },
+    {
+      "pair": 2,
+      "cat_hash": "0x68dcf72c",
+      "c23_hash": "0x3b02bc4e"
+    },
+    {
+      "pair": 3,
+      "cat_hash": "0xaca2a0c4",
+      "c23_hash": "0x33a588cc"
+    },
+    {
+      "pair": 4,
+      "cat_hash": "0xf2e0deb8",
+      "c23_hash": "0xbdac3b09"
+    },
+    {
+      "pair": 5,
+      "cat_hash": "0x2bcbae7c",
+      "c23_hash": "0x3b02bc4e"
+    },
+    {
+      "pair": 6,
+      "cat_hash": "0x56f6ab6f",
+      "c23_hash": "0x3b02bc4e"
+    },
+    {
+      "pair": 7,
+      "cat_hash": "0x6b540834",
+      "c23_hash": "0x3b02bc4e"
+    },
+    {
+      "pair": 8,
+      "cat_hash": "0xef7ff3e4",
+      "c23_hash": "0x33a588cc"
+    },
+    {
+      "pair": 9,
+      "cat_hash": "0x4888d0ab",
+      "c23_hash": "0x33a588cc"
+    }
+  ],
+  "readback": "PASS"
+}

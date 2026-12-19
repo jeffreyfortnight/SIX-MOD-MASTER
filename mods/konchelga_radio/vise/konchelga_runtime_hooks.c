@@ -38,7 +38,7 @@
 #include <stdarg.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 11u
+#define HOOK_COUNT 12u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -63,22 +63,26 @@ static const uint8_t kExp8[16] = {0x56,0x57,0x53,0x48,0x83,0xEC,0x20,0x48,0x89,0
 /* Session 51: category availability 0x1cb9c0 + weighted list builder 0x1cb630. */
 static const uint8_t kExp9[16]  = {0x56,0x57,0x53,0x48,0x83,0xEC,0x30,0x48,0x89,0xCF,0x48,0x89,0xD3,0x48,0x8B,0x0A};
 static const uint8_t kExp10[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x81,0xEC,0xF8};
+/* Session 52: weighted track selection 0x1140970 (cold: once per category_select at most). */
+static const uint8_t kExp11[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x48};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
     0x1CB460ull, 0x245F090ull, 0x1D29560ull,
     0x245E150ull, 0x11B0A90ull,
-    0x1CB9C0ull, 0x1CB630ull
+    0x1CB9C0ull, 0x1CB630ull,
+    0x1140970ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
     "program_select", "wrapper_enum", "tracklist_enum",
     "stream_pick", "stream_setup",
-    "category_avail", "weighted_list"
+    "category_avail", "weighted_list",
+    "track_select"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
     kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
-    kExp7, kExp8, kExp9, kExp10
+    kExp7, kExp8, kExp9, kExp10, kExp11
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -97,14 +101,43 @@ static uint64_t g_ours[HOOK_COUNT];
 typedef uint64_t (VISE_CALL *fn1_t)(void*);
 typedef uint64_t (VISE_CALL *fn2_t)(void*, void*);
 typedef uint64_t (VISE_CALL *fn3_t)(void*, void*, void*);
+typedef uint64_t (VISE_CALL *fn4_t)(void*, void*, void*, void*);
 typedef uint64_t (VISE_CALL *fn6_t)(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t);
+
+static FILE* g_log = NULL;
+static CRITICAL_SECTION g_log_cs;
+static int g_log_cs_init = 0;
+static ULONGLONG g_log_last_flush = 0;
 
 static void append_line(const char* line)
 {
-    FILE* f;
     if (!g_log_path[0]) return;
-    f = _wfopen(g_log_path, L"ab");
-    if (f) { fputs(line, f); fclose(f); }
+    if (!g_log_cs_init) {
+        FILE* f = _wfopen(g_log_path, L"ab");
+        if (f) { fputs(line, f); fclose(f); }
+        return;
+    }
+    EnterCriticalSection(&g_log_cs);
+    if (!g_log) {
+        g_log = _wfopen(g_log_path, L"ab");
+        if (g_log) setvbuf(g_log, NULL, _IOFBF, 65536);
+    }
+    if (g_log) {
+        ULONGLONG now;
+        fputs(line, g_log);
+        now = GetTickCount64();
+        if (now - g_log_last_flush >= 500ull) { fflush(g_log); g_log_last_flush = now; }
+    }
+    LeaveCriticalSection(&g_log_cs);
+}
+
+static void close_log(void)
+{
+    if (g_log_cs_init) {
+        EnterCriticalSection(&g_log_cs);
+        if (g_log) { fflush(g_log); fclose(g_log); g_log = NULL; }
+        LeaveCriticalSection(&g_log_cs);
+    }
 }
 
 static void log_linef(const char* fmt, ...)
@@ -427,6 +460,35 @@ static uint64_t VISE_CALL detour8(void* a, void* b, void* c)
 /* 0x1cb9c0(station, entry): category availability (class check -> wrapper lookup by category
  * hash -> 0x93560). entry = {category object ptr, store ptr}. Logged for our station and
  * Flash FM only (no throttle: cold path, ~6 entries per category_select). */
+/* v0.4.1: category_avail is called ~6 times per category_select (4-8 times per second for
+ * our station), so log a (station, category) answer only when it changes or every 3 s.
+ * Run 15 showed that logging every call made the game hitch (797 hitches vs 160 in run 14). */
+static uint32_t g_avail_calls = 0;
+static struct { uint32_t station; void* cat; uint32_t ret; ULONGLONG t; } g_avail_cache[48];
+
+static int avail_should_log(uint32_t sh, void* cat, uint32_t ret)
+{
+    ULONGLONG now = GetTickCount64();
+    int i, free_i = -1;
+    ++g_avail_calls;
+    for (i = 0; i < 48; ++i) {
+        if (g_avail_cache[i].station == 0) { if (free_i < 0) free_i = i; continue; }
+        if (g_avail_cache[i].station == sh && g_avail_cache[i].cat == cat) {
+            if (g_avail_cache[i].ret != ret || now - g_avail_cache[i].t >= 3000ull) {
+                g_avail_cache[i].ret = ret; g_avail_cache[i].t = now;
+                return 1;
+            }
+            return 0;
+        }
+    }
+    if (free_i >= 0) {
+        g_avail_cache[free_i].station = sh; g_avail_cache[free_i].cat = cat;
+        g_avail_cache[free_i].ret = ret; g_avail_cache[free_i].t = now;
+        return 1;
+    }
+    return 0;
+}
+
 static uint64_t VISE_CALL detour9(void* a, void* b)
 {
     fn2_t orig = (fn2_t)g_orig[9];
@@ -438,9 +500,11 @@ static uint64_t VISE_CALL detour9(void* a, void* b)
             cls = *(const volatile uint8_t*)cat;
             rd32((const char*)cat + 8, &ch);
         }
-        log_linef("%llu\t%lu\tcategory_avail\tstation=0x%08x\tcat=%p\tcat_hash=0x%08x\tcat_cls=%u\tret=%u\n",
-             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             sh, cat, ch, (unsigned)cls, (unsigned)(r & 0xFF));
+        if (avail_should_log(sh, cat, (uint32_t)(r & 0xFF))) {
+            log_linef("%llu\t%lu\tcategory_avail\tstation=0x%08x\tcat=%p\tcat_hash=0x%08x\tcat_cls=%u\tret=%u\tcalls=%u\n",
+                 (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                 sh, cat, ch, (unsigned)cls, (unsigned)(r & 0xFF), (unsigned)g_avail_calls);
+        }
     }
     return r;
 }
@@ -486,10 +550,31 @@ static uint64_t VISE_CALL detour10(void* a, void* b, void* c)
     return r;
 }
 
+/* 0x1140970(station, out, category, entries): weighted track selection inside a wrapper.
+ * out = {track ptr, category ptr, dword flags}; entries: +4 count, +8 array (0x18 bytes each).
+ * Logged for our station and Flash FM only, throttled by should_log. */
+static uint64_t VISE_CALL detour11(void* a, void* b, void* c, void* d)
+{
+    fn4_t orig = (fn4_t)g_orig[11];
+    uint64_t r = orig(a, b, c, d);
+    uint32_t sh = station_hash(a);
+    if (sh == OUR_STATION || sh == FLASH_STATION) {
+        void* trk = NULL; void* cat2 = NULL; uint32_t ecnt = 0, rcnt = 0;
+        rdptr(b, &trk); rdptr((const char*)b + 8, &cat2);
+        rd32((const char*)d + 4, &ecnt);
+        if (c && readable(c, 0x10)) rd32((const char*)c + 8, &rcnt);
+        if (should_log(11))
+            log_linef("%llu\t%lu\ttrack_select\tstation=0x%08x\tcat=0x%08x\tentries=%u\ttrack=%p\tout_cat=%p\tret=0x%llx\n",
+                 (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                 sh, rcnt, ecnt, trk, cat2, (unsigned long long)r);
+    }
+    return r;
+}
+
 static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
     (void*)&detour4, (void*)&detour5, (void*)&detour6,
-    (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10
+    (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10, (void*)&detour11
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -503,7 +588,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.4.0";
+    static const char kVer[] = "0.4.1";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -521,6 +606,8 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 
     InitializeCriticalSection(&g_cs);
     g_cs_init = 1;
+    InitializeCriticalSection(&g_log_cs);
+    g_log_cs_init = 1;
     g_t0 = GetTickCount64();
     memset(g_orig, 0, sizeof(g_orig));
     memset(g_hook, 0, sizeof(g_hook));
@@ -541,7 +628,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.4.0 session 51 (read-only; 11 hooks: 9 from v0.3.1 + category_avail 0x1cb9c0 + weighted_list 0x1cb630; category_select/program_select extended with active category)\n");
+    log_linef("# konchelga runtime hooks v0.4.1 session 52 (read-only; 12 hooks: 11 from v0.4.0 + track_select 0x1140970; buffered log, category_avail change-only)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);
@@ -597,6 +684,11 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host)
         LeaveCriticalSection(&g_cs);
         DeleteCriticalSection(&g_cs);
         g_cs_init = 0;
+    }
+    close_log();
+    if (g_log_cs_init) {
+        DeleteCriticalSection(&g_log_cs);
+        g_log_cs_init = 0;
     }
     g_host = NULL;
 }

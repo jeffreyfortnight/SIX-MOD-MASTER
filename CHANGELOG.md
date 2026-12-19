@@ -1,5 +1,42 @@
 # Changelog
 
+## 2026-12-19 — сессия 52: прогон 15 (гипотеза подтверждена), дорожная карта, эксперимент v0.25.0, хуки v0.4.1
+
+- **Прогон 15 (19.12, 19:01:58–19:06:58 UTC, ~300 с; v0.24.0 + хуки v0.4.0):** владелец — наша
+  станция без звука, стоковые в порядке. Логи — `evidence/run15/run/` (добавлены в git), разбор —
+  `evidence/run15/ANALYSIS.md`, статус — `evidence/run15-result.json`.
+- **Подтверждено запуском:** у нас `category_avail` — музыка `0x2be42a81`=1, `0xf2e0deb8`=1,
+  advert `0x949f37d0`/`0x68dcf72c`/`0x2bcbae7c`/`0xaca2a0c4`=0 (977 проверок на категорию);
+  `weighted_list` 513 строк — всегда `list_count=1` (только музыка); `category_select` 472/472 и
+  `program_select` 464/464 — музыка; `stream_pick` 460 строк — все type=1 `w44=0x0101`, 1 успех
+  (t=185000 мс, `track=0x10EDB031B`, `out00=104.5280`), 459 — `track=0`; type=2/type=3 и
+  `stream_setup` (1 строка) нет; probe: class-32 `+0x020=0x2930a39e0` (state 1→4→5), class-208 на
+  `+0x030/+0x038` нет; пак — только 4 чтения TOC, AWC 0. Контроль Flash FM `0x89290e4e`: 5/6
+  категорий, `weighted_list=4` (музыка 1/3, advert 3/1, `0x68dcf72c` 4.5/1, `0xaca2a0c4` 1/1),
+  `program_select` → `0x68dcf72c`, `stream_pick` type=1 `w44=0x0000` → type=2 → type=3 →
+  class-208 на `+0x030/+0x038`; звук есть.
+- **Регрессия производительности прогона 15:** 797 hitch (прогон 14: 160), 397 кадров >100 мс
+  (53); причина — небуферизованный лог хуков (`_wfopen/fclose` на строку) и `category_avail` без
+  троттлинга (5 862 строки). Исправлено в хуках v0.4.1.
+- **Открытый вопрос:** `stream_pick` у нас почти всегда `track=0` (459/460) — `0x245ddb0` →
+  `0x245e880` не находит трек (`0x1140970` без category state; probe: `st+0x3d0` у нас пустая,
+  у Flash FM заполнена). Не доказано; добавлен хук `track_select 0x1140970`.
+- **Эксперимент v0.25.0:** `tools/build_v0250.py` → `staging-v0.25.0` — наш TL (`byte1=0x04`,
+  2 трека) в 7 музыкальных слотах (0–4, 12, 13) + 12 стоковых TL и 10 пар Flash FM в остальных
+  слотах; music `85c45bc4…85439`; sounds/BankSizes/пак/тексты/иконка без изменений; read-back PASS
+  (`evidence/build-v0250.json`), `mod check` 0 ошибок, `prerun_verify.py` PASS (12/12 prologue,
+  arity 0, `eligible_slots=15`); установлен патченным CLI (`mod list` 0.25.0, 20 файлов),
+  развёрнутый music совпал со staging; `verify --deep` — `evidence/run16/setup/`.
+- **Хуки v0.4.1 (12 read-only):** +`track_select 0x1140970`; буферизованный лог (64 КБ, `fflush`
+  раз в 500 мс, критическая секция); `category_avail` только при изменении ответа или раз в 3 с;
+  ASI `10bbed062f8b0f54873d89ae2793970af50b7e477469f72607d87506c442c9fe` установлен; копия v0.4.0 —
+  `work/session52/backup/`. Логи VODKA прогона 15 → `work/session52/vodka-logs-backup/`.
+- **Документы:** новый `docs/KONCHELGA_ROADMAP.md` (цель, стены 1–13, 9 закрыто, ~65 %, реестр
+  опровергнутого D1–D9, страховка от хождения по кругу); обновлены `README.md`, `docs/ROADMAP.md`,
+  `PROJECT_STATE.md`, `.gitignore`/`.gitattributes` (логи run15/run16).
+- **Дальше:** прогон 16 (v0.25.0 + хуки v0.4.1): ожидается `weighted_list≥2`, выбор немузыкальной
+  категории (`w44=0`), type=2/type=3, class-208 и звук; музыка — из нашего TL.
+
 ## 2026-12-19 — сессия 51: офлайн — таблица категорий/программ и wrapper-доступность; хуки v0.4.0 (прогон 15)
 
 - **Офлайн, без запусков** (`music.rel` v0.24 + `game_scarlett_master.exe`); дополнение к

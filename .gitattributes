@@ -55,3 +55,7 @@ mods/konchelga_radio/evidence/run11/** -text
 mods/konchelga_radio/evidence/run12/** -text
 mods/konchelga_radio/evidence/run13/** -text
 mods/konchelga_radio/evidence/run14/** -text
+
+# Session 52: run 15/16 logs are byte-exact evidence
+mods/konchelga_radio/evidence/run15/** -text
+mods/konchelga_radio/evidence/run16/** -text

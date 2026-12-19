@@ -40,6 +40,8 @@ SIGNATURES = {
     # Session 51 (run 15): category availability + weighted list builder (cold path)
     0x1CB9C0:  ("category_avail", 2),    # (station, entry {cat ptr, store})
     0x1CB630:  ("weighted_list", 3),     # (station, program, out_list)
+    # Session 52 (run 16): weighted track selection inside a wrapper (cold path)
+    0x1140970: ("track_select", 4),      # (station, out, category, entries)
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242
