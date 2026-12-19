@@ -1,0 +1,30 @@
+{
+  "schema": "run24-result/1",
+  "session": 66,
+  "date": "2026-12-20",
+  "status": "VALID (control passed): data v0.28.0 + hooks v0.5.3 (16 hooks). Stock music audible again (Flash FM and all stock stations). On POSHLAYA MOLLY entry 1 (stock class-15 row 9437, 2 PHONES, 213.991 s) is AUDIBLE (state 5, kill(7), world sound works); entry 0 (our chain: our class-15 0x29C9079D -> class-8 0x852BF263 -> leaf 0x3A80D69F -> good_4_u bank, 169.591 s) still fails: 209 x kill(2) (caller 0x12775c, handle 0xffff), never reaches state 5.",
+  "owner_report": "POSHLAYA MOLLY: immediately hears 2 PHONES music; after ~1.5 min a DJ jingle; listened >2 min; left the car - world native sound of our radio audible; regrets it is still not our music. Switched to Flash FM: music audible; all stock stations back to normal. Returned to POSHLAYA MOLLY: 2 PHONES loops endlessly, transitions with stock Flash FM DJ jingles.",
+  "verified_by_run": {
+    "t_max_s": 413.05,
+    "flash": {
+      "music_decks": ["233.198 s (27.5-189.4)", "217.309 s (189.1-406.2)", "283.367 s (407.0-412.9)"],
+      "clocks": "advancing; kills 7 x reason=7",
+      "audible": "yes (owner)"
+    },
+    "ours": {
+      "entry1_stock_2phones": "deck 0x2930A3A60, 213.991 s, state 5, handles 0x00b2/0x012a/0x0158, kill(7) at 145.34/359.56, duration 213.991 - AUDIBLE (owner)",
+      "entry0_our_chain": "deck 0x2930C2880, track 0x10E91A5BB, out00=116.2399; 209 x kill(2) 139.72-359.56 (caller 0x12775c, handle 0xffff, state 6); no state5_eval/duration records; position 141.05: ret=0.0000 out00=116.2399 f88=0.0000 p340=000F07FF00000000",
+      "jingle_type3": "0x2931001A0 (class-208 DJ) kill(7) at 147.73 and 364.47 - stock Flash FM jingles (wall 12)"
+    },
+    "stats_hooks": "stream_setup 507, stream_pick 512, kill 237, track_select 111, category_select 292, program_select 313"
+  },
+  "verdict": "VALID run. Stock audible. Our station plays stock entry 1 audibly (station pipeline works). Our chain (entry 0) still gets kill(2) 209x with handle 0xffff: the class-12 FFx16 sentinel did NOT fix voice grant; run 22's 'kill(2) 218->0' was an artifact of the broken hooks v0.5.4 (D27). Sub-step 'voice grant for our chain' is NOT closed (D24 stands).",
+  "root_cause_status": "kill(2) occurs in 0x80EBB0 (state 2->3): 0x80EBB0 -> 0x245BA80(obj, [[obj+0x2F8]+0xC], &obj+0x340, [obj+0x318], double, u32, u32, &obj+0x9C) -> ret >= 2 -> 0x127320(obj,2). Ret-2 branches of 0x245BA80: voice lookup 0x51D3C40(word[station+8]), [r9+0x48]==0, 0x4E66270(edx)==0 (id <= 0xFFFFFFFD, bits[20..23] <= 9), provider null after 0x149E6E0, 0x8404B0 ret 2. Which one fires for our chain: not established.",
+  "next": [
+    "offline: corrected 8-arg stream_ready hook v0.5.5 (or probe dump +0x2F0..+0x340) to log edx, [r9+0x48], 0x4E66270(edx), provider before/after, [obj+0x318], [obj+0x2F8] for our deck at state 2 -> pinpoint the ret-2 branch",
+    "then one data change (candidates: class-8 hash/sref row/duration; class-12 title/artist; RTB 5 bytes; see SESSION66_CHAIN_DIFF_GOOD4U.md) and run 25",
+    "v0.29.0 (our bank) only after entry 0 gets voice"
+  ],
+  "analysis": "evidence/run24/ANALYSIS.md",
+  "music_health": "evidence/run24/music-health.json"
+}

@@ -3,13 +3,13 @@
   "session": 65,
   "revised_in_session": 66,
   "date": "2026-12-20",
-  "status": "INVALID (control failed + instrumentation): stock control silent too; moreover hooks v0.5.4 (stream_ready 0x245BA80, arity 1 vs 8) broke stream open on ALL stations (proven by run 23). kill(2) 218->0 is likely a real sentinel effect, but audibility was not tested.",
+  "status": "INVALID (control failed + instrumentation): stock control silent too; hooks v0.5.4 (stream_ready 0x245BA80, arity 1 vs 8) broke stream open on ALL stations (run 23). Run 24 (valid, hooks v0.5.3) showed the FFx16 sentinel did NOT fix kill(2): entry 0 again 209 x kill(2), handle 0xffff.",
   "owner_report": "30-40 с тишина, затем перебивка диджея (смена трека), 2 phones без звука; до перебивки другое название без звука; нашего названия не было; ~4 мин снова перебивка; музыки нет ни разу, только перебивки; через ~6 мин на Flash FM — все стоковые радио только с перебивками, без музыки.",
   "validity": {
     "control_failed": true,
     "control": "entry 1 (stock row 9437, 2 PHONES) silent on our station; later Flash FM and other stock stations silent (owner report)",
     "conclusion": "INVALID (control failed): sentinel effect on audibility NOT TESTED (D25). Do not derive 'sentinel did not fix silence' from this run.",
-    "instrumentation_bug": "hooks v0.5.4 detour16 stream_ready: 1-arg hook on 8-arg function -> global music silence (see run23/ANALYSIS.md, D27)"
+    "instrumentation_bug": "hooks v0.5.4 detour16 stream_ready: 1-arg hook on 8-arg function -> global music silence (run23/ANALYSIS.md, D27)"
   },
   "verified_by_run": {
     "ours": {
@@ -37,7 +37,7 @@
     "fps": "not recorded"
   },
   "proven_progress": [
-    "kill(2) 218->0 and reaching state 5 with FFx16: likely real sentinel effect (a broken 0x245BA80 could only make kill(2) MORE likely), but NOT proof of audibility"
+    "NONE for the sentinel: run 24 (valid, v0.28.0 + hooks v0.5.3) shows entry 0 still gets 209 x kill(2), handle 0xffff; run 22's kill(2)=0 was an artifact of broken hooks v0.5.4"
   ],
   "not_concluded": [
     "effect of the sentinel on audibility (control failed)",
@@ -49,5 +49,6 @@
     "v0.29.0 is prepared (staging-v0.29.0, NOT installed): our chain back to our bank"
   ],
   "analysis": "evidence/run22/ANALYSIS.md",
-  "music_health": "evidence/run22/music-health.json"
+  "music_health": "evidence/run22/music-health.json",
+  "revised_in_session_66": "kill(2) 218->0 attributed to sentinel was a hook artifact (see run24)"
 }

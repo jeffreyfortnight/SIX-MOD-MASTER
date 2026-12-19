@@ -354,3 +354,10 @@
   `work/session66/backup/`; `prerun_verify.py` арность `0x245BA80` = 8.
 - `run24/PROTOCOL.md` — повторный контрольный прогон: v0.28.0 + хуки v0.5.3 (2 мин Flash FM → 2 мин
   POSHLAYA MOLLY → 30 с Flash FM).
+
+## Сессия 66 (прогон 24) — ВАЛИДЕН: сток звучит, entry 1 (2 PHONES) слышим на нашей станции, entry 0 — 209× kill(2)
+
+- `run24/ANALYSIS.md`, `run24-result.json`, `run24/run/`, `run24/music-health.json`.
+- Итог: хуки v0.5.3 чисты (сток звучит); наша станция слышимо играет стоковый entry 1; наша цепочка
+  (entry 0) — 209× kill(2), handle 0xffff; сентинел FF×16 не помог (D25 опровергнут, D24 в силе).
+- Дальше: 8-аргументный хук `stream_ready` v0.5.5 / дамп пробы `+0x2F0..+0x340` — найти ветку ret 2.
