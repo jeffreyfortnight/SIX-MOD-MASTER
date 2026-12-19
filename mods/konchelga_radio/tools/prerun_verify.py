@@ -160,15 +160,26 @@ def check_music(music: Path, report: dict):
         if (b1 & 3) == 1: fail("tl_byte1_excluded_by_wrapper_bit", f"0x{b1:02x}")
         if cnt != 2: fail("tl_count_expected_2", cnt)
         if p44 != 0xFFFFFFFF: fail("tl_plus44_expected_FFFFFFFF", f"0x{p44:08x}")
-        # Session 60 (v0.26.0): both entries must point to STOCK class-15 rows (not 98219/98220)
+        # Session 62 (v0.27.0): entry 0 = OUR class-15 (row 98219, hash 0x29C9079d), entry 1 = STOCK class-15
+        # row 9437 (0x3FDE28E0); RTT_852BF263 key == 0x1B65 (stock good_4_u trackid).
         rows = [struct.unpack_from("<I", b, 0x4C + 4 * i)[0] for i in range(min(cnt, 2))]
         ents = []
         for r in rows:
             if r >= len(m.ext): fail("tl_entry_row_out_of_range", r); continue
             eh, ek = m.ext[r]; eo = m.objects[m.by_hash[eh]] if eh in m.by_hash else None
             ents.append({"row": r, "hash": f"0x{eh:08x}", "class": eo.cls if eo else None})
-            if r in (98219, 98220): fail("tl_entry_still_our_class15", r)
             if eo is None or eo.cls != 15: fail("tl_entry_not_class15", r)
+        if rows != [98219, 9437]: fail("tl_rows_expected_98219_9437", rows)
+        if ents and (ents[0]["hash"] != "0x29c9079d" or ents[1]["hash"] != "0x3fde28e0"):
+            fail("tl_entry_hashes_unexpected", ents)
+        rtt = 0xA0DB2C35
+        if rtt in m.by_hash:
+            ro = m.objects[m.by_hash[rtt]]; rb = m.obj_bytes(ro)
+            rkey = struct.unpack_from("<I", rb, 16)[0]
+            report["music"]["rtt_852bf263_key"] = f"0x{rkey:x}"
+            if rkey != 0x1B65: fail("rtt_key_expected_0x1b65", f"0x{rkey:x}")
+        else:
+            fail("rtt_852bf263_missing", True)
         report["music"]["our_tl"]["entries"] = ents
     else:
         fail("our_tl_missing", True)

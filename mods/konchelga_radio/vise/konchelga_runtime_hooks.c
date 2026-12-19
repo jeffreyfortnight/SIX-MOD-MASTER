@@ -259,7 +259,7 @@ static void mark_ours(unsigned idx, uint32_t hash)
 static int hexdump_small(char* dst, size_t cap, const void* p, size_t n)
 {
     static const char hx[] = "0123456789abcdef";
-    unsigned char buf[64];
+    unsigned char buf[0x140];
     size_t i;
     if (n > sizeof(buf)) n = sizeof(buf);
     if (cap < n * 2 + 2) return 0;
@@ -477,18 +477,25 @@ static uint64_t VISE_CALL detour7(void* a, void* b)
     if (type == 2u) {
         uint32_t sht = station_hash(a);
         if (sht == OUR_STATION || sht == FLASH_STATION) {
-            char ehex[132];
+            char ehex[2 * 0x140 + 2];
             uint16_t r618 = 0, r61a = 0; uint32_t r61c = 0; uint8_t b650 = 0, b655 = 0;
+            uint8_t b122 = 0, b123 = 0; uint32_t d128 = 0, d12c = 0, d130 = 0;
             ehex[0] = 0;
-            hexdump_small(ehex, sizeof(ehex), b, 0x40);
+            hexdump_small(ehex, sizeof(ehex), b, 0x140);
             rd16((const char*)a + 0x618, &r618);
             rd16((const char*)a + 0x61a, &r61a);
             rd32((const char*)a + 0x61c, &r61c);
             safe_read(&b650, (const char*)a + 0x650, 1);
             safe_read(&b655, (const char*)a + 0x655, 1);
-            log_linef("%llu\t%lu\ttype2_entry\tstation=0x%08x\tentry=%p\thex=%s\tret=%p\trng618=0x%04x\trng61a=0x%04x\tst61c=%d\tst650=%u\tst655=%u\n",
+            safe_read(&b122, (const char*)b + 0x122, 1);
+            safe_read(&b123, (const char*)b + 0x123, 1);
+            rd32((const char*)b + 0x128, &d128);
+            rd32((const char*)b + 0x12c, &d12c);
+            rd32((const char*)b + 0x130, &d130);
+            log_linef("%llu\t%lu\ttype2_entry\tstation=0x%08x\tentry=%p\thex=%s\tret=%p\tb122=%u\tb123=%u\td128=0x%x\td12c=0x%x\td130=0x%x\trng618=0x%04x\trng61a=0x%04x\tst61c=%d\tst650=%u\tst655=%u\n",
                  (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-                 sht, b, ehex, (void*)r, (unsigned)r618, (unsigned)r61a, (int)r61c, (unsigned)b650, (unsigned)b655);
+                 sht, b, ehex, (void*)r, (unsigned)b122, (unsigned)b123, (unsigned)d128, (unsigned)d12c, (unsigned)d130,
+                 (unsigned)r618, (unsigned)r61a, (int)r61c, (unsigned)b650, (unsigned)b655);
         }
     }
     return r;
@@ -631,16 +638,20 @@ static uint64_t VISE_CALL detour11(void* a, void* b, void* c, void* d)
     uint32_t sh = station_hash(a);
     if (sh == OUR_STATION || sh == FLASH_STATION) {
         void* trk = NULL; void* cat2 = NULL; uint32_t ecnt = 0, rcnt = 0;
+        static uint32_t last_entries = 0xFFFFFFFFu;
+        static ULONGLONG last_t11 = 0;
+        ULONGLONG now11 = GetTickCount64();
         rdptr(b, &trk); rdptr((const char*)b + 8, &cat2);
         rd32((const char*)d + 4, &ecnt);
         if (c && readable(c, 0x10)) rd32((const char*)c + 8, &rcnt);
-        {
-            int want11 = should_log(11);
-            if (!want11) ++g_logged[11];
-        }
-        log_linef("%llu\t%lu\ttrack_select\tstation=0x%08x\tcat=0x%08x\tentries=%u\ttrack=%p\tout_cat=%p\tret=0x%llx\n",
+        /* v0.5.3: hot idle loop (entries=0 x38/s) logged only on change or every 2 s */
+        if (ecnt != last_entries || now11 - last_t11 >= 2000ull) {
+            last_entries = ecnt; last_t11 = now11;
+            ++g_logged[11];
+            log_linef("%llu\t%lu\ttrack_select\tstation=0x%08x\tcat=0x%08x\tentries=%u\ttrack=%p\tout_cat=%p\tret=0x%llx\n",
                  (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
                  sh, rcnt, ecnt, trk, cat2, (unsigned long long)r);
+        }
     }
     return r;
 }
@@ -829,7 +840,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.5.2";
+    static const char kVer[] = "0.5.3";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -869,7 +880,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.5.2 session 60 (read-only; 16 hooks; v0.5.1 fast path + type2_entry hex dump + rng before/after in category_select/program_select/weighted_list)\n");
+    log_linef("# konchelga runtime hooks v0.5.3 session 62 (read-only; 16 hooks; type2_entry hex 0x140 + b122/b123/d128/d12c/d130; track_select throttled change/2s; rng fields)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

@@ -1,0 +1,60 @@
+{
+  "schema": "build-v0270/1",
+  "session": 62,
+  "status": "v0.27.0 built: entry0 = our chain -> stock good_4_u bank; entry1 = stock row 9437 (control)",
+  "music_sha256": "6a12c08abd92f43d4e0e2d7f6dbe07d94db2be75cf35c6682a7736c9999e02f9",
+  "sounds_sha256": "e04812e0c2c0d23f88e7d7052def85a5602f16addcfc9304ac5a848897bc52fa",
+  "tl_rows": [
+    98219,
+    9437
+  ],
+  "class8_duration": [
+    196341,
+    169591
+  ],
+  "leaf": {
+    "container": [
+      "0xcd340973",
+      "0x819ecf49"
+    ],
+    "wave": [
+      "0xd7082b91",
+      "0x4fa36bb9"
+    ]
+  },
+  "rtt_key": [
+    "0x3eb",
+    "0x1b65"
+  ],
+  "rtb_beats": [
+    [
+      1705,
+      32
+    ],
+    [
+      24425,
+      80
+    ],
+    [
+      53341,
+      32
+    ],
+    [
+      76063,
+      112
+    ],
+    [
+      116532,
+      16
+    ],
+    [
+      128110,
+      113
+    ],
+    [
+      168954,
+      2
+    ]
+  ],
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\konchelga-native\\staging-v0.27.0"
+}

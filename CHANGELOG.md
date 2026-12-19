@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-20 — сессия 62: v0.27.0 (форма цепочки vs наши AWC) + хуки v0.5.3; аудит AWC; trackid/RTT
+
+- **v0.27.0** (`tools/build_v0270.py`): TL entry 0 — наш class-15/class-8/leaf, но leaf → стоковый банк
+  good_4_u (container `0x819ECF49`, wave `0x4FA36BB9`, duration 169591, RTT key `0x1B65`, RTB = сетка
+  good_4_u); entry 1 → стоковый row 9437 (контроль). Установлено (`mod list` 0.27.0), `mod check` 0 ошибок,
+  гейт обновлён (rows [98219→0x29c9079d, 9437→0x3fde28e0], RTT key 0x1b65) — PASS.
+- **Хуки v0.5.3** (`cc65a366…00f05`): `type2_entry` hex 0x140 + b122/b123/d128/d12c/d130; `track_select`
+  только по изменению/2 с. Бэкап v0.5.2 — `work/session62/backup/`. Гейт PASS 16/16.
+- **AWC-аудит** (`tools/awc_audit.py` → `awc-audit.json`, `AWC_AUDIT.md`): `hdr[3]` последнего блока —
+  та же разница 1920, что у стока (не дефект); trackid наш 1003=RTT 0x3EB, сток 7013=RTT 0x1B65 (D22);
+  `unk8=0` у нас vs `0xFFD7` у стока — остаётся отличием.
+- **Диф цепочки** (`tools/chain_diff.py`, `ours-chain.json`, `stock-chain-9437.json`,
+  `SESSION62_CHAIN_DIFF.md`): class-15 8 байт (hash+rows), class-8 6 байт (duration+sref), class-12 40 байт
+  (title-строка), RTT 2 байта (key) — ожидаемые отличия.
+- **Поправки к run20:** обёртка не пуста (D20), RNG исправен (D19), type-2 создаётся (D21).
+- **Не сделано:** RE фильтра истории `0x1140970`/`0x1140bb0`/`0x1140c40`, `PACK_STORAGE.md`, корреляция
+  `unk8`, долги (find_field_writers, таблица ret 2, PROJECT_STATE 54–61).
+
 ## 2026-12-19 — сессия 61: прогон 20 — станция зазвучала на стоковых треках (исход A), тишина после окна
 
 - **Прогон 20 (v0.26.0 + хуки v0.5.2, 21:52:41–22:03:16 UTC, 10.6 мин):** наш TL → стоковые class-15
