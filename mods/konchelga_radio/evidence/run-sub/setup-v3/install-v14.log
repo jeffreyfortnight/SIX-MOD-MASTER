@@ -1,0 +1,22 @@
+warning: audio.rpf/sfx/core.radiostation.konchelga_fm.rpf: no such entry, so it is added; the game reads it only where something names it
+note: audio.rpf/core.metadata.rpf: entry 721304c4e3b39fd6 is 11030779 bytes, the new contents 11031771: so audio.rpf/core.metadata.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: entry 854b3f0cd21c8679 is not in audio.rpf: an added entry changes the table of contents: so audio.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/mexican_final.rpf: entry 0691181643bace08 is 4194304 bytes, the new contents 5177344: so data.rpf/data/lang/mexican_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/chinesetrad_final.rpf: entry 0691181643bace08 is 3882016 bytes, the new contents 4587520: so data.rpf/data/lang/chinesetrad_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/italian_final.rpf: entry 0691181643bace08 is 4259840 bytes, the new contents 5242880: so data.rpf/data/lang/italian_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/chinesesimp_final.rpf: entry 0691181643bace08 is 3866624 bytes, the new contents 4521984: so data.rpf/data/lang/chinesesimp_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/brazilian_final.rpf: entry 0691181643bace08 is 4128768 bytes, the new contents 5046272: so data.rpf/data/lang/brazilian_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/polish_final.rpf: entry 0691181643bace08 is 4135968 bytes, the new contents 5046272: so data.rpf/data/lang/polish_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/american_final.rpf: entry 0691181643bace08 is 3866624 bytes, the new contents 4521984: so data.rpf/data/lang/american_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/russian_final.rpf: entry 0691181643bace08 is 5657888 bytes, the new contents 7012352: so data.rpf/data/lang/russian_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/japanese_final.rpf: entry 0691181643bace08 is 4658816 bytes, the new contents 6160384: so data.rpf/data/lang/japanese_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/korean_final.rpf: entry 0691181643bace08 is 4456448 bytes, the new contents 5701632: so data.rpf/data/lang/korean_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/spanish_final.rpf: entry 0691181643bace08 is 4194304 bytes, the new contents 5177344: so data.rpf/data/lang/spanish_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/french_final.rpf: entry 0691181643bace08 is 4325376 bytes, the new contents 5439488: so data.rpf/data/lang/french_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf/data/lang/german_final.rpf: entry 0691181643bace08 is 4214080 bytes, the new contents 5242880: so data.rpf/data/lang/german_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: data.rpf: entry 17c04d5d27d5ae28 is 1808 bytes, the new contents 2416: so data.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+warning: data/ttdb/ui/ttdb_ui.ttpf/radio_konchelga_fm.png: no such texture, so it is added as 0f1bd6be66f3a428; the game reads it only where something names it
+audio.rpf: 5 files -> C:/unreal_project/VODKA/mods\rpf\audio.rpf
+data.rpf: 14 files -> C:/unreal_project/VODKA/mods\rpf\data.rpf
+data/ttdb/ui/ttdb_ui.ttpf: 1 files -> C:/unreal_project/VODKA/mods\rpf\data/ttdb/ui/ttdb_ui.ttpf
+installed Konchelga FM native demo (1 of 1 in load order)

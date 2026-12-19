@@ -1,0 +1,7 @@
+warning: audio.rpf/sfx/core.radiostation.konchelga_fm.rpf: no such entry, so it is added; the game reads it only where something names it
+note: audio.rpf/core.metadata.rpf: entry 721304c4e3b39fd6 is 11030779 bytes, the new contents 11031771: so audio.rpf/core.metadata.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: audio.rpf/sfx/core.radiostation.flash_fm.rpf: entry 09b369d4fe13409d is 2908736 bytes, the new contents 4325968: so audio.rpf/sfx/core.radiostation.flash_fm.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: entry 854b3f0cd21c8679 is not in audio.rpf: an added entry changes the table of contents: so audio.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+audio.rpf: 77 files -> C:/unreal_project/VODKA/mods\rpf\audio.rpf
+conflict: audio.rpf/core.metadata.rpf/85428c98e5b4a8a6 is changed by Konchelga FM native demo, Konchelga substitution test - Flash FM all music; Konchelga substitution test - Flash FM all music's whole file replaces what the mods before it did
+installed Konchelga substitution test - Flash FM all music (2 of 2 in load order)

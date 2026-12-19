@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""Offline prototype: append class-19 track metadata objects (RTT_/RTB_) for our tracks.
+"""Offline: append class-19 track metadata objects (RTT_/RTB_/RTDJ_) for our tracks.
 
-Session 37 static RE (see ../evidence/playlist-population-re.json): the class-32
-runtime track object (vtable slot 22, RVA 0x11B0BD0) fills its metadata arrays from
-class-19 audio-config objects named "<PREFIX>_%08X" % sound_hash, where sound_hash
-is joaat("<slug>_sound_<track id>"). Our tracks have none of these objects, which
-matches the empty arrays observed in run C.
+Session 37 static RE (see ../evidence/playlist-population-re.json): the class-32 runtime track object
+(vtable slot 22, RVA 0x11B0BD0) fills its metadata arrays from class-19 audio-config objects named
+"<PREFIX>_%08X" % sound_hash, where sound_hash is joaat("<slug>_sound_<track id>"). The same track
+markers are embedded in the AWC 0xBD block (trackid/beat/dj) by tools/make_awc.py.
 
-This tool is OFFLINE ONLY: it reads the base schema-86 music blob and writes a
-candidate blob plus a report. It never touches game files, never installs a mod
-and never runs the game. Placeholder values (RTT key, RTB second field) are
-explicit in the spec and marked as unresolved in the report.
+Values written per track (must match the markers make_awc.py writes):
+  RTT_<h>: count 1, entry {0, title_id}                    (title_id default 0x3EB placeholder)
+  RTB_<h>: entries (1000 ms, 0x20), (duration-400 ms, 0x2) (matches beat markers 32.0 / 2.0)
+  RTDJ_<h>: 4 entries (round(dur*frac) ms, DJ_KEYS[i])     (matches the 4 dj markers)
+
+OFFLINE ONLY: reads a schema-86 music blob (base or already built by native_author) and writes a
+candidate blob plus a report. It never touches game files, never installs a mod and never runs the game.
 
 Usage:
-  python author_track_meta.py --music <base music blob> --config ../konchelga.json \
-      --out-blob work/prep/music_common.bin --report work/prep/report.json \
-      [--rtt-key 0x3EB]
+  python author_track_meta.py --music <schema-86 music blob> --config ../konchelga.json \
+      --durations-ms "id=ms,id=ms" --out-blob work/prep/music_common.bin --report work/prep/report.json
 """
 from __future__ import annotations
 
@@ -28,10 +29,15 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import native_author as na  # noqa: E402
+from make_awc import DJ_KEYS, DEFAULT_TITLE_ID, MK_TRACKID  # noqa: E402
 
 RTT_KEY_MIN = 0x3E9
 RTT_KEY_MAX = 0x3AFE
-DEFAULT_RTT_KEY = 0x3EB  # unused in-range placeholder (see evidence)
+DJ_FRACTIONS = (0.095, 0.14, 0.915, 0.99)
+BEAT_START_MS = 1000
+BEAT_START_VALUE = 0x20
+BEAT_END_OFFSET_MS = 400
+BEAT_END_VALUE = 0x2
 
 
 def class19(entries: list[tuple[int, int]]) -> bytearray:
@@ -44,14 +50,21 @@ def class19(entries: list[tuple[int, int]]) -> bytearray:
     return data
 
 
+def track_meta_entries(dur_ms: int, title_id: int) -> dict[str, list[tuple[int, int]]]:
+    rtt = [(0, title_id)]
+    rtb = [(BEAT_START_MS, BEAT_START_VALUE), (dur_ms - BEAT_END_OFFSET_MS, BEAT_END_VALUE)]
+    rtdj = [(int(round(dur_ms * f)), k) for f, k in zip(DJ_FRACTIONS, DJ_KEYS)]
+    return {"RTT": rtt, "RTB": rtb, "RTDJ": rtdj}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--music", required=True, help="base schema-86 music_common blob")
+    ap.add_argument("--music", required=True, help="schema-86 music blob (base or built by native_author)")
     ap.add_argument("--config", required=True, help="konchelga.json")
     ap.add_argument("--out-blob", required=True)
     ap.add_argument("--report", required=True)
-    ap.add_argument("--rtt-key", default=f"0x{DEFAULT_RTT_KEY:x}")
-    ap.add_argument("--durations-ms", default="", help="optional comma list id=ms for RTB end time")
+    ap.add_argument("--title-id", type=lambda s: int(s, 0), default=DEFAULT_TITLE_ID)
+    ap.add_argument("--durations-ms", required=True, help="comma list id=ms for every track")
     a = ap.parse_args()
 
     base = na.Meta(Path(a.music).read_bytes(), a.music)
@@ -59,9 +72,9 @@ def main() -> int:
         raise SystemExit(f"expected schema-86 music blob, got schema {base.schema}")
     cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
     slug = cfg["station"]["slug"]
-    rtt_key = int(a.rtt_key, 0)
-    if not (RTT_KEY_MIN <= rtt_key <= RTT_KEY_MAX):
-        raise SystemExit(f"RTT key 0x{rtt_key:x} outside observed stock range 0x{RTT_KEY_MIN:x}..0x{RTT_KEY_MAX:x}")
+    title_id = int(a.title_id)
+    if not (RTT_KEY_MIN <= title_id <= RTT_KEY_MAX):
+        raise SystemExit(f"title id 0x{title_id:x} outside observed stock range 0x{RTT_KEY_MIN:x}..0x{RTT_KEY_MAX:x}")
     durations = {}
     for part in filter(None, (s.strip() for s in a.durations_ms.split(","))):
         k, v = part.split("=")
@@ -72,26 +85,23 @@ def main() -> int:
     for t in cfg["tracks"]:
         tid = str(t["id"])
         sh = na.joaat(f"{slug}_sound_{tid}")
-        rtt_name = f"RTT_{sh:08X}"
-        rtb_name = f"RTB_{sh:08X}"
-        for nm in (rtt_name, rtb_name):
-            h = na.joaat(nm)
-            if h in base.by_hash:
-                raise SystemExit(f"collision: {nm} / 0x{h:08x} already exists in base")
         dur = durations.get(tid)
         if dur is None:
-            # AWC duration is not read here; caller may pass --durations-ms.
             raise SystemExit(f"missing duration for {tid}; pass --durations-ms {tid}=<ms>")
-        if dur <= 2000:
-            raise SystemExit(f"duration {dur} ms too short for stock-shaped RTB")
-        rtt = na.NewObj(rtt_name, na.joaat(rtt_name), class19([(0, rtt_key)]), [])
-        rtb = na.NewObj(rtb_name, na.joaat(rtb_name), class19([(1000, 0x220), (dur - 1000, 0x2)]), [])
-        additions.extend([rtt, rtb])
-        plan.append({
-            "id": tid, "sound_hash": f"0x{sh:08x}", "duration_ms": dur,
-            "RTT": {"name": rtt_name, "hash": f"0x{rtt.hash:08x}", "entries": [[0, f"0x{rtt_key:04x}"]]},
-            "RTB": {"name": rtb_name, "hash": f"0x{rtb.hash:08x}", "entries": [[1000, "0x220"], [dur - 1000, "0x2"]]},
-        })
+        if dur <= BEAT_START_MS + BEAT_END_OFFSET_MS + 1000:
+            raise SystemExit(f"duration {dur} ms too short for the default beat markers")
+        entries = track_meta_entries(dur, title_id)
+        item: dict[str, Any] = {"id": tid, "sound_hash": f"0x{sh:08x}", "duration_ms": dur, "objects": {}}
+        for prefix, rows in entries.items():
+            name = f"{prefix}_{sh:08X}"
+            h = na.joaat(name)
+            if h in base.by_hash:
+                raise SystemExit(f"collision: {name} / 0x{h:08x} already exists in blob")
+            obj = na.NewObj(name, h, class19(rows), [])
+            additions.append(obj)
+            item["objects"][prefix] = {"name": name, "hash": f"0x{h:08x}", "size": len(obj.data),
+                                       "entries": [[v, f"0x{k:08x}"] for v, k in rows]}
+        plan.append(item)
 
     # No external rows / relocations are added: class-19 objects are self-contained.
     na.build_music_objects.ext_rows = []  # type: ignore[attr-defined]
@@ -115,16 +125,20 @@ def main() -> int:
     out_blob.parent.mkdir(parents=True, exist_ok=True)
     out_blob.write_bytes(result)
     report = {
-        "schema": "author-track-meta/1",
-        "status": "offline prototype; NOT installed; placeholder values pending semantics",
+        "schema": "author-track-meta/2",
+        "status": "offline; values mirror make_awc.py markers; title id is a placeholder",
         "base_blob": {"path": str(a.music), "sha256": na.sha256(Path(a.music).read_bytes()), "objects": len(base.objects)},
         "candidate_blob": {"path": str(out_blob), "sha256": na.sha256(result), "bytes": len(result), "objects": len(check.objects)},
         "added_objects": verified,
         "plan": plan,
+        "markers_mirror": {
+            "trackid": {"key": f"0x{MK_TRACKID:08x}", "value": title_id},
+            "beat": [[BEAT_START_MS, BEAT_START_VALUE], [f"dur-{BEAT_END_OFFSET_MS}", BEAT_END_VALUE]],
+            "dj": {"fractions": list(DJ_FRACTIONS), "keys": [f"0x{k:08x}" for k in DJ_KEYS]},
+        },
         "placeholders": {
-            "RTT_key": f"0x{rtt_key:04x} (unused in-range id; real semantics unresolved)",
-            "RTB_second_field": "0x220 / 0x2 copied from stock count-2 shape; semantics unresolved",
-            "RTDJ": "omitted (optional; our station has no DJ banter)"
+            "title_id": f"0x{title_id:x} (unused in-range id; real semantics unresolved)",
+            "beat values": "32.0 / 2.0 copied from stock good_4_u first/last beat; semantics unresolved",
         },
         "readback": "PASS (base objects unchanged, external tables unchanged, added objects byte-identical)",
     }

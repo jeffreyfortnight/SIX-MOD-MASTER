@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
 """Build a new streamed (music) AWC bank from our own Ogg Opus file.
 
-The result mirrors the layout of the game's radio-song banks:
-  ADAT header (flags 0xFF250001, stream 0 = music stream, stream 1 = its channel id),
-  tag 0xA3 (first unit of every 512 KiB block), tag 0x48 (music header),
-  tag 0x55 (blocks of 0x80000 bytes, each one 24-byte channel record + page table + 2 KiB pages).
-Only the audio of the given Ogg Opus file is used; no game audio is read or copied.
+Session 37 run 2 (see ../evidence/substitution-result.json): the earlier 3-tag layout was not played
+by the game on Flash FM (idents/banter played after BankSizes was fixed, our music AWC stayed silent).
+Stock music banks (72/72 Flash FM tracks and samples from other packs) all have:
+  ADAT header (flags 0xFF250001, n=2, header end 0x48),
+    u16[2] first tag per stream = (0, 3)            [flag 0x10000]
+    u32 extra0, u32[2] per-stream values (0, alt)   [flag 0x200000]
+    u32 stream words: 0x60000000 (hash 0, 3 tags), cid | 0x20000000 (hash cid, 1 tag)
+    tags at 0x28: 0x48 (music header), 0x55 (data), 0xA3 (block table), 0xBD (markers)
+  layout: A3 table at 0x48, 0x48 block, 0xBD marker block, 0x55 data at the next 16-byte boundary.
+The 0xBD block holds 16-byte records {u32 joaat(type); u32 value (float or u32); u64 sample position}:
+trackid (value = float title id), intro, outro, beat (value = float; position/48 = RTB ms),
+dj (value = RTDJ key hash; position/48 = RTDJ ms); three further keys are not identified and are
+not written. The class-19 audio-config objects RTT_/RTB_/RTDJ_ mirror trackid/beat/dj markers.
 
-Standard library only. Output is deterministic for the same input file and stream name.
+Only the audio of the given Ogg Opus file is used; no game audio is read or copied.
+Standard library only. Output is deterministic for the same input file and options.
 """
 from __future__ import annotations
 
@@ -23,6 +32,19 @@ BLOCK = 0x80000
 FLAGS = 0xFF250001
 PRE_SKIP = 312
 CODEC_OPUS = 11
+HEADER_END = 0x48
+
+# Marker keys (joaat of the stock names), measured from stock Flash FM music banks.
+MK_TRACKID = 0xA6D93246  # joaat("trackid"), value = float title id (matches RTT_ entry key)
+MK_INTRO = 0xDA8F5F53    # joaat("intro")
+MK_OUTRO = 0x5D40B28D    # joaat("outro")
+MK_BEAT = 0xE89AE78C     # joaat("beat"), value = float (matches RTB_ entry second field)
+MK_DJ = 0x08DBA0F8       # joaat("dj"), value = RTDJ key hash
+DJ_KEYS = (0x449687BA, 0x2CC6E05E, 0x7DCE9FA0, 0x71D8DCAD)
+MARKER_NAMES = {
+    "trackid": MK_TRACKID, "intro": MK_INTRO, "outro": MK_OUTRO, "beat": MK_BEAT, "dj": MK_DJ,
+}
+DEFAULT_TITLE_ID = 0x3EB  # unused in-range placeholder (stock ids are 0x3E9..0x3AFE)
 
 
 def joaat(text: str) -> int:
@@ -38,6 +60,10 @@ def joaat(text: str) -> int:
 
 def stream_id(name: str) -> int:
     return joaat(name) & MASK29
+
+
+def f32_bits(value: float) -> int:
+    return struct.unpack("<I", struct.pack("<f", float(value)))[0]
 
 
 def parse_ogg(raw: bytes) -> tuple[int, int, list[bytes], int]:
@@ -173,7 +199,69 @@ def music_data(packets: list[bytes], block: int = BLOCK) -> tuple[bytes, list[in
     return bytes(data), a3
 
 
-def build_awc(opus_path: Path, stream_name: str, extra0: int = 0, unk8: int = 0) -> tuple[bytes, dict]:
+def default_markers(samples: int, title_id: int = DEFAULT_TITLE_ID) -> list[tuple[int, int, int]]:
+    """Stock-shaped marker list: (key, value, sample position). Placeholder timings scaled to duration."""
+    dur_ms = samples * 1000.0 / 48000.0
+
+    def ms(v: float) -> int:
+        return int(round(v * 48))
+
+    marks = [
+        (MK_TRACKID, f32_bits(title_id), 0),
+        (MK_INTRO, f32_bits(0.0), ms(285)),
+        (MK_BEAT, f32_bits(32.0), ms(1000)),
+        (MK_DJ, DJ_KEYS[0], ms(dur_ms * 0.095)),
+        (MK_DJ, DJ_KEYS[1], ms(dur_ms * 0.14)),
+        (MK_DJ, DJ_KEYS[2], ms(dur_ms * 0.915)),
+        (MK_DJ, DJ_KEYS[3], ms(dur_ms * 0.99)),
+        (MK_OUTRO, f32_bits(0.0), ms(dur_ms - 1000)),
+        (MK_BEAT, f32_bits(2.0), ms(dur_ms - 400)),
+    ]
+    return validate_markers(marks, samples)
+
+
+def validate_markers(marks: list[tuple[int, int, int]], samples: int) -> list[tuple[int, int, int]]:
+    if not marks:
+        raise ValueError("marker list is empty")
+    out = sorted(marks, key=lambda m: m[2])
+    prev = -1
+    for key, value, pos in out:
+        if not (0 <= key <= 0xFFFFFFFF and 0 <= value <= 0xFFFFFFFF):
+            raise ValueError("marker key/value out of u32 range")
+        if not (0 <= pos < samples):
+            raise ValueError(f"marker position {pos} outside the stream ({samples} samples)")
+        if pos <= prev:
+            raise ValueError("marker positions must be strictly increasing")
+        prev = pos
+    if not any(k == MK_TRACKID for k, _, _ in out):
+        raise ValueError("marker list must contain trackid")
+    return out
+
+
+def parse_marker_spec(path: Path, samples: int) -> list[tuple[int, int, int]]:
+    """JSON: [{"key": "trackid"|"intro"|"outro"|"beat"|"dj"|"0x..", "value": number, "pos_ms": number}]."""
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    out: list[tuple[int, int, int]] = []
+    for row in rows:
+        k = row["key"]
+        key = MARKER_NAMES[k] if isinstance(k, str) and k in MARKER_NAMES else int(k, 0) if isinstance(k, str) else int(k)
+        v = row["value"]
+        value = f32_bits(v) if isinstance(v, float) else int(v) & 0xFFFFFFFF
+        pos = int(round(float(row["pos_ms"]) * 48))
+        out.append((key, value, pos))
+    return validate_markers(out, samples)
+
+
+def markers_block(marks: list[tuple[int, int, int]]) -> bytes:
+    out = bytearray()
+    for key, value, pos in marks:
+        out.extend(struct.pack("<IIQ", key, value, pos))
+    return bytes(out)
+
+
+def build_awc(opus_path: Path, stream_name: str, extra0: int = 0, unk8: int = 0, alt: int = 0,
+              markers: list[tuple[int, int, int]] | None = None,
+              title_id: int = DEFAULT_TITLE_ID) -> tuple[bytes, dict]:
     raw = opus_path.read_bytes()
     channels, pre_skip, packets, granule = parse_ogg(raw)
     if channels != 2:
@@ -199,19 +287,21 @@ def build_awc(opus_path: Path, stream_name: str, extra0: int = 0, unk8: int = 0)
     nblocks = len(a3)
     if nblocks > 0xFFFFFFFF:
         raise ValueError("too many blocks")
-    # header: 0x10 + u16[2] + u32[3] + words[2] + tags[3] = 0x40
+    marks = validate_markers(markers, samples) if markers is not None else default_markers(samples, title_id)
+    bd = markers_block(marks)
+    # header: "ADAT" + flags + n=2 + header end 0x48 + u16[2] + u32[3] + u32[2] + 4 tags (0x28..0x48)
     head = bytearray(b"ADAT")
-    head.extend(struct.pack("<III", FLAGS, 2, 0x40))
-    head.extend(struct.pack("<2H", 0, 3))
-    head.extend(struct.pack("<3I", extra0, 0, 0))
-    head.extend(struct.pack("<2I", 0x60000000, cid))
-    # tags: 0x48 (music header), 0x55 (data), 0xA3 (block table) -- table order as in game banks
-    t48_at = len(head)
+    head.extend(struct.pack("<III", FLAGS, 2, HEADER_END))
+    head.extend(struct.pack("<2H", 0, 3))                 # first tag per stream: stream0 -> 0, stream1 -> 3
+    head.extend(struct.pack("<3I", extra0, 0, alt))       # flag 0x200000 block: one u32, then per-stream u32
+    head.extend(struct.pack("<2I", 0x60000000, cid | 0x20000000))  # stream0: hash 0, 3 tags; stream1: cid, 1 tag
+    t48_at = len(head)                                    # 0x28
     head.extend(b"\0" * 8)
     head.extend(b"\0" * 8)
     head.extend(b"\0" * 8)
-    assert len(head) == 0x40
-    # layout: 0xA3 right after the header, 0x48 after it, 0x55 at the next 16-byte boundary
+    head.extend(b"\0" * 8)
+    assert len(head) == HEADER_END
+    # layout: A3 table right after the header, 0x48 block, 0xBD markers, 0x55 data at the next 16-byte boundary
     a3_off = len(head)
     a3_bytes = b"".join(struct.pack("<I", v) for v in a3)
     head.extend(a3_bytes)
@@ -219,6 +309,8 @@ def build_awc(opus_path: Path, stream_name: str, extra0: int = 0, unk8: int = 0)
     m48 = struct.pack("<3I", nblocks, BLOCK, 1)
     m48 += struct.pack("<IIHHBBH", cid, samples * 2, unk8 & 0xFFFF, 48000, CODEC_OPUS, 2, 0xFFFF)
     head.extend(m48)
+    bd_off = len(head)
+    head.extend(bd)
     pad = (-len(head)) % 16
     head.extend(b"\0" * pad)
     d55_off = len(head)
@@ -226,21 +318,26 @@ def build_awc(opus_path: Path, stream_name: str, extra0: int = 0, unk8: int = 0)
     def tag(ty: int, size: int, off: int) -> bytes:
         return struct.pack("<Q", (ty << 56) | ((size & 0x0FFFFFFF) << 28) | (off & 0x0FFFFFFF))
 
-    struct.pack_into("<Q", head, t48_at, (0x48 << 56) | ((len(m48) & 0x0FFFFFFF) << 28) | m48_off)
-    struct.pack_into("<Q", head, t48_at + 8, (0x55 << 56) | ((len(data) & 0x0FFFFFFF) << 28) | d55_off)
-    struct.pack_into("<Q", head, t48_at + 16, (0xA3 << 56) | ((len(a3_bytes) & 0x0FFFFFFF) << 28) | a3_off)
+    head[t48_at:t48_at + 8] = tag(0x48, len(m48), m48_off)
+    head[t48_at + 8:t48_at + 16] = tag(0x55, len(data), d55_off)
+    head[t48_at + 16:t48_at + 24] = tag(0xA3, len(a3_bytes), a3_off)
+    head[t48_at + 24:t48_at + 32] = tag(0xBD, len(bd), bd_off)
     out = bytes(head) + data
     info = {
         "stream_name": stream_name,
         "stream_id": f"0x{cid:08x}",
+        "stream1_word": f"0x{cid | 0x20000000:08x}",
         "samples": samples,
         "duration_ms": round(samples * 1000 / 48000),
         "packets": len(packets),
         "blocks": nblocks,
+        "markers": len(marks),
+        "title_id": f"0x{title_id:x}",
         "data_bytes": len(data),
         "file_bytes": len(out),
         "header_bytes": d55_off,
         "extra0": f"0x{extra0:08x}",
+        "alt": f"0x{alt:08x}",
         "unk8": unk8 & 0xFFFF,
     }
     return out, info
@@ -257,21 +354,28 @@ def parse_back(raw: bytes) -> dict:
     extra = struct.unpack_from("<3I", raw, 0x14)
     w0, w1 = struct.unpack_from("<2I", raw, 0x20)
     tags = []
-    for i in range(3):
+    for i in range(4):
         v = struct.unpack_from("<Q", raw, 0x28 + 8 * i)[0]
         tags.append((v >> 56, (v >> 28) & 0x0FFFFFFF, v & 0x0FFFFFFF))
-    if first != (0, 3) or (w0 >> 29) != 3 or (w0 & MASK29) != 0 or (w1 >> 29) != 0:
+    if first != (0, 3) or w0 != 0x60000000 or (w1 >> 29) != 1:
         raise ValueError("unexpected stream table")
-    if end != 0x40:
+    if end != HEADER_END:
         raise ValueError("unexpected header end")
+    if [t[0] for t in tags] != [0x48, 0x55, 0xA3, 0xBD]:
+        raise ValueError("unexpected tag list")
     ty = {t[0]: (t[1], t[2]) for t in tags}
     blocks, block, ch = struct.unpack_from("<III", raw, ty[0x48][1])
     cid, ns, unk, rate, codec, cch, tail = struct.unpack_from("<IIHHBBH", raw, ty[0x48][1] + 12)
     a3 = [struct.unpack_from("<I", raw, ty[0xA3][1] + 4 * i)[0] for i in range(ty[0xA3][0] // 4)]
+    marks = []
+    for i in range(ty[0xBD][0] // 16):
+        key, value, pos = struct.unpack_from("<IIQ", raw, ty[0xBD][1] + 16 * i)
+        marks.append((key, value, pos))
     return {
         "cid": cid, "ns": ns, "unk": unk, "rate": rate, "codec": codec, "channels": cch,
         "blocks": blocks, "block_size": block, "table_channels": ch, "a3": a3,
-        "data_size": ty[0x55][0], "data_off": ty[0x55][1], "extra": extra, "stream_word1": w1,
+        "data_size": ty[0x55][0], "data_off": ty[0x55][1], "markers": marks,
+        "extra": extra, "stream_word1": w1, "header_end": end,
     }
 
 
@@ -280,17 +384,29 @@ def main() -> int:
     ap.add_argument("--opus", required=True, type=Path, help="input Ogg Opus file (48 kHz stereo, libopus 20 ms frames)")
     ap.add_argument("--stream", required=True, help="wave stream name; id = joaat(name) & 0x1FFFFFFF")
     ap.add_argument("--out", required=True, type=Path, help="output .awc path")
+    ap.add_argument("--title-id", type=lambda s: int(s, 0), default=DEFAULT_TITLE_ID,
+                    help="trackid marker value / RTT key (default 0x3EB placeholder)")
+    ap.add_argument("--markers", type=Path, help="JSON marker list instead of the default placeholder timings")
     ap.add_argument("--extra0", type=lambda s: int(s, 0), default=0, help="first u32 of the flag 0x200000 block (default 0)")
+    ap.add_argument("--alt", type=lambda s: int(s, 0), default=0, help="stream1 value of the flag 0x200000 block (default 0)")
     ap.add_argument("--unk8", type=lambda s: int(s, 0), default=0, help="u16 at +8 of the channel record (default 0)")
     args = ap.parse_args()
-    raw, info = build_awc(args.opus, args.stream, args.extra0, args.unk8)
+    raw_probe = args.opus.read_bytes()
+    _, pre_skip, _, granule = parse_ogg(raw_probe)
+    samples = granule - pre_skip
+    marks = parse_marker_spec(args.markers, samples) if args.markers else None
+    raw, info = build_awc(args.opus, args.stream, args.extra0, args.unk8, args.alt, marks, args.title_id)
     back = parse_back(raw)
     if back["cid"] != stream_id(args.stream):
         raise SystemExit("internal error: stream id mismatch")
+    if back["stream_word1"] != (stream_id(args.stream) | 0x20000000):
+        raise SystemExit("internal error: stream word mismatch")
     if back["codec"] != CODEC_OPUS or back["channels"] != 2 or back["rate"] != 48000:
         raise SystemExit("internal error: channel record mismatch")
     if back["blocks"] != info["blocks"] or back["ns"] != info["samples"] * 2:
         raise SystemExit("internal error: block/units mismatch")
+    if len(back["markers"]) != info["markers"]:
+        raise SystemExit("internal error: marker count mismatch")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(raw)
     print(json.dumps({"out": str(args.out), **info}, indent=2))

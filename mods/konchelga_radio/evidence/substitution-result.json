@@ -2,7 +2,7 @@
   "schema": "substitution-result/1",
   "date": "2026-12-19",
   "session": 37,
-  "status": "run 1 (v0.2.0) outcome B observed: Flash FM silent; v0.2.0 rolled back and stock verified; run 2 (v0.3.0: same AWCs + BankSizes updated) installed, awaiting owner run",
+  "status": "run 2 done (music still silent); make_awc.py fixed to stock music layout; run 3 installed: substitution v0.4.0 (72 fixed AWCs + BankSizes) and station v0.14.0 (fixed AWCs + class-19 RTT/RTB/RTDJ); awaiting owner run",
   "goal": "Isolate whether our AWC bytes are engine-playable at all: substitute our audio into STOCK Flash FM music slots, leaving all stock scaffolding (station descriptor, tracklist, class-2 set, sound records, schedule, registration) untouched.",
   "adaptation_for_owner": "The owner cannot pick a specific track on Flash FM. Instead of replacing only good_4_u.awc (original handoff), ALL 72 Flash FM music track AWCs are replaced, each built with its own slot's stream id (stream name = bank name; bank unwitten.awc uses stream name 'unwritten' because wave_hash low29 0x0B3503EF = joaat('unwritten')&0x1FFFFFFF). Whichever music track Flash FM schedules, it is our AWC. Idents and DJ banter (97 entries) stay stock. First single-slot good_4_u install was tested and fully uninstalled before this (stock good_4_u restored: sha 701f8d53...).",
   "source_opus": {
@@ -72,6 +72,20 @@
       "vicerpf_mods.log_sha256": "de777bb55dc2a1bdbba9bbffac3b3302c6e6d8ff4a5ab705dd4c7f7f947bbe63",
       "flash_fm_pack_reads": "pack header 0x0 +0x1000 and TOC 0x1000 +0x1000 only (2 reads, no entry data)",
       "caveat": "AWC data reads do not appear in this log for working stations either (vcrr/shared/props packs show only header+TOC reads), so read counts alone cannot prove the cause; the BankSizes size mismatch is the concrete documented confound."
+    },
+    "run2_v0_3_0": {
+      "heard": "Owner, in game on Flash FM: idents and DJ banter are now audible, music is still silent; other stock stations fine; POSHLAYA MOLLY still icon+name only.",
+      "interpretation": "BankSizes fix worked (the pack is found again: unchanged non-music banks play), so the earlier total silence was the stale BankSizes table. The 72 replaced music banks (our make_awc.py AWC, 4325504 B, BankSizes size 4325504) still produce no sound -> clean isolation: the AWC built by make_awc.py is not playable/schedulable by the game. This is outcome B for the AWC format itself.",
+      "stock_shape_differences_found": {
+        "header_end": "stock music AWC header end 0x48 (ours 0x40)",
+        "tags": "stock music has 4 tags: 0x48, 0x55, 0xA3 and 0xBD (marker stream); ours has only 3 (no 0xBD)",
+        "stream_table": "stock: u16 first-tag (0,3); 0x200000 block u32 extra0 + per-stream u32 [0, alt]; stream words 0x60000000 and cid|0x20000000 (hash 29 bits | tag count << 29: stream1 has 1 tag); ours: stream1 word cid with 0 tags, extra0/alt = 0",
+        "layout": "stock: tags at 0x28..0x48, A3 table at 0x48, 0x48 tag after A3, 0xBD marker block after it, 0x55 data at next 16-byte boundary; ours: A3 at 0x40, 0x48 tag at 0x64, 0x55 at 0x80, no BD block",
+        "bd_markers": "stock 0xBD block = 16-byte records {u32 key=joaat(type); u32 value (float or u32); u64 position in samples@48k}; keys identified: trackid 0xa6d93246 (value float title id, pos 0), intro 0xda8f5f53, outro 0x5d40b28d, beat 0xe89ae78c (value float; positions/48 = RTB ms), dj 0x08dba0f8 (value = RTDJ key hashes 0x449687ba/0x2cc6e05e/0x7dce9fa0/0x71d8dcad; positions/48 = RTDJ ms), plus 3 unidentified keys 0x0c801d6c, 0x3a423fe8, 0x74e06fac (and rare 0x2ac28e32)",
+        "channel_record_unk8": "stock nonzero varies (e.g. good_4_u 0xffd7, oyster 0x018f); ours 0 (meaning unknown)",
+        "bank_table": "already fixed in v0.3.0 (BankSizes size/size2 = 4325504 for the 72 banks)"
+      },
+      "conclusion": "AWC bytes from make_awc.py are rejected; the class-32/class-208 gate of our station likely has the same AWC root cause on top of the missing class-19 RTT_/RTB_/RTDJ_ metadata. Fix: rewrite make_awc.py to stock music AWC layout (0xBD marker stream, stream table, layout, header end 0x48)."
     }
   },
   "outcome_A": "our track audible on Flash FM -> AWC bytes are engine-playable; gate is in new-station scaffolding (playlist not populated: tracklist/class-17 vs radioschedule.zmt). Rollback, then focus on playlist population.",
@@ -131,5 +145,88 @@
     },
     "owner_run_plan": "Launch VODKA, sit in a car, switch to Flash FM, listen ~30 s. Outcome A: our track audible -> AWC bytes are playable; the new-station gate is the missing class-19 RTT/RTB/RTDJ metadata (evidence/playlist-population-re.json, prepared tools/author_track_meta.py). Outcome B (still silent): AWC format itself is rejected -> next fix make_awc.py to match stock music AWC header (0xBD marker stream, stream table with stream1 = cid|0x20000000, header end 0x48; see evidence/playlist-population-re.json notes and stock comparison).",
     "rollback_after_run2": "mod uninstall \"Konchelga substitution test - Flash FM all music\" + verify good_4_u.awc sha 701f8d53.../2908736 and BankSizes 5955 entries stock sizes."
+  },
+  "rollback_verification_v2": {
+    "command": "vicerpf --exe game_scarlett_master.exe --layer vodka mod uninstall <game> \"Konchelga substitution test - Flash FM all music\" --mods VODKA/mods",
+    "mod_list_after": "1 Konchelga FM native demo 0.13.0 (only)",
+    "good_4_u_awc_after": {
+      "bytes": 2908736,
+      "sha256": "701f8d53cec886a5baec47dd210ed7a3460326244f211ddc409a97e42ae072ac"
+    },
+    "banksizes_after": "399588 bytes, 5957 entries, all 72 Flash FM banks back to stock sizes, our 2 banks intact (4325504 / 2879616)",
+    "verify_deep_audio_after": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+    "logs": [
+      "evidence/run-sub/rollback-v2/uninstall-sub-all-v2.log",
+      "evidence/run-sub/rollback-v2/mod-list-after-uninstall.txt",
+      "evidence/run-sub/rollback-v2/verify-deep-audio.txt"
+    ]
+  },
+  "run2_logs": {
+    "dir": "evidence/run-sub/run2/",
+    "files": {
+      "konchelga-probe.log": "ef75f8ab1ff3a6a4491a222597f3a7c61f44404c16ba679b74df8f955cec1d8a",
+      "launcher.log": "c9a393c0a1364a1e1eb8b27cba721216de5099eed54f16c87cd01f554a8a4978",
+      "vicerpf_mods.log": "bb2a418dd35c04d2f653a297f48ef4499f81006c0cba687f70a1459d60adee65",
+      "konchelga_c208_hook.log": "d504b92d57ce15f8e843ef8df5fc9085609b3e9fe70392cb34b5e0dc172dddf7",
+      "vise.log": "83b5e666c86f38558c90330d5688ddd249b12b679107180770be7193d49f279f",
+      "mods.json": "c5cc8362f28584e29167c3a9bfb1d36de926514632fdae79200d448333b542c0"
+    }
+  },
+  "run3": {
+    "make_awc_fix": {
+      "file": "mods/konchelga_radio/tools/make_awc.py",
+      "changes": [
+        "header end 0x48 with 4 tags 0x48, 0x55, 0xA3, 0xBD (was 0x40, 3 tags)",
+        "stream table: u16 first tags (0,3); flag 0x200000 block extra0 + [0, alt]; stream words 0x60000000 and cid|0x20000000 (hash|tagcount<<29, stream1 has 1 tag)",
+        "layout A3 at 0x48 -> 0x48 block -> 0xBD marker block -> 0x55 data at next 16-byte boundary",
+        "0xBD markers: 16-byte records {u32 key, u32 value, u64 sample position}; default markers trackid(0x3EB)/intro/beat(32.0 at 1000 ms, 2.0 at dur-400 ms)/4 dj keys/outro; --markers JSON and --title-id overrides"
+      ],
+      "our_tracks_rebuilt": {
+        "budu_tvoim_pesikom": {
+          "bytes": 4325664,
+          "markers": 9
+        },
+        "rayskiye_tsvety": {
+          "bytes": 2879760,
+          "markers": 9
+        }
+      }
+    },
+    "station_v0_14_0": {
+      "staging": "work/konchelga-native/staging-v0.14.0",
+      "music_blob_sha256": "63938545af5c411fc20680e8c588bebb0a59174e0a8b70c2a11e9810ce5e1827",
+      "added_class19": [
+        "RTT_852BF263",
+        "RTB_852BF263",
+        "RTDJ_852BF263",
+        "RTT_D1449318",
+        "RTB_D1449318",
+        "RTDJ_D1449318"
+      ],
+      "banksizes": {
+        "budu_tvoim_pesikom": 4325664,
+        "rayskiye_tsvety": 2879760
+      },
+      "mod_check": "20 files: 0 errors, 2 warnings (same warnings as v0.13.0)"
+    },
+    "substitution_v0_4_0": {
+      "mod_dir": "work/session37/sub-mod-all-v4",
+      "files": 73,
+      "awc_sizes_range": [
+        4325712,
+        4326080
+      ],
+      "markers": "copied from each stock Flash FM AWC (28 markers for good_4_u etc.; trackid/beat/dj values unchanged so they match stock class-19 RTT/RTB/RTDJ; positions scaled only when the stock track is longer than our 196.341 s)",
+      "banksizes": "based on v0.14.0 BankSizes (our 2 banks kept) + 72 Flash FM records set to each new AWC size",
+      "mod_check": "73 files: 0 errors, 0 warnings"
+    },
+    "installed_verification": {
+      "mod_list": "1 Konchelga FM native demo 0.14.0 (20 files); 2 Konchelga substitution test - Flash FM all music 0.4.0 (73 files)",
+      "extracted_music_sha256": "63938545af5c411fc20680e8c588bebb0a59174e0a8b70c2a11e9810ce5e1827",
+      "extracted_banksizes": "5957 entries; 72/72 Flash FM sizes match new AWCs; our 2 banks 4325664 / 2879760",
+      "verify_deep_audio": "105 archives, 7286 entries decoded and read: 0 problems, 4 notes",
+      "logs": "evidence/run-sub/setup-v3/"
+    },
+    "owner_run_plan": "One session: (1) Flash FM, listen ~30 s: our track audible -> AWC layout fixed; (2) switch to POSHLAYA MOLLY, listen ~30 s: audible -> station works end to end. Report both. Then rollback: mod uninstall \"Konchelga substitution test - Flash FM all music\" (v0.14.0 stays unless station also failed; fallback v0.11.0 package work/session33/backup/konchelga-native-v11-package)."
   }
 }
