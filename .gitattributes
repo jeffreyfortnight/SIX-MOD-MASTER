@@ -47,3 +47,8 @@ mods/konchelga_radio/evidence/run5/** -text
 mods/konchelga_radio/evidence/run6/** -text
 mods/konchelga_radio/evidence/run7/** -text
 mods/konchelga_radio/evidence/run8/** -text
+
+# Session 46: run9/run10/run11 logs are byte-exact evidence (CRLF in vicerpf_mods.log)
+mods/konchelga_radio/evidence/run9/** -text
+mods/konchelga_radio/evidence/run10/** -text
+mods/konchelga_radio/evidence/run11/** -text

@@ -1,8 +1,9 @@
 {
   "schema": "run11-result/1",
-  "session": 45,
+  "session": 46,
   "date": "2026-12-19",
-  "status": "STEP 1 PASS; STEP 2 PENDING; owner listening run NOT requested",
+  "status": "RUN 11 DONE: hooks 7/7 armed, 6/7 produced data; class14_walk 0 calls (explained); our TL IS registered in wrapper; station still NOT activated -> silence. Root-cause candidate: TL byte1=0x05 sets the wrapper 'exclude' bit; next: v0.22.0 byte1 0x05->0x04",
+  "owner_report": "Я только что был в игре, наше радио по-прежнему без звука, внутриигровое радио в порядке.",
   "installed": {
     "mod": "Konchelga FM native demo",
     "version": "0.21.0",
@@ -25,27 +26,54 @@
     "data_build": "class14 count 142 + ref 0x17fae; class30 restored at +0x18; class16 off mod4=0; TL byte1=0x05 count=2 +0x44=FFFFFFFF",
     "compile": "/W4 /WX clean, no warnings"
   },
-  "hook_fixes": [
-    "kExp1..kExp5 filled to exact 16 bytes from real exe (0x0F, 0x44, 0x68, 0x48, 0x42)",
-    "detour0 calls orig(mgr, list) as fn2_t",
-    "class-14 count read as u8 at list+5",
-    "0x1d29560 detour dereferences container first qword to get class-17 TL"
-  ],
-  "step2_gate": {
-    "status": "PENDING",
-    "requirement": "load game to hook registration only, capture konchelga_runtime_hooks.log; all 7 hooks status=ok(0) AND class14_walk has call rows",
-    "on_fail": "do not perform listening run; send hook log and vise.log",
-    "note": "0x242ea80 role is statically confirmed but runtime firing remains unverified after run10 zero calls"
+  "step2_hooks_gate": {
+    "result": "PASS (with explanation)",
+    "statuses": "7/7 status=ok(0) in konchelga_runtime_hooks.log; vise.log loaded=2 failed=0",
+    "data_rows": {"class14_walk": 0, "wrapper_register_tl": 24, "wrapper_add_item": 24, "category_select": 67, "program_select": 68, "wrapper_enum": 67, "tracklist_enum": 68},
+    "class14_walk_zero_calls_explained": "call-site scan: 0x242ea80 has one caller (InitStations 0x1dff1eb) behind a lookup guard that returns 0 for ids 2..16; wrapper registration is done by sibling 0x242ecb0 (caller 0x1dff296) over all 142 stations -> burst t=17.2..23.0 s",
+    "note": "log is throttled (THROTTLE_MS=250 per hook): rows are a sample, not the full call list"
   },
   "step3_listening": {
-    "status": "NOT REQUESTED",
-    "plan": "only after step2 PASS: POSHLAYA MOLLY 60-120 s, control Flash FM, logs incl. hook log to evidence/run11/run/"
+    "result": "DONE by owner (same run): our station silent, stock radio fine",
+    "game_window_utc": "06:04:39.336 .. 06:06:06.842 (about 87.5 s)",
+    "probe_coverage": "t=2..56 s, 28 ticks; tick 28 cut mid-dump at window close",
+    "hooks_coverage_ms": "17234..84359"
+  },
+  "verified_by_run": {
+    "registration": "PASS: station ID already present at index 141; observed_count=142; m_TotalStations=142 m_NumWheelStations=23; STATION MATCH index=22 NameHash=0xec536d31 WheelPosition=24000; UI[24] match=true",
+    "our_tl_in_wrapper": "PASS: t=20984 wrapper_add_item wrapper=0x12F007D50 ptr=0x00217faa cls=17 byte1=0x05 count=1->1 ret=0x0; t=21015 wrapper_register_tl station=0xec536d31 tl=0x00217faa tl_cls=17 tl_byte1=0x05 tl_count=2 ret=0x0. ret=0 is the duplicate early-exit 0x14d8bfb (ptr already present), not a failure",
+    "ours_activation": "FAIL: probe ours +0x657 stays 1; +0x14=0; +0x370/+0x378=0; +0x030/+0x038=0; +0x020/+0x028=0; +0x64E=1 and +0x64C=0x10000 same as control; class-13 +0x1A8 transient at t=38/50",
+    "stock_control": "PASS: Flash FM +0x657=0 at t=10; +0x378=0x10e143748 (music category 0x2be42a81) at t=12; +0x030/+0x038 class-208 at t=12; +0x020/+0x028 playlist; +0x14=4",
+    "background_jobs": "t=31.1..84.4 s: 67 category_select / 68 program_select rows for 85 distinct stations (52 category, 58 program); category music 60/67; flags 0,1,0; our station 0xec536d31 absent from all sampled rows",
+    "c208_hook": "98 rows (A=53, B=45); no ec536d31"
+  },
+  "root_cause_candidate": {
+    "status": "static RE + data correlation; not yet proven by a run",
+    "mechanism": "0x14d8ab0 sets wrapper item bit i iff (byte1 & 3)==1; 0x245f090 (wrapper_enum) and 0x93560 (used by gate 0x4f22990) SKIP items whose bit is set; 0x2199c0 calls 0x245ddb0 (->0x1cb250 category select -> playlist) only if 0x4f22990(station)!=0 or [station+0x5ec]!=0",
+    "ours": "all 19 class-16 slots -> single TL 0x0f1bffd1 with byte1=0x05 -> one wrapper item, bit set -> skipped -> 0x4f22990=0 -> no category select, no playlist, no playback",
+    "stock": "350 unique stock TLs: byte1 0x00 x242, 0x04 x36, 0x01 x36, 0x05 x36; bit-clear (0x00/0x04) are enumerated at runtime (e.g. 0xf3992334 slot 0x64e308f byte1=0, 31 tracks = tracklist_enum ret 0x1f); direct music TLs: 0x00 x21, 0x04 x17 (12-46 tracks), 0x05 x35 (1-4 tracks)",
+    "correction_to_session42": "SESSION42 §2.4/2.6/5.5 polarity is inverted: bit set = excluded from 0x245f090 enumeration, not active",
+    "reconciles_runs": "run6: stock LAZY 0xd3413af0 (byte1=0x04, bit clear) played music; run8 (v0.18): 12 stock slots incl. bit-clear advert/dj_banter/ident TLs -> gate passed, stock advert/ident content played, music never picked; runs 9-11 (v0.19+): all 19 slots -> excluded TL -> gate fails -> silence (independent of class-30)"
+  },
+  "next_step": {
+    "version": "v0.22.0",
+    "change": "single data variable: our TL 0x0f1bffd1 byte1 0x05 -> 0x04 (same as stock playable direct music TLs, e.g. LAZY 0xd3413af0 and 17 direct music TLs with 12-46 tracks); everything else unchanged",
+    "gate_change": "prerun_verify.py: require (byte1 & 3) != 1 and at least one eligible (bit-clear) TL with tracks",
+    "expected_in_run12": "category_select station=0xec536d31 (music), wrapper_enum/tracklist_enum with our TL (count 2), probe +0x657 cleared, +0x378=0x10e143748, +0x030/+0x038 class-208, +0x020/+0x028 playlist, our 2 tracks audible",
+    "if_still_silent": "add read-only hooks on 0x4f22990, 0x93560, 0x2199c0"
+  },
+  "logs": {
+    "dir": "evidence/run11/run/",
+    "konchelga-probe.log": {"bytes": 592602, "lines": 3223, "sha256": "f00c66b9d9ff30c2a2ef2a84ccec4303f45b6968cc3ac91711dd77bb5b72ae9d"},
+    "konchelga_runtime_hooks.log": {"bytes": 42442, "lines": 329, "sha256": "dacccac1c5e0bdad884e5d1b997486a4f0e89331605d242c8baac17f5ad3205a"},
+    "konchelga_c208_hook.log": {"bytes": 6626, "lines": 104, "sha256": "38afedab03553a83f541f276115074f8eb248e454d4a17ed143244b615064b43"},
+    "launcher.log": {"bytes": 146543, "lines": 445, "sha256": "d2deccdee71ff69ac5ae60fc5ee8fdd8c5ccbcb625bb74fa17e7eba11682b297"},
+    "vicerpf_mods.log": {"bytes": 89033, "lines": 1365, "sha256": "ec0ff9e486320fe3c49ced9c46940a1fa738058b14a25f64fdfde013a95901b9"},
+    "vise.log": {"bytes": 6825, "lines": 84, "sha256": "4cbc3ab76dd1532e8c043d3b35be9876b803d78d68c4b240278f3b09ecd1d7cf"}
   },
   "rollback": {
     "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
     "probe_v0_18": "work/backup/konchelga_probe_v018.dll",
     "game_files_touched": false
-  },
-  "owner_report": null,
-  "logs": null
+  }
 }
