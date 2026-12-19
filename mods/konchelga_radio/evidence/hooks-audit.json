@@ -1,0 +1,39 @@
+{
+  "schema": "hooks-audit/1",
+  "date": "2026-12-19",
+  "session": 45,
+  "auditor": "external AI (independent)",
+  "agent_prologue_diagnosis": "CONFIRMED correct. kExp0=16, kExp6=16 (registered ok); kExp1=15, kExp2=15, kExp3=15, kExp4=15, kExp5=14 bytes in [16] arrays -> tail 0x00 -> VISE not_found(6). Correct 16th bytes are in run10/ANALYSIS.md (0F,44,68,C5,74).",
+  "additional_errors_agent_missed": [
+    {
+      "id": "A1",
+      "severity": "high",
+      "where": "detour0 (0x242ea80 class14_walk)",
+      "bug": "calls orig as fn1_t orig(mgr) with ONE argument, but RE signature is 0x242ea80(runtime_manager, class14_list) = TWO args. The list argument (rdx) is dropped/clobbered -> if the hook fires it passes garbage rdx to the original (crash or wrong walk).",
+      "fix": "typedef fn2_t; call orig(mgr, list)."
+    },
+    {
+      "id": "A2",
+      "severity": "medium",
+      "where": "detour0 count read",
+      "bug": "rd32(list+5) reads 4 bytes, but class-14 count is a u8 at byte+5. Logged count is garbage (e.g. 0x3d00008d); loop is capped at 512 so not fatal, but the count field is wrong.",
+      "fix": "read u8 at list+5."
+    },
+    {
+      "id": "A3",
+      "severity": "investigate",
+      "where": "0x242ea80 hook ok(0) but ZERO call lines in run10",
+      "bug": "class-14 registration demonstrably happened (142 stations) yet the 0x242ea80 hook never logged a call. Either the RVA role is wrong, the call happens before hook install, or registration uses a different function. Do not trust this hook until it actually fires.",
+      "fix": "verify 0x242ea80 is called (hook install timing vs InitStations); confirm RVA/role against disassembly; if needed hook the actual caller."
+    },
+    {
+      "id": "A4",
+      "severity": "investigate",
+      "where": "0x1d29560 tracklist_enum",
+      "bug": "registered ok but first arg is not a class-17 object (cls=16/168/88, count=0). Signature/role wrong; its output is not evidence of tracklist enumeration.",
+      "fix": "re-RE 0x1d29560 args (tl vs context/out); correct obj_info target or hook the right function."
+    }
+  ],
+  "expected_len_note": "expected_len hardcoded 16 for all hooks; ensure each expected array is exactly the verified prologue (fill to 16 from disassembly, or set per-hook length). The pre-run script verifies against the actual exe bytes regardless.",
+  "conclusion": "Agent's self-diagnosis is correct but INCOMPLETE. A1 (dropped arg) is a real latent crash/corruption bug; A3/A4 mean two hooks give no usable data even when registered. All must be fixed and verified offline before the next run."
+}

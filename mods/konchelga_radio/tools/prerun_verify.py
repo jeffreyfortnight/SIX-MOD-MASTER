@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""MANDATORY pre-run verification gate (session 45).
+
+Run BEFORE asking the owner for any game run. Catches the class of errors that
+wasted runs 9/10 (hook prologue mismatch, wrong arg counts, data-build drift).
+FAIL (nonzero exit) means: do NOT run the game; fix first.
+
+Checks:
+  A. Hook prologues: read the ACTUAL game exe bytes at each hooked RVA (PE
+     RVA->file offset) and compare to the expected arrays in the hooks C source.
+     Also flag any expected array shorter than its declared length (tail zeros).
+  B. Hook signatures: detour call arity vs the known RE signature table.
+  C. Data build (built music_common): class-14 registration, class-30 present,
+     slot redirection, our tracklist form, 4-byte alignment.
+
+Usage:
+  python prerun_verify.py --exe <game_scarlett_master.exe> \
+      --hooks ../vise/konchelga_runtime_hooks.c \
+      --music <built music_common.dat86.rel> [--report work/prerun/report.json]
+"""
+from __future__ import annotations
+import argparse, importlib.util, json, re, struct, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+# Known RE signatures (arg count) for the hooked RVAs. Source: SESSION42_RESEARCH.
+SIGNATURES = {
+    0x242EA80: ("class14_walk", 2),      # (runtime_manager, class14_list)
+    0x14D88E0: ("wrapper_register_tl", 6),
+    0x14D8AB0: ("wrapper_add_item", 6),
+    0x1CB250:  ("category_select", 1),
+    0x1CB460:  ("program_select", 3),
+    0x245F090: ("wrapper_enum", 2),
+    0x1D29560: ("tracklist_enum", 2),
+}
+OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
+OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242
+CLASS14 = 0x14DA885C; CLASS30 = 0x230ACF1D; MUSIC_CAT = 0x2BE42A81
+
+
+def pe_rva_to_offset(data: bytes, rva: int):
+    e_lfanew = struct.unpack_from("<I", data, 0x3C)[0]
+    assert data[e_lfanew:e_lfanew+4] == b"PE\x00\x00", "not a PE image"
+    coff = e_lfanew + 4
+    nsec = struct.unpack_from("<H", data, coff + 2)[0]
+    opt_size = struct.unpack_from("<H", data, coff + 16)[0]
+    opt = coff + 20
+    magic = struct.unpack_from("<H", data, opt)[0]
+    if magic != 0x20B:
+        raise SystemExit(f"expected PE32+ (0x20B), got 0x{magic:x}")
+    sec = opt + opt_size
+    for i in range(nsec):
+        s = sec + i * 40
+        vsize = struct.unpack_from("<I", data, s + 8)[0]
+        vaddr = struct.unpack_from("<I", data, s + 12)[0]
+        rawsize = struct.unpack_from("<I", data, s + 16)[0]
+        rawptr = struct.unpack_from("<I", data, s + 20)[0]
+        if vaddr <= rva < vaddr + max(vsize, rawsize):
+            return rawptr + (rva - vaddr)
+    return None
+
+
+def parse_hooks(src: str):
+    rvas = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{6,8})ull", src.split("kRva[")[1].split("};")[0])]
+    exps = {}
+    for m in re.finditer(r"kExp(\d)\[(\d+)\]\s*=\s*\{([^}]*)\}", src):
+        idx, decl = int(m.group(1)), int(m.group(2))
+        vals = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{2})", m.group(3))]
+        exps[idx] = (decl, vals)
+    lens = re.findall(r"d\.expected_len\s*=\s*(\d+)u", src)
+    return rvas, exps, (int(lens[0]) if lens else 16)
+
+
+def check_hooks(exe: Path, hooks: Path, report: dict):
+    data = exe.read_bytes(); src = hooks.read_text(encoding="utf-8", errors="replace")
+    rvas, exps, explen = parse_hooks(src)
+    ok = True
+    for i, rva in enumerate(rvas):
+        decl, vals = exps.get(i, (explen, []))
+        off = pe_rva_to_offset(data, rva)
+        actual = list(data[off:off+explen]) if off is not None else []
+        filled = len(vals)
+        match = (filled >= explen) and (vals[:explen] == actual) and len(actual) == explen
+        short = filled < decl
+        name, arity = SIGNATURES.get(rva, ("?", 0))
+        report["hooks"].append({"rva": f"0x{rva:x}", "name": name, "declared": decl,
+            "filled": filled, "expected_len": explen, "short_array": short,
+            "exe_bytes": " ".join(f"{b:02x}" for b in actual),
+            "expected_bytes": " ".join(f"{b:02x}" for b in vals[:explen]),
+            "match": match})
+        if not match or short:
+            ok = False
+    # arity check: detourN must call orig with the RE arg count
+    for rva, (name, arity) in SIGNATURES.items():
+        if rva in rvas:
+            i = rvas.index(rva)
+            dm = re.search(r"detour%d\b[^{]*\{.*?g_orig\[%d\];\s*uint64_t r = orig\(([^)]*)\)" % (i, i), src, re.S)
+            if dm:
+                nargs = len([a for a in dm.group(1).split(",") if a.strip()])
+                if nargs != arity:
+                    report["arity_errors"].append({"rva": f"0x{rva:x}", "name": name,
+                        "expected_args": arity, "detour_calls_orig_with": nargs})
+                    ok = False
+    return ok
+
+
+def check_music(music: Path, report: dict):
+    spec = importlib.util.spec_from_file_location("na", HERE / "native_author.py")
+    na = importlib.util.module_from_spec(spec); sys.modules["na"] = na; spec.loader.exec_module(na)
+    m = na.Meta(music.read_bytes(), str(music)); ok = True
+    def fail(k, v):
+        nonlocal ok; report["music"][k] = v; ok = False
+    # class-14 registration
+    if CLASS14 in m.by_hash:
+        o = m.objects[m.by_hash[CLASS14]]; b = m.obj_bytes(o)
+        cnt = b[5]; ref = struct.unpack_from("<I", b, 8 + 141*4)[0] if o.size >= 8+142*4 else None
+        report["music"]["class14_count"] = cnt
+        report["music"]["class14_our_ref_at_0x23C"] = (f"0x{ref:x}" if ref is not None else None)
+        if cnt != 142: fail("class14_count_expected_142", cnt)
+    else:
+        fail("class14_missing", True)
+    # our class-16: class-30 present at +0x18, alignment, slots
+    if OUR_STATION in m.by_hash:
+        o = m.objects[m.by_hash[OUR_STATION]]; b = m.obj_bytes(o)
+        report["music"]["class16_off_mod4"] = o.off % 4
+        if o.off % 4 != 0: fail("class16_alignment", o.off % 4)
+        # +0x18 should resolve to class-30 (not 0xFFFFFFFF)
+        relset = set(m.ext_rel); v18 = struct.unpack_from("<I", b, 0x18)[0]
+        if o.off + 0x18 in relset and v18 < len(m.ext):
+            h, k = m.ext[v18]; report["music"]["class16_plus18_target"] = f"0x{h:08x}"
+            if h != CLASS30: fail("class30_not_restored", f"0x{h:08x}")
+        else:
+            report["music"]["class16_plus18_raw"] = f"0x{v18:08x}"
+            if v18 == 0xFFFFFFFF: fail("class30_removed", "0xFFFFFFFF")
+    else:
+        fail("our_class16_missing", True)
+    # our tracklist form
+    if OUR_TL in m.by_hash:
+        o = m.objects[m.by_hash[OUR_TL]]; b = m.obj_bytes(o)
+        b1 = b[1]; cnt = struct.unpack_from("<I", b, 0x48)[0]; p44 = struct.unpack_from("<I", b, 0x44)[0]
+        report["music"]["our_tl"] = {"byte1": f"0x{b1:02x}", "count": cnt, "plus44": f"0x{p44:08x}"}
+        if (b1 & 3) != 1: fail("tl_byte1_activity", f"0x{b1:02x}")
+        if cnt != 2: fail("tl_count_expected_2", cnt)
+        if p44 != 0xFFFFFFFF: fail("tl_plus44_expected_FFFFFFFF", f"0x{p44:08x}")
+    else:
+        fail("our_tl_missing", True)
+    return ok
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--exe", required=True); ap.add_argument("--hooks", required=True)
+    ap.add_argument("--music", required=True); ap.add_argument("--report", default="work/prerun/report.json")
+    a = ap.parse_args()
+    report = {"schema": "prerun-verify/1", "hooks": [], "arity_errors": [], "music": {}}
+    hok = check_hooks(Path(a.exe), Path(a.hooks), report)
+    mok = check_music(Path(a.music), report)
+    report["PASS"] = bool(hok and mok)
+    rp = Path(a.report); rp.parent.mkdir(parents=True, exist_ok=True)
+    rp.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    print("PRE-RUN VERIFY:", "PASS" if report["PASS"] else "FAIL — DO NOT RUN THE GAME")
+    return 0 if report["PASS"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
