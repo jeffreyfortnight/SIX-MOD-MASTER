@@ -186,3 +186,9 @@
   добавлен в git задним числом.
 - Дальше: v0.22.0 — одна переменная данных `byte1 0x05 → 0x04` у нашего TL; гейт
   `prerun_verify.py` переворачивает проверку (`(byte1 & 3) != 1`).
+- `run12-result.json`, `run12/RUN12_INSTRUCTIONS.md`, `run12/setup/` — v0.22.0 собрана и
+  установлена: `native_author.py patch-v0220` (изменён ровно 1 байт, read-back PASS; music
+  `bc72a9b9…f2ffe9`), `mod check` 0 ошибок, `verify --deep` 0 проблем, music из слоя совпал;
+  обновлённый `prerun_verify.py` (TL `byte1=0x04`, `eligible_slots=19`) — PASS. Хуки те же
+  (7/7 в прогоне 11). Логи VODKA прогона 11 убраны в `work/session46/vodka-logs-run11-backup/`.
+  Ждёт прогон 12 (владелец, 60–120 с).

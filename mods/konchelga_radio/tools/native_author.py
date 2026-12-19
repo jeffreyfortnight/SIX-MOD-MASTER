@@ -460,8 +460,11 @@ def build_music_objects(cfg: dict[str, Any], base: Meta, tracks: list[dict[str, 
         raise NativeError("playlist_sound_set is retired (session 41): music tracklists are direct arrays")
     tl_name = f"{slug}_music_tracklist"
     tl, tl_at = add(tl_name, 17, 0x4C + 4 * len(track_hashes))
-    # stock direct tracklists: 11 04/05/80 AA AA 00 00 00 (Flash FM singles/multi use 05; LAZY 04)
-    tl.data[1:8] = bytes([0x05, 0x80, 0xAA, 0xAA, 0x00, 0x00, 0x00])
+    # stock direct tracklists: 11 04/05/80 AA AA 00 00 00. Session 46 (run 11): 0x14d8ab0 sets the
+    # wrapper item bit iff (byte1 & 3) == 1, and 0x245f090 / 0x93560 SKIP items whose bit is set.
+    # Only byte1 0x00/0x04 are enumerated; 0x04 matches LAZY 0xd3413af0 and 17 stock multi-track
+    # direct music TLs (12-46 tracks).
+    tl.data[1:8] = bytes([0x04, 0x80, 0xAA, 0xAA, 0x00, 0x00, 0x00])
     # 493/494 stock tracklists in the real schema-86 resource carry 0x0A00 here.
     tl.data[0x10:0x14] = p32(0x0A00)
     ref(tl, tl_at, 0x08, category_hash)
@@ -955,8 +958,8 @@ def verify_graph(music: Meta, sounds: Meta, cfg: dict[str, Any], tracks: list[di
         raise NativeError("read-back: class-17 +0x44 is not 0xFFFFFFFF (direct tracklist)")
     if (tl.off + 0x44) in music.ext_rel:
         raise NativeError("read-back: class-17 +0x44 must not be relocated")
-    if bytes(music.data[tl.off + 1:tl.off + 2]) not in (b"\x04", b"\x05"):
-        raise NativeError("read-back: class-17 direct tracklist header byte1 is not 04/05")
+    if bytes(music.data[tl.off + 1:tl.off + 2]) != b"\x04":
+        raise NativeError("read-back: class-17 direct tracklist byte1 is not 0x04 (eligible item)")
     if u32(music.data, tl.off + 0x10) != 0x0A00:
         raise NativeError("read-back: class-17 +0x10 is not 0x0A00")
     category_hash = resolve(music, tl.off + 8, 4)
@@ -1303,6 +1306,122 @@ def cmd_patch_v0190(args: argparse.Namespace) -> int:
     return 0
 
 
+def patch_tl_eligible(raw: bytes, station_label: str = "radio_konchelga_fm",
+                      tracklist_label: str = "konchelga_fm_music_tracklist",
+                      ) -> tuple[bytes, dict[str, Any]]:
+    """Session 46 (run 11): flip our class-17 tracklist byte1 0x05 -> 0x04 (eligible item).
+
+    0x14d8ab0 sets the wrapper item bit iff (byte1 & 3) == 1, and 0x245f090 / 0x93560 skip
+    items whose bit is set. Our station's 19 slots all point at one TL with byte1=0x05, so
+    the only wrapper item was excluded, 0x4f22990 stayed 0 and 0x245ddb0/0x1cb250 never ran.
+    byte1 0x04 matches stock playable direct music TLs (LAZY 0xd3413af0 and 17 multi-track
+    direct music TLs). Only that single byte may change; everything else is verified equal.
+    """
+    before = Meta(raw, "v0.22-input")
+    if before.schema != SCHEMA_MUSIC:
+        raise NativeError(f"expected schema 86 music resource, got {before.schema}")
+    st_hash = joaat(station_label)
+    tl_hash = joaat(tracklist_label)
+    if st_hash not in before.by_hash or tl_hash not in before.by_hash:
+        raise NativeError("our station or tracklist object is absent from the input resource")
+    c14 = before.objects[before.by_hash[CLASS14_HASH]]
+    st = before.objects[before.by_hash[st_hash]]
+    tl = before.objects[before.by_hash[tl_hash]]
+    if before.data[c14.off + 5] != CLASS14_COUNT_BASE + 1:
+        raise NativeError("class-14 is not the registered 142-entry list; refusing to patch")
+    if tl.cls != 17 or tl.size < 0x4C + 8:
+        raise NativeError("our tracklist is not a 2-track class-17 direct array (core >= 84 bytes)")
+    if u32(before.data, tl.off + 0x44) != 0xFFFFFFFF or u32(before.data, tl.off + 0x48) != 2:
+        raise NativeError("our tracklist is not the expected direct form (+0x44=FFFFFFFF, count 2)")
+    if (tl.off + 0x44) in before.ext_rel:
+        raise NativeError("our tracklist +0x44 must not be relocated")
+    old_byte1 = before.data[tl.off + 1]
+    if old_byte1 != 0x05:
+        raise NativeError(f"our tracklist byte1 is 0x{old_byte1:02x}, expected 0x05 (v0.21 input)")
+    if st.cls != 16 or st.off % 4 or u32(before.data, st.off + 0x3C) != 19:
+        raise NativeError("our class-16 clone is missing, unaligned or has unexpected slot count")
+    if u32(before.data, st.off + 0x18) == 0xFFFFFFFF:
+        raise NativeError("class-30 reference at +0x18 is missing; expected restored v0.20+ data")
+    tl_row = _unique_ext_row(before, tl_hash, 4, "our tracklist")
+    for i in range(19):
+        _, resolved = _resolved_row(before, before.data, st.off + 0x40 + 12 * i, f"slot {i}")
+        if resolved != (tl_hash, 4):
+            raise NativeError(f"slot {i} does not point at our tracklist")
+
+    data = bytearray(before.data)
+    data[tl.off + 1] = 0x04
+    out = bytearray()
+    out.extend(p32(before.schema))
+    out.extend(p32(len(data)))
+    out.extend(data)
+    for table in before.tables:
+        out.extend(table)
+    out.extend(p32(len(before.index)))
+    for h, off in before.index:
+        out.extend(p32(h) + p32(off))
+    for section in before.sections:
+        out.extend(section)
+    out.extend(p32(len(before.ext)))
+    for h, kind in before.ext:
+        out.extend(p32(h) + p32(kind))
+    out.extend(p32(len(before.ext_rel)))
+    for file_off in before.ext_rel:
+        out.extend(p32(file_off))
+    result = bytes(out)
+
+    after = Meta(result, "session46-readback")
+    if after.schema != before.schema or after.ext != before.ext:
+        raise NativeError("read-back: schema or external table changed")
+    if after.tables != before.tables or after.sections != before.sections:
+        raise NativeError("read-back: pre-index tables or sections changed")
+    if after.index != before.index or after.ext_rel != before.ext_rel:
+        raise NativeError("read-back: object index or relocations changed")
+    if len(after.data) != len(before.data):
+        raise NativeError("read-back: data length changed")
+    diffs = [i for i in range(len(before.data)) if before.data[i] != after.data[i]]
+    if diffs != [tl.off + 1]:
+        raise NativeError(f"read-back: expected exactly one changed byte, got {len(diffs)}")
+    tl2 = after.objects[after.by_hash[tl_hash]]
+    if after.data[tl2.off + 1] != 0x04:
+        raise NativeError("read-back: our tracklist byte1 is not 0x04")
+    if (after.data[tl2.off + 1] & 3) == 1:
+        raise NativeError("read-back: our tracklist would still be excluded by the wrapper bit")
+    report = {
+        "status": "TL byte1 0x05 -> 0x04 authored; runtime NOT proven",
+        "readback": "PASS",
+        "station": station_label,
+        "station_hash": f"0x{st_hash:08x}",
+        "tracklist_hash": f"0x{tl_hash:08x}",
+        "tracklist_ext_row": tl_row,
+        "tracklist_off": hex(tl.off),
+        "tl_byte1": {"old": "0x05", "new": "0x04"},
+        "tl_count": 2,
+        "tl_form": "direct",
+        "changed_data_bytes": len(diffs),
+        "class14_refs": CLASS14_COUNT_BASE + 1,
+        "class30_plus18_raw": f"0x{u32(after.data, st.off + 0x18):08x}",
+        "slots_to_our_tl": 19,
+        "eligible_slots": 19,
+        "objects": len(after.objects),
+        "relocations": len(after.ext_rel),
+        "music_sha256": sha256(result),
+        "music_bytes": len(result),
+    }
+    return result, report
+
+
+def cmd_patch_v0220(args: argparse.Namespace) -> int:
+    raw = Path(args.music).read_bytes()
+    result, report = patch_tl_eligible(raw, args.station_label, args.tracklist_label)
+    atomic_write(Path(args.out), result)
+    if args.report:
+        write_json(Path(args.report), report)
+    print(json.dumps({k: report[k] for k in ("status", "readback", "tl_byte1", "tl_count",
+                                             "changed_data_bytes", "music_sha256", "music_bytes")},
+                     indent=2))
+    return 0
+
+
 def cmd_hash(args: argparse.Namespace) -> int:
     for text in args.names:
         h = joaat(text)
@@ -1623,6 +1742,14 @@ def make_parser() -> argparse.ArgumentParser:
     q.add_argument("--keep-class30", action="store_true",
                    help="keep the copied class-30 reference (default: clear it to force music)")
     q.set_defaults(fn=cmd_patch_v0190)
+    q2 = sub.add_parser("patch-v0220",
+                        help="session 46: flip our TL byte1 0x05 -> 0x04 so wrapper_enum includes it")
+    q2.add_argument("--music", required=True, help="built v0.20/v0.21 schema-86 resource (TL byte1=0x05)")
+    q2.add_argument("--out", required=True)
+    q2.add_argument("--report")
+    q2.add_argument("--station-label", default="radio_konchelga_fm")
+    q2.add_argument("--tracklist-label", default="konchelga_fm_music_tracklist")
+    q2.set_defaults(fn=cmd_patch_v0220)
     v = sub.add_parser("verify-blob", help="verify supplied blob identity and list diagnostic resource candidates")
     v.add_argument("--blob", required=True)
     v.add_argument("--sha256")

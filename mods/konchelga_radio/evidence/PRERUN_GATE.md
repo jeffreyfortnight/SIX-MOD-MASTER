@@ -20,7 +20,10 @@ python mods/konchelga_radio/tools/prerun_verify.py --exe <game_scarlett_master.e
 It reads the ACTUAL exe bytes at every hooked RVA (PE RVA->offset) and compares to the expected
 arrays (catches short arrays AND wrong bytes), checks detour arg counts vs the RE signature table,
 and verifies the data build: class-14 count=142 + our ref at +0x23C, class-16 +0x18 -> class-30
-0x230acf1d (restored), class-16 off mod4==0, our TL byte1&3==1 / count=2 / +0x44=FFFFFFFF.
+0x230acf1d (restored), class-16 off mod4==0, our TL (byte1 & 3) != 1 / eligible=true / count=2 /
++0x44=FFFFFFFF, and eligible_slots >= 1 (at least one bit-clear slot with tracks; session 46:
+run 11 proved bit-set items are SKIPPED by 0x245f090/0x93560, so the old check `byte1&3==1`
+was inverted).
 Exit nonzero / PASS=false => DO NOT RUN. Fix and re-verify.
 
 ## Step 2 - hook registration gate (at load, BEFORE the listening run)
@@ -49,3 +52,15 @@ CHANGELOG. Rollback: staging-v0.18.0 + probe v0.18.
 - Step 2: PENDING — gate-only game load requested; no listening run until 7/7 `ok(0)` and
   `class14_walk` call rows are captured in `konchelga_runtime_hooks.log`.
 - Step 3: NOT REQUESTED.
+
+## Session 46 status (after run 11)
+
+- Run 11: hooks 7/7 `ok(0)`; 6/7 produced data. `class14_walk` 0 calls is explained (InitStations
+  registers wrappers through sibling `0x242ecb0`; `0x242ea80` sits behind a lookup guard that
+  returns 0). Gate criterion "class14_walk must have rows" is therefore retired; Step 2 now means:
+  7/7 `ok(0)` + registration rows for our station (`wrapper_register_tl station=0xec536d31`).
+- Run 11 found the blocker: our TL `byte1=0x05` sets the wrapper bit and `0x245f090`/`0x93560`
+  SKIP bit-set items, so the gate `0x4f22990` stayed 0 and `0x245ddb0`/`0x1cb250` never ran.
+- v0.22.0 (single data variable `byte1 0x05 -> 0x04`): Step 1 **PASS** with the corrected TL
+  check — `evidence/run12/setup/prerun-report.json`; installed; awaiting run 12
+  (`evidence/run12/RUN12_INSTRUCTIONS.md`).

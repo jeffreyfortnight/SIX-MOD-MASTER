@@ -1,0 +1,47 @@
+{
+  "schema": "run12-result/1",
+  "session": 46,
+  "date": "2026-12-19",
+  "status": "INSTALLED v0.22.0, AWAITING RUN 12 (owner listening run). Single data variable: our TL byte1 0x05 -> 0x04 (wrapper exclude bit cleared)",
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.22.0",
+    "music_sha256": "bc72a9b9dc9a5fd1c8ded431d893a0ff8873e77ef7ec34073e21f38122f2ffe9",
+    "music_bytes": 11032336,
+    "music_changed_bytes": 1,
+    "deployed_music_sha256_verified": true,
+    "previous_music_sha256": "61bb434ce0af513df14ea8c054e50fde6f58e8d7ec8fdcad4e27fe2435a6e9c0",
+    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f",
+    "patch_list": false,
+    "hooks_asi_sha256": "bb78acff23fc51a851d1aec3d08376845b7c687e422b136e636234f7b6fc305e",
+    "c208_hook_sha256": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24",
+    "mod_check": "20 files, 0 errors, 2 expected warnings",
+    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 notes"
+  },
+  "data_change": {
+    "variable": "class-17 tracklist 0x0f1bffd1 byte1: 0x05 -> 0x04",
+    "why": "0x14d8ab0 sets the wrapper item bit iff (byte1 & 3) == 1; 0x245f090 (wrapper_enum) and 0x93560 (gate 0x4f22990 in 0x2199c0) SKIP items with the bit set. In v0.21 all 19 slots pointed to the single TL with byte1=0x05 -> the only wrapper item was excluded -> 0x245ddb0/0x1cb250 never ran (run 11: no category, no class-208, silence). 0x04 matches stock playable direct music TLs (LAZY 0xd3413af0, 17 multi-track direct music TLs).",
+    "unchanged": ["class-14 list 142 + ref 0x17fae", "19 slots -> our TL", "10 music pairs", "class-30 restored at +0x18 (0x2865)", "class-16 off mod4=0", "all other data bytes"],
+    "report": "evidence/run12/setup/v0.22.0-patch-report.json"
+  },
+  "step1_offline": {
+    "result": "PASS",
+    "report": "evidence/run12/setup/prerun-report.json",
+    "gate_update": "prerun_verify.py: our_tl must have (byte1 & 3) != 1 (eligible=true) and eligible_slots >= 1",
+    "checks": "7/7 prologue match, arity_errors=[], class14_count=142, ref 0x17fae, class16_plus18_raw=0x2865, class16_off_mod4=0, our_tl byte1=0x04 eligible count=2 +0x44=ffffffff, eligible_slots=19",
+    "unit_tests": "test_native_author.py 7/7 OK"
+  },
+  "expected_in_run12": {
+    "hooks": "category_select station=0xec536d31 (music 0x2be42a81); wrapper_enum/tracklist_enum for our TL (count=2, ret=2)",
+    "probe": "ours +0x657 -> 0; +0x378=0x10e143748; +0x030/+0x038 class-208; +0x020/+0x028 playlist; +0x14=4",
+    "audible": "our 2 tracks (Neon Drift, Midnight Coast) as native world sound"
+  },
+  "if_still_silent": "add read-only hooks on 0x4f22990 (gate), 0x93560 (wrapper predicate), 0x2199c0 (per-station tick, check [station+0x5ec] and +0x3b8 map)",
+  "logs": null,
+  "rollback": {
+    "mod_v0_21": "work/konchelga-native/staging-v0.21.0",
+    "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
+    "probe_v0_18": "work/backup/konchelga_probe_v018.dll",
+    "game_files_touched": false
+  }
+}

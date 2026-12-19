@@ -135,16 +135,48 @@ def check_music(music: Path, report: dict):
             if v18 == 0xFFFFFFFF: fail("class30_removed", "0xFFFFFFFF")
     else:
         fail("our_class16_missing", True)
-    # our tracklist form
+    # our tracklist form. Session 46 (run 11): 0x14d8ab0 sets the wrapper item bit iff
+    # (byte1 & 3) == 1 and 0x245f090 / 0x93560 SKIP items with the bit set. Only byte1
+    # 0x00/0x04 are enumerated, so our TL must have (byte1 & 3) != 1 (v0.22: 0x04).
     if OUR_TL in m.by_hash:
         o = m.objects[m.by_hash[OUR_TL]]; b = m.obj_bytes(o)
         b1 = b[1]; cnt = struct.unpack_from("<I", b, 0x48)[0]; p44 = struct.unpack_from("<I", b, 0x44)[0]
-        report["music"]["our_tl"] = {"byte1": f"0x{b1:02x}", "count": cnt, "plus44": f"0x{p44:08x}"}
-        if (b1 & 3) != 1: fail("tl_byte1_activity", f"0x{b1:02x}")
+        report["music"]["our_tl"] = {"byte1": f"0x{b1:02x}", "eligible": (b1 & 3) != 1,
+                                     "count": cnt, "plus44": f"0x{p44:08x}"}
+        if (b1 & 3) == 1: fail("tl_byte1_excluded_by_wrapper_bit", f"0x{b1:02x}")
         if cnt != 2: fail("tl_count_expected_2", cnt)
         if p44 != 0xFFFFFFFF: fail("tl_plus44_expected_FFFFFFFF", f"0x{p44:08x}")
     else:
         fail("our_tl_missing", True)
+    # gate 0x4f22990 / wrapper_enum 0x245f090 need at least one wrapper item whose bit is
+    # clear and which has tracks: check the 19 class-16 slots of our station resolve to such a TL.
+    if OUR_STATION in m.by_hash:
+        o = m.objects[m.by_hash[OUR_STATION]]; b = m.obj_bytes(o)
+        nslots = struct.unpack_from("<I", b, 0x3C)[0]
+        eligible = 0
+        for i in range(min(nslots, 64)):
+            raw = struct.unpack_from("<I", b, 0x40 + 12 * i)[0]
+            if raw >= len(m.ext):
+                continue
+            th = m.ext[raw][0]
+            if th not in m.by_hash:
+                continue
+            to = m.objects[m.by_hash[th]]
+            if to.cls != 17:
+                continue
+            tb = m.obj_bytes(to)
+            if (tb[1] & 3) == 1:
+                continue
+            p44 = struct.unpack_from("<I", tb, 0x44)[0]
+            tracks = struct.unpack_from("<I", tb, 0x48)[0]
+            if p44 != 0xFFFFFFFF and p44 < len(m.ext):
+                sh = m.ext[p44][0]
+                if sh in m.by_hash and m.objects[m.by_hash[sh]].cls == 2:
+                    tracks = struct.unpack_from("<I", m.obj_bytes(m.objects[m.by_hash[sh]]), 8)[0]
+            if tracks > 0:
+                eligible += 1
+        report["music"]["eligible_slots"] = eligible
+        if eligible < 1: fail("no_eligible_tl_with_tracks", eligible)
     return ok
 
 

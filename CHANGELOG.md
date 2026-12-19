@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-19 — сессия 46: v0.22.0 установлен (TL `byte1 0x05 → 0x04`, одна переменная)
+
+- **Сборка (проверено офлайн):** `native_author.py patch-v0220` — у нашего TL `0x0f1bffd1`
+  изменён ровно 1 байт данных (`byte1 0x05 → 0x04`), read-back PASS (`changed_data_bytes=1`,
+  таблицы/индексы/релокации без изменений); music
+  `bc72a9b9dc9a5fd1c8ded431d893a0ff8873e77ef7ec34073e21f38122f2ffe9` (11 032 336 Б).
+  В `native_author.py` также `build` создаёт TL с `byte1=0x04` и read-back требует `0x04`;
+  `test_native_author.py` 7/7 OK. Staging — `work/konchelga-native/staging-v0.22.0`.
+- **Гейт обновлён:** `prerun_verify.py` требует `(byte1 & 3) != 1` (`eligible=true`) и
+  `eligible_slots >= 1`; `evidence/run12/setup/prerun-report.json` → **PASS**: 7/7 prologue,
+  arity 0 ошибок, class-14 142 + ref `0x17fae`, class-30 `+0x18=0x2865`, class-16 mod4=0,
+  our_tl `byte1=0x04`, count 2, `+0x44=ffffffff`, `eligible_slots=19`.
+- **Установка (проверено):** `mod list` 0.22.0 (20 файлов), `mod check` 0 ошибок/2 warning,
+  `verify --deep` 147 архивов/30 361 запись/0 проблем; music, извлечённый из слоя
+  `VODKA\mods\rpf\audio.rpf`, совпал с `bc72a9b9…f2ffe9`. Хуки без изменений (ASI v0.2.0
+  `bb78acff…8c305e`, c208 `68cb67ce…d27f24`, проба `29e4eae6…775e50f`). Логи VODKA прогона 11
+  убраны в `work/session46/vodka-logs-run11-backup/`; перед прогоном 12 логи чистые.
+- **Документы:** `evidence/run12-result.json`, `evidence/run12/RUN12_INSTRUCTIONS.md`,
+  `evidence/run12/setup/` (`VERIFICATION.md`, `prerun-report.json`, `v0.22.0-patch-report.json`,
+  `install-v022.log`, `mod-list-v022.txt`, `mod-check-v022.txt`, `verify-deep-v022.txt`,
+  `hooks-sha256.txt`), `PRERUN_GATE.md`, `evidence/README.md`, `PROJECT_STATE.md`.
+- **Не проверено:** прогон 12 (владелец, 60–120 с). Ожидание: `0x4f22990=1` → `0x245ddb0` →
+  `0x1cb250` (music) → `0x245f090`/`0x1d29560` (2 трека); probe: `+0x657=0`,
+  `+0x378=0x10e143748`, class-208, playlist, звук. Если тишина — хуки на `0x4f22990`/`0x93560`/`0x2199c0`.
+
 ## 2026-12-19 — сессия 46, прогон 11: TL в wrapper'е, но исключён битом; корень найден статически
 
 - **Проверено запуском:** владелец был в игре (окно 08:04:39–08:06:06 локально, ~87.5 с): наше
