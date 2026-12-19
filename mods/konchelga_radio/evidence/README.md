@@ -154,3 +154,14 @@
 - **Прогон 10 провален:** владелец подтвердил тишину, стоковое радио работает; class-208 снова 0.
   5 из 7 хуков не зарегистрировались из-за незаполненных до 16 Б expected-массивов; разбор и
   логи — `run10/ANALYSIS.md`, `run10-result.json`, `run10/run/` (probe, launcher, hook-логи, vise).
+
+## Сессия 45 — обязательный pre-run gate
+
+- `hooks-audit.json` и `PRERUN_GATE.md` — независимый аудит: короткие prologue-массивы,
+  потеря `rdx` в `detour0`, чтение u8 как u32, нулевые вызовы `0x242ea80`, неверный первый
+  аргумент `0x1d29560`. Программа `prerun_verify.py` проверяет реальные байты exe, arity и data build.
+- `SESSION45_PLAN.md` — исправления и статус: Step 1 PASS, Step 2 pending, Step 3 не запрашивается.
+- `run11-result.json`, `run11/GATE_INSTRUCTIONS.md`, `run11/setup/` — v0.21.0, данные v0.20.0
+  без изменений, хуки v0.2.0 `bb78acff…8c305e`, `prerun-report.json` с `PASS=true`.
+- Прослушивание владельца **не запрашивается**, пока gate-запуск не покажет 7/7 `ok(0)` и
+  реальные строки `class14_walk`.

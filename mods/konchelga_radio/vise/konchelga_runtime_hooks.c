@@ -16,6 +16,11 @@
  *   0x1cb460   weighted program selection (program hash, chosen category)
  *   0x245f090  wrapper enumeration -> playlist entries
  *   0x1d29560  class-17 tracklist enumeration -> track entries
+ *
+ * Session 45 audit notes: 0x242ea80 is statically the class-14 walker (only caller
+ * 0x1dff140, ids 2..16), but run10 had zero calls -> its runtime firing is a gate
+ * requirement, not a proven fact. 0x1d29560's rcx is a container whose first qword
+ * holds the class-17 TL; detour6 dereferences it instead of treating rcx as the TL.
  */
 #define _CRT_SECURE_NO_WARNINGS
 #include <vise.h>
@@ -38,11 +43,11 @@
 #define OUR_EXT_ROW 0x00017FAEu
 
 static const uint8_t kExp0[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x81,0xEC,0x88};
-static const uint8_t kExp1[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x38,0x48,0x85,0xD2};
-static const uint8_t kExp2[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x38,0x8B,0x41,0x04};
-static const uint8_t kExp3[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x48,0x48,0x8B,0x81};
-static const uint8_t kExp4[16] = {0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x48,0xC5,0xF8,0x29,0x74,0x24,0x30};
-static const uint8_t kExp5[16] = {0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x28,0x8B,0x41,0x04,0x85,0xC0};
+static const uint8_t kExp1[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x38,0x48,0x85,0xD2,0x0F};
+static const uint8_t kExp2[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x38,0x8B,0x41,0x04,0x44};
+static const uint8_t kExp3[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x48,0x48,0x8B,0x81,0x68};
+static const uint8_t kExp4[16] = {0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x48,0xC5,0xF8,0x29,0x74,0x24,0x30,0x48};
+static const uint8_t kExp5[16] = {0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x28,0x8B,0x41,0x04,0x85,0xC0,0x74,0x42};
 static const uint8_t kExp6[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x48};
 
 static const uint64_t kRva[HOOK_COUNT] = {
@@ -187,12 +192,13 @@ static void mark_ours(unsigned idx, uint32_t hash)
 
 static uint64_t VISE_CALL detour0(void* mgr, void* list)
 {
-    fn1_t orig = (fn1_t)g_orig[0];
-    uint64_t r = orig(mgr);
-    uint32_t count = 0, row = 0;
+    fn2_t orig = (fn2_t)g_orig[0];
+    uint64_t r = orig(mgr, list);
+    uint32_t row = 0;
+    uint8_t count = 0;
     int found = -1, i;
     if (should_log(0)) {
-        if (readable(list, 8)) rd32((const char*)list + 5, &count);
+        if (readable(list, 6)) count = *(const volatile uint8_t*)((const char*)list + 5);
         for (i = 0; i < (int)count && i < 512; ++i) {
             if (rd32((const char*)list + 8 + 4 * i, &row) && row == OUR_EXT_ROW) { found = i; break; }
         }
@@ -286,15 +292,18 @@ static uint64_t VISE_CALL detour6(void* a, void* b)
 {
     fn2_t orig = (fn2_t)g_orig[6];
     uint32_t th = 0, cls = 0, b1 = 0, cnt = 0;
-    obj_info(a, &th, &cls, &b1, &cnt);
+    void* tl = NULL;
+    /* RE: rcx is a container whose first qword holds the class-17 tracklist pointer. */
+    if (!rdptr(a, &tl)) tl = a;
+    obj_info(tl, &th, &cls, &b1, &cnt);
     mark_ours(6, th);
     uint64_t r = orig(a, b);
     uint32_t mask = scan_targets(b, 512);
     if (mask & 0xC) ++g_ours[6];
     if (should_log(6))
-        log_linef("%llu\t%lu\ttracklist_enum\ttl=0x%08x\tcls=%u\tbyte1=0x%02x\tcount=%u\tout=%p\tout_hashes_mask=0x%x\tret=0x%llx\n",
+        log_linef("%llu\t%lu\ttracklist_enum\tcontainer=%p\ttl_ptr=%p\ttl=0x%08x\tcls=%u\tbyte1=0x%02x\tcount=%u\tout=%p\tout_hashes_mask=0x%x\tret=0x%llx\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             th, cls, b1, cnt, b, mask, (unsigned long long)r);
+             a, tl, th, cls, b1, cnt, b, mask, (unsigned long long)r);
     return r;
 }
 
@@ -314,7 +323,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.1.0";
+    static const char kVer[] = "0.2.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -352,7 +361,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.1.0 session 44 (read-only)\n");
+    log_linef("# konchelga runtime hooks v0.2.0 session 45 (read-only; prologue/arity/u8/container fixes)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

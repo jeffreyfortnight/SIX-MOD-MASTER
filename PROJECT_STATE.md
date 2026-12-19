@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **19.12.2026** (сессия 44).
+Обновлено: **19.12.2026** (сессия 45).
 
 ## Сделано и проверено
 
@@ -25,12 +25,11 @@
       перенесён в `mods/konchelga_radio/`, временные бандлы `external-native-radio/round4–13` удалены из
       репозитория; структура: `tools/`, `vise/`, `probe/`, `runtime/`, `evidence/`, `assets/`, `templates/`,
       `round3-result/`).
-- [x] Текущий мод: **v0.20.0** установлен в VODKA (см. «Окружение»); это v0.19.0 с единственным
-      откатом class-30 (`+0x18 = 0x230acf1d` + релокация). **Прогон 10 провален:** владелец подтвердил
-      тишину, стоковое радио в порядке; class-208 снова 0. class-14 registration работает (142/наша).
-      Из семи обязательных хуков сработали два, пять отклонены VISE из-за моей ошибки в expected bytes;
-      поэтому эффект class-30 на wrapper/category остаётся неоценённым. Логи и разбор —
-      `evidence/run10-result.json`, `evidence/run10/ANALYSIS.md`, `evidence/run10/run/`.
+- [x] Текущий мод: **v0.21.0** установлен в VODKA (см. «Окружение»): данные **не изменены**
+      относительно v0.20.0 (music `61bb434c…2435a6e9c0`), исправлены только read-only хуки v0.2.0.
+      Step 1 офлайн-гейт **PASS** (`evidence/run11/setup/prerun-report.json`). Step 2 — gate-запуск
+      до прослушивания — ожидается; N=1 прогон **не запрашивается**, пока 7/7 хуков не покажут
+      `ok(0)` и не появятся строки `class14_walk`. Прогон 10 был провальным по звуку и по хукам.
 
 ### Нативный звук — единственное направление (с сессии 6)
 - [x] Требование владельца: **не имитация**, а нативное воспроизведение игровым аудиодвижком (мировой
@@ -929,6 +928,23 @@
   хуки покажут slot/category; если снова 0 — нужен fallback v0.18 registration + runtime wrapper.
   Откат: `work/konchelga-native/staging-v0.18.0` + `work/backup/konchelga_probe_v018.dll`.
 
+## Сессия 45 (19.12.2026) — обязательный pre-run gate
+
+- **Аудит прогона 10 (`evidence/hooks-audit.json`):** подтверждены короткие prologue-массивы;
+  дополнительно найдены A1 (`detour0` терял `rdx`, вызывая `orig(mgr)`), A2 (count читался как u32
+  вместо u8), A3 (`0x242ea80` дал 0 вызовов), A4 (`0x1d29560` первый аргумент — контейнер, не TL).
+- **Исправлено:** `detour0` → `fn2_t orig(mgr, list)`, count как u8, `detour6` разыменовывает
+  контейнер; `kExp1..kExp5` заполнены 16 байтами по реальному exe (16-е: `0F`, `44`, `68`, `48`,
+  `42` — gate уточнил два байта из разбора прогона 10). Сборка `/W4 /WX` без предупреждений.
+- **Step 1 (проверено):** `prerun_verify.py` на реальном exe + music v0.20.0 → `PASS=true`,
+  7/7 prologue match, `arity_errors=[]`, class-14 142 + ref `0x17fae`, class-30 на месте,
+  class16 off mod4=0, TL `byte1=0x05`/count 2/`+0x44=FFFFFFFF`. Отчёт — `evidence/run11/setup/prerun-report.json`.
+- **v0.21.0 (проверено):** данные v0.20.0 без изменений; `mod list` 0.21.0, `mod check` 0 ошибок,
+  `verify --deep` 0 проблем; ASI хуков `bb78acff…8c305e` установлен; логи очищены.
+- **Step 2 (ожидается):** только gate-запуск до прослушивания, лог `konchelga_runtime_hooks.log`
+  должен показать 7/7 `ok(0)` и реальные `class14_walk` rows. Step 3 (прослушивание) **не запрошен**.
+- Откат прежний: staging-v0.18.0 + probe v0.18. Стоковые станции не трогались.
+
 ## Открытые вопросы к владельцу
 
 - NVIDIA Overlay (Alt+F1) в игре не работает (оверлей в desktop-режиме, к `vodka.exe` не цепляется);
@@ -954,7 +970,7 @@
   `work/session35/backup/`, `work/backup/`, `work/probe/konchelga_probe_v40.dll`;
   удалить после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.20.0** (20 файлов: music `61bb434c…2435a6e9c0` (11 032 336 Б) —
+  «Konchelga FM native demo» **v0.21.0** (20 файлов: music `61bb434c…2435a6e9c0` (11 032 336 Б) —
   class-14 0x14da885c 141→142/ref `+0x23C`→row 98222, все 19 слотов → наш прямой TL `0x0f1bffd1`,
   все 10 пар → music, class-30 ref `+0x18=0x230acf1d` + релокация восстановлены; class-19 RTT/RTB
   и AWC/BankSizes без изменений; sounds `d38c1444…4593be3fbe`, метки POSHLAYA MOLLY во всех
@@ -962,8 +978,8 @@
   `work/session33/backup/konchelga-native-v11-package`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
   В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (class-208 A/B) и
-  `konchelga_runtime_hooks.asi` v0.1.0 (7 хуков registration/wrapper/category/playlist,
-  SHA-256 `96a04edcfc0638776e6c7b7c7b3dd8f89c0e937497a1219955842ec7bc08ae91`,
+  `konchelga_runtime_hooks.asi` v0.2.0 (7 хуков registration/wrapper/category/playlist,
+  prologue/arity/u8/container fixes, SHA-256 `bb78acff23fc51a851d1aec3d08376845b7c687e422b136e636234f7b6fc305e`,
   лог `VODKA\konchelga_runtime_hooks.log`); трейсер VISE выключен. Пакет v0.9.0 для отката —
   `work/session32/backup/konchelga-native-v09-package`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш

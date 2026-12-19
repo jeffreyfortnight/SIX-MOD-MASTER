@@ -40,3 +40,12 @@ POSHLAYA MOLLY ~60-120 s; copy logs incl. konchelga_runtime_hooks.log to evidenc
 One data variable per run. The hooks are diagnostics, not a data change. Never request a run with
 known-unverified hooks or a FAIL pre-run report. Report: evidence/run11-result.json + PROJECT_STATE/
 CHANGELOG. Rollback: staging-v0.18.0 + probe v0.18.
+
+## Session 45 execution status
+
+- Step 0: DONE — hook source fixed (prologues, `fn2`, u8 count, container TL), `/W4 /WX` clean.
+- Step 1: **PASS** — `evidence/run11/setup/prerun-report.json` (7/7 hook prologue match,
+  arity OK, data-build OK).
+- Step 2: PENDING — gate-only game load requested; no listening run until 7/7 `ok(0)` and
+  `class14_walk` call rows are captured in `konchelga_runtime_hooks.log`.
+- Step 3: NOT REQUESTED.

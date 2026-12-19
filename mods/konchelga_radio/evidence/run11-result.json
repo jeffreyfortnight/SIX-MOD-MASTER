@@ -1,0 +1,51 @@
+{
+  "schema": "run11-result/1",
+  "session": 45,
+  "date": "2026-12-19",
+  "status": "STEP 1 PASS; STEP 2 PENDING; owner listening run NOT requested",
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.21.0",
+    "music_sha256": "61bb434ce0af513df14ea8c054e50fde6f58e8d7ec8fdcad4e27fe2435a6e9c0",
+    "music_bytes": 11032336,
+    "data_unchanged_from": "v0.20.0",
+    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f",
+    "patch_list": false,
+    "hooks_asi": "C:/unreal_project/VODKA/plugins/konchelga_runtime_hooks.asi",
+    "hooks_sha256": "bb78acff23fc51a851d1aec3d08376845b7c687e422b136e636234f7b6fc305e",
+    "hooks_version": "0.2.0",
+    "mod_check": "20 files, 0 errors, 2 expected warnings",
+    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 signature notes"
+  },
+  "step1_offline": {
+    "result": "PASS",
+    "report": "evidence/run11/setup/prerun-report.json",
+    "hook_prologues": "7/7 match actual game exe bytes; short_array=false for all",
+    "arity_errors": [],
+    "data_build": "class14 count 142 + ref 0x17fae; class30 restored at +0x18; class16 off mod4=0; TL byte1=0x05 count=2 +0x44=FFFFFFFF",
+    "compile": "/W4 /WX clean, no warnings"
+  },
+  "hook_fixes": [
+    "kExp1..kExp5 filled to exact 16 bytes from real exe (0x0F, 0x44, 0x68, 0x48, 0x42)",
+    "detour0 calls orig(mgr, list) as fn2_t",
+    "class-14 count read as u8 at list+5",
+    "0x1d29560 detour dereferences container first qword to get class-17 TL"
+  ],
+  "step2_gate": {
+    "status": "PENDING",
+    "requirement": "load game to hook registration only, capture konchelga_runtime_hooks.log; all 7 hooks status=ok(0) AND class14_walk has call rows",
+    "on_fail": "do not perform listening run; send hook log and vise.log",
+    "note": "0x242ea80 role is statically confirmed but runtime firing remains unverified after run10 zero calls"
+  },
+  "step3_listening": {
+    "status": "NOT REQUESTED",
+    "plan": "only after step2 PASS: POSHLAYA MOLLY 60-120 s, control Flash FM, logs incl. hook log to evidence/run11/run/"
+  },
+  "rollback": {
+    "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
+    "probe_v0_18": "work/backup/konchelga_probe_v018.dll",
+    "game_files_touched": false
+  },
+  "owner_report": null,
+  "logs": null
+}
