@@ -1,0 +1,62 @@
+{
+  "schema": "run16-result/1",
+  "session": 53,
+  "date": "2026-12-19",
+  "status": "RUN 16 DONE (v0.25.0 + hooks v0.4.1): BREAKTHROUGH - our station now gets 5/6 categories, weighted_list=3 after ~206 s, program_select picks 0xaca2a0c4, second type-1 stream (w44=0) is created, branch 4 fires and class-208 is constructed at 239.6 s (probe +0x030=0x2930fd6c0). Still silent only because the station was switched away 0.3 s later; no AWC reads yet (only 4 TOC reads). Next: run 17 = same build, listen ~5 min (until the first track ends and class-208 has time to play), hooks v0.4.2 + buffered probe",
+  "owner_report": "Прогон 16. Наша радиостанция без звука. Стоковые радиостанции в порядке.",
+  "game_window": {
+    "utc": "19:27:05.1 .. 19:32:04.1 UTC (21:27:05-21:32:04 local), ~300 s",
+    "probe": "127 ticks, t=2..254 s",
+    "performance": "1189 frame hitches (run 15: 797, run 14: 160), 607 frames > 100 ms (run 15: 397); probe log 43450 lines / 7.99 MB (run 15: 26116 / 4.79 MB; run 14: 10311 / 1.89 MB); probe log_line reopened the file on every line (~145 lines/s) - main hitch source, fixed in the rebuilt probe (persistent handle); hooks v0.4.1 buffered log + change-only category_avail kept hook log at 5917 lines"
+  },
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.25.0",
+    "music_sha256": "85c45bc421835d4cf0d3bcc58631672acee90af9a41f6d30941284d29a985439",
+    "hooks_asi_sha256": "10bbed062f8b0f54873d89ae2793970af50b7e477469f72607d87506c442c9fe",
+    "hooks_version": "0.4.1 (12 read-only hooks)",
+    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f"
+  },
+  "verified_by_run": {
+    "hooks": "12/12 status=ok(0)",
+    "ours_category_avail": "66 checks per category (change-only logging): music 0x2be42a81=1, advert 0x949f37d0=1, 0xf2e0deb8=1, 0x68dcf72c=1, 0xaca2a0c4=1, 0x2bcbae7c=0 -> 5 of 6, same as Flash FM",
+    "ours_weighted_list": "589 rows: 586 x list_count=1 [music 1.0/0.0 from t=32.9 s to 125.6 s, then 1.0/1.0 to 238.9 s]; 3 x list_count=3 at t=238.9-239.5 s: music 1.0/3.0, advert 0x949f37d0 0.1119/1.0, 0xaca2a0c4 1.0/1.0",
+    "ours_program_select": "513 rows: 512 x music 0x2be42a81, 1 x 0xaca2a0c4 (t=239469)",
+    "ours_category_select": "521 rows: all result=0x2be42a81 (336 x active_state=0, 185 x state=5)",
+    "ours_track_select": "598 rows: 349 success entries=2 track non-null (alternating our two tracks 0x10E65998B / 0x10E65999F), 249 fail entries=0 track=0",
+    "ours_stream_pick": "524 rows: 333 type=1 w44=0x0101 success, 191 fail (track=0 ret=0); no type=2/type=3 rows in the log (250 ms throttle hid them; v0.4.2 logs ours/Flash unthrottled)",
+    "ours_stream_setup": "325 rows: 324 type=1 cat=music obj=0x2930A3A20 (alternating our tracks, out00 = stream position 0.0 -> 199.4187 s) ret=0x1; 1 type=1 cat=0xaca2a0c4 (t=239500 obj=0x2930A2F10 track=0x10E5700E0 out00=337.9317 w44=0 ret=0x1) - second type-1 stream object",
+    "ours_class208": "c208 hook A at t=239625 (tid 22064, rcx=0x2930fd6c0); probe t=210..254 s: +0x028=0x2930a2f10 class=32 (state 1), +0x030=0x2930fd6c0 class=208 (persisted to the end of probe); branch 4 fired 0.125 s after the second type-1 setup",
+    "ours_station_switch": "t=239781 station 0x0d1d1def starts (category_select active_cat=0xaca2a0c4) - our station has no events after 239500, class-208 lived ~0.15 s while the station was active",
+    "pack_reads": "our pack (0x6A556F000): 4 TOC header reads at rel 0; AWC reads 0",
+    "control_flash_fm": {
+      "station": "0x89290e4e",
+      "category_avail": "5/6 class-28 (same as ours) + 7/7 class-29",
+      "weighted_list": "4 rows: 2 x list_count=1 (music 1.0/0.0), 1 x list_count=4 at t=182516 (music 1.0/3.0, advert 3.0/1.0, 0x68dcf72c 4.5/1.0, 0xaca2a0c4 1.0/1.0), 1 x prog 0x00202b2c [0xa69cd028 1.0/1.0]",
+      "program_select": "t=47516 0x826c1fd1 cls=29; t=182531 0x949f37d0 (advert); t=202953 0xa69cd028 cls=29",
+      "stream_pick": "t=46875 type=1 music w44=0x0101 track=0x10E56F4BC; t=47469 type=1 music w44=0x0101 track=0x10E56F188; t=182578 type=1 advert cat=0x949f37d0 w44=0x0000 track=0x10E577224 out00=351.9295 ret=0x2930A02D0",
+      "stream_setup": "t=47531 type=2; t=182563 type=1 advert obj=0x2930A02D0 out00=351.9295 ret=0x1"
+    },
+    "c208_hook": "505 lines (A 269 / B 230); our station's class-208 = A at 239625 rcx=0x2930fd6c0 rdx=0xa"
+  },
+  "conclusion": "v0.25.0 broke wall 10: restoring the stock non-music tracklists/pairs gave our station 5/6 available categories, and when the first music track ended (~206 s of stream position, out00=199.4187) the weighted list gained advert 0.1119 and 0xaca2a0c4 1.0; program_select picked 0xaca2a0c4, a second type-1 stream object (w44=0) was created, and 0.125 s later branch 4 constructed class-208 (0x2930fd6c0) attached at station +0x030. Silence in run 16 is explained by the user switching to another station at 239.78 s (0.3 s after class-208 appeared); no AWC read happened yet because the voice stream never ran.",
+  "open_questions": [
+    "Will class-208 actually play / read our AWC once it runs for more than a few seconds? (wall 11)",
+    "Why is our advert weight 0.1119 while Flash FM has advert 3.0 and 0x68dcf72c 4.5 (per-station category state st+0x3d0)? The non-music window opened only after the first track ended (~206 s); a 5-minute listen is needed for run 17 unless the weights can be understood/changed."
+  ],
+  "next": {
+    "data": "v0.25.0 unchanged (already installed)",
+    "hooks": "v0.4.2: stream_pick / stream_setup / track_select logged unthrottled for our station and Flash FM (ASI 54747113...); probe rebuilt with a persistent log handle (SHA c7601fe4...)",
+    "run17": "listen to POSHLAYA MOLLY ~5 min (through the end of the first track: class-208 appears ~3.4 min after tuning in, give it at least 60 s), then switch to Flash FM for control"
+  },
+  "logs": {
+    "dir": "evidence/run16/run/",
+    "konchelga-probe.log": {"bytes": 7993390, "lines": 43450, "sha256": "fe4b50be236c583e7d93097632fa99d0e9dc0a95fba01eeb98e4bb54b339267e"},
+    "konchelga_runtime_hooks.log": {"bytes": 904801, "lines": 5917, "sha256": "90dee8ef677da0ead437cea1c9a8348b32b9feb44e3d187a8032ea8544e71acb"},
+    "konchelga_c208_hook.log": {"bytes": 29996, "lines": 505, "sha256": "055c959c91cbfe01db67a70952aaeff4ae0869903c30de51ed4e932794735879"},
+    "launcher.log": {"bytes": 764683, "lines": 2380, "sha256": "ae1a3d32bc6b9eac054fc91a958aa4de1fb6ef483bf7ffc13e40bef77a36b021"},
+    "vicerpf_mods.log": {"bytes": 89166, "lines": 1367, "sha256": "408d6f5cd72ea7a1362ed18456a28821ccf89bad3117965631e5362de65b9fdb"},
+    "vise.log": {"bytes": 7079, "lines": 86, "sha256": "6f0949dfcc19362cb3003e85bc941d42d2658063ca2bcf2660ed90540f9920d9"}
+  },
+  "analysis": "evidence/run16/ANALYSIS.md"
+}

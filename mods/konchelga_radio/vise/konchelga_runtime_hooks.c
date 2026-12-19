@@ -428,11 +428,18 @@ static uint64_t VISE_CALL detour7(void* a, void* b)
     rdptr((const char*)b + 0x20, &p20);
     rd16((const char*)b + 0x44, &w44);
     rd16((const char*)b + 0x46, &w46);
-    mark_ours(7, station_hash(a));
-    if (should_log(7))
+    {
+        uint32_t sh7 = station_hash(a);
+        int want7 = should_log(7);
+        mark_ours(7, sh7);
+        /* v0.4.2: our station and Flash FM are logged unthrottled (run 16 missed our
+         * type=2/type=3 picks because other stations consumed the 250 ms throttle). */
+        if (sh7 == OUR_STATION || sh7 == FLASH_STATION) { if (!want7) ++g_logged[7]; want7 = 1; }
+        if (want7)
         log_linef("%llu\t%lu\tstream_pick\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw44=0x%04x\tw46=0x%04x\tret=%p\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             station_hash(a), type, cat, trk, p20, rdf64(b), w44, w46, (void*)r);
+             sh7, type, cat, trk, p20, rdf64(b), w44, w46, (void*)r);
+    }
     return r;
 }
 
@@ -449,11 +456,16 @@ static uint64_t VISE_CALL detour8(void* a, void* b, void* c)
     rdptr((const char*)c + 0x18, &trk);
     rdptr((const char*)c + 0x20, &p20);
     rd16((const char*)c + 0x46, &w46);
-    mark_ours(8, station_hash(b));
-    if (should_log(8))
+    {
+        uint32_t sh8 = station_hash(b);
+        int want8 = should_log(8);
+        mark_ours(8, sh8);
+        if (sh8 == OUR_STATION || sh8 == FLASH_STATION) { if (!want8) ++g_logged[8]; want8 = 1; }
+        if (want8)
         log_linef("%llu\t%lu\tstream_setup\tobj=%p\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw46=0x%04x\tret=0x%llx\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             a, station_hash(b), type, cat, trk, p20, rdf64(c), w46, (unsigned long long)r);
+             a, sh8, type, cat, trk, p20, rdf64(c), w46, (unsigned long long)r);
+    }
     return r;
 }
 
@@ -563,8 +575,11 @@ static uint64_t VISE_CALL detour11(void* a, void* b, void* c, void* d)
         rdptr(b, &trk); rdptr((const char*)b + 8, &cat2);
         rd32((const char*)d + 4, &ecnt);
         if (c && readable(c, 0x10)) rd32((const char*)c + 8, &rcnt);
-        if (should_log(11))
-            log_linef("%llu\t%lu\ttrack_select\tstation=0x%08x\tcat=0x%08x\tentries=%u\ttrack=%p\tout_cat=%p\tret=0x%llx\n",
+        {
+            int want11 = should_log(11);
+            if (!want11) ++g_logged[11];
+        }
+        log_linef("%llu\t%lu\ttrack_select\tstation=0x%08x\tcat=0x%08x\tentries=%u\ttrack=%p\tout_cat=%p\tret=0x%llx\n",
                  (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
                  sh, rcnt, ecnt, trk, cat2, (unsigned long long)r);
     }
@@ -588,7 +603,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.4.1";
+    static const char kVer[] = "0.4.2";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -628,7 +643,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.4.1 session 52 (read-only; 12 hooks: 11 from v0.4.0 + track_select 0x1140970; buffered log, category_avail change-only)\n");
+    log_linef("# konchelga runtime hooks v0.4.2 session 53 (read-only; 12 hooks; buffered log, category_avail change-only; stream_pick/stream_setup/track_select unthrottled for our station and Flash FM)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

@@ -24,10 +24,10 @@
 //! detour and its log file are written.
 
 use std::ffi::c_void;
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 const INIT_STATIONS_RVA: usize = 0x01DF_F060;
@@ -302,10 +302,26 @@ unsafe fn query_region(addr: usize) -> Option<MemoryBasicInformation> {
     (n != 0).then_some(mbi)
 }
 
+// Session 53: keep the log file open. Runs 15-16 showed frame hitches growing with the probe
+// line rate (10k lines in run 14 -> 26k in run 15 -> 43k in run 16, ~145 lines/s), because every
+// line reopened and closed the file. One persistent handle with a per-line flush keeps the log
+// durable without the open/close syscalls.
+static LOG_FILE: Mutex<Option<File>> = Mutex::new(None);
+
 fn log_line(msg: &str) {
     let Some(path) = LOG_PATH.get() else { return };
-    if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
+    let mut guard = match LOG_FILE.lock() {
+        Ok(g) => g,
+        Err(_) => return,
+    };
+    if guard.is_none() {
+        if let Ok(f) = OpenOptions::new().create(true).append(true).open(path) {
+            *guard = Some(f);
+        }
+    }
+    if let Some(f) = guard.as_mut() {
         let _ = writeln!(f, "{msg}");
+        let _ = f.flush();
     }
 }
 
