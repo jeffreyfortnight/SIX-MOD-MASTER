@@ -1,0 +1,21 @@
+{
+  "schema": "run21-result/1",
+  "session": 63,
+  "date": "2026-12-20",
+  "status": "RUN 21 DONE (v0.27.0 + hooks v0.5.3, 22:22:55-22:36:51 UTC, 14 min): entry 0 (OUR class-15/class-8/leaf -> STOCK good_4_u bank) PLAYED (duration 169.591, state 5, eval ret 1 at 86.2 s, kill(7)); entry 1 (stock row 9437 = 2 PHONES - KEVIN GATES) played and looped >10 min. Owner heard ad ~15 s, DJ talk, stock music, world sound, on/off OK, Flash FM OK. City fps 33-37. => FORM of our chain is correct; silence of v0.25.0 is in OUR AWC bytes / bank / pack storage.",
+  "owner_report": "Включил POSHLAYA MOLLY: ~15 с тишина, затем реклама ~15 с, диджейская болтовня, пошла местная музыка (не наша) по кругу (2 PHONES - KEVIN GATES); >10 мин; мировой звук нашего радио; вкл/выкл работает; Flash FM ок; возврат — тот же трек по кругу.",
+  "verified_by_run": {
+    "fps": "city 33-37, menu 60, hitch 327",
+    "decks": "30.25 s deck 0x2930A3960 track 0x10E4B4380 (entry 0); 32.27 s deck 0x2930C1C70 track 0x10E59389B (entry 1); type-2 created; type-3 0x2930FF120",
+    "entry0": "duration 169.5910 x5; state5_eval ret 1 at 86.2 s (d350=169.591, out00=4.656, f88=120.28) -> kill(7): played to the end",
+    "entry1": "duration 213.9910 x46; looped (2 PHONES)",
+    "kills": "19 x reason=7, 219 x reason=2 (caller 0x12775c)",
+    "categories": "music + advert 0x949f37d0 (68/70 tracks), 0xef7ff3e4 (33), 0x56f6ab6f (5) - all stock, audible"
+  },
+  "conclusion": "Outcome 'both entries sound': the FORM of our chain objects (class-15 -> class-8 -> class-12 leaf) is correct - with the leaf pointing at the stock good_4_u bank the track plays. The v0.25.0 silence is caused by our AWC bytes / our bank / pack storage (candidates: chan.unk8=0 vs stock 0xFFD7, RPF entry storage flags/compression/alignment, AWC internals).",
+  "next": [
+    "PACK_STORAGE: compare our pack entry ec406d91 storage vs stock good_4_u.awc in flash_fm.rpf (flags, compression, alignment, sizes)",
+    "v0.28.0 one variable (AWC unk8 or pack storage) then run 22"
+  ],
+  "analysis": "evidence/run21/ANALYSIS.md"
+}
