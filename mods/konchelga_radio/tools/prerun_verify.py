@@ -37,6 +37,9 @@ SIGNATURES = {
     # hooks 0x2199C0/0x4F22990 removed - they caused ~1 fps in run 13)
     0x245E150: ("stream_pick", 2),       # (station, out)
     0x11B0A90: ("stream_setup", 3),      # (obj, station, out)
+    # Session 51 (run 15): category availability + weighted list builder (cold path)
+    0x1CB9C0:  ("category_avail", 2),    # (station, entry {cat ptr, store})
+    0x1CB630:  ("weighted_list", 3),     # (station, program, out_list)
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242

@@ -1,8 +1,8 @@
 /*
- * konchelga_runtime_hooks.c - session 44 read-only VISE observer for the radio
- * registration/wrapper/category/playlist path.
+ * konchelga_runtime_hooks.c - session 44..51 read-only VISE observer for the radio
+ * registration/wrapper/category/playlist/stream path.
  *
- * It registers hooks on seven game functions through host->register_hook with
+ * It registers hooks on eleven game functions through host->register_hook with
  * exact prologue bytes. Each detour logs raw arguments/results and calls the
  * original immediately with unchanged arguments. No game memory, file, resource
  * or audio is written; no value is changed. Output:
@@ -12,15 +12,17 @@
  *   0x242ea80  class-14 station-list walk (count, our ext row 0x17FAE)
  *   0x14d88e0  register TL into runtime wrapper (station, TL, flags)
  *   0x14d8ab0  add wrapper item (pointer + activity bit inputs)
- *   0x1cb250   category selection entry (result category hash)
+ *   0x1cb250   category selection entry (flags, active stream category, result)
  *   0x1cb460   weighted program selection (program hash, chosen category)
  *   0x245f090  wrapper enumeration -> playlist entries
  *   0x1d29560  class-17 tracklist enumeration -> track entries
-*
-* Session 47 (run 12) adds four more read-only observers for the stream start path:/n*   0x245e150  stream_pick (station, out) -> stream object or 0
-*   0x11b0a90  stream_setup (obj, station, out) -> al
-*   0x2199c0   station tick (station)
-*   0x4f22990  wrapper gate (station) -> al
+ *   0x245e150  stream_pick (station, out) -> stream object or 0
+ *   0x11b0a90  stream_setup (obj, station, out) -> al
+ *   0x1cb9c0   category availability (station, entry) -> al (session 51; ours + Flash FM only)
+ *   0x1cb630   weighted category list builder (station, program, out) (session 51; ours + Flash FM)
+ *
+ * Session 48 removed the hot per-station hooks 0x2199c0/0x4f22990 (run 13: ~1 fps).
+ * Session 51 adds only cold hooks (category_select path, a few calls per second).
  *
  * Session 45 audit notes: 0x242ea80 is statically the class-14 walker (only caller
  * 0x1dff140, ids 2..16), but run10 had zero calls -> its runtime firing is a gate
@@ -36,7 +38,7 @@
 #include <stdarg.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 9u
+#define HOOK_COUNT 11u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -46,6 +48,7 @@
 #define OUR_TRACK2  0x8F405242u
 #define MUSIC_CAT   0x2BE42A81u
 #define OUR_EXT_ROW 0x00017FAEu
+#define FLASH_STATION 0x89290E4Eu
 
 static const uint8_t kExp0[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x81,0xEC,0x88};
 static const uint8_t kExp1[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x38,0x48,0x85,0xD2,0x0F};
@@ -57,20 +60,25 @@ static const uint8_t kExp6[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0
 /* Session 47 (run 12): stream pick/setup path after the playlist build. */
 static const uint8_t kExp7[16] = {0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x20,0x48,0x89,0xD7,0x48,0x89,0xCE};
 static const uint8_t kExp8[16] = {0x56,0x57,0x53,0x48,0x83,0xEC,0x20,0x48,0x89,0xD7,0xBA,0x02,0x00,0x00,0x00,0x4C};
+/* Session 51: category availability 0x1cb9c0 + weighted list builder 0x1cb630. */
+static const uint8_t kExp9[16]  = {0x56,0x57,0x53,0x48,0x83,0xEC,0x30,0x48,0x89,0xCF,0x48,0x89,0xD3,0x48,0x8B,0x0A};
+static const uint8_t kExp10[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x81,0xEC,0xF8};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
     0x1CB460ull, 0x245F090ull, 0x1D29560ull,
-    0x245E150ull, 0x11B0A90ull
+    0x245E150ull, 0x11B0A90ull,
+    0x1CB9C0ull, 0x1CB630ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
     "program_select", "wrapper_enum", "tracklist_enum",
-    "stream_pick", "stream_setup"
+    "stream_pick", "stream_setup",
+    "category_avail", "weighted_list"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
     kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
-    kExp7, kExp8
+    kExp7, kExp8, kExp9, kExp10
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -267,6 +275,38 @@ static uint64_t VISE_CALL detour2(void* a, void* b, uint32_t c, uint32_t d, uint
     return r;
 }
 
+/* Session 51: replicate 0x5103030(st) acceptance for the "active" type-1 stream object
+ * (scans the station stream vector backwards: [obj+0x90]==1, state==5 or state 2..5 with
+ * byte[obj+0x62]==1) and return its category object [obj+0x2f0] + hash + state. */
+static void active_stream_cat(void* st, void** out_cat, uint32_t* out_hash, uint32_t* out_state)
+{
+    void* vec = NULL;
+    uint32_t n = 0;
+    int i;
+    *out_cat = NULL; *out_hash = 0; *out_state = 0;
+    if (!st) return;
+    if (!rd32((const char*)st + 0x14, &n) || !n || n > 64) return;
+    if (!rdptr((const char*)st + 0x18, &vec) || !vec || !readable(vec, (size_t)n * 8)) return;
+    for (i = (int)n - 1; i >= 0; --i) {
+        void* o = NULL;
+        uint32_t t = 0, state = 0;
+        uint8_t f62 = 0;
+        if (!rdptr((const char*)vec + (size_t)i * 8, &o) || !o) continue;
+        if (!rd32((const char*)o + 0x90, &t) || t != 1) continue;
+        if (!rd32((const char*)o + 0x54, &state)) continue;
+        if (readable((const char*)o + 0x62, 1)) f62 = *(const volatile uint8_t*)((const char*)o + 0x62);
+        *out_state = state;
+        if (state == 5 || (state >= 2 && state <= 5 && f62 == 1)) {
+            void* c = NULL;
+            if (rdptr((const char*)o + 0x2f0, &c) && c) {
+                *out_cat = c;
+                rd32((const char*)c + 8, out_hash);
+            }
+            return;
+        }
+    }
+}
+
 static uint64_t VISE_CALL detour3(void* a)
 {
     fn1_t orig = (fn1_t)g_orig[3];
@@ -274,14 +314,16 @@ static uint64_t VISE_CALL detour3(void* a)
     if (readable((const char*)a + 0x651, 1)) f651 = *(const volatile uint8_t*)((const char*)a + 0x651);
     if (readable((const char*)a + 0x64E, 1)) f64e = *(const volatile uint8_t*)((const char*)a + 0x64E);
     if (readable((const char*)a + 0x652, 1)) f652 = *(const volatile uint8_t*)((const char*)a + 0x652);
+    void* r14 = NULL; uint32_t r14h = 0, r14st = 0;
+    active_stream_cat(a, &r14, &r14h, &r14st);
     uint64_t r = orig(a);
     uint32_t cat = 0, cls = 0, b1 = 0, cnt = 0;
     obj_info((void*)r, &cat, &cls, &b1, &cnt);
     mark_ours(3, station_hash(a)); mark_ours(3, cat);
     if (should_log(3))
-        log_linef("%llu\t%lu\tcategory_select\tstation=0x%08x\tflags=%u,%u,%u\tresult=0x%08x\tresult_cls=%u\tret=%p\n",
+        log_linef("%llu\t%lu\tcategory_select\tstation=0x%08x\tflags=%u,%u,%u\tactive_cat=%p\tactive_cat_hash=0x%08x\tactive_state=%u\tresult=0x%08x\tresult_cls=%u\tret=%p\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             station_hash(a), f651, f64e, f652, cat, cls, (void*)r);
+             station_hash(a), f651, f64e, f652, r14, r14h, r14st, cat, cls, (void*)r);
     return r;
 }
 
@@ -292,11 +334,16 @@ static uint64_t VISE_CALL detour4(void* a, void* b, void* c)
     obj_info(b, &prog, &cls, &b1, &cnt);
     uint64_t r = orig(a, b, c);
     uint32_t mask = scan_targets(c, 64);
+    void* outcat = NULL; uint32_t outcat_h = 0, outcat_cls = 0;
+    if (rdptr(c, &outcat) && outcat && readable(outcat, 0x10)) {
+        rd32((const char*)outcat + 8, &outcat_h);
+        outcat_cls = *(const volatile uint8_t*)outcat;
+    }
     mark_ours(4, station_hash(a)); mark_ours(4, prog);
     if (should_log(4))
-        log_linef("%llu\t%lu\tprogram_select\tstation=0x%08x\tprogram=0x%08x\tprog_cls=%u\tout=%p\tout_hashes_mask=0x%x\tret=0x%llx\n",
+        log_linef("%llu\t%lu\tprogram_select\tstation=0x%08x\tprogram=0x%08x\tprog_cls=%u\tout=%p\tout_cat=0x%08x\tout_cat_cls=%u\tout_hashes_mask=0x%x\tret=0x%llx\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             station_hash(a), prog, cls, c, mask, (unsigned long long)r);
+             station_hash(a), prog, cls, c, outcat_h, outcat_cls, mask, (unsigned long long)r);
     return r;
 }
 
@@ -377,10 +424,72 @@ static uint64_t VISE_CALL detour8(void* a, void* b, void* c)
     return r;
 }
 
+/* 0x1cb9c0(station, entry): category availability (class check -> wrapper lookup by category
+ * hash -> 0x93560). entry = {category object ptr, store ptr}. Logged for our station and
+ * Flash FM only (no throttle: cold path, ~6 entries per category_select). */
+static uint64_t VISE_CALL detour9(void* a, void* b)
+{
+    fn2_t orig = (fn2_t)g_orig[9];
+    uint32_t sh = station_hash(a);
+    uint64_t r = orig(a, b);
+    if (sh == OUR_STATION || sh == FLASH_STATION) {
+        void* cat = NULL; uint32_t ch = 0; uint8_t cls = 0;
+        if (rdptr(b, &cat) && cat && readable(cat, 0x10)) {
+            cls = *(const volatile uint8_t*)cat;
+            rd32((const char*)cat + 8, &ch);
+        }
+        log_linef("%llu\t%lu\tcategory_avail\tstation=0x%08x\tcat=%p\tcat_hash=0x%08x\tcat_cls=%u\tret=%u\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             sh, cat, ch, (unsigned)cls, (unsigned)(r & 0xFF));
+    }
+    return r;
+}
+
+/* 0x1cb630(station, program, out_list): builds the weighted category list of a class-31 program.
+ * program: byte +5 = entry count, +8 = program id (0x00200000|row). out_list: +0 capacity,
+ * +4 count, +8 array; entry stride 0x18: [0]=category ptr, [8]=store, +0x10/+0x14 weights. */
+static uint64_t VISE_CALL detour10(void* a, void* b, void* c)
+{
+    fn3_t orig = (fn3_t)g_orig[10];
+    uint32_t sh = station_hash(a);
+    uint32_t ph = 0, pcls = 0, pb1 = 0, pcnt = 0, ecnt = 0;
+    uint8_t nent = 0;
+    obj_info(b, &ph, &pcls, &pb1, &pcnt);
+    if (readable((const char*)b + 5, 1)) nent = *(const volatile uint8_t*)((const char*)b + 5);
+    uint64_t r = orig(a, b, c);
+    if ((sh == OUR_STATION || sh == FLASH_STATION) && should_log(10)) {
+        char buf[900];
+        int n = 0, i;
+        void* arr = NULL;
+        rd32((const char*)c + 4, &ecnt);
+        n += _snprintf(buf + n, sizeof(buf) - (size_t)n,
+             "%llu\t%lu\tweighted_list\tstation=0x%08x\tprog=0x%08x\tprog_entries=%u\tlist_count=%u\tentries=",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             sh, ph, (unsigned)nent, ecnt);
+        if (rdptr((const char*)c + 8, &arr) && arr && ecnt && ecnt <= 64 && readable(arr, (size_t)ecnt * 0x18)) {
+            for (i = 0; i < (int)ecnt && i < 10; i++) {
+                const char* e = (const char*)arr + (size_t)i * 0x18;
+                void* cat = NULL; uint32_t ch = 0; float w10 = 0.0f, w14 = 0.0f;
+                if (rdptr(e, &cat) && cat) rd32((const char*)cat + 8, &ch);
+                if (readable(e + 0x10, 8)) {
+                    w10 = *(const volatile float*)(e + 0x10);
+                    w14 = *(const volatile float*)(e + 0x14);
+                }
+                n += _snprintf(buf + n, sizeof(buf) - (size_t)n, "%s[%d cat=0x%08x w=%.4f/%.4f]",
+                               i ? ";" : "", i, ch, (double)w10, (double)w14);
+                if (n > (int)sizeof(buf) - 120) break;
+            }
+        }
+        n += _snprintf(buf + n, sizeof(buf) - (size_t)n, "\n");
+        if (n > 0) append_line(buf);
+    }
+    return r;
+}
+
 static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
     (void*)&detour4, (void*)&detour5, (void*)&detour6,
-    (void*)&detour7, (void*)&detour8
+    (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -394,7 +503,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.3.1";
+    static const char kVer[] = "0.4.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -432,7 +541,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.3.1 session 48 (read-only; 9 hooks: 7 base + stream_pick 0x245e150 + stream_setup 0x11b0a90; per-station hot hooks removed)\n");
+    log_linef("# konchelga runtime hooks v0.4.0 session 51 (read-only; 11 hooks: 9 from v0.3.1 + category_avail 0x1cb9c0 + weighted_list 0x1cb630; category_select/program_select extended with active category)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-19 — сессия 51: офлайн — таблица категорий/программ и wrapper-доступность; хуки v0.4.0 (прогон 15)
+
+- **Офлайн, без запусков** (`music.rel` v0.24 + `game_scarlett_master.exe`); дополнение к
+  `evidence/SESSION50_STATIC_RE.md` (п. 11).
+- **class-30 `0x230acf1d`:** default program `0x43623a0f` + 10 пар `категория → программа` (музыка
+  `0x2be42a81` → `0xc7722a9c`, advert `0x949f37d0` → `0x7f0412e4`, `0x68dcf72c` → `0x0c9e744e`, …);
+  в default-программе 6 записей-категорий (`0x2be42a81`, `0x949f37d0`, `0xf2e0deb8`, `0x68dcf72c`,
+  `0x2bcbae7c`, `0xaca2a0c4`) с id на объекты классов 33/35/36/38/5 (веса).
+- **Категории (class 28):** бит 0 байта `+0x18` = 1 только у музыки → только она даёт `w44=0x0101`.
+- **Flash FM: 19 слотов → 10 категорий** (музыка 7, `0x949f37d0` — TL с 70 треками, `0x2bcbae7c` —
+  4 TL, ещё 7 категорий по TL); **наш v0.24: все 19 слотов → наш TL → 1 категория (музыка)**.
+- **Wrapper'ы:** `0x14d88e0(st, tl)` → категория из `[tl+8]` → wrapper по хешу категории
+  (`0x14d89b0`) → `0x14d8ab0` добавляет TL; `0x1cb9c0` = поиск wrapper'а по хешу категории
+  (глобальная таблица → `st+0x3b8`) + `0x93560`. У нас из 6 записей default-программы доступна
+  только музыка → `category_select` всегда `0x2be42a81`.
+- **Сверка:** прогон 8 (12 стоковых TL) — категории advert/ident выбирались, class-208 и звук были;
+  наш TL тогда не резолвился (`+0x08` = хеш). Прогон 6 — LAZY (категория музыки) звучала.
+- **Хуки v0.4.0 (11 read-only):** +`0x1cb9c0 category_avail` (наш + Flash FM, без throttle) +
+  `0x1cb630 weighted_list` (наш + Flash FM, throttle 250 мс); `category_select` расширен
+  `active_cat/active_cat_hash/active_state`, `program_select` — `out_cat/out_cat_cls`. Сборка
+  `/W4 /WX` чистая; ASI `411969bc711eea5fb89ab18cc5b97581885f749e6938b8f0fa3551a77c34e51d`
+  установлен в `VODKA\plugins`; `prerun_verify.py` — PASS (11/11 prologue, arity 0, music v0.24.0);
+  `SIGNATURES` дополнены. Данные v0.24.0 не менялись. Логи прогона 14 → `work/session51/vodka-logs-backup/`.
+  Отчёты — `evidence/run15/setup/` (`VERIFICATION.md`, `prerun-report.json`, `hooks-sha256.txt`).
+- **Дальше:** прогон 15 (POSHLAYA MOLLY + Flash FM, ~20–30 с) → подтвердить `category_avail`/
+  `weighted_list` → эксперимент v0.25.0 (стоковые TL/пары в немузыкальных слотах, наш TL — в
+  музыкальных).
+
 ## 2026-12-19 — сессия 50: статический RE веток тика `0x2199c0` (почему только type=1 и нет class-208)
 
 - **Офлайн, без запусков игры** (capstone по `game_scarlett_master.exe` + логи run 14). Отчёт —
