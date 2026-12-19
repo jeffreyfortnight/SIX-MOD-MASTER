@@ -1,0 +1,15 @@
+{
+  "schema": "run8-analysis/1",
+  "date": "2026-12-19",
+  "session": 42,
+  "owner_report": "POSHLAYA MOLLY now broadcasts an exact copy of Flash FM content (jingles, DJ talk, music, ads) non-stop, native world sound, working well - but NONE of it is our music. It is stock Flash FM content. Stock stations fine.",
+  "interpretation": "The play-trigger and audio path fully work on our station (huge progress). The engine is selecting the STOCK Flash FM tracklists still present in the descriptor clone. v0.18.0 redirected only 7 music-category slots (+0x40/+0x4C/+0x58/+0x64/+0x70/+0xD0/+0xDC) to our tracklist; the OTHER 12 tracklists + category pairs remain stock and carry Flash FM music/DJ/jingles/ads, which the engine cycles through.",
+  "two_fixes": {
+    "1_all_content_slots": "Redirect EVERY content-bearing tracklist slot in the descriptor to our tracklist (or empty the stock music/DJ/jingle/ads slots), so the only broadcast content is our music. Identify music-bearing slots by reading each stock tracklist's content from base music_common; do not assume only the 7 are music.",
+    "2_tracklist_header_0x08": "Our tracklist +0x08 was set to category hash 0x2be42a81. Stock Flash FM MUSIC tracklists use +0x08 = 0xb2 (178) - a small list/category index, NOT a hash (LAZY 0xd3413af0, main 0x62ceee4d, multi 0x20388d12 all +0x08=0xb2). A wrong +0x08 likely prevents the engine from matching our tracklist to the music category, so it falls back to stock. Clone a stock music tracklist header verbatim (byte1, +0x08=0xb2, +0x10=0x0a00, +0x44=0xFFFFFFFF) and only swap the +0x4C track array to our 2 tracks."
+  },
+  "keep": "Full Flash FM class-16 play-trigger infrastructure (class-3/31/56/21/22/30, 4-byte aligned), class-19 RTT/RTB, AWC full grid, BankSizes, probe STATION_LIST_ID=0x00217FAE (station row 98222).",
+  "category_note": "If non-music slots (DJ/jingle/ads) are redirected to our music tracklist, also set their category pairs (class-28 + class-23) to the music category so the engine does not treat our music as talk/ads. Alternatively empty those slots.",
+  "expected": "Our 2 tracks loop as the station's only content, native world sound. Then refine (title_id cosmetic, optional DJ).",
+  "not_schedule": "Confirmed again: stock content plays on our station without our schedule row; radioschedule.zmt is not required for playback."
+}
