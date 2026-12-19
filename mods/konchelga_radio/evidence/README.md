@@ -140,3 +140,14 @@
   sha256 и разбор в `run9/ANALYSIS.md`).
 - `NEXT_STEP_PLUS08.md`, `NEXT_STEP_ALL_SLOTS.md`, `tracklist-plus08-fix.json`
   помечены как частично/superseded сессией 43.
+
+## Сессия 44 — v0.20.0: откат только class-30 + обязательные хуки
+
+- `SESSION44_PLAN.md` — v0.20.0 = v0.19.0 с единственным откатом class-30 (`+0x18 = 0x230acf1d`
+  + релокация); всё остальное сохранено. Дерево решений и дисциплина «одна переменная за прогон».
+- `run10-result.json` — статус «установлено, ждёт прогон 10», хеши, список семи обязательных
+  хуков и ожидаемые признаки. `run10/RUN10_INSTRUCTIONS.md` — что скопировать в `run10/run/`.
+- `run10/setup/` — `install-v020.log`, `mod-check-v020.txt`, `mod-list-v020.txt`,
+  `verify-deep-v020.txt`, `v0.20.0-patch-report.json`, `hooks-sha256.txt`, `VERIFICATION.md`.
+- Исходник хуков — `../vise/konchelga_runtime_hooks.c` (VISE `register_hook`, 7 RVA,
+  read-only, expected prologue 16 Б); лог прогона будет `VODKA\konchelga_runtime_hooks.log`.

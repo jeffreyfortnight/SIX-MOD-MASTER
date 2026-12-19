@@ -1,0 +1,31 @@
+{
+  "class14": {
+    "count": 141,
+    "hash": "0x14da885c",
+    "new_count": 142,
+    "new_field": "0x23c",
+    "new_ref_row": 98222,
+    "new_size": 576,
+    "off": "0x111ddc",
+    "size": 572
+  },
+  "class14_refs": 142,
+  "music_bytes": 11032336,
+  "music_category_row": 98218,
+  "music_class23_row": 10361,
+  "music_sha256": "61bb434ce0af513df14ea8c054e50fde6f58e8d7ec8fdcad4e27fe2435a6e9c0",
+  "objects": 86726,
+  "readback": "PASS",
+  "relocations": 599080,
+  "station": "radio_konchelga_fm",
+  "station_ext_row": 98222,
+  "station_hash": "0xec536d31",
+  "status": "class-14 registration + music-only slots authored; mount/runtime NOT proven",
+  "tracklist_ext_row": 98221,
+  "tracklist_hash": "0x0f1bffd1",
+  "tz2": {
+    "class30_cleared": false,
+    "pairs_set_to_music": 10,
+    "slots_redirected": 19
+  }
+}

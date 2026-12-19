@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: **19.12.2026** (сессия 43).
+Обновлено: **19.12.2026** (сессия 44).
 
 ## Сделано и проверено
 
@@ -25,11 +25,12 @@
       перенесён в `mods/konchelga_radio/`, временные бандлы `external-native-radio/round4–13` удалены из
       репозитория; структура: `tools/`, `vise/`, `probe/`, `runtime/`, `evidence/`, `assets/`, `templates/`,
       `round3-result/`).
-- [x] Текущий мод: **v0.19.0** установлен в VODKA (см. «Окружение»); **прогон 9 провален по звуку**
-      (владелец: наше радио без звука, стоковое в порядке). Регистрация через class-14 работает
-      (142 станции, наша в колесе, патч списка не дублирует), но class-208/`+0x378`/наш TL в
-      телеметрии отсутствуют — playback-trigger не сработал. Литеральная правка `+0x08=0xb2`
-      отвергнута как no-op. Подозреваемые и логи — `evidence/run9/ANALYSIS.md`, `evidence/run9-result.json`.
+- [x] Текущий мод: **v0.20.0** установлен в VODKA (см. «Окружение»); это v0.19.0 с единственным
+      откатом class-30 (`+0x18 = 0x230acf1d` + релокация): class-14 registration, 19 слотов → наш
+      TL, 10 music-пар и `PATCH_LIST=false` сохранены. Обязательные read-only хуки на 7 RVA
+      установлены. Проверено офлайн; **прогон 10 ещё не выполнен**. Прогон 9 был провальным:
+      class-14 registration работала, но class-208 отсутствовал. Детали — `evidence/SESSION44_PLAN.md`,
+      `evidence/run10-result.json`, `evidence/run9/ANALYSIS.md`.
 
 ### Нативный звук — единственное направление (с сессии 6)
 - [x] Требование владельца: **не имитация**, а нативное воспроизведение игровым аудиодвижком (мировой
@@ -897,6 +898,26 @@
 - **Откат:** `work/konchelga-native/staging-v0.18.0`, `work/backup/konchelga_probe_v018.dll`;
   папка игры не изменялась.
 
+## Сессия 44 (19.12.2026) — v0.20.0: откат одной переменной + обязательные хуки
+
+- **Причина:** прогон 9 — регресс (class-14 registration OK, но 0 class-208/категорий/playlist,
+  тишина). v0.19.0 менял пять вещей разом; сессия 44 изолирует главного подозреваемого — снятие
+  class-30 ref `+0x18`, которого не было в плане «Оставить class-30/31».
+- **v0.20.0 (проверено офлайн):** `native_author.py patch-v0190 --keep-class30`, read-back PASS;
+  music `61bb434ce0af513df14ea8c054e50fde6f58e8d7ec8fdcad4e27fe2435a6e9c0` (11 032 336 Б);
+  class-30 raw `0x2865` + relocation на месте; class-14 142 refs, 19 слотов → TL `0x0f1bffd1`,
+  10 пар → music. Проба `29e4eae6…775e50f` без изменений.
+- **Хуки (проверено сборкой):** `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — read-only
+  VISE-плагин на `0x242ea80`, `0x14d88e0`, `0x14d8ab0`, `0x1cb250`, `0x1cb460`, `0x245f090`,
+  `0x1d29560`; 16 Б expected prologue; логирует аргументы/результаты и вызывает оригинал без
+  изменений. ASI `96a04edcfc0638776e6c7b7c7b3dd8f89c0e937497a1219955842ec7bc08ae91`
+  установлен в `VODKA\plugins\konchelga_runtime_hooks.asi`; сборка без предупреждений.
+- **Установка (проверено):** `mod list` 0.20.0, `mod check` 0 ошибок, `verify --deep`
+  147 архивов/30 361 запись/0 проблем; music из слоя совпал; логи VODKA и хуков очищены.
+- **Не проверено:** прогон 10. Ожидаем class-208 и наши треки; если playback вернулся со стоком —
+  хуки покажут slot/category; если снова 0 — нужен fallback v0.18 registration + runtime wrapper.
+  Откат: `work/konchelga-native/staging-v0.18.0` + `work/backup/konchelga_probe_v018.dll`.
+
 ## Открытые вопросы к владельцу
 
 - NVIDIA Overlay (Alt+F1) в игре не работает (оверлей в desktop-режиме, к `vodka.exe` не цепляется);
@@ -922,16 +943,18 @@
   `work/session35/backup/`, `work/backup/`, `work/probe/konchelga_probe_v40.dll`;
   удалить после диагностики)
   и установленный мод
-  «Konchelga FM native demo» **v0.19.0** (20 файлов: music `f225e655…da28fc39` (11 032 332 Б) —
+  «Konchelga FM native demo» **v0.20.0** (20 файлов: music `61bb434c…2435a6e9c0` (11 032 336 Б) —
   class-14 0x14da885c 141→142/ref `+0x23C`→row 98222, все 19 слотов → наш прямой TL `0x0f1bffd1`,
-  все 10 пар → music, class-30 ref снят; class-19 RTT/RTB и AWC/BankSizes без изменений; sounds
-  `d38c1444…4593be3fbe`, метки POSHLAYA MOLLY во всех 13 локалях, обложка владельца;
-  откат — `work/konchelga-native/staging-v0.18.0`, пакет A v0.11.0 —
+  все 10 пар → music, class-30 ref `+0x18=0x230acf1d` + релокация восстановлены; class-19 RTT/RTB
+  и AWC/BankSizes без изменений; sounds `d38c1444…4593be3fbe`, метки POSHLAYA MOLLY во всех
+  13 локалях, обложка владельца; откат — `work/konchelga-native/staging-v0.18.0`, пакет A v0.11.0 —
   `work/session33/backup/konchelga-native-v11-package`):
   `VODKA\mods\rpf\{audio.rpf 28.55 ГБ, data.rpf 486.0 МБ, data\ttdb\ui\ttdb_ui.ttpf 845 МБ}`.
-  В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (хуки на конструкторы
-  class-208 A/B через VISE `register_hook`, лог `VODKA\konchelga_c208_hook.log`); трейсер VISE
-  выключен. Пакет v0.9.0 для отката — `work/session32/backup/konchelga-native-v09-package`.
+  В `VODKA\plugins`: read-only плагин `konchelga_c208_hook.asi` v0.1.0 (class-208 A/B) и
+  `konchelga_runtime_hooks.asi` v0.1.0 (7 хуков registration/wrapper/category/playlist,
+  SHA-256 `96a04edcfc0638776e6c7b7c7b3dd8f89c0e937497a1219955842ec7bc08ae91`,
+  лог `VODKA\konchelga_runtime_hooks.log`); трейсер VISE выключен. Пакет v0.9.0 для отката —
+  `work/session32/backup/konchelga-native-v09-package`.
 - Инструменты: пропатченный `vicerpf` CLI `work/vicerpf-src/target/release/vicerpf.exe` (patch.json + наш
   патч сортировки TOC; исходник пропатчен в `work/vicerpf-src/core/src/write.rs`, diff —
   `native/round3-result/patches/vicerpf-core-toc-sort.patch`); `work/tools-src/mkpack/target/release/mkpack.exe`

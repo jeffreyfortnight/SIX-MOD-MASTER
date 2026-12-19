@@ -1,0 +1,69 @@
+{
+  "schema": "run10-result/1",
+  "session": 44,
+  "date": "2026-12-19",
+  "status": "v0.20.0 installed with mandatory read-only hooks; awaiting owner N=1 run 10",
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.20.0",
+    "music_sha256": "61bb434ce0af513df14ea8c054e50fde6f58e8d7ec8fdcad4e27fe2435a6e9c0",
+    "music_bytes": 11032336,
+    "probe_sha256": "29e4eae61541dca3eba94e40ca4ad5f4db93795f4e09fdbc82951fa0f775e50f",
+    "patch_list": false,
+    "hooks_asi": "C:/unreal_project/VODKA/plugins/konchelga_runtime_hooks.asi",
+    "hooks_sha256": "96a04edcfc0638776e6c7b7c7b3dd8f89c0e937497a1219955842ec7bc08ae91",
+    "mod_check": "20 files, 0 errors, 2 expected warnings",
+    "verify_deep": "147 archives, 30361 entries decoded and read, 0 problems, 17 signature notes",
+    "logs_cleared": [
+      "VODKA/logs/konchelga-probe.log",
+      "VODKA/logs/launcher.log",
+      "VODKA/konchelga_runtime_hooks.log",
+      "VODKA/konchelga_c208_hook.log",
+      "VODKA/vise.log"
+    ]
+  },
+  "single_variable": {
+    "restored": "class-16 +0x18 -> 0x230acf1d (class-30) and its relocation",
+    "kept_from_v0_19": [
+      "class-14 registration 141->142, our ext row 98222 at +0x23C",
+      "all 19 class-16 content slots -> our TL 0x0f1bffd1 (row 98221)",
+      "all 10 category pairs -> music 0x2be42a81 + music class-23 0x27e7ef58",
+      "probe PATCH_LIST=false"
+    ],
+    "not_applied": "literal +0x08=0xb2 (no-op; +0x08 is an external-row index)"
+  },
+  "mandatory_hooks": [
+    "0x242ea80 class14_walk",
+    "0x14d88e0 wrapper_register_tl",
+    "0x14d8ab0 wrapper_add_item",
+    "0x1cb250 category_select",
+    "0x1cb460 program_select",
+    "0x245f090 wrapper_enum",
+    "0x1d29560 tracklist_enum"
+  ],
+  "expected": {
+    "hook_log": "all 7 hooks status=ok(0); class14_walk count=142 our_ext_row_index>=0; wrapper_register_tl and wrapper_add_item show station/tl 0xec536d31 / 0x0f1bffd1 with byte1=0x05; tracklist_enum out_hashes_mask includes our TL and tracks",
+    "probe_log": "m_TotalStations=142 without 'list patch: OK appended'; class-208 present again; category music 0x2be42a81 selected",
+    "audio": "our two tracks 0x29c9079d / 0x8f405242 loop natively as the only content",
+    "duration_seconds": "60-120"
+  },
+  "decision_tree": {
+    "success": "playback restored + our music -> finish; title_id cosmetic later",
+    "stock_content": "playback restored but stock content -> hooks identify remaining stock slot/category, convert it",
+    "no_class208": "class-14 path does not create playback objects -> fallback to v0.18 probe registration plus runtime wrapper via 0x14d88e0, or find data-only wrapper path"
+  },
+  "verified_offline": {
+    "patch_readback": "PASS",
+    "native_author_tests": "7/7",
+    "hooks_compile": "clean, no warnings",
+    "installed_music_hash": "matches built patch output",
+    "game_run": "NOT PERFORMED"
+  },
+  "rollback": {
+    "mod_v0_18": "work/konchelga-native/staging-v0.18.0",
+    "probe_v0_18": "work/backup/konchelga_probe_v018.dll",
+    "game_files_touched": false
+  },
+  "owner_report": null,
+  "logs": null
+}
