@@ -344,3 +344,13 @@
   duration 196341, RTT `0x3EB`, наша сетка RTB, FF×16); staging-v0.29.0, НЕ установлен.
 - `stock-integrity.json` — гейт целостности стока (PASS).
 - `run23/PROTOCOL.md` — контрольный прогон 23 (v0.28.0 + хуки v0.5.4, без пересборки).
+
+## Сессия 66 (продолжение) — прогон 23 INVALID (instrumentation), откат хуков на v0.5.3, прогон 24
+
+- `run23/ANALYSIS.md`, `run23-result.json`, `run23/run/`, `run23/music-health.json` — сток молчал с первой
+  минуты; причина — хук v0.5.4 `stream_ready 0x245BA80` (1 аргумент вместо 8) ломал открытие потока у всех
+  станций (D27); `stream_ready` ret=2 7060/7060 у нас.
+- Хуки откачены на v0.5.3 (`work/session64/backup/konchelga_runtime_hooks-v0.5.3.asi`), ASI v0.5.4 — в
+  `work/session66/backup/`; `prerun_verify.py` арность `0x245BA80` = 8.
+- `run24/PROTOCOL.md` — повторный контрольный прогон: v0.28.0 + хуки v0.5.3 (2 мин Flash FM → 2 мин
+  POSHLAYA MOLLY → 30 с Flash FM).

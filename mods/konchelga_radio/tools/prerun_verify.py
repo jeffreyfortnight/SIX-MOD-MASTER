@@ -47,8 +47,11 @@ SIGNATURES = {
     0x126F60:  ("state5_eval", 1),       # (obj) -> 0 keep, 1 kill(7), 2 kill(5)
     0x4FC4550: ("duration", 1),          # (obj) -> double
     0x51D3B90: ("position", 1),          # (obj) -> double
-    # Session 64 (run 22): stream readiness score
-    0x245BA80: ("stream_ready", 1),      # (obj) -> u64
+    # Session 64 (run 22): stream readiness score. Session 66 (run 23): the real signature is EIGHT args
+    # (rcx=obj, edx=id, r8=&provider_slot, r9=flag, stack: double, u32, u32, ptr) — see SESSION66_STREAM_RE.md.
+    # Hooks v0.5.4 hooked it as 1-arg (detour16 dropped the 4 stack args) -> global music silence in runs 22/23.
+    # Hooks rolled back to v0.5.3 (16 hooks, no stream_ready). Keep the true arity here for any future hook.
+    0x245BA80: ("stream_ready", 8),
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242

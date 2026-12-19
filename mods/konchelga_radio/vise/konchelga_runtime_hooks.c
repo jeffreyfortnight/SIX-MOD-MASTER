@@ -39,7 +39,7 @@
 #include <intrin.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 17u
+#define HOOK_COUNT 16u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -72,8 +72,6 @@ static const uint8_t kExp12[16] = {0x56,0x57,0x48,0x83,0xEC,0x28,0x83,0x79,0x58,
 static const uint8_t kExp13[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x30,0xC5,0xF9,0x29,0x74,0x24};
 static const uint8_t kExp14[16] = {0x48,0x83,0xEC,0x38,0xC5,0xF8,0x29,0x74,0x24,0x20,0xC5,0xFB,0x10,0xB1,0x50,0x03};
 static const uint8_t kExp15[16] = {0x56,0x57,0x48,0x83,0xEC,0x38,0xC5,0xF8,0x29,0x74,0x24,0x20,0xC5,0xFB,0x10,0xB1};
-/* Session 64: stream_ready 0x245ba80 (obj) -> u64 (>=2 gives return 2 in 0x80ebb0). */
-static const uint8_t kExp16[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x81,0xEC,0x18};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
@@ -81,8 +79,7 @@ static const uint64_t kRva[HOOK_COUNT] = {
     0x245E150ull, 0x11B0A90ull,
     0x1CB9C0ull, 0x1CB630ull,
     0x1140970ull,
-    0x127320ull, 0x126F60ull, 0x4FC4550ull, 0x51D3B90ull,
-    0x245BA80ull
+    0x127320ull, 0x126F60ull, 0x4FC4550ull, 0x51D3B90ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
@@ -90,13 +87,12 @@ static const char* kName[HOOK_COUNT] = {
     "stream_pick", "stream_setup",
     "category_avail", "weighted_list",
     "track_select",
-    "kill", "state5_eval", "duration", "position",
-    "stream_ready"
+    "kill", "state5_eval", "duration", "position"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
     kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
     kExp7, kExp8, kExp9, kExp10, kExp11,
-    kExp12, kExp13, kExp14, kExp15, kExp16
+    kExp12, kExp13, kExp14, kExp15
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -826,34 +822,11 @@ static double VISE_CALL detour15(void* a)
     return r;
 }
 
-/* 0x245ba80(obj): stream readiness score (>= 2 -> 0x80ebb0 return 2). */
-static uint64_t VISE_CALL detour16(void* a)
-{
-    fn1_t orig = (fn1_t)g_orig[16];
-    uint64_t r = orig(a);
-    uint32_t sh;
-    uint16_t h = 0;
-    uint32_t state = 0, f94 = 0;
-    ++g_calls[16];
-    sh = st_hash_cached(a);
-    if (sh != OUR_STATION && sh != FLASH_STATION) return r;
-    rd16((const char*)a + 0x50, &h);
-    rd32((const char*)a + 0x54, &state);
-    rd32((const char*)a + 0x94, &f94);
-    if (r >= 2 || should_log(16)) {
-        ++g_logged[16];
-        log_linef("%llu\t%lu\tstream_ready\tobj=%p\tstation=0x%08x\tret=%llu\thandle=0x%04x\tstate=%u\tf94=%u\n",
-                  (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-                  a, sh, (unsigned long long)r, (unsigned)h, (unsigned)state, (unsigned)f94);
-    }
-    return r;
-}
-
 static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
     (void*)&detour4, (void*)&detour5, (void*)&detour6,
     (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10, (void*)&detour11,
-    (void*)&detour12, (void*)&detour13, (void*)&detour14, (void*)&detour15, (void*)&detour16
+    (void*)&detour12, (void*)&detour13, (void*)&detour14, (void*)&detour15
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -867,7 +840,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.5.4";
+    static const char kVer[] = "0.5.3";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -907,7 +880,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.5.4 session 64 (read-only; 17 hooks; +stream_ready 0x245ba80)\n");
+    log_linef("# konchelga runtime hooks v0.5.3 session 62 (read-only; 16 hooks; type2_entry hex 0x140 + b122/b123/d128/d12c/d130; track_select throttled change/2s; rng fields)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

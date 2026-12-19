@@ -14,8 +14,8 @@
 | AWC-формат: наши AWC звучат нативно в подмене Flash FM (прогон 4) | **Проверено запуском** |
 | `stream_pick` type=1: планировщик, class-32, часы, чередование треков | **Проверено запуском** (прогоны 13–14) |
 | class-208 (голосовой поток) | **Проверено запуском** (прогоны 16, 18, 19): создаётся на окне немузыки (ветка 4 тика `0x2199c0`), живёт, пока станция включена |
-| Выдача голоса нашей цепочке (type-1, state 5) | **Проверено запуском** (прогон 22, v0.28.0): после class-12 `+0x50..+0x5F = FF×16` — kill(2) 218→0, handle валиден, state 5, полные треки до kill(7) |
-| **Звук на нашей станции (слышимая музыка)** | **НЕТ (стена 11).** Прогон 22 — `INVALID (control failed)`: молчали и наша станция, и стоковый контроль; влияние сентинела на слышимость не проверено (D25). Прогон 23 — контрольный (см. `evidence/run23/PROTOCOL.md`) |
+| Выдача голоса нашей цепочке (type-1, state 5) | **Вероятно да, но не проверено чистой инструментацией.** Прогон 22 (v0.28.0): после class-12 `+0x50..+0x5F = FF×16` — kill(2) 218→0, handle валиден, state 5, kill(7); однако прогон 22 невалиден (контроль молчал, и хуки v0.5.4 ломали поток) |
+| **Звук на нашей станции (слышимая музыка)** | **НЕТ (стена 11).** Прогон 22 — `INVALID (control failed)`; прогон 23 — `INVALID (instrumentation)`: хук v0.5.4 `stream_ready 0x245BA80` (1 аргумент вместо 8) ломал открытие потока у всех станций, сток молчал с первой минуты (D27). Хуки откачены на v0.5.3; следующий — прогон 24 (`evidence/run24/PROTOCOL.md`) |
 | Причина (сессия 50, офлайн-RE) | class-208 даёт только ветка 4 тика `0x2199c0` (type=3); ей нужен второй type-1 объект с `w44=0x0000` из немузыкальной категории; у нас до v0.25.0 `category_select` был только музыка. См. `evidence/SESSION50_STATIC_RE.md`, `evidence/SESSION54_STATIC_NOTES.md` |
 
 ## Структура
@@ -41,22 +41,23 @@
 
 ## Текущий шаг (сессия 66)
 
-- **Стена 11 (звук).** Прогон 21: наша цепочка объектов не получала голос (218× kill(2), handle 0xffff).
-  **Прогон 22 (v0.28.0):** сентинел class-12 `+0x50..+0x5F = FF×16` убрал kill(2) (218→0) и вернул голос
-  (state 5, полные треки, kill(7)) — но прогон `INVALID (control failed)`: стоковый контроль (entry 1
-  «2 PHONES») и затем Flash FM молчали так же, поэтому о слышимости выводов нет.
-- **Дальше — прогон 23** (контрольный, без пересборки: v0.28.0 + хуки v0.5.4): 6 минут только сток
-  (Flash FM), затем 60 с POSHLAYA MOLLY, затем 90 с Flash FM — протокол `evidence/run23/PROTOCOL.md`.
+- **Стена 11 (звук).** Прогон 21: наша цепочка не получала голос (218× kill(2), handle 0xffff); сток играл.
+  **Прогон 22 (v0.28.0):** сентинел class-12 `FF×16` убрал kill(2) (218→0), но прогон `INVALID (control failed)`.
+  **Прогон 23:** `INVALID (instrumentation)` — сток (Flash FM и все стоковые) молчал с первой минуты, до
+  выбора нашей станции; причина — хук v0.5.4 `stream_ready 0x245BA80` (реально 8 аргументов, хук — 1;
+  движок не открывал поток). Хуки **откачены на v0.5.3** (16 хуков), арность в гейте исправлена (D27).
+- **Дальше — прогон 24** (v0.28.0 + хуки v0.5.3, без пересборки): 2 мин Flash FM (сток снова звучит?) →
+  2 мин POSHLAYA MOLLY (GOOD 4 U = entry 0, 2 PHONES = entry 1) → 30 с Flash FM — `evidence/run24/PROTOCOL.md`.
 - **v0.29.0 подготовлен, НЕ установлен** (`work/konchelga-native/staging-v0.29.0`, `tools/build_v0290.py`,
   гейт `prerun_verify.py --profile v29` PASS): наша цепочка обратно на наш банк
   (`container 0xCD340973` / `wave 0xD7082B91`, duration 196341 мс, RTT key `0x3EB`, наша сетка RTB,
-  FF×16 остаётся). Установка — только после прогона 23/24.
+  FF×16 остаётся). Установка — после прогона 24.
 - Аналитика сессии 66: `evidence/SESSION66_CHAIN_FULL.md`, `evidence/SESSION66_STREAM_RE.md`,
-  `evidence/SESSION66_MUSIC_HEALTH.md`, `tools/chain_audit.py`, `tools/run_music_health.py`,
-  `tools/stock_integrity.py`.
+  `evidence/SESSION66_MUSIC_HEALTH.md`, `evidence/run23/ANALYSIS.md`, `tools/chain_audit.py`,
+  `tools/run_music_health.py`, `tools/stock_integrity.py`.
 
-Установлено в VODKA: мод v0.28.0 (`mod list`), `vicerpf_mods.dll` v0.1.1, хуки v0.5.4
-(`893d91f1…10a38`, 17 хуков), c208-hook v0.1.0, проба `c7601fe4…671dd`.
+Установлено в VODKA: мод v0.28.0 (`mod list`), `vicerpf_mods.dll` v0.1.1, хуки **v0.5.3**
+(`cc65a366…00f05`, 16 хуков), c208-hook v0.1.0, проба `c7601fe4…671dd`.
 
 ## Откат и снятие мода
 
@@ -68,7 +69,8 @@
    "C:/unreal_project/VODKA/mods"`; плагины `VODKA\plugins\konchelga_runtime_hooks.asi` и
    `konchelga_c208_hook.asi` перенести в `VODKA\plugins\.disabled`, `VODKA\mods\konchelga_probe.dll`
    — в `work\session66\backup\`. Логи — `VODKA\*.log`, `VODKA\logs\*`.
-3. **Резервные копии хуков/логов:** `work/sessionNN/backup/`, `work/session66/vodka-logs-backup/`.
+3. **Резервные копии хуков/логов:** `work/sessionNN/backup/`, `work/session66/vodka-logs-backup/`,
+   `work/session66/vodka-logs-backup-run23/`; ASI v0.5.4 (сломанный хук) — `work/session66/backup/`.
 
 ## Правила контента
 

@@ -35,12 +35,23 @@
       duration 196341, RTT key `0x3EB`, наша сетка RTB (v0.25.0), FF×16 остаётся; `mod check` 0 ошибок;
       `prerun_verify.py --profile v29` PASS (`work/session66/prerun-v0290-hooks054.json`).
 - [x] **Гейты и дисциплина:** `tools/stock_integrity.py` (сток не тронут: только class-14 141→142 + 4 байта;
-      PASS), `prerun_verify.py --profile v28/v29`; `verify --deep` на `VODKA\modspfudio.rpf` — 0 problems.
+      PASS), `prerun_verify.py --profile v28/v29`; `verify --deep` на `VODKA\mods
+pfudio.rpf` — 0 problems.
       В `KONCHELGA_ROADMAP.md`: D25, D26, правило валидного контроля, гейт целостности стока, откат, ASCII.
       README мода обновлён (статус, откат/снятие мода, правила). `author_track_meta.py`: ASCII-ассерт.
-- [x] **Прогон 23 подготовлен** (`evidence/run23/PROTOCOL.md`): v0.28.0 + хуки v0.5.4 без пересборки; логи
-      VODKA сохранены в `work/session66/vodka-logs-backup/` и убраны. **Запуск — владельцем** по протоколу
-      (6 мин Flash FM → 60 с POSHLAYA MOLLY → 90 с Flash FM). Прогон 24 — только если нужен.
+- [x] **Прогон 23 проведён (владельцем) → `INVALID (instrumentation)`.** Сток (Flash FM и все стоковые)
+      молчал **с первой минуты**, до выбора нашей станции (только диджейские перебивки; музыка менялась).
+      На POSHLAYA MOLLY: «GOOD 4 U — OLIVIA RODRIGO» (entry 0) без звука, затем «2 PHONES — KEVIN GATES»
+      (entry 1) без звука, перебивок на нашей станции не слышно; лог: Flash FM 3 музыкальных дека (часы
+      растут, kill 7×reason=7), наши деки 213.991 и 169.591 — state 5, kill(7), kill(2)=0;
+      `stream_ready` у нас ret=2 **7060/7060** (state 5). **Причина — хук v0.5.4 `stream_ready 0x245BA80`:**
+      реально 8 аргументов (4 регистровых + 4 стековых: double, u32, u32, ptr), detour16 вызывает `orig(a)`
+      с 1 → стековые аргументы теряются → движок `0x149E6E0` не открывает поток → ret 2 → в state 5
+      `0x126F60 → 0x127079 → 0x8080A0` сбрасывает суб-состояние и освобождает провайдеров каждый тик →
+      тишина у всех станций. **Хуки откачены на v0.5.3** (`cc65a366…`, 16 хуков, без `stream_ready`),
+      `0x245BA80` в гейте — арность 8, гейт `--profile v28` PASS 16/16. Разбор — `evidence/run23/ANALYSIS.md`,
+      `run23-result.json`. **Прогон 24** — `evidence/run24/PROTOCOL.md` (v0.28.0 + v0.5.3: 2 мин Flash FM →
+      2 мин POSHLAYA MOLLY → 30 с Flash FM).
 
 ### Репозиторий и документация
 - [x] Репозиторий опубликован: <https://github.com/jeffreyfortnight/SIX-MOD-MASTER> (публичный, ветка `main`).

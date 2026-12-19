@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-20 — сессия 66 (продолжение): прогон 23 → INVALID (instrumentation); баг хука stream_ready v0.5.4; откат на v0.5.3; прогон 24
+
+- **Прогон 23 (v0.28.0 + хуки v0.5.4):** сток молчал с первой минуты (до нашей станции) — только диджейские
+  перебивки; на POSHLAYA MOLLY «GOOD 4 U — OLIVIA RODRIGO» (entry 0) и «2 PHONES — KEVIN GATES» (entry 1)
+  без звука; лог: Flash FM 3 музыкальных дека (часы растут, kill 7×reason=7), у нас state 5, kill(7),
+  kill(2)=0, `stream_ready` ret=2 7060/7060. **Причина — хук v0.5.4 `stream_ready 0x245BA80`:** функция
+  берёт 8 аргументов (rcx, edx, r8, r9 + стек: double, u32, u32, ptr), detour16 — 1 → стековые аргументы
+  теряются → движок не открывает поток → тишина у всех станций. Прогон 22 тоже невалиден по инструментарию
+  (D27). Разбор — `evidence/run23/ANALYSIS.md`, `run23-result.json`.
+- **Исправление:** хуки откачены на v0.5.3 (`cc65a366…`, 16 хуков); v0.5.4 ASI+исходник — в
+  `work/session66/backup/`; `prerun_verify.py`: `0x245BA80` арность 8; гейт `--profile v28` PASS 16/16.
+  Логи прогона 23 — `evidence/run23/run/` и `work/session66/vodka-logs-backup-run23/`.
+- **Прогон 24** — `evidence/run24/PROTOCOL.md` (v0.28.0 + хуки v0.5.3: 2 мин Flash FM → 2 мин POSHLAYA MOLLY
+  → 30 с Flash FM).
+
 ## 2026-12-20 — сессия 66: прогон 22 → INVALID (control failed); цепочка/стриминг разобраны; v0.29.0 подготовлен (не установлен)
 
 - **Прогон 22 переразмечен:** `INVALID (control failed)` — молчали и наша цепочка, и стоковый контроль (2 PHONES),

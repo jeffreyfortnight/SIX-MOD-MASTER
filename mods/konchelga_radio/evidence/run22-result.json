@@ -3,12 +3,13 @@
   "session": 65,
   "revised_in_session": 66,
   "date": "2026-12-20",
-  "status": "INVALID (control failed) — v0.28.0 (class-12 sentinel FFx16) + hooks v0.5.4 (17 hooks). Stock control (entry 1 = 2 PHONES, then Flash FM) was silent too, so nothing can be concluded about the sentinel's effect on audibility. PROVEN progress: kill(2) for our chain disappeared (218 -> 0; 12 kills all reason=7) and our chain now gets a voice handle and plays to the end (state 5, full duration).",
+  "status": "INVALID (control failed + instrumentation): stock control silent too; moreover hooks v0.5.4 (stream_ready 0x245BA80, arity 1 vs 8) broke stream open on ALL stations (proven by run 23). kill(2) 218->0 is likely a real sentinel effect, but audibility was not tested.",
   "owner_report": "30-40 с тишина, затем перебивка диджея (смена трека), 2 phones без звука; до перебивки другое название без звука; нашего названия не было; ~4 мин снова перебивка; музыки нет ни разу, только перебивки; через ~6 мин на Flash FM — все стоковые радио только с перебивками, без музыки.",
   "validity": {
     "control_failed": true,
     "control": "entry 1 (stock row 9437, 2 PHONES) silent on our station; later Flash FM and other stock stations silent (owner report)",
-    "conclusion": "INVALID (control failed): sentinel effect on audibility NOT TESTED (D25). Do not derive 'sentinel did not fix silence' from this run."
+    "conclusion": "INVALID (control failed): sentinel effect on audibility NOT TESTED (D25). Do not derive 'sentinel did not fix silence' from this run.",
+    "instrumentation_bug": "hooks v0.5.4 detour16 stream_ready: 1-arg hook on 8-arg function -> global music silence (see run23/ANALYSIS.md, D27)"
   },
   "verified_by_run": {
     "ours": {
@@ -36,7 +37,7 @@
     "fps": "not recorded"
   },
   "proven_progress": [
-    "class-12 sentinel FFx16 removed kill(2) on our chain (218 -> 0) and restored voice-handle grant for our chain (state 5, full tracks, kill(7))"
+    "kill(2) 218->0 and reaching state 5 with FFx16: likely real sentinel effect (a broken 0x245BA80 could only make kill(2) MORE likely), but NOT proof of audibility"
   ],
   "not_concluded": [
     "effect of the sentinel on audibility (control failed)",

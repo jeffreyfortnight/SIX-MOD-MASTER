@@ -1,0 +1,42 @@
+{
+  "schema": "run23-result/1",
+  "session": 66,
+  "date": "2026-12-20",
+  "status": "INVALID (instrumentation): stock Flash FM and all stock stations had NO music from the very first minute (only DJ jingles), before POSHLAYA MOLLY was ever selected. Root cause found in tooling: hooks v0.5.4 detour16 hooked 0x245BA80 (stream open/arm) as a 1-arg function while it takes 8 args (4 regs + 4 stack: double, u32, u32, ptr); the compiled detour drops the 4 stack args -> engine stream open fails (stream_ready ret=2) -> 0x126F60 -> 0x8080A0 resets/releases providers each tick -> music silent on ALL stations while state 5 / handles / kill(7) remain.",
+  "owner_report": "Flash FM immediately: music inaudible from minute 1, only DJ jingles audible, tracks changed; ALL stock stations same (no music, only DJ jingles). Switched to POSHLAYA MOLLY: 'GOOD 4 U - OLIVIA RODRIGO' silent (screenshot 01:30:16), no DJ jingles on our station either; next track '2 PHONES - KEVIN GATES' silent (screenshot 01:33:57).",
+  "verified_by_run": {
+    "t_max_s": 447.95,
+    "stations_initialized_at_load": 125,
+    "flash": {
+      "music_decks": ["167.076 s (31.5-81.6, pos 56.7->166.9)", "182.999 s (77.6-265.6, pos 0.1->177.7)", "232.42 s (279.9-448.0, pos 5.1->168.3)"],
+      "jingle": "16.6 s (264.1-280.7)",
+      "clocks": "all advancing; kills 7 x reason=7; no kill(2)",
+      "stream_ready": "ret 2: 1484, ret 0: 1423 (state 5)"
+    },
+    "ours": {
+      "decks": ["213.991 s (2 PHONES, entry 1)", "169.591 s (our chain -> good_4_u, entry 0)"],
+      "titles_on_screen": "GOOD 4 U - OLIVIA RODRIGO (entry 0, trackid 0x1B65), 2 PHONES - KEVIN GATES (entry 1) - confirms D26",
+      "eval": "ret0 20 / ret1 3",
+      "kills": "7 x reason=7, reason=2: 0",
+      "stream_ready": "ret 2: 7060 / 7060 (state 5, f94=1)"
+    },
+    "stats": "stream_ready 98804 calls / 11343 logged; state5_eval 2276176; duration 2294325; position 2579659"
+  },
+  "verdict": "INVALID (instrumentation). Protocol outcome 2 (stock silent without our radio) + concrete defect in hooks v0.5.4 (0x245BA80 arity 1 vs 8).",
+  "root_cause": {
+    "hook": "detour16 stream_ready 0x245BA80 (v0.5.4 ASI 893d91f1...)",
+    "real_signature": "8 args: rcx=obj, edx=id, r8=&provider_slot, r9=flag, stack [rsp+0x28]=double, [+0x30]=u32, [+0x38]=u32, [+0x40]=ptr",
+    "compiled_detour": "0x4020: push x5; sub rsp,0x50; call [g_orig+0x80] -> 4 stack args lost (detour frame instead)",
+    "effect": "0x245BA80 builds stream descriptor from garbage stack args; engine 0x149E6E0 open fails; ret 2; at state 5 0x126F60 (0x126FDC) -> 0x127079 -> 0x8080A0 resets sub-state and releases providers each tick; music silent on all stations, jingles (other path) audible",
+    "evidence": "run23 stream_ready ret=2 in 100% of our state-5 records (7060/7060); run22 same (5375); run21 (hooks v0.5.3, no such hook) stock music audible"
+  },
+  "impact_on_run22": "Run 22 is also invalid due to instrumentation. kill(2) 218->0 is likely a real sentinel effect (a broken 0x245BA80 could only make ret 2 / kill(2) MORE likely, yet kill(2) vanished), but audibility was not tested in run 22 either.",
+  "actions_taken": [
+    "hooks rolled back to v0.5.3 (cc65a366..., 16 hooks, no stream_ready); v0.5.4 ASI+source saved in work/session66/backup/",
+    "prerun_verify.py: 0x245BA80 arity corrected to 8; gate --profile v28 with v0.5.3: PASS 16/16",
+    "logs archived to evidence/run23/run/ and work/session66/vodka-logs-backup-run23/; VODKA logs cleared",
+    "run 24 protocol prepared: evidence/run24/PROTOCOL.md (v0.28.0 + hooks v0.5.3, no rebuild)"
+  ],
+  "analysis": "evidence/run23/ANALYSIS.md",
+  "music_health": "evidence/run23/music-health.json"
+}
