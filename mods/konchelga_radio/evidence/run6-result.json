@@ -2,7 +2,7 @@
   "schema": "run6-result/1",
   "session": 39,
   "date": "2026-12-19",
-  "status": "v0.16.0 (experiment B-lite) installed; awaiting owner run 6",
+  "status": "run 6 first attempt crashed on loading screen (class-16 clone was not 4-byte aligned -> parser read count 0xb2000000); fixed by aligning the appended class-16 to 4 bytes; v0.16.0 re-installed, awaiting owner retry",
   "hypothesis": "The play trigger depends on the class-16 descriptor shape: Flash FM (full self-playing station) has 47 external refs (classes 3,17,21,22,23,28,30,31,56); our descriptor was a 100-byte clone of minimal WWFM 0xACBC6409 (~6 refs, no class-56/3/31 and no extra class-17s), so no playback path fires even though registration/UI/class-13/playlist (class-19 RTT/RTB) work.",
   "experiment_b_lite": {
     "source": "base music_common class-16 0x89290E4E (Flash FM, 392 bytes, data_offset 0x00113654, 47 refs)",
@@ -48,5 +48,27 @@
     "outcome_A": "sound (even if stock Flash FM tracks are mixed in through the reused refs) -> descriptor shape is the gate; next: refine refs to our own tracks only",
     "outcome_B": "silence -> descriptor shape is not the gate; Path A: reverse radioschedule.zmt row format from stock samples and add one row for our station (no blind guessing)",
     "rollback": "work/session33/backup/konchelga-native-v11-package (only patched CLI)"
+  },
+  "crash_attempt1": {
+    "symptom": "Crash 0xC0000005 at 0x133af93 (read 0x16dd00004) during loading screen, same stack as the session-37 crash (0x133af30 -> 0x133ac30 -> 0x133a950 -> InitStations).",
+    "registers": "r12=0xb2000000 (count), r13=0x16dd00004 (runaway pointer)",
+    "root_cause": "The stock parser 0xf3d620 computes the second array address with (ptr+7)&~3, i.e. it assumes the class-16 object is 4-byte aligned. All 143 stock class-16 objects sit at data offsets mod 4 == 0. Our appended 392-byte clone was at data offset 0x6d11c3 (file offset 0x6d11cb, mod 4 = 3), so the parser read the count at object+0x179 instead of +0x178: bytes 00 00 00 b2 -> 0xb2000000 (exactly r12).",
+    "evidence": "v0.16.0 attempt1 class16 off 0x6d11c3 (mod4=3) -> dword@+0x179 = 0xb2000000; stock Flash FM off 0x113654 (mod4=0) -> dword@+0x178 = 1",
+    "logs": "evidence/run6/crash/"
+  },
+  "fix": {
+    "change": "work/session39/build_v0160.py pads the data section so the new class-16 starts at data offset 0x6d11c4 (mod 4 == 0); readback asserts off%4==0 and dword@+0x178 == 1",
+    "music_blob": {
+      "sha256": "2644d024d59ba80ccc40790e118e00959398d927564b9b4486b9037291acdd5b",
+      "bytes": 11032360
+    },
+    "installed_verification": {
+      "mod_list": "1 Konchelga FM native demo 0.16.0 (20 files)",
+      "extracted_music_sha256": "2644d024d59ba80ccc40790e118e00959398d927564b9b4486b9037291acdd5b",
+      "layer_class16": "off 0x6d11c4 (mod4=0), hash@8 0xec536d31, wheel 24000, parse count@+0x178 = 1, +0x40 row 98222",
+      "class19": "RTT_ and RTB_ present; RTDJ_ absent",
+      "verify_deep_audio": "105 archives, 7286 entries decoded and read: 0 problems, 3 notes",
+      "logs": "evidence/run6/setup/"
+    }
   }
 }

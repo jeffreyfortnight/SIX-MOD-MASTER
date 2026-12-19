@@ -1,5 +1,5 @@
 warning: audio.rpf/sfx/core.radiostation.konchelga_fm.rpf: no such entry, so it is added; the game reads it only where something names it
-note: audio.rpf/core.metadata.rpf: entry 721304c4e3b39fd6 is 11030779 bytes, the new contents 11032359: so audio.rpf/core.metadata.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
+note: audio.rpf/core.metadata.rpf: entry 721304c4e3b39fd6 is 11030779 bytes, the new contents 11032360: so audio.rpf/core.metadata.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
 note: entry 854b3f0cd21c8679 is not in audio.rpf: an added entry changes the table of contents: so audio.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
 note: data.rpf/data/lang/mexican_final.rpf: entry 0691181643bace08 is 4194304 bytes, the new contents 5177344: so data.rpf/data/lang/mexican_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
 note: data.rpf/data/lang/chinesetrad_final.rpf: entry 0691181643bace08 is 3882016 bytes, the new contents 4587520: so data.rpf/data/lang/chinesetrad_final.rpf is rebuilt, not written in place, and needs the mod loader's signature switch
