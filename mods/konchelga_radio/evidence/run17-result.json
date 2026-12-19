@@ -1,0 +1,57 @@
+{
+  "schema": "run17-result/1",
+  "session": 54,
+  "date": "2026-12-19",
+  "status": "RUN 17 DONE (v0.25.0 + hooks v0.4.2): INCONCLUSIVE for wall 11 - the run ended ~6.9 s before the end-of-track window. Our station played (silently) continuously from t=29.16 s to t=228.2 s; stream position out00 reached 192.6773 s; in run 16 the non-music window opened at out00=199.4187 (205.94 s after the first stream_setup) and class-208 appeared 0.7 s later. In run 17 the game was closed at t=229.6 s, i.e. ~6.9 s before that moment. No weighted_list>1, no 0xaca2a0c4, no second type-1 stream, no class-208, 0 AWC reads. v0.25.0 is NOT refuted. Next: run 18 on the same build - keep POSHLAYA MOLLY on for at least 4:30-5:00 after tuning in.",
+  "owner_report": "Прогон 17. Наша радиостанция без звука. Стоковые радио в порядке.",
+  "game_window": {
+    "utc": "19:40:41.1 .. 19:44:32.1 UTC (21:40:41-21:44:32 local), 230.9 s",
+    "probe": "101 ticks, t=2..202 s (last block cut mid-write by game close; run 16: 127 ticks / 254 s)",
+    "performance": "1216 frame hitches (run 16: 1189) and 605 'Frame rate over 100ms' lines (run 16: 607) although the probe log shrank 2.7x (12751 lines / 63 lines/s vs 43450 / 171 in run 16) -> the 'probe log I/O is the main hitch source' hypothesis is REFUTED. Menu 60 fps; from +74.9 s (city load: native_actions, DLSS FG, RR) ~8 fps (median hitch dt 116.8 ms) to the end. Run 14 had 160 hitches / ~17 fps in the city (VODKA 0.8.0, hooks v0.3.1, v0.24.0); run 16/17 use VODKA 0.8.1 (installed 18:36 UTC), hooks v0.4.x, v0.25.0 and an evening scene. Cause not separated; not a blocker (game playable, stock stations play)."
+  },
+  "installed": {
+    "mod": "Konchelga FM native demo",
+    "version": "0.25.0",
+    "music_sha256": "85c45bc421835d4cf0d3bcc58631672acee90af9a41f6d30941284d29a985439",
+    "hooks_asi_sha256": "54747113a68c98bcb433a8b75402365351aebd91b325dd07ca14b4fb24967f8a",
+    "hooks_version": "0.4.2 (12 read-only hooks)",
+    "probe_sha256": "c7601fe475b67342009d9c112a8b986aa88408bc55cb5e067c713d76544671dd"
+  },
+  "verified_by_run": {
+    "hooks": "12/12 status=ok(0); c208 hook A/B ok(0)",
+    "timeline": "radio on Flash FM at t=27.6 s, switched to our station at t=29.1 s; first stream_setup 29156 ms obj=0x2930A3A60 out00=0.0000; our station active continuously to t=228.2 s (log end); game closed t=229.6 s",
+    "ours_stream_position": "out00 0.0 -> 192.6773 at t=228.110 s; out00(t) = (t-29156)/1000 - 6.27 s; picks failed (entries=0) from t=47 s to t=155.9 s, then 610 consecutive successes",
+    "ours_category_avail": "384 rows (64 per category, change-only/3 s): music 0x2be42a81=1, advert 0x949f37d0=1, 0xf2e0deb8=1, 0x68dcf72c=1, 0xaca2a0c4=1, 0x2bcbae7c=0 -> 5 of 6, same as run 16",
+    "ours_weighted_list": "560 rows, ALL list_count=1: 339 x [music 1.0000/0.0000] from t=29.1 s to 156.1 s, then 221 x [music 1.0000/1.0000] from t=156.078 s to 228.1 s; no list_count>1",
+    "ours_program_select": "492 rows: all out_cat=0x2be42a81 (music)",
+    "ours_category_select": "486 rows: all result=0x2be42a81 (music)",
+    "ours_track_select": "2134 rows: 612 success entries=2 (our tracks 0x10E7CFDCF / 0x10E7CFDBB), 1522 fail entries=0 track=0",
+    "ours_stream_pick": "1373 rows: 611 type=1 w44=0x0101 success, 761 fail track=0 ret=0, 1 pre-setup pick at t=27641 (ret=0); all type=1, no type=2/type=3",
+    "ours_stream_setup": "611 rows: all type=1 cat=music obj=0x2930A3A60, ret=0x1; no 0xaca2a0c4 stream, no second type-1 stream",
+    "ours_class208": "none: probe +0x028/+0x030 never appeared for our station (run 16: class-208 at +0x030 at t=239.6 s); c208 hook log 401 lines (A 211 / B 184) all stock stations",
+    "ours_probe": "+0x020=0x2930a3a60 class=32 (run 16: 0x2930a3a20), 95 'ours CHANGED' rows, state 1->4->5; t=2..202 s",
+    "pack_reads": "audio.rpf 563 reads total; our pack (0x6A556F000): 4 TOC header reads at rel 0; AWC reads (rel >= 0x9000): 0; data.rpf 624 reads",
+    "end_of_track_math": "track budu_tvoim_pesikom = 196.341 s; run 16 end-of-track trigger at out00=199.4187 = 196.341 + 3.078, i.e. 205.94 s after the first stream_setup (t=32.953 -> 238.891 s); run 17 would reach it at t=234.8 s (class-208 at ~235.5 s); game closed at 229.6 s -> 6.9 s short (position shortfall 6.74 s)"
+  },
+  "conclusion": "Run 17 did not test wall 11. Our station ran its music type-1 stream continuously (out00 0 -> 192.6773 s) and behaved exactly like run 16 (5/6 categories, music-only selection, weighted_list=1 until the track ends), but the game was closed ~6.9 s before the end-of-track moment where run 16 opened the non-music window and created class-208. Silence is expected; v0.25.0/hooks v0.4.2 are not refuted and nothing needs reinstalling. The performance hypothesis from run 16 (probe log I/O caused the hitches) is refuted: the buffered probe cut the log 2.7x and the hitch count stayed the same (~8 fps in the city from +74.9 s, i.e. from the moment the city scene loads).",
+  "open_questions": [
+    "Wall 11: once the first track ends and class-208 is created, does it live/play, does it read our AWC (pack rel >= 0x9000) and what is heard: our music track or the stock 0xaca2a0c4 non-music insertion (second type-1 stream track 0x10E5700E0)?",
+    "Performance: why ~8 fps in the city in runs 16/17 vs ~17 fps in run 14 (VODKA 0.8.0 -> 0.8.1, hooks v0.3.1 -> v0.4.x, data v0.24.0 -> v0.25.0, evening scene) - not separated, not a blocker."
+  ],
+  "next": {
+    "data": "v0.25.0 unchanged (already installed)",
+    "hooks": "v0.4.2 unchanged (already installed)",
+    "probe": "buffered-log probe unchanged (already installed)",
+    "run18": "same build: tune to POSHLAYA MOLLY and keep it ON for at least 4:30-5:00 after tuning in (first track ends ~3:26 after tuning in, class-208 appears ~3:27, give it >= 60 s), do not switch or close earlier; then optionally Flash FM for control"
+  },
+  "logs": {
+    "dir": "evidence/run17/run/",
+    "konchelga-probe.log": {"bytes": 2375617, "lines": 12751, "sha256": "8d469f6c8635bfba2ed5bb1c2a80976f4d63f5b35a5c99ba389a5c7fd305e726"},
+    "konchelga_runtime_hooks.log": {"bytes": 1244542, "lines": 8267, "sha256": "ff78eaf5ae8943c61c0ddbf5310ce5e1971999d641ff5685c8c1b463f23d4165"},
+    "konchelga_c208_hook.log": {"bytes": 24085, "lines": 401, "sha256": "8562b367e187404f2bca726ce9e4ad584c86749e0a98003d553a9d9da5aa2bff"},
+    "launcher.log": {"bytes": 751540, "lines": 2348, "sha256": "978fb23547b3f6dd8019e46d3be9124c74dabf83902a3382b5ffd68b2ae67712"},
+    "vicerpf_mods.log": {"bytes": 89104, "lines": 1366, "sha256": "318a036e8da944b0372bcbfa8e9e71bd3e650f68d2f8b0c902d763fd7ad9c2e5"},
+    "vise.log": {"bytes": 6847, "lines": 83, "sha256": "b6a834fa2bce7e7d3e548093a5ed4498424330c256d902e82592f555f22d5a9f"}
+  },
+  "analysis": "evidence/run17/ANALYSIS.md"
+}
