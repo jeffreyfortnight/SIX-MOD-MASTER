@@ -1,0 +1,21 @@
+{
+  "schema": "run20-result/1",
+  "session": 61,
+  "date": "2026-12-19",
+  "status": "RUN 20 DONE (v0.26.0 + hooks v0.5.2, 21:52:41-22:03:16 UTC, ~10.6 min): OUTCOME A - our station PLAYED stock Flash FM content (music, DJ talk, jingles) for ~4 min with two decks + type-2 + class-208 (0 kills reason=2); then after the non-music window (0xaca2a0c4, then class-29 0x3f7364c0) track_select returns entries=0 forever -> silence. City fps 17-20 (v0.5.1 fix OK), stats lines present.",
+  "owner_report": "Наше радио POSHLAYA MOLLY - слышу музыку станции FLASH FM? Слышу перебивки и болтовню диджеев... Спустя примерно 4 минуты радио POSHLAYA MOLLY перестала звучать. Затем Flash fm - всё в порядке. Обратно на нашу - звука нет >1 мин, вышел из машины - тишины.",
+  "verified_by_run": {
+    "fps": "menu 60, city 17-20 fps (run19: 0.5); stats 60 lines",
+    "structure": "29.7 s type-1 deck 0x2930A39A0 track 0x10E48C324 (stock class-15); 31.7 s second deck 0x2930C1CB0; type-2 created x2 (0x2930F99D8, 0x2930F9B10); type-3 0x2930FF540; kills 7x all reason=7, reason=2: 0",
+    "sound": "~4 min of stock Flash FM content (owner)",
+    "window": "116.8 s program_select -> 0xaca2a0c4 (advert track 0x10E481F80 out00=299.28); 133.5 s -> class-29 0x3f7364c0 (program 0x00202b2c), type-2 pick ret=0, type-3 0x2931061C0",
+    "stop": "330.8 s kills (0x2931061C0, 0x2930C32D0 d350=213.991); program_select -> music; from 330.86 s track_select cat=0x2be42a81 entries=0 every tick to 632 s, stream_pick ret=0, stream_setup 0",
+    "type2_entry": "5 lines ours: entries valid (e.g. [0]=-1.0 double, [8]=2 type); type-2 picks succeed 4x then 1x ret=0"
+  },
+  "conclusion": "Outcome A: station/scheduler/class-208/type-2/voice work; with stock class-15 rows the station plays. v0.25.0 silence is in OUR sound chain (our class-15/class-8/leaf/bank). New: after the non-music window round-trip the music wrapper returns 0 entries (track_select entries=0) -> permanent silence.",
+  "next": [
+    "D2 byte-exact compare of our class-15/class-8/leaf/sref/BankSizes vs stock good_4_u chain (now decisive)",
+    "RE why track_select entries=0 after window round-trip (wrapper_enum/tracklist_enum around 330.8 s)"
+  ],
+  "analysis": "evidence/run20/ANALYSIS.md"
+}
