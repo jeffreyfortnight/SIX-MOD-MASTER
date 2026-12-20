@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-20 — сессия 69: разбор run 26 (v0.31.0: H-P1 опровергнута, class-8 = good_4_u не помогла), инструменты radio69, контроль alias 0.32.0 (прогон 27 готов)
+
+- **Логи run 26 сохранены до любых действий** (`work/session69/run26/`, SHA в `SHA256SUMS.txt`). В файлах
+  **два запуска**: сегмент 1 = хвост run 25 (лаунчер 00:28–00:35 UTC, pid 3520), сегмент 2 = **run 26**
+  (00:55:22–01:00:30 UTC, pid 27476; хуки 16.4–304.1 с, проба t=2…244 с). Разделены по заголовкам старта;
+  `evidence/run26/run/` — сегмент 2. Хуки 16/16 ok, проба v0.20.0, мод 0.31.0.
+- **Инструменты radio69 (патч из комплекта, 9/9 тестов, `check_owner_audio` — все проверки true для обоих
+  AWC):** `audit_run26.py`, `build_control.py`, `check_owner_audio.py`, `test_radio69.py` в
+  `mods/konchelga_radio/tools/`.
+- **Run 26 ВАЛИДЕН** (`evidence/run26/ANALYSIS.md`, `run26-result.json`, `coverage.json`): Flash FM играет
+  (2× kill(7)), 2 PHONES (entry 1, дек `0x2930C4210`, `prov_ok=1 prov_ptr=0x10a594280`) слышен. **Entry 0
+  (GOOD 4 U, id `0x217FA6`, class-8 побайтно = good_4_u):** setup 34.02 → state 5 с 34.78 (handle 0x013B,
+  f94=0, p340 пуст, st61c=-1) → с t=38 st61c=4, p318=`0x10dd5c100` создан, но f94=0 и p340 пуст → eval ret=0
+  (каждый тик: f94→1 → `0x80EBB0` → `0x245BA80` **ret 2** → `0x8080A0` сброс) → 163.39 eval ret=1 → kill(7),
+  `d9c=0xffffffff`. **kill(2) = 0** (eval-путь сбрасывает, а не убивает). Второй выборки entry 0 не было.
+- **Проба v0.20.0:** `store1_offsets` — `g0cnt=9 580 235` (=data_len v0.31.0), `ours@0x922e6f:in[class=8]`
+  = наш class-8 (MATCH25 вручную) → **H-P1 (граница store1) опровергнута**; `store2_ids` без изменений.
+  `audit_run26.py` даёт `CONTROL_MISSING` из-за стоковых контрольных объектов (см. ниже), не из-за нас.
+- **Новое (H-REL, гипотеза):** runtime-блок `sounds_common` отличается от файла для **стоковых** объектов:
+  class-8 `+0x15` sref-строка → `0x100000|row` (`0x0012B730`, `0x0012BD72`); leaf `+2` container hash →
+  малый runtime-id (`0x9DE`, `0xFDF`). Наши дописанные объекты (offset ≥ 0x922E6F) **не переписываются**
+  (`+0x15` = `0x2B730`, container `0x819ECF49`). Хвост sounds после sref-таблицы — отсортированный список
+  363 162 смещений (макс. `0x922E4F`) записей `{u32 hash; u32 id}`.
+- **Контроль alias 0.32.0** (`build_control.py alias`, `evidence/build-v0320-alias.json`): `ext[98214]`
+  hash `0x852BF263` → `0x124EE6F9` (kind 2; 4 байта, файловое смещение 8 635 940); id остаётся `0x217FA6`,
+  ожидаемая запись store2 `f9e64e128f2c88000100`; music `8e657f47…`, sounds `a35bff48…`. `--verify` PASS,
+  гейт `--profile v31` PASS, `stock_integrity` PASS, `mod check` 0 ошибок, `verify --deep` 0 problems;
+  установлено (`mod list` 0.32.0). **Прогон 27** — `evidence/run27/PROTOCOL.md`, `run27/setup/SETUP.md`.
+- **Правила/документы:** `PROJECT_STATE.md`, roadmap (стена 11, сессия 69, H-REL), README мода,
+  `evidence/README.md`. Ветка `session69` → merge в `main`.
+
 ## 2026-12-20 — сессия 68: class-8 = good_4_u (24/25 → 1 байт), спутники (RTDJ опционален), таблица отказов провайдера, проба v0.20.0, v0.31.0 (прогон 26 готов)
 
 - **A1 (`evidence/SESSION68_CLASS8_IDENTITY.md`):** наш class-8 `0x852BF263` (v0.30.0) vs стоковый good_4_u

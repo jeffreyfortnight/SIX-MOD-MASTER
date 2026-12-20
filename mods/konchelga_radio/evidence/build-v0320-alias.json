@@ -1,0 +1,15 @@
+{
+  "mode": "alias",
+  "file_offset": 8635940,
+  "old": "0x852bf263",
+  "new": "0x124ee6f9",
+  "sound_row": 98214,
+  "expected_id": "0x217fa6",
+  "expected_store2": "f9e64e128f2c88000100",
+  "changed_bytes": 4,
+  "music_sha256": "8e657f47c07b5b76fd2a4e1ae74c8f1113123534b15b8fa44de849dc104e01bc",
+  "version": "0.32.0",
+  "sounds_sha256": "a35bff482d345c8a46579539b4fd05395a9552a2df7d79eab170b25fd2ff06b6",
+  "verified": true,
+  "installed": false
+}

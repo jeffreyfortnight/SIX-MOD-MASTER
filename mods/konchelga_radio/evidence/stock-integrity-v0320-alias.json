@@ -1,0 +1,195 @@
+{
+ "schema": "stock-integrity/1",
+ "staging": "..\\..\\work\\session69\\staging-alias",
+ "music": {
+  "base_objects": 86715,
+  "staging_objects": 86726,
+  "removed": [],
+  "changed": [
+   {
+    "hash": "14da885c",
+    "cls": 14,
+    "base_size": 572,
+    "staging_size": 576
+   }
+  ],
+  "added": [
+   {
+    "hash": "2eebd017",
+    "cls": 7,
+    "size": 76
+   },
+   {
+    "hash": "7d90a808",
+    "cls": 12,
+    "size": 108
+   },
+   {
+    "hash": "3ab8b6e1",
+    "cls": 12,
+    "size": 108
+   },
+   {
+    "hash": "29c9079d",
+    "cls": 15,
+    "size": 20
+   },
+   {
+    "hash": "8f405242",
+    "cls": 15,
+    "size": 20
+   },
+   {
+    "hash": "0f1bffd1",
+    "cls": 17,
+    "size": 200
+   },
+   {
+    "hash": "a0db2c35",
+    "cls": 19,
+    "size": 20
+   },
+   {
+    "hash": "6af066f7",
+    "cls": 19,
+    "size": 68
+   },
+   {
+    "hash": "0a554f83",
+    "cls": 19,
+    "size": 20
+   },
+   {
+    "hash": "034858a1",
+    "cls": 19,
+    "size": 69
+   },
+   {
+    "hash": "ec536d31",
+    "cls": 16,
+    "size": 408
+   }
+  ],
+  "ext_rows": {
+   "base": 98212,
+   "staging": 98223,
+   "prefix_identical": true,
+   "added": [
+    [
+     98212,
+     "2eebd017",
+     4
+    ],
+    [
+     98213,
+     "2eebd017",
+     4
+    ],
+    [
+     98214,
+     "124ee6f9",
+     2
+    ],
+    [
+     98215,
+     "7d90a808",
+     4
+    ],
+    [
+     98216,
+     "d1449318",
+     2
+    ],
+    [
+     98217,
+     "3ab8b6e1",
+     4
+    ],
+    [
+     98218,
+     "2be42a81",
+     4
+    ],
+    [
+     98219,
+     "29c9079d",
+     4
+    ],
+    [
+     98220,
+     "8f405242",
+     4
+    ],
+    [
+     98221,
+     "0f1bffd1",
+     4
+    ],
+    [
+     98222,
+     "ec536d31",
+     4
+    ]
+   ]
+  },
+  "sections_identical": true,
+  "ext_rel_prefix_identical": false,
+  "ext_rel_note": "base ext_rel is a prefix of staging only up to appended objects; not a failure"
+ },
+ "sounds": {
+  "base_objects": 241999,
+  "staging_objects": 242003,
+  "removed": [],
+  "changed": [],
+  "added": [
+   {
+    "hash": "852bf263",
+    "cls": 8,
+    "size": 25
+   },
+   {
+    "hash": "3a80d69f",
+    "cls": 12,
+    "size": 21
+   },
+   {
+    "hash": "d1449318",
+    "cls": 8,
+    "size": 25
+   },
+   {
+    "hash": "70af47e1",
+    "cls": 12,
+    "size": 21
+   }
+  ],
+  "sref_rows": {
+   "base": 198193,
+   "staging": 198195,
+   "prefix_identical": true,
+   "added": [
+    [
+     198193,
+     "3a80d69f",
+     2
+    ],
+    [
+     198194,
+     "70af47e1",
+     2
+    ]
+   ]
+  }
+ },
+ "class14_diff": {
+  "base_size": 572,
+  "staging_size": 576,
+  "base_count": 141,
+  "staging_count": 142,
+  "same_except_count_and_tail": true,
+  "appended": "ae7f0100"
+ },
+ "problems": [],
+ "PASS": true,
+ "statement": "stock objects in music_common/sounds_common (class-12/class-8 and all others) untouched except allowed class-14 append: YES; BankSizes: checked separately by `vicerpf verify --deep` (0 problems) / `mod check`"
+}

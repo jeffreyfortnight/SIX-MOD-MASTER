@@ -1,0 +1,32 @@
+{
+  "schema": "run26-result/1",
+  "session": 69,
+  "date": "2026-12-20",
+  "status": "VALID (control passed): data v0.31.0 + hooks v0.5.5 + probe v0.20.0. Logs contained TWO launches (run25 tail + run26); segment 2 = run 26 (launcher 00:55:22-01:00:30Z, probe pid 27476). Flash FM plays, 2 PHONES (entry 1) audible with valid provider. Entry 0 (GOOD 4 U, id 0x217FA6, class-8 byte-identical to good_4_u) silent again: state 5 from t=34.78, f94=0, p340 empty, p318 created at ~38s, kill(7) at 163.39; 0 kill(2) because the state-5 eval path calls 0x8080A0 on 0x80EBB0 ret 2 instead of kill(2); d9c=0xffffffff confirms ret>=2. store1 g0cnt=9580235 covers our offset 0x922E6F (record class=8 = our class-8) -> H-P1 refuted.",
+  "logs": {
+    "saved_before_any_action": "work/session69/run26/ (SHA256SUMS.txt)",
+    "two_launches_in_files": true,
+    "segment1": "run 25 tail (launcher 00:28:03-00:35:44Z, probe pid 3520, 7349/26649 lines; same as evidence/run25/run)",
+    "segment2": "run 26 (launcher 00:55:22-01:00:30Z, probe pid 27476, hooks 16.4-304.1 s, probe t=2..244 s, 4781/18625 lines)",
+    "evidence_copy": "evidence/run26/run/ (segment 2: hooks-seg2.log, probe-seg2.log, launcher.log, vise.log)"
+  },
+  "tooling": {"hooks": "v0.5.5 16/16 ok(0)", "probe": "v0.20.0 (deck+0x020/0x028, p318, store1_offsets, store2_ids present)", "mod": "0.31.0 (sounds a35bff48..., music 64bafd6c...)"},
+  "verified_by_run": {
+    "flash": "13 setups, 2 x kill(7) (237.78, 240.31), state5_eval 2680, position 588 - playing (owner: stock radios fine)",
+    "entry1_2phones": "deck 0x2930C4210, id 0x217B3A, d350 213.991, state5 f94=2 handle 0x00ec p340=0005002A0002E3C2; probe t=122-124 prov_ok=1 prov_ptr=0x10a594280 - audible (owner)",
+    "entry0_good4u": "deck 0x2930A3A20, id 0x217FA6, d350 169.590: setup 34.02 out00=2.4853; eval 34.78 state=5 handle=0x013b f94=0 st61c=-1 p340 empty; probe t=38 state=5 st61c=4 p318=0x10dd5c100 p340 empty prov_ok=0(empty); eval ret=0 at 103.53/104.58/107.91/119.34 (f94=0); eval ret=1 at 163.39 -> kill(7) id=0x217FA6 p318=0x10DD5C100 r9_48!=0 p340 empty d9c=0xffffffff d94=0; 0 kill(2)",
+    "store1_probe": "g0cnt=9580235 flag=1 base=0x10a664000; ours@0x922e6f: in[class=8]=080b...76960200 0c01 30b70200 0c0049cf9e81b9 (MATCH25 by hand); good4u@0x882c8f runtime: sref 0x0012B730 and leaf container 0x000009DE (file 0x0002B730 / 0x819ECF49); 2phones@0x893f59: 0x0012BD72 / 0x00000FDF",
+    "store2_probe": "g0cnt=98223; ours@98214 63f22b856f2e92000100; 2phones@97082 1887df9f593f89000100",
+    "audit_run26": "coverage.json: store1=CONTROL_MISSING because stock control objects in the runtime block differ from file (relocated sref row/container), not because our record is missing; store2 rows match expected"
+  },
+  "new_finding": "Runtime sounds_common data block differs from file for STOCK objects: class-8 +0x15 sref row -> 0x100000|row (0x12B730, 0x12BD72); leaf +2 container hash -> small runtime id (0x9DE, 0xFDF). Our appended objects (offset >= 0x922E6F) are NOT rewritten (ours +0x15 stays 0x2B730; our leaf container stays 0x819ECF49). Sounds tail after sref table = sorted list of 363162 offsets (max 0x922E4F) of {u32 hash; u32 id} entries in data. Hypothesis H-REL (not proven): stock objects are finalised by loader via a mechanism that does not cover our appended objects.",
+  "verdict": "VALID run. v0.31.0 (class-8 byte-identical to good_4_u 25/25) did NOT fix entry 0: 0x245BA80 still returns 2 (provider not created) when exercised from state-5 eval; H-P1 (store1 bound) refuted; defect is not class-8 content, sref row, id registry or store1 bound. Remaining: our class-8 identity (hash 0x852BF263 / offset 0x922E6F, unrelocated at runtime) or our class-15 / ext row 98214.",
+  "next": "alias control variant 0.32.0 installed (ext[98214].hash 0x852BF263 -> 0x124EE6F9, kind 2; id stays 0x217FA6; expected store2 record f9e64e128f2c88000100; music sha 8e657f47..., sounds unchanged a35bff48...). Run 27 protocol: Flash FM 60 s -> POSHLAYA MOLLY until GOOD 4 U and 2 PHONES observed (<=6 min; NOT OBSERVED if not) -> Flash FM 30 s -> return to POSHLAYA MOLLY for a second entry-0 selection at ready station.",
+  "artifacts": {
+    "analysis": "evidence/run26/ANALYSIS.md",
+    "coverage": "evidence/run26/coverage.json",
+    "build_alias": "evidence/build-v0320-alias.json",
+    "setup_alias": "evidence/run27/setup/SETUP.md",
+    "protocol_alias": "evidence/run27/PROTOCOL.md"
+  }
+}

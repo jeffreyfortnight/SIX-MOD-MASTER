@@ -1616,16 +1616,39 @@ pfudio.rpf`
   `verify --deep` 0 problems; установлено (`mod list` 0.31.0). Откат — `staging-v0.30.0`.
 - **Прогон 26** — `evidence/run26/PROTOCOL.md`, установка — `evidence/run26/setup/SETUP.md`.
 
-## Окружение (актуально на сессию 68)
+## Сессия 69 (20.12.2026) — разбор run 26 (H-P1 опровергнута), инструменты radio69, контроль alias 0.32.0 (прогон 27 готов)
+
+- **Логи run 26** сохранены в `work/session69/run26/` до любых действий; в файлах два запуска (сегмент 1 —
+  хвост run 25, сегмент 2 — run 26, 00:55:22–01:00:30 UTC, pid 27476). В `evidence/run26/run/` — сегмент 2.
+- **Инструменты radio69** (`tools/audit_run26.py`, `build_control.py`, `check_owner_audio.py`,
+  `test_radio69.py`; 9/9 тестов; `check_owner_audio` — все проверки true для обоих AWC).
+- **Run 26 ВАЛИДЕН** (`evidence/run26/ANALYSIS.md`, `run26-result.json`, `coverage.json`): Flash FM и
+  2 PHONES (дек `0x2930C4210`, `prov_ok=1 prov_ptr=0x10a594280`) звучат. **Entry 0 (GOOD 4 U, id
+  `0x217FA6`, class-8 побайтно = good_4_u):** state 5 с 34.78 (handle 0x013B, f94=0, p340 пуст, st61c=-1),
+  с t=38 st61c=4, p318=`0x10dd5c100`, f94=0 и p340 пуст; eval ret=0 (f94→1 → `0x80EBB0` → `0x245BA80`
+  ret 2 → `0x8080A0`), 163.39 ret=1 → kill(7), `d9c=0xffffffff`; kill(2)=0; второй выборки entry 0 не было.
+- **Проба v0.20.0:** `store1 g0cnt=9 580 235`, `ours@0x922e6f:in[class=8]` = наш class-8 (MATCH25) →
+  **H-P1 опровергнута**; `store2` без изменений. `audit_run26` даёт `CONTROL_MISSING` из-за стоковых
+  объектов (релоцированы в памяти), не из-за нас.
+- **H-REL (гипотеза):** runtime-блок `sounds_common` переписывает стоковые объекты: class-8 `+0x15` →
+  `0x100000|row` (`0x12B730`, `0x12BD72`), leaf `+2` container → runtime-id (`0x9DE`, `0xFDF`); наши
+  дописанные объекты (offset ≥ 0x922E6F) не переписываются. Хвост sounds после sref — отсортированный
+  список 363 162 смещений (макс. `0x922E4F`) записей `{u32 hash; u32 id}`.
+- **Контроль alias 0.32.0** (`build_control.py alias`, `evidence/build-v0320-alias.json`): `ext[98214]`
+  hash → `0x124EE6F9` (4 байта, файловое смещение 8 635 940), id `0x217FA6`, ожидаемая запись store2
+  `f9e64e128f2c88000100`; music `8e657f47…`, sounds `a35bff48…`. `--verify`/гейт v31/`stock_integrity`/
+  `mod check`/`verify --deep` — PASS; установлено (`mod list` 0.32.0). **Прогон 27** —
+  `evidence/run27/PROTOCOL.md`, `run27/setup/SETUP.md`. Откат — `staging-v0.31.0`.
+
+## Окружение (актуально на сессию 69)
 
 - Игра: `C:\unreal_project\jeff_alpha_project` (Xbox Series 1.0.2.1, RPF9) — только чтение.
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`, слой `vodka.exe` v0.8.1, VISE v0.8.0.
-- Установлено: мод **v0.31.0** (`mod list`; sounds `a35bff48…`, music `64bafd6c…`), `vicerpf_mods.dll`
-  v0.1.1, хуки **v0.5.5** (`16254200…2755`, 16 хуков), c208-hook v0.1.0, проба **v0.20.0** (`42a4dc5a…`).
-  Откат данных: `work/konchelga-native/staging-v0.30.0`; откат хуков:
+- Установлено: мод **0.32.0 alias** (диагностика GOOD 4 U; `mod list`; music `8e657f47…`, sounds
+  `a35bff48…`), `vicerpf_mods.dll` v0.1.1, хуки **v0.5.5** (`16254200…2755`, 16 хуков), c208-hook v0.1.0,
+  проба **v0.20.0** (`42a4dc5a…`). Откат данных: `work/konchelga-native/staging-v0.31.0`; откат хуков:
   `work/session67/backup/konchelga_runtime_hooks-v0.5.3.asi`; откат пробы:
-  `work/session68/backup/konchelga_probe-c7601fe4.dll`. (Блок «Окружение (кратко)» выше описывает
-  состояние на сессию 53 — v0.25.0 / хуки v0.4.2.)
+  `work/session68/backup/konchelga_probe-c7601fe4.dll`.
 - Python 3.13 (WorkBuddy: capstone, pefile, PIL), системный 3.10; ffmpeg/ffprobe в `C:\ffmpeg\bin`;
   Rust 1.98; MSVC 14.44 (сборка хуков — `mods/konchelga_radio/vise/build-runtime-hooks.cmd`).
 

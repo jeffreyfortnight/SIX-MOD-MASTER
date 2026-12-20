@@ -407,3 +407,17 @@
   169590; class-8 побайтно = good_4_u); sounds `a35bff48…`, music `64bafd6c…`.
 - `run26/PROTOCOL.md`, `run26/setup/SETUP.md`, `run26/setup/prerun-report.json`, `run26/setup/verify-deep.txt`
   — протокол/установка прогона 26 (v0.31.0 + хуки v0.5.5 + проба v0.20.0 `42a4dc5a…`).
+
+## Сессия 69 — разбор run 26, инструменты radio69, контроль alias 0.32.0 (прогон 27)
+
+- `run26/ANALYSIS.md`, `run26-result.json`, `run26/coverage.json`, `run26/run/` (сегмент 2: hooks-seg2.log,
+  probe-seg2.log, launcher.log, vise.log, SHA256SUMS-original.txt) — run 26 (v0.31.0 + хуки v0.5.5 + проба
+  v0.20.0): ВАЛИДЕН; entry 0 state 5 без провайдера (f94=0, p340 пуст), `0x245BA80` ret 2 в eval-цикле,
+  kill(7) 163.39, kill(2)=0; `store1 g0cnt=9580235`, `ours@0x922e6f` = наш class-8 (MATCH25) → H-P1
+  опровергнута; H-REL: runtime-блок переписывает стоковые объекты (sref `+0x100000`, leaf container →
+  runtime-id), наши — нет.
+- `build-v0320-alias.json`, `stock-integrity-v0320-alias.json`, `run27/PROTOCOL.md`, `run27/setup/`
+  — контроль alias 0.32.0 (`ext[98214].hash` → `0x124EE6F9`; music `8e657f47…`, sounds `a35bff48…`),
+  гейт `--profile v31` PASS, установлен.
+- Инструменты: `tools/audit_run26.py`, `tools/build_control.py`, `tools/check_owner_audio.py`,
+  `tools/test_radio69.py` (9/9 тестов).
