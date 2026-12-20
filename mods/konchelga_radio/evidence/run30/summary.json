@@ -1,0 +1,18 @@
+{
+  "base": "6a30935474213aaee60e23db706fe6b475366ca4",
+  "experiment": "0.35.0",
+  "sha_before": "25c5d56374fe11e1725b3fbef3800d2bdabee7dbdd737f55297b92adcd0a0e6f",
+  "sha_experiment": "6ebe15a9517f753ddf563456b4cebb0ea609eaf947e801ace34c87092a2088d3",
+  "sha_rollback": "25c5d56374fe11e1725b3fbef3800d2bdabee7dbdd737f55297b92adcd0a0e6f",
+  "tests": 65,
+  "mod_check_errors": 0,
+  "verify_problems": 0,
+  "layer_status": "LAYER_MATCH",
+  "stock_unchanged": 169,
+  "owner_controls": "OK",
+  "owner_song": false,
+  "analyzer": "INCONCLUSIVE_NO_TELEMETRY",
+  "diagnostics_enabled": false,
+  "sound": "NOT_HEARD_OWN",
+  "next": "offline compare stock container registry with new record"
+}
