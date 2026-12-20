@@ -1,5 +1,22 @@
 # Changelog
 
+## Сессия 72 · офлайн-разбор прогона 28
+
+- [ANALYSIS](mods/konchelga_radio/evidence/run28/ANALYSIS.md): поколение H240–2686, 60 совпадений по deck+handle без провайдера. Не доказано, что ffffffff — ошибка регистрации.
+- Добавлены radio72.py, test_radio72.py и актуальный ROADMAP. 32 теста Python и проверка исходных AWC прошли на базе eee00a1. Старый комплект больше не нужен в дереве проекта.
+- Игра не запускалась. Дальше: сверить staging и активный слой; расширенная проба только отдельно. Релиза нет.
+
+### Сессия 72 · проверка развёрнутого слоя v0.33.0 (офлайн)
+- Свежее извлечение слоя VODKA и `radio72.py --layer`: staging и live совпадают по `static_target` и всем
+  проверкам (music/sounds/BankSizes, оба AWC, BankSizes signature). packlistidentical, 103 строки, 0 дубликатов.
+- Найдено конкретное отличие: наш пак `audio.rpf/854b3f0cd21c8679.rpf` (SHA `a6a8f4ee…`) против рабочего
+  Flash FM `audio.rpf/sfx/core.radiostation.flash_fm.rpf` (SHA `72f705c0…`). Сток не тронут. Предложено
+  одно изменение — переименовать наш вложенный RPF в `audio.rpf/sfx/core.radiostation.konchelga_fm.rpf`,
+  не трогая packlist/TL/граф/DLL. Не применялось; причина отказа не доказана.
+- `02-probe.patch`, v0.34.0, DLL и данные v0.33.0 не менялись. Игра не запускалась.
+
+### Предыдущие записи
+
 ## 2026-12-20 — сессия 71: комплект для внешнего разбора, логи прогона 28 и инструменты аудита (ANALYSIS не написан)
 
 - Добавлен `radio-music-playback-technical-specification.zip` для коммита `0842056`: `TASK.md`, `README.md`,
