@@ -1,0 +1,24 @@
+{
+  "source_probe": "work\\session70\\run27\\logs\\konchelga-probe.log",
+  "probe_sha256": "5533c18494ad9cd01789a3969bea68d8d0cb2307ab4496367e849522fd3bf340",
+  "probe_launch3_lines_1based": [
+    45275,
+    85389
+  ],
+  "source_hooks": "work\\session70\\run27\\konchelga_runtime_hooks.log",
+  "hooks_sha256": "2b89342892d7b32c9c1dae972eadb33435e0ed69403cd7d62950b66511273cd2",
+  "hooks_launch3_lines_1based": [
+    12131,
+    29308
+  ],
+  "launcher_play3_lines_1based": [
+    5079,
+    8417
+  ],
+  "launcher_run3_start_utc": "2026-12-20T01:23:24Z",
+  "launcher_run3_end_utc": "2026-12-20T01:32:13Z",
+  "probe_pid": 25112,
+  "line_number_mapping": "original_line = file_line + offset",
+  "probe_offset": 45274,
+  "hooks_offset": 12130
+}

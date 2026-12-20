@@ -1,0 +1,30 @@
+{
+  "budu_tvoim_pesikom": {
+    "bytes": 4325680,
+    "duration_ms": 196341,
+    "stream_id": "0x17082b91",
+    "checks": {
+      "source_sha": true,
+      "container": true,
+      "wave": true,
+      "sid": true,
+      "metadata": true,
+      "deployed_bytes": true,
+      "unique_bank_signature": true
+    }
+  },
+  "rayskiye_tsvety": {
+    "bytes": 2879776,
+    "duration_ms": 138513,
+    "stream_id": "0x8de8da2",
+    "checks": {
+      "source_sha": true,
+      "container": true,
+      "wave": true,
+      "sid": true,
+      "metadata": true,
+      "deployed_bytes": true,
+      "unique_bank_signature": true
+    }
+  }
+}

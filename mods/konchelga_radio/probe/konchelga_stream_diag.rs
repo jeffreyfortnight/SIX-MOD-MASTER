@@ -105,7 +105,7 @@ const STATION_HASH: u32 = 0xEC53_6D31;
 const CONTROL_HASH: u32 = 0x8929_0E4E;
 const STATION_OBJECT_SIZE: usize = 0x660;
 const DIAG_INTERVAL_MS: u32 = 2000;
-const DIAG_TICKS: usize = 240; // ~480 s (session 40: cover full stock track + next track pick)
+const DIAG_TICKS: usize = 600; // ~1200 s: two rotations and re-entry
 
 const MGR_UI_TABLE_PTR: usize = 0x08;
 const MGR_UI_TABLE_COUNT: usize = 0x10;
@@ -1709,7 +1709,7 @@ mod tests {
         assert_eq!(CONTROL_HASH, 0x8929_0E4E);
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
-        assert_eq!(DIAG_TICKS, 240);
+        assert_eq!(DIAG_TICKS, 600);
         assert_eq!(
             known_hash_label(STATION_HASH),
             Some("our station 0xEC536D31")

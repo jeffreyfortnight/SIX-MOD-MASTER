@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-20 — сессия 70: разбор run 27 (alias 0.32.0 подтверждён, GOOD 4 U зазвучал; тишина = `track_select entries=0`), инструменты radio70, кандидат v0.33.0 + проба v0.20.1 установлены (прогон 28)
+
+- **Логи run 27 сохранены до любых действий** (`work/session70/run27/` + `SHA256SUMS.csv`); в файлах три запуска;
+  срез launch 3 (pid 25112, 01:23:24–01:32:13 UTC, 528.7 с) — `evidence/run27/run/` (`boundaries.json`,
+  `SHA256SUMS-slices.txt`, `SHA256SUMS-original.csv`). Хуки 16/16 ok, проба v0.20.0, мод 0.32.0 alias.
+- **Инструменты radio70** (комплект `fix-radio-music-playback.zip` → `work/session70/kit/`, SHA совпали):
+  `tools/radio70.py` (census + сборка кандидата), `tools/timeline70.py`, `tools/test_radio70.py`;
+  `unittest test_radio69 test_radio70` — 19 OK; `check_owner_audio.py` — все проверки true.
+- **Run 27 ВАЛИДЕН** (`evidence/run27/ANALYSIS.md`, `ANALYSIS_DETAIL.md`, `analysis70.json`, `analyze70.py`):
+  alias 0.32.0 подтверждён (`store2 ours@98214 = f9e64e128f2c88000100`); entry 0 (GOOD 4 U, id `0x217FA6`)
+  играл — state 5, f94=2, p340 валиден, `prov_ok=1 prov_ptr=0x10a67a6c0`, kill(7) 257.891; entry 1 (2 PHONES)
+  слышен, kill(7) 489.875. ⇒ наша class-15 `0x29C9079D` и ext-ряд 98214 исправны; дефект v0.30.0/v0.31.0 —
+  в нашем class-8 / окружении (H-REL); контроль direct 0.32.1 не нужен.
+- **Тишина после ротации:** `track_select entries=0` с 277.016 с (4466 `stream_pick` с `track=0 ret=0`, 0 новых
+  `stream_setup` до конца хуков 525.953) при живой категории `0x2be42a81`; причина — исчерпание 2-записного TL
+  (фильтр истории повтора `0x1140970`; внутренняя ветка не дизассемблировалась), у Flash FM entries 57–77.
+  Не отказ провайдера; отдельный A/B (>2 ссылок TL) — позже.
+- **Census** (`evidence/census-v0330.json`, `blockers: []`): 2289 цепочек; `stream.sref` 2289/2289 `@2347152`
+  (bias +8), `leaf.bank` 2289/2289 `@4` (bias +8), `leaf.defA`/`leaf.defB` 2289/2289 `@2347152` (bias +8),
+  `leaf.wave` — 0. Append: `@4` +`0x922E92`; `@2347152` +`0x922E8C`, `0x922E9D`, `0x922EA1`.
+- **v0.33.0** (`evidence/build-v0330.json`, `work/session70/staging-v0.33.0` = v0.29.0 + 4 смещения, хвост +16 Б):
+  music `d45119c4…`, sounds `970dcf47…` → `6469fcaf…`, BankSizes `954192de…`; entry 0 — class-8 `0x852BF263`
+  → `sref[198193]` → leaf `0x3A80D69F` (банк `0xCD340973`/wave `0xD7082B91`, 196341 мс), entry 1 — 2 PHONES.
+  `prerun_verify --profile v29` PASS, `stock_integrity` PASS (`evidence/stock-integrity-v0330.json`),
+  `mod check` 0 ошибок, `verify --deep` 0 problems; установлено (`mod list` 0.33.0), развёрнутые SHA = staging,
+  AWC из слоя — все проверки true (`evidence/run28/setup/`).
+- **Проба v0.20.1** (`probe20.patch`, `DIAG_TICKS 240 → 600`; Rust-тесты 8 passed; SHA `b859c9e6…`) установлена;
+  бэкап v0.20.0 (`42a4dc5a…`) — `work/session70/backup/`. Хуки v0.5.5 — без изменений. Откат данных —
+  `work/session69/staging-alias`. **Прогон 28** — `evidence/run28/PROTOCOL.md`.
+
 ## 2026-12-20 — сессия 69: разбор run 26 (v0.31.0: H-P1 опровергнута, class-8 = good_4_u не помогла), инструменты radio69, контроль alias 0.32.0 (прогон 27 готов)
 
 - **Логи run 26 сохранены до любых действий** (`work/session69/run26/`, SHA в `SHA256SUMS.txt`). В файлах

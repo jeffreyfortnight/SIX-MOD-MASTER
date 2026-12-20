@@ -1616,6 +1616,43 @@ pfudio.rpf`
   `verify --deep` 0 problems; установлено (`mod list` 0.31.0). Откат — `staging-v0.30.0`.
 - **Прогон 26** — `evidence/run26/PROTOCOL.md`, установка — `evidence/run26/setup/SETUP.md`.
 
+## Сессия 70 (20.12.2026) — разбор run 27 (alias подтверждён, GOOD 4 U зазвучал; тишина = `track_select entries=0`), инструменты radio70, кандидат v0.33.0 + проба v0.20.1 установлены (прогон 28 ждёт владельца)
+
+- **Логи run 27** сохранены в `work/session70/run27/` до любых действий; в файлах три запуска (run 25, 26, 27);
+  срез launch 3 — `evidence/run27/run/{probe27,hooks27,launcher-run3}.log` (+ `boundaries.json`,
+  `SHA256SUMS-*.txt`); pid пробы 25112, 01:23:24–01:32:13 UTC, 528.7 с; хуки 16/16 ok, проба v0.20.0, мод 0.32.0 alias.
+- **Инструменты radio70** (из комплекта `fix-radio-music-playback.zip`, `work/session70/kit/`; SHA совпали с
+  `SHA256SUMS.txt`): `tools/radio70.py` (census + сборка кандидата), `tools/timeline70.py`, `tools/test_radio70.py`;
+  `unittest test_radio69 test_radio70` — **19 OK**; `check_owner_audio` — все проверки true.
+- **Run 27 ВАЛИДЕН** (`evidence/run27/ANALYSIS.md`, детали — `ANALYSIS_DETAIL.md` + `analysis70.json`):
+  alias 0.32.0 подтверждён — `store2 ours@98214 = f9e64e128f2c88000100`; entry 0 (GOOD 4 U, id `0x217FA6`)
+  играл: state 5, f94=2, p340 валиден, `prov_ok=1 prov_ptr=0x10a67a6c0`, kill(7) 257.891; 2 PHONES (entry 1)
+  слышен, kill(7) 489.875. ⇒ наша class-15 `0x29C9079D` и ext-ряд 98214 исправны; дефект v0.30.0/v0.31.0 —
+  в нашем class-8 / его окружении (H-REL). Контроль direct 0.32.1 не нужен.
+- **Тишина после ротации:** первая точка расхождения — `track_select entries=0` с 277.016 с (до конца хуков
+  525.953: 4466 `stream_pick` с `track=0 ret=0`, 0 новых `stream_setup`) при живой категории `0x2be42a81`
+  (`category_avail=1`, `program_select`/`category_select`/`weighted_list` работают). Причина — исчерпание
+  2-записного TL (2 PHONES + GOOD 4 U alias) после двух выборов (фильтр истории повтора `0x1140970`;
+  внутренняя ветка не дизассемблировалась); у Flash FM entries 57–77 и никогда 0. Это **не** отказ провайдера.
+  Отдельный A/B (>2 валидных ссылок TL, повтор после двух ротаций) — позже, не смешивать с v0.33.0.
+- **Census v0.33.0** (`evidence/census-v0330.json`, `blockers: []`): 2289 стоковых цепочек; `stream.sref`
+  2289/2289 в массиве `@2347152` (bias +8), `leaf.bank` 2289/2289 `@4` (bias +8), `leaf.defA`/`leaf.defB`
+  2289/2289 `@2347152` (bias +8), `leaf.wave` — 0. Append-only: `@4` +`0x922E92`; `@2347152` +`0x922E8C`,
+  `0x922E9D`, `0x922EA1`.
+- **v0.33.0** (`evidence/build-v0330.json`, `staging-v0.33.0` = v0.29.0 + 4 смещения в списках релокаций
+  хвоста `sounds_common`, хвост +16 Б): music `d45119c4…` (без изменений), sounds `970dcf47…` → `6469fcaf…`,
+  BankSizes `954192de…`, манифест `0.33.0`; TL `[98219, 9437]`; entry 0 → class-8 `0x852BF263` → `sref[198193]`
+  → leaf `0x3A80D69F` (банк `0xCD340973`/wave `0xD7082B91`, 196341 мс), RTT `0x3EB`; entry 1 — 2 PHONES.
+  Гейты: `prerun_verify --profile v29` PASS (16/16, `arity_errors=[]`), `stock_integrity` PASS, `mod check`
+  0 ошибок / 2 предупреждения, `verify --deep` 0 problems / 3 notes; `mod install` → `mod list` **0.33.0**;
+  развёрнутые music/sounds/BankSizes = staging по SHA; AWC из слоя — `deployed_bytes`/`unique_bank_signature`
+  true для обоих (`evidence/run28/setup/SETUP.md`, `owner-audio-deployed.json`).
+- **Проба v0.20.1** (`probe20.patch`: `DIAG_TICKS 240 → 600`; Rust-тесты 8 passed; SHA `b859c9e6…`) установлена;
+  бэкап v0.20.0 (`42a4dc5a…`) — `work/session70/backup/`. Хуки v0.5.5 (`16254200…2755`) и c208-hook — без изменений.
+- **Откат:** данные — `work/session69/staging-alias` (v0.32.0 alias, проверен прогоном 27); проба —
+  `work/session70/backup/konchelga_probe-v0.20.0-42a4dc5a.dll`. **Прогон 28** — `evidence/run28/PROTOCOL.md`
+  (Flash FM 30 с → POSHLAYA MOLLY до 8 мин; ожидаются «Буду твоим пёсиком» и 2 PHONES).
+
 ## Сессия 69 (20.12.2026) — разбор run 26 (H-P1 опровергнута), инструменты radio69, контроль alias 0.32.0 (прогон 27 готов)
 
 - **Логи run 26** сохранены в `work/session69/run26/` до любых действий; в файлах два запуска (сегмент 1 —

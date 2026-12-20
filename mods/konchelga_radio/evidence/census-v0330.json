@@ -1,0 +1,92 @@
+{
+  "census": [
+    {
+      "field": "stream.sref",
+      "sample": 2289,
+      "hits_table_bias_count": [
+        [
+          2347152,
+          8,
+          2289
+        ]
+      ]
+    },
+    {
+      "field": "leaf.bank",
+      "sample": 2289,
+      "hits_table_bias_count": [
+        [
+          4,
+          8,
+          2289
+        ]
+      ]
+    },
+    {
+      "field": "leaf.wave",
+      "sample": 2289,
+      "hits_table_bias_count": []
+    },
+    {
+      "field": "leaf.defA",
+      "sample": 2289,
+      "hits_table_bias_count": [
+        [
+          2347152,
+          8,
+          2289
+        ]
+      ]
+    },
+    {
+      "field": "leaf.defB",
+      "sample": 2289,
+      "hits_table_bias_count": [
+        [
+          2347152,
+          8,
+          2289
+        ]
+      ]
+    }
+  ],
+  "append": {
+    "2347152": [
+      9580172,
+      9580189,
+      9580193
+    ],
+    "4": [
+      9580178
+    ]
+  },
+  "blockers": [],
+  "arrays": [
+    {
+      "offset": 0,
+      "count": 0,
+      "last": []
+    },
+    {
+      "offset": 4,
+      "count": 51813,
+      "last": [
+        9580096
+      ]
+    },
+    {
+      "offset": 207260,
+      "count": 138581,
+      "last": [
+        9571699
+      ]
+    },
+    {
+      "offset": 2347152,
+      "count": 363162,
+      "last": [
+        9580111
+      ]
+    }
+  ]
+}

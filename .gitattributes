@@ -60,3 +60,7 @@ mods/konchelga_radio/evidence/run14/** -text
 mods/konchelga_radio/evidence/run15/** -text
 mods/konchelga_radio/evidence/run16/** -text
 mods/konchelga_radio/evidence/run17/** -text
+
+# Session 70: run 27 logs are byte-exact evidence (CRLF in probe27/hooks27)
+mods/konchelga_radio/evidence/run27/run/** -text
+mods/konchelga_radio/evidence/run28/** -text
