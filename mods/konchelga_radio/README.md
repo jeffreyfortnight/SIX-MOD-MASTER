@@ -60,9 +60,9 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 - `vise/` — `konchelga_runtime_hooks.c` **v0.5.5** (16 read-only хуков: регистрация/категория/плейлист,
   `stream_pick 0x245e150`, `stream_setup 0x11b0a90`, kill/eval/duration/position, `kill_fields`/`idreg`),
   `konchelga_c208_hook.c` (class-208), `build-runtime-hooks.cmd`, `sdk/`.
-- `probe/` — `konchelga_stream_diag.rs` **v0.24.0** (read-only: станция/плейлист, дек/провайдер,
-  store1/store2, карта `BankSizes`, 10 окон `class-8 + leaf`, стор 0 реестра и поиск ключей, скан памяти; окно 1200 с).
-- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run33` (отчёты, JSON,
+- `probe/` — `konchelga_stream_diag.rs` **v0.25.0** (read-only: станция/плейлист, дек/провайдер,
+  store1/store2, карта `BankSizes`, 10 окон `class-8 + leaf`, стор 0 реестра и поиск ключей, скан памяти 12 ГиБ; окно 1200 с).
+- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run34` (отчёты, JSON,
   протоколы, логи), `session77/`, тематические `SESSION*.md`, `build-v*.json`.
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `templates/` — шаблоны патчей (`global.zldbmt.json`, `radiostationmetadata.zmt.patch.json`,

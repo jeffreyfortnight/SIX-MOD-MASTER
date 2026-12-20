@@ -1743,10 +1743,11 @@ const SCAN_PATTERNS: &[(&str, &[u8])] = &[
     ("key_2phones", &[0xe1, 0x65, 0x8a, 0xb2]),
 ];
 const SCAN_CHUNK: usize = 0x40_0000;       // 4 MiB per read
-const SCAN_MAX_REGION: usize = 0x0800_0000; // 128 MiB per region
-const SCAN_MAX_TOTAL: usize = 0x1_0000_0000; // 4 GiB overall
+const SCAN_MAX_REGION: usize = 0x1_0000_0000; // 4 GiB per region (run 33 skipped the big heap pool)
+const SCAN_MAX_TOTAL: usize = 0x3_0000_0000;  // 12 GiB overall
 const SCAN_MAX_HITS: usize = 24;
 const SCAN_CARRY: usize = 16;
+const SCAN_SKIP_LOG: usize = 6;
 static SCAN_DONE: AtomicBool = AtomicBool::new(false);
 
 fn find_sub(hay: &[u8], needle: &[u8], from: usize) -> Option<usize> {
@@ -1771,6 +1772,8 @@ unsafe fn scan_container_table(tag: &str) {
     log_line(&format!("{tag} scan: start"));
     let mut counts = vec![0usize; SCAN_PATTERNS.len()];
     let mut hits: Vec<(usize, usize, usize, usize, usize)> = Vec::new();
+    let mut skipped: Vec<(usize, usize, usize, usize, usize)> = Vec::new(); // base, size, state, protect, type
+    let mut skip_bytes: usize = 0;
     let mut addr: usize = 0x10000;
     let mut total: usize = 0;
     let mut regions: usize = 0;
@@ -1781,11 +1784,18 @@ unsafe fn scan_container_table(tag: &str) {
         let base = mbi.base_address as usize;
         let size = mbi.region_size;
         let next = base.saturating_add(size);
-        let readable = mbi.state == MEM_COMMIT
+        let committed = mbi.state == MEM_COMMIT;
+        let readable = committed
             && mbi.region_type != MEM_IMAGE
             && matches!(mbi.protect, 0x02 | 0x04 | 0x20 | 0x40 | 0x80)
             && size >= 0x1000
             && size <= SCAN_MAX_REGION;
+        if committed && !readable {
+            skip_bytes = skip_bytes.saturating_add(size);
+            if skipped.len() < SCAN_SKIP_LOG {
+                skipped.push((base, size, mbi.state as usize, mbi.protect as usize, mbi.region_type as usize));
+            }
+        }
         if readable {
             regions += 1;
             let mut off = 0usize;
@@ -1826,9 +1836,14 @@ unsafe fn scan_container_table(tag: &str) {
         addr = next;
     }
     log_line(&format!(
-        "{tag} scan: scanned_bytes={total} regions={regions} hits_sig={} hits_new={} hits_good4u={} hits_2phones={}",
-        counts[0], counts[1], counts[2], counts[3]
+        "{tag} scan: scanned_bytes={total} regions={regions} skipped_committed_bytes={skip_bytes} skipped_committed_regions={} hits_sig={} hits_new={} hits_good4u={} hits_2phones={}",
+        skipped.len(), counts[0], counts[1], counts[2], counts[3]
     ));
+    for (base, size, state, protect, rtype) in skipped {
+        log_line(&format!(
+            "{tag} scan_skip: base={base:#x} size={size:#x} state={state:#x} protect={protect:#x} type={rtype:#x}"
+        ));
+    }
     for (pi, abs, rbase, rsize, prot) in hits {
         let (name, _) = SCAN_PATTERNS[pi];
         let start = abs.saturating_sub(32);
@@ -1841,6 +1856,20 @@ unsafe fn scan_container_table(tag: &str) {
         log_line(&format!(
             "{tag} scan_hit: {name} at={abs:#x} region={rbase:#x}+{rsize:#x} protect={prot:#x} ctx[{start:#x}]=[{ctx_hex}]"
         ));
+        if pi == 0 {
+            // If the contiguous container-key list starts here, rows 4988..4995 sit at +4990*4.
+            let at = abs.saturating_add(4990 * 4);
+            let tail_start = at.saturating_sub(16);
+            let mut tail = vec![0u8; 64];
+            let tail_hex = if unsafe { read_bytes(tail_start, &mut tail) } {
+                hex(&tail)
+            } else {
+                "unreadable".to_string()
+            };
+            log_line(&format!(
+                "{tag} scan_sig_tail: at={at:#x} ctx[{tail_start:#x}]=[{tail_hex}]"
+            ));
+        }
     }
 }
 

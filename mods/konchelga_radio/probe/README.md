@@ -1,6 +1,6 @@
 # Konchelga Radio — read-only runtime probe
 
-Активная проба: `konchelga_stream_diag.rs` **v0.24.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
+Активная проба: `konchelga_stream_diag.rs` **v0.25.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
 Read-only: не пишет файлы игры/архивы/ресурсы/аудио, не содержит gameplay/playback-кода; в память
 игры не пишет, game-функции не вызывает.
 
@@ -31,18 +31,22 @@ Read-only: не пишет файлы игры/архивы/ресурсы/ау�
     `sig_first3` (12 Б: первые различные ключи `tail+4` `0xfde2c994`, `0x645c193d`, `0x0dd9873d`),
     `key_new` (`0x4309e344`), `key_good4u` (`0x819ecf49`), `key_2phones` (`0xb28a65e1`);
     итог `scan: scanned_bytes=… regions=… hits_…` и `scan_hit: … at=… ctx[…]` (32 Б до, 64 Б после).
+  - **новое в v0.25.0:** лимит региона поднят до 4 ГиБ (в прогоне 33 регионы >128 МиБ, включая пул
+    карты `BankSizes`, пропускались), общий лимит 12 ГиБ; в `scan` добавлены
+    `skipped_committed_bytes/regions` и до 6 строк `scan_skip: base=… size=… state=… protect=… type=…`;
+    при попадании `sig_first3` — `scan_sig_tail` (64 Б около индекса 4990: `at+4990*4-16`).
 
 Сборка и тесты (локально, у владельца):
 ```powershell
 $Mod  = "C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio"
 $Work = "C:\unreal_project\SIX MOD MASTER\work\probe"
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o "$Work\konchelga_probe_v0.24.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
+  -o "$Work\konchelga_probe_v0.25.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
 rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests.exe"
 & "$Work\probe_tests.exe"   # 11/11
 ```
-DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --probe work\probe\konchelga_probe_v0.24.0.dll`
-(никогда в папку игры). SHA-256 v0.24.0: `65afedb04e6a34e32dda10c74496724c1ba0d92d5833cc1beaef065f0c88d283` (v0.23.0: `8f265cea…d76bd`, v0.22.0: `38027a64…48d136`).
+DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --probe work\probe\konchelga_probe_v0.25.0.dll`
+(никогда в папку игры). SHA-256 v0.25.0: `625bd9fa2f0f49491e21840bf2679f4efe920da80159b4658b25b8228fb5ff93` (v0.24.0: `65afedb0…d283`, v0.23.0: `8f265cea…d76bd`).
 
 Исторические пробы и runtime-register удалены как superseded и остаются в git-истории. Разбор логов —
-`tools/radio72.py`…`radio79.py`; протокол текущего прогона — `../evidence/run33/PROTOCOL.md`.
+`tools/radio72.py`…`radio79.py`; протокол текущего прогона — `../evidence/run34/PROTOCOL.md`.
