@@ -1602,6 +1602,134 @@ unsafe fn log_store_probe(tag: &str) {
     }
 }
 
+// ---- Session 79 (probe v0.23): registry stores 0..9 and the container store rows ----
+// 0x4DDB100(idx) -> qword[base + 0x764E3A0 + idx*8]: 10 runtime stores (created by 0x58BC4A0).
+// Store layout: +0x58 groups ptr, +0x60 u16 group count, group stride 0xF8; group +0xF1 flag,
+// +0x94 u32 row count, +0x98 rows ptr, rows are 10-byte records {u32 hash; u32 off; u16 flags}
+// (0x4E662D0 / 0x4E66290: id = (store << 20) | row). Store 0 is the container store: leaf.bank
+// after relocation is 0x00000000 | row, so its rows are the runtime container table.
+const STORE_COUNT: usize = 10;
+const STORE_ROW_BYTES: usize = 10;
+const STORE_GROUP_STRIDE: usize = 0xF8;
+const STORE_SCAN_MAX: usize = 200_000;
+const STORE0_KEYS: &[(&str, u32)] = &[
+    ("good4u", 0x819E_CF49),
+    ("2phones", 0xB28A_65E1),
+    ("f1901", 0xA388_35ED),
+    ("wild", 0xADD3_3AAE),
+    ("first_a4", 0xFDE2_C994),
+    ("new", 0x4309_E344),
+    ("old", 0xCD34_0973),
+];
+static LAST_STORE0_CNT: AtomicUsize = AtomicUsize::new(usize::MAX);
+
+/// Row index of the first 10-byte record whose leading u32 equals `key`.
+fn find_store_row(rows: &[u8], key: u32) -> Option<usize> {
+    let want = key.to_le_bytes();
+    let n = rows.len() / STORE_ROW_BYTES;
+    (0..n).find(|&i| rows[i * STORE_ROW_BYTES..i * STORE_ROW_BYTES + 4] == want)
+}
+
+unsafe fn log_registry_stores(tag: &str) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    if base == 0 {
+        return;
+    }
+    for idx in 0..STORE_COUNT {
+        let store = read_usize(base + STORES_RVA + idx * 8).unwrap_or(0);
+        if store == 0 {
+            log_line(&format!("{tag} regstore: idx={idx} store=0"));
+            continue;
+        }
+        let gcount = read_u16(store + 0x60).unwrap_or(0) as usize;
+        let gptr = read_usize(store + 0x58).unwrap_or(0);
+        if gptr == 0 || gcount == 0 {
+            log_line(&format!(
+                "{tag} regstore: idx={idx} store={store:#x} groups={gcount} gptr={gptr:#x}"
+            ));
+            continue;
+        }
+        let mut parts = Vec::new();
+        for gi in 0..gcount.min(4) {
+            let g = gptr + gi * STORE_GROUP_STRIDE;
+            let flag = read_u8(g + 0xF1).unwrap_or(0);
+            let cnt = read_u32(g + 0x94).unwrap_or(0);
+            let arr = read_usize(g + 0x98).unwrap_or(0);
+            parts.push(format!("g{gi}[flag={flag} cnt={cnt} arr={arr:#x}]"));
+        }
+        log_line(&format!(
+            "{tag} regstore: idx={idx} store={store:#x} groups={gcount} {}",
+            parts.join(" ")
+        ));
+    }
+}
+
+unsafe fn log_container_store(tag: &str, force: bool) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    if base == 0 {
+        return;
+    }
+    let store = read_usize(base + STORES_RVA).unwrap_or(0);
+    if store == 0 {
+        log_line(&format!("{tag} store0: store=0"));
+        return;
+    }
+    let gcount = read_u16(store + 0x60).unwrap_or(0);
+    let gptr = read_usize(store + 0x58).unwrap_or(0);
+    if gptr == 0 || gcount == 0 {
+        log_line(&format!(
+            "{tag} store0: store={store:#x} groups={gcount} gptr={gptr:#x}"
+        ));
+        return;
+    }
+    let g = gptr;
+    let flag = read_u8(g + 0xF1).unwrap_or(0);
+    let cnt = read_u32(g + 0x94).unwrap_or(0) as usize;
+    let arr = read_usize(g + 0x98).unwrap_or(0);
+    let prev = LAST_STORE0_CNT.swap(cnt, Ordering::SeqCst);
+    if !force && prev == cnt {
+        return;
+    }
+    log_line(&format!(
+        "{tag} store0: store={store:#x} groups={gcount} g0flag={flag} g0cnt={cnt} g0arr={arr:#x}"
+    ));
+    if arr == 0 || cnt == 0 {
+        return;
+    }
+    let scan = cnt.min(STORE_SCAN_MAX);
+    let bytes_len = scan.saturating_mul(STORE_ROW_BYTES);
+    if bytes_len > 0x40_0000 || arr.checked_add(bytes_len).is_none() {
+        log_line(&format!("{tag} store0: scan skipped bytes={bytes_len}"));
+        return;
+    }
+    let mut rows = vec![0u8; bytes_len];
+    if !unsafe { read_bytes(arr, &mut rows) } {
+        log_line(&format!("{tag} store0: rows unreadable at {arr:#x}"));
+        return;
+    }
+    for i in (0..scan.min(4)).chain(scan.saturating_sub(2)..scan) {
+        let off = i * STORE_ROW_BYTES;
+        log_line(&format!(
+            "{tag} store0_row: {i} {}",
+            hex(&rows[off..off + STORE_ROW_BYTES])
+        ));
+    }
+    for (nm, key) in STORE0_KEYS.iter().copied() {
+        match find_store_row(&rows, key) {
+            Some(i) => {
+                let off = i * STORE_ROW_BYTES;
+                log_line(&format!(
+                    "{tag} store0_key: {nm} key={key:#010x} row={i} {}",
+                    hex(&rows[off..off + STORE_ROW_BYTES])
+                ));
+            }
+            None => log_line(&format!(
+                "{tag} store0_key: {nm} key={key:#010x} absent scanned={scan}"
+            )),
+        }
+    }
+}
+
 unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
     let mgr = DIAG_MGR.load(Ordering::SeqCst);
     log_line(&format!(
@@ -1621,6 +1749,7 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
             if nb != 0 && LAST_BANKMAP_NB.swap(nb, Ordering::SeqCst) != nb {
                 unsafe { log_bank_map_probe(&tag) };
             }
+            unsafe { log_container_store(&tag, false) };
         }
         log_line(&format!(
             "{tag} ours_ptr={ours:#x} control_ptr={ctrl:#x} \
@@ -1702,6 +1831,8 @@ unsafe fn dump_initial(mgr: usize) {
         if label == "ours" {
             unsafe { log_store_probe("INITIAL") };
             unsafe { log_bank_map_probe("INITIAL") };
+            unsafe { log_registry_stores("INITIAL") };
+            unsafe { log_container_store("INITIAL", true) };
         }
         log_pointer_trace("INITIAL", label, &bytes);
     }
@@ -1877,6 +2008,21 @@ mod tests {
         assert_eq!(known_hash_label(0x1DA1_805C), Some("our wave 1 0x1DA1805C"));
         assert_eq!(known_hash_label(0x177C_8C51), Some("our wave 2 0x177C8C51"));
         assert_eq!(known_hash_label(0xDEAD_BEEF), None);
+    }
+
+    #[test]
+    fn store0_row_scan_finds_leading_key_only() {
+        // Two 10-byte records: {hash, off, flags}. A key in the second dword must not match.
+        let mut rows = Vec::new();
+        rows.extend_from_slice(&[0x49, 0xCF, 0x9E, 0x81, 0x11, 0x22, 0x33, 0x44, 0x02, 0x00]);
+        rows.extend_from_slice(&[0xE1, 0x65, 0x8A, 0xB2, 0xAA, 0xBB, 0xCC, 0xDD, 0x01, 0x00]);
+        assert_eq!(find_store_row(&rows, 0x819E_CF49), Some(0));
+        assert_eq!(find_store_row(&rows, 0xB28A_65E1), Some(1));
+        assert_eq!(find_store_row(&rows, 0x1122_3344), None);
+        assert_eq!(find_store_row(&rows, 0x4309_E344), None);
+        assert_eq!(STORE0_KEYS.len(), 7);
+        assert_eq!(STORE_COUNT, 10);
+        assert_eq!(STORE_ROW_BYTES, 10);
     }
 
     #[test]

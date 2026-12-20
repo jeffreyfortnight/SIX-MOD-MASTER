@@ -42,6 +42,33 @@ class Smoke(unittest.TestCase):
     def test_analyze_rejects_garbage_window(self):
         self.assertEqual(r.parse_windows(['store1_full: ours@0x922e6f:in[class=8]=00' * 1]), {})
 
+    def test_intern_ids_first_appearance(self):
+        ids = r.intern_ids([10, 20, 10, 30, 20, 40])
+        self.assertEqual(ids, {10: 0, 20: 1, 30: 2, 40: 3})
+
+    def test_split_launches(self):
+        probe = [r.PROBE_LAUNCH + ' a', 'p1', r.PROBE_LAUNCH + ' b', 'p2', 'p3']
+        hooks = [r.HOOKS_LAUNCH + ' a', 'h1', r.HOOKS_LAUNCH + ' b', 'h2']
+        parts = r.split_launches(probe, hooks)
+        self.assertEqual(len(parts), 2)
+        self.assertEqual(parts[0][0], probe[:2])
+        self.assertEqual(parts[1][1], hooks[2:])
+        with self.assertRaises(ValueError):
+            r.split_launches(probe, hooks[:2])
+
+    def test_bank_id_model_stock_file(self):
+        from pathlib import Path
+        p = Path(__file__).resolve().parents[3] / 'work/konchelga-native/base/config/sounds_common.dat166.rel'
+        if not p.is_file():
+            self.skipTest('stock sounds metadata not extracted')
+        m = r.bank_id_model(p.read_bytes())
+        self.assertEqual(m['distinct_keys'], 4990)
+        self.assertEqual(m['predicted']['good4u'], 0x9de)
+        self.assertEqual(m['predicted']['2phones'], 0xfdf)
+        self.assertEqual(m['predicted']['f1901'], 0x9c2)
+        self.assertEqual(m['predicted']['wild'], 0xa09)
+        self.assertNotIn('new', m['predicted'])
+
 
 if __name__ == '__main__':
     unittest.main()

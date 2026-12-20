@@ -1,6 +1,6 @@
 # Konchelga Radio — read-only runtime probe
 
-Активная проба: `konchelga_stream_diag.rs` **v0.22.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
+Активная проба: `konchelga_stream_diag.rs` **v0.23.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
 Read-only: не пишет файлы игры/архивы/ресурсы/аудио, не содержит gameplay/playback-кода; в память
 игры не пишет, game-функции не вызывает.
 
@@ -21,18 +21,23 @@ Read-only: не пишет файлы игры/архивы/ресурсы/ау�
     `2phones`, 6 стоковых Flash): найден ли ключ, handle `(bucket<<4)|slot`, поля строки или
     `notfound` с числом проб/признаком пустого слота. Хеш и корзина повторяют цикл вставки `0x1D28790`
     (`mix32(key)`, `h2 = h & 0x7f`, `bucket = (h >> 7) & (nbuckets - 1)`, корзина `0x190` Б, 16 слотов).
+  - **новое в v0.23.0:** `regstore` (INITIAL) — 10 сторанов `0x764E3A0[i]`: указатель, число групп,
+    для первых 4 групп `flag/cnt/arr`; `store0` (INITIAL и при смене count) — стор 0 (контейнеры):
+    `g0flag/g0cnt/g0arr`, первые 4 и последние 2 строки по 10 Б; `store0_key` — поиск 7 ключей
+    (`good4u`, `2phones`, `f1901`, `wild`, `first_a4`, `new 0x4309e344`, `old 0xcd340973`) среди строк
+    store 0 (чтение региона строк одним буфером, до 200 000 строк / 4 МБ).
 
 Сборка и тесты (локально, у владельца):
 ```powershell
 $Mod  = "C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio"
 $Work = "C:\unreal_project\SIX MOD MASTER\work\probe"
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o "$Work\konchelga_probe_v0.22.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
+  -o "$Work\konchelga_probe_v0.23.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
 rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests.exe"
-& "$Work\probe_tests.exe"   # 9/9
+& "$Work\probe_tests.exe"   # 10/10
 ```
-DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --probe work\probe\konchelga_probe_v0.22.0.dll`
-(никогда в папку игры). Активная SHA-256 v0.22.0: `38027a64d9b45528e594b5fc50e4f04cad2a1746aafac09aab061ff3a548d136`.
+DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --probe work\probe\konchelga_probe_v0.23.0.dll`
+(никогда в папку игры). SHA-256 v0.23.0: `8f265ceaaf3de9445c12fb006fcf435d3d5fdc1effa0812144fd12817fdd76bd` (v0.22.0: `38027a64…48d136`).
 
 Исторические пробы и runtime-register удалены как superseded и остаются в git-истории. Разбор логов —
-`tools/radio72.py`…`radio78.py`; протокол текущего прогона — `../evidence/run31/PROTOCOL.md`.
+`tools/radio72.py`…`radio78.py`; протокол текущего прогона — `../evidence/run32/PROTOCOL.md`.
