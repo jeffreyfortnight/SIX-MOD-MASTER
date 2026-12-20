@@ -36,9 +36,10 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   `0x16BB6C0(offset, engine, desc)` → `0x45F6E0` (class-8 voice factory). При `station+0x61c == -1`
   `0x80EBB0` пропускает `0x245BA80` → state 5 без провайдера (тишина, часы 1:1, kill(7)).
 - Runtime переписывает поля объектов `sounds_common`: `class-8 +0x15` и `leaf +0x0D/+0x11` →
-  `0x100000|row` (store 1, строка row); `leaf.bank` → id **store 0** = `(0 << 20) | row` или `0xffffffff`.
+  `0x100000|row` (store 1, строка row); `leaf.bank` → id (первый номер контейнерного ключа в `tail+4`, 0..4989) или `0xffffffff`.
   `row` — порядковый номер контейнерного ключа при первом появлении в списке релокаций `tail+4`
-  (сток: 4990 ключей; `good4u=0x9de`, `2phones=0xfdf`; модель 9/9, прогон 31). Реестр: 10 сторанов
+  (сток: 4990 ключей; `good4u=0x9de`, `2phones=0xfdf`; модель 9/9, прогоны 31–32). Это не store 0
+  реестра (D41: store 0 — реестр schema 581). Реестр: 10 сторанов
   `0x764E3A0[i]` (`0x4DDB100`, создаёт `0x58BC4A0`), `0x4E66290`/`0x4E662D0` — доступ к строке
   (группы `0xF8`, `+0x94` count, `+0x98` 10-байтовые строки `{u32 hash; u32 off; u16 flags}`).
   Дописанные нами объекты (offset ≥ `0x922E6F`) переписываются только при наличии их смещений в
@@ -53,15 +54,15 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 - `tools/` — генератор и сборки (`native_author.py`, `make_awc.py`, `author_track_meta.py`,
   `build_v0240.py`…`build_v0310.py`, `radio70.py`, `build_control.py`), гейты (`prerun_verify.py`,
   `stock_integrity.py`, `arity_check.py`, `sref_range_check.py`, `companion_census.py`,
-  `check_owner_audio.py`, `chain_audit.py`, `chain_diff.py`), анализ прогонов (`radio72.py`…`radio78.py`,
+  `check_owner_audio.py`, `chain_audit.py`, `chain_diff.py`), анализ прогонов (`radio72.py`…`radio79.py`,
   `audit71.py`, `audit_run26.py`, `timeline70.py`, `control71.py`), `session.py` (жизненный цикл прогона),
   `patches/` (патч vicerpf), тесты `test_*.py`.
 - `vise/` — `konchelga_runtime_hooks.c` **v0.5.5** (16 read-only хуков: регистрация/категория/плейлист,
   `stream_pick 0x245e150`, `stream_setup 0x11b0a90`, kill/eval/duration/position, `kill_fields`/`idreg`),
   `konchelga_c208_hook.c` (class-208), `build-runtime-hooks.cmd`, `sdk/`.
-- `probe/` — `konchelga_stream_diag.rs` **v0.23.0** (read-only: станция/плейлист, дек/провайдер,
-  store1/store2, карта `BankSizes`, 10 окон `class-8 + leaf`, стор 0 реестра и поиск ключей; окно 1200 с).
-- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run32` (отчёты, JSON,
+- `probe/` — `konchelga_stream_diag.rs` **v0.24.0** (read-only: станция/плейлист, дек/провайдер,
+  store1/store2, карта `BankSizes`, 10 окон `class-8 + leaf`, стор 0 реестра и поиск ключей, скан памяти; окно 1200 с).
+- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run33` (отчёты, JSON,
   протоколы, логи), `session77/`, тематические `SESSION*.md`, `build-v*.json`.
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `templates/` — шаблоны патчей (`global.zldbmt.json`, `radiostationmetadata.zmt.patch.json`,

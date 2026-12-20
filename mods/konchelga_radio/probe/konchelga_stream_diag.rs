@@ -1730,6 +1730,120 @@ unsafe fn log_container_store(tag: &str, force: bool) {
     }
 }
 
+// ---- Session 80 (probe v0.24): container-table memory scan ----
+// leaf.bank of stock leaves equals the first-appearance ordinal of the distinct container keys in
+// the sounds_common relocation list (tail array at offset 4): 9/9 in runs 31-32. If the runtime keeps
+// that table in memory as raw u32 keys, its first rows are these keys in this order
+// (computed offline: 0xfde2c994, 0x645c193d, 0x0dd9873d, 0xf36b5049, ...). The scan only reads memory.
+const CONTAINER_SIG: [u8; 12] = [0x94, 0xc9, 0xe2, 0xfd, 0x3d, 0x19, 0x5c, 0x64, 0x3d, 0x87, 0xd9, 0x0d];
+const SCAN_PATTERNS: &[(&str, &[u8])] = &[
+    ("sig_first3", &CONTAINER_SIG),
+    ("key_new", &[0x44, 0xe3, 0x09, 0x43]),
+    ("key_good4u", &[0x49, 0xcf, 0x9e, 0x81]),
+    ("key_2phones", &[0xe1, 0x65, 0x8a, 0xb2]),
+];
+const SCAN_CHUNK: usize = 0x40_0000;       // 4 MiB per read
+const SCAN_MAX_REGION: usize = 0x0800_0000; // 128 MiB per region
+const SCAN_MAX_TOTAL: usize = 0x1_0000_0000; // 4 GiB overall
+const SCAN_MAX_HITS: usize = 24;
+const SCAN_CARRY: usize = 16;
+static SCAN_DONE: AtomicBool = AtomicBool::new(false);
+
+fn find_sub(hay: &[u8], needle: &[u8], from: usize) -> Option<usize> {
+    if needle.is_empty() || hay.len() < needle.len() {
+        return None;
+    }
+    let last = hay.len() - needle.len();
+    let mut i = from;
+    while i <= last {
+        if &hay[i..i + needle.len()] == needle {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+unsafe fn scan_container_table(tag: &str) {
+    if SCAN_DONE.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    log_line(&format!("{tag} scan: start"));
+    let mut counts = vec![0usize; SCAN_PATTERNS.len()];
+    let mut hits: Vec<(usize, usize, usize, usize, usize)> = Vec::new();
+    let mut addr: usize = 0x10000;
+    let mut total: usize = 0;
+    let mut regions: usize = 0;
+    while addr < 0x7FFF_FFFF_0000 && total < SCAN_MAX_TOTAL {
+        let Some(mbi) = (unsafe { query_region(addr) }) else {
+            break;
+        };
+        let base = mbi.base_address as usize;
+        let size = mbi.region_size;
+        let next = base.saturating_add(size);
+        let readable = mbi.state == MEM_COMMIT
+            && mbi.region_type != MEM_IMAGE
+            && matches!(mbi.protect, 0x02 | 0x04 | 0x20 | 0x40 | 0x80)
+            && size >= 0x1000
+            && size <= SCAN_MAX_REGION;
+        if readable {
+            regions += 1;
+            let mut off = 0usize;
+            let mut carry_len = 0usize;
+            let mut prev_tail = [0u8; SCAN_CARRY];
+            while off < size && total < SCAN_MAX_TOTAL {
+                let n = SCAN_CHUNK.min(size - off);
+                let mut buf = vec![0u8; carry_len + n];
+                buf[..carry_len].copy_from_slice(&prev_tail[..carry_len]);
+                if unsafe { read_bytes(base + off, &mut buf[carry_len..]) } {
+                    for (pi, (_, pat)) in SCAN_PATTERNS.iter().enumerate() {
+                        let mut from = 0usize;
+                        while counts[pi] < SCAN_MAX_HITS {
+                            let Some(pos) = find_sub(&buf, pat, from) else {
+                                break;
+                            };
+                            let abs = (base + off) as isize + pos as isize - carry_len as isize;
+                            if abs >= 0 {
+                                counts[pi] += 1;
+                                hits.push((pi, abs as usize, base, size, mbi.protect as usize));
+                            }
+                            from = pos + 1;
+                        }
+                    }
+                    let keep = SCAN_CARRY.min(n);
+                    prev_tail[..keep].copy_from_slice(&buf[carry_len + n - keep..carry_len + n]);
+                    carry_len = keep;
+                } else {
+                    carry_len = 0;
+                }
+                off += n;
+                total += n;
+            }
+        }
+        if next <= addr {
+            break;
+        }
+        addr = next;
+    }
+    log_line(&format!(
+        "{tag} scan: scanned_bytes={total} regions={regions} hits_sig={} hits_new={} hits_good4u={} hits_2phones={}",
+        counts[0], counts[1], counts[2], counts[3]
+    ));
+    for (pi, abs, rbase, rsize, prot) in hits {
+        let (name, _) = SCAN_PATTERNS[pi];
+        let start = abs.saturating_sub(32);
+        let mut ctx = vec![0u8; 96];
+        let ctx_hex = if unsafe { read_bytes(start, &mut ctx) } {
+            hex(&ctx)
+        } else {
+            "unreadable".to_string()
+        };
+        log_line(&format!(
+            "{tag} scan_hit: {name} at={abs:#x} region={rbase:#x}+{rsize:#x} protect={prot:#x} ctx[{start:#x}]=[{ctx_hex}]"
+        ));
+    }
+}
+
 unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
     let mgr = DIAG_MGR.load(Ordering::SeqCst);
     log_line(&format!(
@@ -1750,6 +1864,9 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
                 unsafe { log_bank_map_probe(&tag) };
             }
             unsafe { log_container_store(&tag, false) };
+            if tick == 2 {
+                unsafe { scan_container_table(&tag) };
+            }
         }
         log_line(&format!(
             "{tag} ours_ptr={ours:#x} control_ptr={ctrl:#x} \
@@ -2023,6 +2140,21 @@ mod tests {
         assert_eq!(STORE0_KEYS.len(), 7);
         assert_eq!(STORE_COUNT, 10);
         assert_eq!(STORE_ROW_BYTES, 10);
+    }
+
+    #[test]
+    fn scan_find_sub_and_constants() {
+        let hay = [1u8, 2, 3, 2, 3, 4, 5];
+        assert_eq!(find_sub(&hay, &[2, 3, 4], 0), Some(3));
+        assert_eq!(find_sub(&hay, &[2, 3, 4], 4), None);
+        assert_eq!(find_sub(&hay, &[9], 0), None);
+        assert_eq!(find_sub(&hay, &[], 0), None);
+        assert_eq!(CONTAINER_SIG.len(), 12);
+        assert_eq!(SCAN_PATTERNS.len(), 4);
+        // little-endian keys 0xfde2c994, 0x645c193d, 0x0dd9873d
+        assert_eq!(&CONTAINER_SIG[0..4], &0xfde2_c994u32.to_le_bytes());
+        assert_eq!(&CONTAINER_SIG[4..8], &0x645c_193du32.to_le_bytes());
+        assert_eq!(&CONTAINER_SIG[8..12], &0x0dd9_873du32.to_le_bytes());
     }
 
     #[test]

@@ -1,5 +1,31 @@
 # Changelog
 
+## Сессия 80 · прогон 32: store 0 — не контейнеры (D41), проба v0.24.0 (скан памяти), подготовка прогона 33 (21.12.2026)
+
+- **Прогон 32 разобран** (`work/session79/logs`, 1 запуск ~1 мин, владелец слышал 2 PHONES):
+  `evidence/run32/ANALYSIS.md`, `report.json` (`radio78.py`), `stores.json` (`tools/radio79.py` +
+  `test_radio79.py`, 3 OK).
+- **Реестр `0x764E3A0[i]` (проба v0.23.0):** idx 0 — 3 группы 112077/115/7166; idx 1 — 198195 (sref-таблица
+  `sounds_common`); idx 2 — 98223 (music ext ids) + 8126 + 10033; idx 5 — 1907; idx 6 — 3913/50/2295;
+  idx 7 — 15; idx 9 = idx 1; idx 3/4/8 пусты.
+- **D41 (опровергнуто):** store 0 — не таблица контейнеров. Его строки 10 Б `{u32 hash; u32 off; u16 flags}`
+  побайтно совпали с объектами метаданных schema 581 (`core.metadata.rpf/1f59393d72ae05bb`): row0 →
+  `0xee88daa0` @ `0x99380d` (class 76), row112076 → `0x72b3cdcc` @ `0xbbbcf8` (class 68). 7 контейнерных
+  ключей среди всех 112077 строк — absent.
+- **Прогон 32, телеметрия:** `bankmap` 8192 корзины, ключ `0x4309e344` найден (`handle 0x1b310`);
+  окна 59 сэмплов, модель 9/9, `ours=0xffffffff`; хуки: 3 `track_select` (2 PHONES, наш трек, 2 PHONES);
+  слот `+0x020` 2 PHONES `f94=2 prov=1` с t=48 с; слот `+0x028` наш `0x217fa6` state=1 (50 сэмплов).
+- **H-TABLE1 (ведущая):** таблица контейнеров — pre-index таблица `sounds_common` (`count=0x137e=4990`
+  = число различных ключей `tail+4` = ожидаемый id; у schema 18 её `count=1029` = число смещений массива).
+  Блоб 250744 Б с энтропией 7.999 (не zlib/lzma/bz2, не повторяющийся XOR).
+- **Проба v0.24.0:** однократный read-only скан памяти (t≈4 с, ≤4 ГиБ, регионы ≤128 МиБ) по `sig_first3`
+  (`0xfde2c994`, `0x645c193d`, `0x0dd9873d`), `key_new`, `key_good4u`, `key_2phones` + 96 Б контекста;
+  Rust-тесты 11/11; SHA `65afedb04e6a34e32dda10c74496724c1ba0d92d5833cc1beaef065f0c88d283`.
+- **Документы:** `PROJECT_STATE.md`, `docs/KONCHELGA_ROADMAP.md` (D41, стена 11), `evidence/README.md`,
+  `probe/README.md`, `mods/konchelga_radio/README.md`, `evidence/run33/PROTOCOL.md`.
+- **Подготовлен прогон 33 (сессия 80, `READY`):** слой v0.35.0 без переустановки + проба v0.24.0 +
+  хуки v0.5.5; короткий запуск 1–2 мин. Игра не запускалась; звук NOT_TESTED.
+
 ## Сессия 79 · разбор прогона 31, схема runtime-id банка, проба v0.23.0, подготовка прогона 32 (21.12.2026)
 
 - **Прогон 31 разобран** (`work/session78/logs`, 5 файлов, SHA совпали): в логах два запуска подряд

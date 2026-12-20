@@ -1,0 +1,310 @@
+{
+  "stores": {
+    "0": {
+      "store": "0x108772de0",
+      "groups": 3,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 112077,
+          "arr": "0x10ddda640"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 115,
+          "arr": "0x12a8d32d0"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 7166,
+          "arr": "0x12bbdcf50"
+        }
+      ]
+    },
+    "1": {
+      "store": "0x10876fca0",
+      "groups": 11,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 198195,
+          "arr": "0x10b4e13f0"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 3,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        }
+      ]
+    },
+    "2": {
+      "store": "0x1087a7830",
+      "groups": 3,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 98223,
+          "arr": "0x10e688ce0"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 8126,
+          "arr": "0x12a8f9f00"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 10033,
+          "arr": "0x12bccf9f0"
+        }
+      ]
+    },
+    "3": {
+      "store": "0x1042ce970",
+      "groups": 7,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 3,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        }
+      ]
+    },
+    "4": {
+      "store": "0x1042cea60",
+      "groups": 3,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        }
+      ]
+    },
+    "5": {
+      "store": "0x1087a96c0",
+      "groups": 5,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 1907,
+          "arr": "0x108ed8680"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 3,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        }
+      ]
+    },
+    "6": {
+      "store": "0x1087a97b0",
+      "groups": 3,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 3913,
+          "arr": "0x10c9f34b0"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 50,
+          "arr": "0x127b140e0"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 2295,
+          "arr": "0x12b5bf730"
+        }
+      ]
+    },
+    "7": {
+      "store": "0x1087a98a0",
+      "groups": 1,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 15,
+          "arr": "0x109f0fa90"
+        }
+      ]
+    },
+    "8": {
+      "store": "0x1087a9990",
+      "groups": 3,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        }
+      ]
+    },
+    "9": {
+      "store": "0x10876fca0",
+      "groups": 11,
+      "head": [
+        {
+          "index": 0,
+          "flag": 1,
+          "count": 198195,
+          "arr": "0x10b4e13f0"
+        },
+        {
+          "index": 1,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 2,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        },
+        {
+          "index": 3,
+          "flag": 1,
+          "count": 0,
+          "arr": "0x0"
+        }
+      ]
+    }
+  },
+  "store0": {
+    "store": "0x108772de0",
+    "groups": 3,
+    "flag": 1,
+    "count": 112077,
+    "arr": "0x10ddda640"
+  },
+  "rows": {
+    "0": "a0da88ee0d3899000000",
+    "1": "e51964325c6299000000",
+    "2": "68bd2544b16299000000",
+    "3": "74995560563a99000000",
+    "112075": "59105980a4bcbb000000",
+    "112076": "cccdb372f8bcbb000000"
+  },
+  "keys": {
+    "good4u": {
+      "key": "0x819ecf49",
+      "found": false,
+      "scanned": 112077
+    },
+    "2phones": {
+      "key": "0xb28a65e1",
+      "found": false,
+      "scanned": 112077
+    },
+    "f1901": {
+      "key": "0xa38835ed",
+      "found": false,
+      "scanned": 112077
+    },
+    "wild": {
+      "key": "0xadd33aae",
+      "found": false,
+      "scanned": 112077
+    },
+    "first_a4": {
+      "key": "0xfde2c994",
+      "found": false,
+      "scanned": 112077
+    },
+    "new": {
+      "key": "0x4309e344",
+      "found": false,
+      "scanned": 112077
+    },
+    "old": {
+      "key": "0xcd340973",
+      "found": false,
+      "scanned": 112077
+    }
+  },
+  "verdict": "KEYS_ABSENT_STORE0_NOT_CONTAINER_TABLE",
+  "store0_rows": 6
+}
