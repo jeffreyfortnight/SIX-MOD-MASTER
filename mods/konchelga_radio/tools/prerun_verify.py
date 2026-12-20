@@ -121,13 +121,58 @@ def check_hooks(exe: Path, hooks: Path, report: dict):
                     report["arity_errors"].append({"rva": f"0x{rva:x}", "name": name,
                         "expected_args": arity, "detour_calls_orig_with": nargs})
                     ok = False
+    # Session 67 (D1): arity by CALL-SITE / callee body (tools/arity_check.py). A detour that
+    # declares fewer args than the callee reads from the incoming stack area drops arguments and
+    # breaks the game (v0.5.4 stream_ready: 1 vs 8 -> runs 22/23). Gate rule: declared >= callee est.
+    try:
+        spec = importlib.util.spec_from_file_location("arity_check", HERE / "arity_check.py")
+        ac = importlib.util.module_from_spec(spec); sys.modules["arity_check"] = ac; spec.loader.exec_module(ac)
+        pe = ac.PE(exe)
+        report["arity_callsites"] = []
+        for h in ac.parse_hooks(hooks):
+            res = ac.check_rva(pe, h["rva"], h["declared_args"])
+            report["arity_callsites"].append({
+                "idx": h["idx"], "name": h["name"], "rva": res["rva"],
+                "declared_args": h["declared_args"], "est_args_by_callee": res["est_args_by_callee"],
+                "call_sites": res["call_sites"],
+                "call_site_stack_upper_max": res["call_site_stack_upper_max"],
+                "gate_ok": res["gate_ok"], "gate_note": res.get("gate_note", "")})
+            if not res["gate_ok"]:
+                report["arity_errors"].append({"rva": res["rva"], "name": h["name"],
+                    "declared_args": h["declared_args"], "est_args_by_callee": res["est_args_by_callee"],
+                    "source": "call-site/callee-body"})
+                ok = False
+        # calibration: the known 8-arg stream_ready (0x245BA80) must still measure 8
+        cal = ac.check_rva(pe, 0x245BA80)
+        report["arity_calibration_stream_ready"] = {
+            "rva": "0x245ba80", "est_args_by_callee": cal["est_args_by_callee"],
+            "call_sites": cal["call_sites"], "expected": 8,
+            "ok": cal["est_args_by_callee"] == 8}
+        if cal["est_args_by_callee"] != 8:
+            report["arity_errors"].append({"rva": "0x245ba80", "name": "stream_ready",
+                "expected_args": 8, "est_args_by_callee": cal["est_args_by_callee"],
+                "source": "calibration"})
+            ok = False
+    except Exception as e:  # noqa: BLE001
+        report["arity_errors"].append({"source": "arity_check", "error": str(e)})
+        ok = False
     return ok
 
 
 PROFILES = {
-    # profile: (rtt key, leaf container, leaf wave, description)
-    "v28": (0x1B65, 0x819ECF49, 0x4FA36BB9, "v0.27/v0.28: entry0 = our chain -> stock good_4_u bank"),
-    "v29": (0x03EB, 0xCD340973, 0xD7082B91, "v0.29: entry0 = our chain -> our konchelga_fm bank"),
+    # profile: dict(rtt_key, container, wave, sref_row, leaf, leaf_kind, desc)
+    "v28": dict(rtt_key=0x1B65, container=0x819ECF49, wave=0x4FA36BB9, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2,
+                desc="v0.27/v0.28: entry0 = our chain -> stock good_4_u bank"),
+    "v29": dict(rtt_key=0x03EB, container=0xCD340973, wave=0xD7082B91, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2,
+                desc="v0.29: entry0 = our chain -> our konchelga_fm bank"),
+    # Session 67: v0.30.0 = v0.28.0 with ONE 4-byte change: class-8 0x852BF263 +0x15..+0x18
+    # 198193 -> 177968 (stock good_4_u sref row). The leaf becomes the STOCK leaf 0x915CB173
+    # (byte-identical to our old leaf 0x3A80D69F); container/wave/RTT key stay good_4_u.
+    "v30": dict(rtt_key=0x1B65, container=0x819ECF49, wave=0x4FA36BB9, sref_row=177968,
+                leaf=0x915CB173, leaf_kind=2,
+                desc="v0.30: class-8 sref row -> stock good_4_u row 177968 (H-ID2 test)"),
 }
 
 
@@ -189,7 +234,7 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             ro = m.objects[m.by_hash[rtt]]; rb = m.obj_bytes(ro)
             rkey = struct.unpack_from("<I", rb, 16)[0]
             report["music"]["rtt_852bf263_key"] = f"0x{rkey:x}"
-            exp_key = PROFILES[profile][0]
+            exp_key = PROFILES[profile]["rtt_key"]
             if rkey != exp_key: fail(f"rtt_key_expected_0x{exp_key:x}", f"0x{rkey:x}")
         else:
             fail("rtt_852bf263_missing", True)
@@ -208,9 +253,14 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 report["music"]["chain"] = {"class8_sref_row": row, "leaf": f"0x{rh:08x}", "leaf_kind": rk,
                                             "leaf_container": f"0x{cont:08x}", "leaf_wave": f"0x{wave:08x}",
                                             "class8_duration_ms": struct.unpack_from("<I", b8, 0x0F)[0]}
-                if rh != 0x3A80D69F or rk != 2: fail("chain_leaf_unexpected", report["music"]["chain"])
-                if (cont, wave) != (PROFILES[profile][1], PROFILES[profile][2]):
-                    fail(f"leaf_expected_{PROFILES[profile][1]:08x}_{PROFILES[profile][2]:08x}", report["music"]["chain"])
+                prof = PROFILES[profile]
+                report["music"]["chain"]["expected"] = {"sref_row": prof["sref_row"], "leaf": f"0x{prof['leaf']:08x}"}
+                if row != prof["sref_row"]:
+                    fail(f"class8_sref_row_expected_{prof['sref_row']}", row)
+                if rh != prof["leaf"] or rk != prof["leaf_kind"]:
+                    fail("chain_leaf_unexpected", report["music"]["chain"])
+                if (cont, wave) != (prof["container"], prof["wave"]):
+                    fail(f"leaf_expected_{prof['container']:08x}_{prof['wave']:08x}", report["music"]["chain"])
             except Exception as e:  # noqa: BLE001
                 fail("chain_check_error", str(e))
         report["music"]["our_tl"]["entries"] = ents

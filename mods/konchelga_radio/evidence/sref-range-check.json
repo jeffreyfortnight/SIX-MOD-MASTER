@@ -1,0 +1,165 @@
+{
+  "schema": "sref-range-check/1",
+  "session": 67,
+  "sounds": "..\\..\\work\\konchelga-native\\base\\config\\sounds_common.dat166.rel",
+  "objects": 241999,
+  "sref_table_count": 198193,
+  "stock": {
+    "values": 2834,
+    "unique": 2834,
+    "min": 177186,
+    "max": 180166,
+    "blocks": [
+      {
+        "lo": 177186,
+        "hi": 177186,
+        "len": 1
+      },
+      {
+        "lo": 177189,
+        "hi": 177272,
+        "len": 84
+      },
+      {
+        "lo": 177279,
+        "hi": 177350,
+        "len": 72
+      },
+      {
+        "lo": 177358,
+        "hi": 177507,
+        "len": 150
+      },
+      {
+        "lo": 177518,
+        "hi": 177544,
+        "len": 27
+      },
+      {
+        "lo": 177548,
+        "hi": 177553,
+        "len": 6
+      },
+      {
+        "lo": 177566,
+        "hi": 177659,
+        "len": 94
+      },
+      {
+        "lo": 177665,
+        "hi": 177751,
+        "len": 87
+      },
+      {
+        "lo": 177764,
+        "hi": 177822,
+        "len": 59
+      },
+      {
+        "lo": 177826,
+        "hi": 177921,
+        "len": 96
+      },
+      {
+        "lo": 177929,
+        "hi": 178101,
+        "len": 173
+      },
+      {
+        "lo": 178108,
+        "hi": 178196,
+        "len": 89
+      },
+      {
+        "lo": 178202,
+        "hi": 178340,
+        "len": 139
+      },
+      {
+        "lo": 178350,
+        "hi": 178558,
+        "len": 209
+      },
+      {
+        "lo": 178576,
+        "hi": 178666,
+        "len": 91
+      },
+      {
+        "lo": 178675,
+        "hi": 178978,
+        "len": 304
+      },
+      {
+        "lo": 178985,
+        "hi": 179289,
+        "len": 305
+      },
+      {
+        "lo": 179295,
+        "hi": 179437,
+        "len": 143
+      },
+      {
+        "lo": 179447,
+        "hi": 179713,
+        "len": 267
+      },
+      {
+        "lo": 179719,
+        "hi": 179873,
+        "len": 155
+      },
+      {
+        "lo": 179879,
+        "hi": 180021,
+        "len": 143
+      },
+      {
+        "lo": 180027,
+        "hi": 180166,
+        "len": 140
+      }
+    ]
+  },
+  "staging": {
+    "path": "..\\..\\work\\konchelga-native\\staging-v0.28.0\\audio.rpf\\core.metadata.rpf\\eea904bacae41bbe",
+    "objects": 242003,
+    "sref_table_count": 198195,
+    "ours_class8": [
+      {
+        "hash": "0x852bf263",
+        "duration_ms": 169591,
+        "sref_row": 198193,
+        "form": "080b000102aaaaaaaaaaa8aaaa0000779602000c01"
+      },
+      {
+        "hash": "0xd1449318",
+        "duration_ms": 138513,
+        "sref_row": 198194,
+        "form": "080b000102aaaaaaaaaaa8aaaa0000111d02000c01"
+      }
+    ]
+  },
+  "ours": [
+    {
+      "row": 198193,
+      "inside_stock_block": false,
+      "inside_stock_table": false,
+      "beyond_stock_max": 18027,
+      "verdict": "ВНЕ стокового блока",
+      "inside_staging_table": true,
+      "staging_table_count": 198195
+    },
+    {
+      "row": 198194,
+      "inside_stock_block": false,
+      "inside_stock_table": false,
+      "beyond_stock_max": 18028,
+      "verdict": "ВНЕ стокового блока",
+      "inside_staging_table": true,
+      "staging_table_count": 198195
+    }
+  ],
+  "note": "Блок 177186..180166 — диапазон, ИСПОЛЬЗУЕМЫЙ стоковыми class-8, а не доказанный размер таблицы. Стоковая таблица sref — 198193 строки (0..198192). Наши строки 198193/198194 дописаны ПОСЛЕ стока (автор увеличивает счётчик таблицы до 198195), т.е. вне стокового блока и вне стоковой таблицы."
+}

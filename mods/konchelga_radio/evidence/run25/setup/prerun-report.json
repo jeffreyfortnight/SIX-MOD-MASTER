@@ -1,0 +1,407 @@
+{
+  "schema": "prerun-verify/1",
+  "hooks": [
+    {
+      "rva": "0x242ea80",
+      "name": "class14_walk",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 88",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec 88",
+      "match": true
+    },
+    {
+      "rva": "0x14d88e0",
+      "name": "wrapper_register_tl",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 56 57 55 53 48 83 ec 38 48 85 d2 0f",
+      "expected_bytes": "41 57 41 56 56 57 55 53 48 83 ec 38 48 85 d2 0f",
+      "match": true
+    },
+    {
+      "rva": "0x14d8ab0",
+      "name": "wrapper_add_item",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 56 57 55 53 48 83 ec 38 8b 41 04 44",
+      "expected_bytes": "41 57 41 56 56 57 55 53 48 83 ec 38 8b 41 04 44",
+      "match": true
+    },
+    {
+      "rva": "0x1cb250",
+      "name": "category_select",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 56 57 55 53 48 83 ec 48 48 8b 81 68",
+      "expected_bytes": "41 57 41 56 56 57 55 53 48 83 ec 48 48 8b 81 68",
+      "match": true
+    },
+    {
+      "rva": "0x1cb460",
+      "name": "program_select",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 56 56 57 53 48 83 ec 48 c5 f8 29 74 24 30 48",
+      "expected_bytes": "41 56 56 57 53 48 83 ec 48 c5 f8 29 74 24 30 48",
+      "match": true
+    },
+    {
+      "rva": "0x245f090",
+      "name": "wrapper_enum",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 56 56 57 53 48 83 ec 28 8b 41 04 85 c0 74 42",
+      "expected_bytes": "41 56 56 57 53 48 83 ec 28 8b 41 04 85 c0 74 42",
+      "match": true
+    },
+    {
+      "rva": "0x1d29560",
+      "name": "tracklist_enum",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48",
+      "match": true
+    },
+    {
+      "rva": "0x245e150",
+      "name": "stream_pick",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 56 56 57 55 53 48 83 ec 20 48 89 d7 48 89 ce",
+      "expected_bytes": "41 56 56 57 55 53 48 83 ec 20 48 89 d7 48 89 ce",
+      "match": true
+    },
+    {
+      "rva": "0x11b0a90",
+      "name": "stream_setup",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "56 57 53 48 83 ec 20 48 89 d7 ba 02 00 00 00 4c",
+      "expected_bytes": "56 57 53 48 83 ec 20 48 89 d7 ba 02 00 00 00 4c",
+      "match": true
+    },
+    {
+      "rva": "0x1cb9c0",
+      "name": "category_avail",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "56 57 53 48 83 ec 30 48 89 cf 48 89 d3 48 8b 0a",
+      "expected_bytes": "56 57 53 48 83 ec 30 48 89 cf 48 89 d3 48 8b 0a",
+      "match": true
+    },
+    {
+      "rva": "0x1cb630",
+      "name": "weighted_list",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec f8",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 ec f8",
+      "match": true
+    },
+    {
+      "rva": "0x1140970",
+      "name": "track_select",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48",
+      "expected_bytes": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 48",
+      "match": true
+    },
+    {
+      "rva": "0x127320",
+      "name": "kill",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "56 57 48 83 ec 28 83 79 58 00 75 65 89 d6 ba 06",
+      "expected_bytes": "56 57 48 83 ec 28 83 79 58 00 75 65 89 d6 ba 06",
+      "match": true
+    },
+    {
+      "rva": "0x126f60",
+      "name": "state5_eval",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "41 57 41 56 56 57 53 48 83 ec 30 c5 f9 29 74 24",
+      "expected_bytes": "41 57 41 56 56 57 53 48 83 ec 30 c5 f9 29 74 24",
+      "match": true
+    },
+    {
+      "rva": "0x4fc4550",
+      "name": "duration",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "48 83 ec 38 c5 f8 29 74 24 20 c5 fb 10 b1 50 03",
+      "expected_bytes": "48 83 ec 38 c5 f8 29 74 24 20 c5 fb 10 b1 50 03",
+      "match": true
+    },
+    {
+      "rva": "0x51d3b90",
+      "name": "position",
+      "declared": 16,
+      "filled": 16,
+      "expected_len": 16,
+      "short_array": false,
+      "exe_bytes": "56 57 48 83 ec 38 c5 f8 29 74 24 20 c5 fb 10 b1",
+      "expected_bytes": "56 57 48 83 ec 38 c5 f8 29 74 24 20 c5 fb 10 b1",
+      "match": true
+    }
+  ],
+  "arity_errors": [],
+  "music": {
+    "class14_count": 142,
+    "class14_our_ref_at_0x23C": "0x17fae",
+    "class16_off_mod4": 0,
+    "class16_plus18_raw": "0x00002865",
+    "our_tl": {
+      "byte1": "0x04",
+      "eligible": true,
+      "count": 2,
+      "plus44": "0xffffffff",
+      "entries": [
+        {
+          "row": 98219,
+          "hash": "0x29c9079d",
+          "class": 15
+        },
+        {
+          "row": 9437,
+          "hash": "0x3fde28e0",
+          "class": 15
+        }
+      ]
+    },
+    "rtt_852bf263_key": "0x1b65",
+    "chain": {
+      "class8_sref_row": 177968,
+      "leaf": "0x915cb173",
+      "leaf_kind": 2,
+      "leaf_container": "0x819ecf49",
+      "leaf_wave": "0x4fa36bb9",
+      "class8_duration_ms": 169591,
+      "expected": {
+        "sref_row": 177968,
+        "leaf": "0x915cb173"
+      }
+    },
+    "eligible_slots": 15
+  },
+  "arity_callsites": [
+    {
+      "idx": 0,
+      "name": "class14_walk",
+      "rva": "0x242ea80",
+      "declared_args": 2,
+      "est_args_by_callee": null,
+      "call_sites": 1,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 2 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 1,
+      "name": "wrapper_register_tl",
+      "rva": "0x14d88e0",
+      "declared_args": 6,
+      "est_args_by_callee": 6,
+      "call_sites": 2,
+      "call_site_stack_upper_max": 6,
+      "gate_ok": true,
+      "gate_note": "\u0442\u0435\u043b\u043e \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u0447\u0438\u0442\u0430\u0435\u0442 \u0432\u0445\u043e\u0434\u044f\u0449\u0438\u0439 \u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0439 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442 #6 \u2192 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 >= 6; detour \u043e\u0431\u044a\u044f\u0432\u043b\u044f\u0435\u0442 6"
+    },
+    {
+      "idx": 2,
+      "name": "wrapper_add_item",
+      "rva": "0x14d8ab0",
+      "declared_args": 6,
+      "est_args_by_callee": 6,
+      "call_sites": 2,
+      "call_site_stack_upper_max": 6,
+      "gate_ok": true,
+      "gate_note": "\u0442\u0435\u043b\u043e \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u0447\u0438\u0442\u0430\u0435\u0442 \u0432\u0445\u043e\u0434\u044f\u0449\u0438\u0439 \u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0439 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442 #6 \u2192 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 >= 6; detour \u043e\u0431\u044a\u044f\u0432\u043b\u044f\u0435\u0442 6"
+    },
+    {
+      "idx": 3,
+      "name": "category_select",
+      "rva": "0x1cb250",
+      "declared_args": 1,
+      "est_args_by_callee": null,
+      "call_sites": 1,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 1 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 4,
+      "name": "program_select",
+      "rva": "0x1cb460",
+      "declared_args": 3,
+      "est_args_by_callee": null,
+      "call_sites": 4,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 3 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 5,
+      "name": "wrapper_enum",
+      "rva": "0x245f090",
+      "declared_args": 2,
+      "est_args_by_callee": null,
+      "call_sites": 0,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 2 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 6,
+      "name": "tracklist_enum",
+      "rva": "0x1d29560",
+      "declared_args": 2,
+      "est_args_by_callee": null,
+      "call_sites": 3,
+      "call_site_stack_upper_max": 7,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 2 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 7 (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 7,
+      "name": "stream_pick",
+      "rva": "0x245e150",
+      "declared_args": 2,
+      "est_args_by_callee": null,
+      "call_sites": 9,
+      "call_site_stack_upper_max": 15,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 2 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 15 (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 8,
+      "name": "stream_setup",
+      "rva": "0x11b0a90",
+      "declared_args": 3,
+      "est_args_by_callee": null,
+      "call_sites": 1,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 3 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 9,
+      "name": "category_avail",
+      "rva": "0x1cb9c0",
+      "declared_args": 2,
+      "est_args_by_callee": null,
+      "call_sites": 1,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 2 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 10,
+      "name": "weighted_list",
+      "rva": "0x1cb630",
+      "declared_args": 3,
+      "est_args_by_callee": null,
+      "call_sites": 1,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 3 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 11,
+      "name": "track_select",
+      "rva": "0x1140970",
+      "declared_args": 4,
+      "est_args_by_callee": null,
+      "call_sites": 1,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 4 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 12,
+      "name": "kill",
+      "rva": "0x127320",
+      "declared_args": 2,
+      "est_args_by_callee": null,
+      "call_sites": 4,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 2 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 13,
+      "name": "state5_eval",
+      "rva": "0x126f60",
+      "declared_args": 1,
+      "est_args_by_callee": null,
+      "call_sites": 1,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 1 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 14,
+      "name": "duration",
+      "rva": "0x4fc4550",
+      "declared_args": 1,
+      "est_args_by_callee": null,
+      "call_sites": 15,
+      "call_site_stack_upper_max": null,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 1 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 None (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    },
+    {
+      "idx": 15,
+      "name": "position",
+      "rva": "0x51d3b90",
+      "declared_args": 1,
+      "est_args_by_callee": null,
+      "call_sites": 20,
+      "call_site_stack_upper_max": 11,
+      "gate_ok": true,
+      "gate_note": "\u0441\u0442\u0435\u043a\u043e\u0432\u044b\u0445 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u0442\u0435\u043b\u0435 \u0444\u0443\u043d\u043a\u0446\u0438\u0438 \u043d\u0435\u0442 (<= 4 \u0430\u0440\u0433\u0443\u043c\u0435\u043d\u0442\u043e\u0432, \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u044b) \u2192 detour \u0441 1 \u0430\u0440\u0433. \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u0435\u043d; call-site \u0432\u0435\u0440\u0445\u043d\u044f\u044f \u043e\u0446\u0435\u043d\u043a\u0430 11 (\u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u043f\u0435\u0440\u0435\u043c\u0435\u043d\u043d\u044b\u043c\u0438)"
+    }
+  ],
+  "arity_calibration_stream_ready": {
+    "rva": "0x245ba80",
+    "est_args_by_callee": 8,
+    "call_sites": 2,
+    "expected": 8,
+    "ok": true
+  },
+  "profile": "v30",
+  "PASS": true
+}

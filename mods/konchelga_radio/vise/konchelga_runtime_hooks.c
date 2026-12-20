@@ -706,6 +706,106 @@ static int hex16(char* out, size_t cap, const void* p)
     return 32;
 }
 
+/* ---- Session 67 (v0.5.5): read-only deck-field dump inside the EXISTING kill detour ----
+ * No new hooks (16/16). Purpose: pinpoint which of the five ret-2 branches in 0x245BA80 fires
+ * for our chain (entry 0). Real signature (0x80EC82): 0x245BA80(obj, edx=[[obj+0x2F8]+0xC],
+ * r8=&obj+0x340, r9=[obj+0x318], double, u32, u32, &obj+0x9C).
+ * NOTE (correction to the TZ): r9 = [obj+0x318] (NOT obj+0x340), so branch 2 tests
+ * [[obj+0x318]+0x48], not [obj+0x388]. Both are logged (r9_48 and d388).
+ * Registry probe (pure reads, no calls): 0x4E66270(id) -> store[bits 20..23] = qword[0x764E3A0+idx*8];
+ * store+0x60 word = group count, store+0x58 = groups (0xF8 each); group = id>>24; byte[g+0xF1] = flag;
+ * dword[g+0x94] = count; qword[g+0x98] = 10-byte records; index = id & 0x7FFFF.
+ * Also probes stock id 97082 (2_PHONES, works in run 24) as an in-run reference. */
+#define ID_REG_STORES_RVA 0x764E3A0ull
+static void registry_probe_id(uint32_t id, char* out, size_t cap)
+{
+    void* store = NULL;
+    void* groups = NULL;
+    void* arr = NULL;
+    uint32_t sidx = (id >> 20) & 0xFu;
+    uint32_t group = id >> 24;
+    uint32_t idx = id & 0x7FFFFu;
+    uint16_t gcount = 0;
+    uint32_t cnt = 0;
+    uint8_t flag = 0;
+    char rec[32];
+    rec[0] = 0;
+    if (sidx <= 9u && g_base) {
+        const char* slot = (const char*)(uintptr_t)(g_base + ID_REG_STORES_RVA) + (size_t)sidx * 8u;
+        if (rdptr(slot, &store) && store) {
+            rd16((const char*)store + 0x60, &gcount);
+            rdptr((const char*)store + 0x58, &groups);
+            if (groups && group < (uint32_t)gcount) {
+                const char* g = (const char*)groups + (size_t)group * 0xF8u;
+                safe_read(&flag, g + 0xF1, 1);
+                rd32(g + 0x94, &cnt);
+                rdptr(g + 0x98, &arr);
+                if (arr && idx < cnt)
+                    hexdump_small(rec, sizeof(rec), (const char*)arr + (size_t)idx * 10u, 10);
+            }
+        }
+    }
+    _snprintf(out, cap, "store%u=%p groups=%u gptr=%p flag=%u cnt=%u arr=%p rec=%s",
+              (unsigned)sidx, store, (unsigned)gcount, groups, (unsigned)flag, (unsigned)cnt, arr,
+              rec[0] ? rec : "-");
+    out[cap - 1] = 0;
+}
+
+static void dump_deck_fields(void* obj, uint32_t sh, uint32_t reason)
+{
+    char hex[2 * 0xB0 + 1];
+    char reg_ours[320];
+    char reg_ref[320];
+    void* p2f0 = NULL;
+    void* p2f8 = NULL;
+    void* p318 = NULL;
+    void* p330 = NULL;
+    void* p340 = NULL;
+    void* p348 = NULL;
+    void* r9_48 = NULL;
+    uint32_t id = 0, d9c = 0, d388 = 0, d94 = 0, d318_48 = 0, d2f8_0 = 0, d2f8_8 = 0, state = 0;
+    uint16_t h = 0;
+    uint64_t caller = (uint64_t)(uintptr_t)_ReturnAddress() - g_base;
+    reg_ours[0] = 0;
+    reg_ref[0] = 0;
+    hex[0] = 0;
+    hexdump_small(hex, sizeof(hex), (const char*)obj + 0x2F0, 0xB0);
+    rdptr((const char*)obj + 0x2F0, &p2f0);
+    rdptr((const char*)obj + 0x2F8, &p2f8);
+    if (p2f8) {
+        rd32((const char*)p2f8 + 0xC, &id);
+        rd32((const char*)p2f8 + 0x0, &d2f8_0);
+        rd32((const char*)p2f8 + 0x8, &d2f8_8);
+    }
+    rdptr((const char*)obj + 0x318, &p318);
+    if (p318) {
+        rdptr((const char*)p318 + 0x48, &r9_48);
+        rd32((const char*)p318 + 0x48, &d318_48);
+    }
+    rdptr((const char*)obj + 0x330, &p330);
+    rdptr((const char*)obj + 0x340, &p340);
+    rdptr((const char*)obj + 0x348, &p348);
+    rd32((const char*)obj + 0x388, &d388);
+    rd32((const char*)obj + 0x9C, &d9c);
+    rd32((const char*)obj + 0x94, &d94);
+    rd16((const char*)obj + 0x50, &h);
+    rd32((const char*)obj + 0x54, &state);
+    if (id) {
+        registry_probe_id(id, reg_ours, sizeof(reg_ours));
+        registry_probe_id(97082u, reg_ref, sizeof(reg_ref));
+    }
+    log_linef("%llu\t%lu\tkill_fields\tobj=%p\tstation=0x%08x\treason=%u\tcaller=0x%llx\thandle=0x%04x\tstate=%u"
+              "\tp2f0=%p\tp2f8=%p\tid_2f8_0c=%u(0x%08x)\td2f8_0=0x%08x\td2f8_8=0x%08x\tp318=%p\tr9_48=%p\td318_48=0x%08x"
+              "\tp330=%p\tp340=%p\tp348=%p\td388=0x%08x\td9c=0x%08x\td94=%u\n",
+              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+              obj, sh, reason, (unsigned long long)caller, (unsigned)h, state,
+              p2f0, p2f8, (unsigned)id, id, d2f8_0, d2f8_8, p318, r9_48, d318_48,
+              p330, p340, p348, d388, d9c, (unsigned)d94);
+    log_linef("%llu\t%lu\tkill_hex\tobj=%p\tstation=0x%08x\treason=%u\thex2f0=%s\tidreg_ours=[%s]\tidreg_ref97082=[%s]\n",
+              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+              obj, sh, reason, hex, reg_ours, reg_ref);
+}
+
 /* ---- Session 57/59: class-32 rejection path (read-only, low frequency, v0.5.1 fast path) ---- */
 /* 0x127320(obj, reason): kill - state=6, reason stored at +0x58. */
 static uint64_t VISE_CALL detour12(void* a, void* b)
@@ -726,6 +826,16 @@ static uint64_t VISE_CALL detour12(void* a, void* b)
         log_linef("%llu\t%lu\tkill\tobj=%p\tstation=0x%08x\treason=%u\tcaller=0x%llx\thandle=0x%04x\tstate=%u\tr58=0x%08x\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
              a, sh, reason, (unsigned long long)caller, (unsigned)h, (unsigned)state, (unsigned)r58);
+    }
+    /* v0.5.5: deck fields for our station and Flash FM, reason 2 (fail) and 7 (normal end). */
+    if ((sh == OUR_STATION || sh == FLASH_STATION) && (reason == 2u || reason == 7u)) {
+        static ULONGLONG last_df = 0;
+        static unsigned n_df = 0;
+        ULONGLONG now = GetTickCount64();
+        if (n_df < 24u || now - last_df >= 1000ull) {
+            ++n_df; last_df = now;
+            dump_deck_fields(a, sh, reason);
+        }
     }
     maybe_stats();
     return r;
@@ -840,7 +950,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.5.3";
+    static const char kVer[] = "0.5.5";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -880,7 +990,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.5.3 session 62 (read-only; 16 hooks; type2_entry hex 0x140 + b122/b123/d128/d12c/d130; track_select throttled change/2s; rng fields)\n");
+    log_linef("# konchelga runtime hooks v0.5.5 session 67 (read-only; 16 hooks; + kill_fields/kill_hex for reason 2/7 ours+Flash; id registry probe 0x764E3A0/0x4E66270)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

@@ -1415,6 +1415,176 @@ pfudio.rpf`
   стена 11), `README.md`, `PROJECT_STATE.md`, `CHANGELOG.md`, `.gitignore`/`.gitattributes`.
 - **Дальше:** прогон 17 (v0.25.0 + хуки v0.4.2 + новая проба): слушать POSHLAYA MOLLY ~5 минут.
 
+## Сессия 54 (19.12.2026) — прогон 17: до конца трека не хватило ~7 с (стена 11 не проверялась)
+
+- **Прогон 17 (v0.25.0 + хуки v0.4.2 + буферизованная проба):** станция активна непрерывно 29.2–228.2 с;
+  `stream_setup` 611× (type=1, obj `0x2930A3A60`, `out00` 0→192.68); `track_select` 612 успехов (наши
+  треки); `category_avail` 5/6; `weighted_list` 560× `list_count=1`; class-208 нет; звука нет. Игра
+  закрыта на t≈229.6 с — за ~6.9 с до окна немузыки (в прогоне 16 оно открылось на `out00=199.4187`,
+  t=238.9 с). Стена 11 не проверялась. Перф: hitch 1216, город ~8 fps; гипотеза «лог пробы — причина
+  hitch» опровергнута (D12). Офлайн: `SESSION54_STATIC_NOTES.md` (class-208 ctor `0x11746d0`, деструктор
+  `0x807d40`, пул case 3). Логи — `evidence/run17/`, `run17-result.json`.
+
+## Сессия 55 (19.12.2026) — прогон 18: class-208 создан и жил, станция переключена в момент создания
+
+- **Прогон 18 (v0.25.0 + хуки v0.4.2):** 3 сегмента в логах VODKA; seg3 — станция логически 7:10
+  (t=28.5–458.6 с, `out00` 0→424.03, obj `0x2930A39A0`, `stream_setup` 2636×); окно немузыки на t=458.66 с
+  → type=1 стоковый трек → type=2 ret=0 → type=3 class-208 (A 458797, B 617109 — жил 158 с), но через
+  0.1 с станция переключена радиоколесом. seg2: окно на 163.94 с, class-208 жил 53 с — станция
+  переключена через 0.3 с. Вывод: class-208 у нас создаётся, но **ни разу не жил при включённой
+  станции**; окно немузыки открывается не на конце первого трека (D13, D14). Улика пробы: наш type-1
+  поток не держит state 5 (state 5 только t=14–28 с, затем `handle=0xffff`, state 0↔1, `+0x60=0`).
+  Город ~8 fps. Логи — `evidence/run18/`, `run18-result.json`.
+
+## Сессия 56 (19.12.2026) — офлайн-RE state-машины class-32
+
+- `evidence/NEXT_STEP_STATE_MACHINE.md`: фокус на путь отказа (state 5 кратковременно, затем
+  `handle=0xffff`, state 0↔1); «0 чтений AWC» в `vicerpf_mods.log` — не доказательство.
+- `evidence/STATE_MACHINE_RE.md`: карта состояний class-32: сеттер `0x11b0bc0`, насос `0x4fd4020`
+  (0→kill(1); 1→2 при `+0x60!=0` или `+0x62==1`; 2→3 `0x80ebb0`; 3→4 `0xc40e40`/`0x1fba120`/`0x80eac0`;
+  4→5 `0x127220`/`0x51cca70`/`0x80ea80`; 5 → `0x126f60` → ret 1/2 → kill(7/5)). `0x11b0b30` при каждом
+  `stream_setup` обнуляет `+0x60..+0x63` и ставит state 1. Конкретная ветка отказа `0x126f60` — не
+  доказана. Данные/хуки не менялись; прогона не было.
+
+## Сессия 57 (19.12.2026) — RE duration/position, хуки v0.5.0 (kill/eval/duration/position)
+
+- Поправки к run18 (`state5-observations.json`): class-32 достигает state 5 неоднократно, провал
+  t=120–424 с; `reason +0x58` в probe всегда 0.
+- RE: `duration 0x4fc4550` = `max([obj+0x350], [obj+0x350] − float[[obj+0x328]+0x18])`;
+  `[obj+0x350]` берётся из class-8 streaming (`0xe10050` → `[class8]` мс × 0.001);
+  `position 0x51d3b90` = `[voice] − out00 + [obj+0x88]`.
+- **Хуки v0.5.0** (16 read-only: +`kill 0x127320`, `state5_eval 0x126f60`, `duration 0x4fc4550`,
+  `position 0x51d3b90`), ASI `01a5c669…`, гейт PASS 16/16, установлены; бэкап v0.4.2 —
+  `work/session57/backup/`.
+
+## Сессия 58 (19.12.2026) — прогон 19: state-машина исправна, тишина в доставке AWC голосу
+
+- **Прогон 19 (v0.25.0 + хуки v0.5.0):** станция работала 27 мин, окно немузыки открывалось,
+  class-208 создан 5×, `stream_setup` 332; звука нет. `duration` = `d350` = 196.341/138.513/6.0/20.2;
+  `state5_eval` ret 0/1 как у стока; kill: 12× reason=7 + **318× reason=2** (`0x80ebb0` ret 2 на 2→3,
+  у стока 0). Город 0.5 fps. Логи — `evidence/run19/`, `run19-result.json`.
+
+## Сессия 59 (19.12.2026) — хуки v0.5.1 (fps), форензика run19, аудит адресации банков, D15/D16
+
+- **Хуки v0.5.1** (16 хуков): SEH `safe_read`, кэш `obj→station hash`, ранний выход для чужих станций,
+  `stats` раз в 10 с, все detour'ы считают `g_calls`, `raw340`; ASI `fd77e2b4…`, гейт PASS, установлены.
+- `tools/run19_forensics.py` → `evidence/run19/forensics.json`: объект `0x2930A39A0` живёт весь прогон
+  (318× kill reason=2 caller `0x12775c`, 6× reason=7); часы голоса замирают; два режима отказа.
+  Поправки: duration не доказывает открытие AWC (D16); `+0x340/+0x348` — упакованные поля, не указатели.
+- `tools/bank_ref_check.py` → `SESSION59_BANK_CHAIN.md`, `bank-chain-audit.json`: все поля адресации
+  MATCH (container/wave/cid/BankSizes/пак).
+
+## Сессия 60 (19.12.2026) — v0.26.0 + хуки v0.5.2 (прогон 20 готов); type-2 RE; group-тест
+
+- **v0.26.0** (`tools/build_v0260.py`): одна переменная — 2 записи нашего TL → стоковые class-15 Flash FM
+  (row 9437 `0x3FDE28E0` 213.991 с, row 9433 `0x7E1DE288` 151.590 с; 6 байт; music `216fefd5…`);
+  установлено, гейт дополнен — PASS.
+- **Хуки v0.5.2** (`8ef954da…`): `type2_entry` hex 0x140 + b122/b123/d128/d12c/d130, `rng_before/after`
+  в category/program_select, `rng` в weighted_list; гейт PASS 16/16.
+- `evidence/bank-group-test.json`: 72/72 стоковых музыкальных банка — group `0x2df83b87`, flags `0x800`,
+  kind 2 = у нас (D18). RE: `SESSION60_TYPE2_RE.md` (гейт `0x1168a50`), `SESSION60_PROVIDER_RE.md`.
+
+## Сессия 61 (19.12.2026) — прогон 20: станция зазвучала на стоковых треках (исход A)
+
+- **Прогон 20 (v0.26.0 + хуки v0.5.2, 10.6 мин):** наш TL → стоковые class-15 (row 9437/9433); type-2
+  создаётся (2×), type-3 `0x2930FF540`; kill 7× все reason=7 (reason=2 — 0). Владелец слышал музыку
+  Flash FM, перебивки, диджеев ~4 мин. 116.8 с окно (`0xaca2a0c4`), 133.5 с class-29; 330.8 с kill(7)×2
+  → `program_select → музыка` → с 330.86 с `track_select entries=0` до конца (632 с) → тишина.
+  Город 17–20 fps. Вывод: станция/планировщик/class-208/type-2/голос исправны; гейт тишины v0.25.0 —
+  наша звуковая цепочка. Логи — `evidence/run20/`.
+
+## Сессия 62 (19.12.2026) — v0.27.0 (форма цепочки vs наши AWC) + хуки v0.5.3; аудит AWC; trackid/RTT
+
+- **v0.27.0** (`tools/build_v0270.py`): TL entry 0 — наш class-15/class-8/leaf, но leaf → стоковый банк
+  good_4_u (container `0x819ECF49`, wave `0x4FA36BB9`, duration 169591, RTT key `0x1B65`, RTB = сетка
+  good_4_u); entry 1 → стоковый row 9437. Установлено, `mod check` 0 ошибок, гейт PASS.
+- **Хуки v0.5.3** (`cc65a366…00f05`): `type2_entry` hex 0x140; `track_select` только по изменению/2 с.
+- AWC-аудит (`tools/awc_audit.py` → `awc-audit.json`, `AWC_AUDIT.md`): `hdr[3]` — та же разница 1920,
+  что у стока; trackid наш 1003 = RTT 0x3EB, сток 7013 = RTT 0x1B65 (D22); `unk8=0` vs `0xFFD7`.
+- Диф цепочки (`tools/chain_diff.py`, `SESSION62_CHAIN_DIFF.md`): class-15 8 Б, class-8 6 Б, class-12
+  40 Б, RTT 2 Б. Поправки к run20: D20 (обёртка не пуста), D19 (RNG исправен), D21 (type-2 создаётся).
+
+## Сессия 63 (19.12.2026) — прогон 21: наша цепочка объектов со стоковым банком (форма исправна)
+
+- **Прогон 21 (v0.27.0 + хуки v0.5.3, 14 мин):** entry 0 (наш class-15 → наш class-8 169.591 с → наш
+  leaf → стоковый банк good_4_u) прошёл state 5, eval ret 1 на 86.2 с, kill(7) — играл; entry 1
+  (2 PHONES) играл по кругу; реклама/джинглы/диджей — стоковые, слышны; мировой звук, вкл/выкл — ок;
+  Flash FM — ок. Город 33–37 fps. kill: 19× reason=7, 219× reason=2. (Позже — поправка сессии 64:
+  entry 0/1 перепутаны, D24.) Логи — `evidence/run21/`.
+
+## Сессия 64 (19.12.2026) — поправка run21 (наша цепочка ломает голос), v0.28.0 (сентинел class-12 FF), хуки v0.5.4 (17)
+
+- **Поправка run21:** `0x10E59389B` (169.591 с) = наша цепочка → стоковый банк: 218 setup → 218 kill(2)
+  `handle=0xffff`; стоковый трек — 0 kill(2). Вывод «форма исправна» отозван (D24).
+- Кандидат: class-12 `+0x50..+0x5F` `00`×16 vs сток `FF`×16; цензус сток 804/804 FF (`SESSION64_CHAIN_FULL.md`).
+- **v0.28.0** (`tools/build_v0280.py`): FF×16 в обоих наших class-12 (32 байта, music `64bafd6c…`),
+  установлено. **Хуки v0.5.4** (`893d91f1…`): 17 хуков (+`stream_ready 0x245ba80`), гейт 17/17 PASS.
+
+## Сессия 65 (19.12.2026) — прогон 22: kill(2) исчез, музыка молчит; к концу сессии музыка пропала и на стоке
+
+- **Прогон 22 (v0.28.0 + хуки v0.5.4):** у нас kill 12 — все reason=7 (reason=2: 0); `stream_ready`
+  ret 2 — 5375 / ret 0 — 1170 (у Flash — 2: 893 / 0: 363 — не дифференциатор); музыка не звучит; к концу
+  (~6 мин) на всех стоковых — только перебивки. Выводы о сентинеле отозваны в сессии 66 (D25, D27).
+
+## Сессия 66 (19–20.12.2026) — разбор цепочки/стриминга, прогоны 23–24, v0.29.0 (не установлен)
+
+- **Прогон 22 → `INVALID (control failed)`**; вывод о сентинеле отозван. **Прогон 23 → `INVALID
+  (instrumentation)`**: хук v0.5.4 `stream_ready 0x245BA80` объявил 1 аргумент вместо 8 → потеря
+  стековых аргументов → тишина у всех станций. Хуки откачены на **v0.5.3** (`cc65a366…`, 16 хуков);
+  гейт: `0x245BA80` — 8 аргументов (D27).
+- **Цепочка** (`SESSION66_CHAIN_FULL.md`, `chain-audit-v0280.json`): `class-8 +0x15` = u32-строка sref
+  (kind 2 → leaf), 2717/2717; в v0.28.0 `+0x15`=198193 → наш leaf `0x3A80D69F`, побайтно равный
+  стоковому leaf good_4_u `0x915CB173`; `class-12 +0x50..+0x5F` = 4 слота ссылок, FF×16 = нет ссылки
+  (804/804); исправлен RTT в `stock-chain-9437.json` (2_PHONES — пак vcrr, RTT `0x1992C1CD`).
+- **Стриминг** (`SESSION66_STREAM_RE.md`): пул 16×2048 слотов (`0xAB73AA0`, 0x8AD0), таблица хендлов 768
+  (`mgr+0x608`, невалидный 0x7FFF); kill `0x127320` слот не освобождает; освобождение — `0x245AE70`/
+  `0x80EAC0`/деструктор `0x807B80`. Долг: очередь блоков AWC, читатель `+0x50..+0x5F`.
+- **Музыка** (`tools/run_music_health.py`, `SESSION66_MUSIC_HEALTH.md`): часы музыки не вставали ни в
+  run19–22; run22 Flash FM 349.7–472.1 с — блок рекламы/джинглов, затем музыка вернулась.
+- **v0.29.0** (`tools/build_v0290.py`): v0.28.0 + наша цепочка → наш банк (container `0xCD340973`/wave
+  `0xD7082B91`, duration 196341, RTT `0x3EB`, наша сетка RTB, FF×16); staging-v0.29.0, `mod check`
+  0 ошибок, гейт `--profile v29` PASS; **не установлен**. Откат: `staging-v0.25.0` / `staging-v0.28.0`.
+- **Прогон 24 (v0.28.0 + хуки v0.5.3, 20.12 01:43–01:49): ВАЛИДЕН.** Сток звучит (Flash FM 3 музыкальных
+  дека, kill 7×7). На POSHLAYA MOLLY **entry 1 (стоковый row 9437, 2 PHONES) играет слышимо** (state 5,
+  kill(7), мировой звук). **entry 0 (наша цепочка → good_4_u, 169.591 с) — 209× kill(2)** (139.7–359.6 с,
+  caller `0x12775c`, handle `0xffff`), в state 5 не доходит; провайдер `+0x340` пуст. FF×16 не помог
+  (D25 опровергнут). Разбор — `evidence/run24/ANALYSIS.md`, `run24-result.json`.
+- Гейты: `stock_integrity.py` PASS, `verify --deep` 0 problems.
+
+## Сессия 67 (20.12.2026) — офлайн-RE номеров строк, инструменты, хуки v0.5.5, v0.30.0 (прогон 25 готов)
+
+- **RE** (`SESSION67_ROWID_RE.md`, `SESSION67_ID_VALIDATION.md`): `0x4E66270(id)` = резолвер id → запись
+  `{u32 a; u32 hash; u16 flags}` в runtime-реестре (10 сторов `0x764E3A0`, группа = id>>24, плотный
+  массив `+0x94/+0x98`, граница `id & 0x7FFFF < dword[g+0x94]`); `0x4DD3330(id)` → hash;
+  `0x149E6E0` → `0x4DD3330` → `0x149E720/750/820` → `0x16BB6C0(hash)` → провайдер. Пять веток ret 2
+  `0x245BA80`; **поправка к ТЗ**: `r9 = [obj+0x318]`, поэтому ветка 2 — `[[obj+0x318]+0x48]==0`
+  (не `[obj+0x388]`). `native_author` дописывает sref 198193/198194 (счётчик 198195) и ext 98212..98222
+  (счётчик 98223) — счётчики увеличены; строки вне стокового блока/таблицы.
+- **Инструменты:** `tools/sref_range_check.py` (+ `evidence/sref-range-check.json`), `tools/arity_check.py`
+  (+ `evidence/hook-arity-callsites.json`; калибровка `0x245BA80` = 8 аргументов), гейт дополнен
+  таблицей арности по телу/call-site и калибровкой, профиль `v30`.
+- **Хуки v0.5.5** (`16254200…2755`, 16 хуков): в существующий kill-detour добавлены `kill_fields` /
+  `kill_hex` (reason 2/7, наша станция + Flash FM) и read-only проба реестра id (`idreg_ours`,
+  `idreg_ref97082`); новых хуков нет. Бэкап v0.5.3 — `work/session67/backup/`.
+- **v0.30.0** (`tools/build_v0300.py`, `evidence/build-v0300.json`): v0.28.0 + одна правка — `class-8
+  0x852BF263 +0x15..+0x18`: 198193 → 177968 (3 байта из 4); sounds `f550ba49…`, music `64bafd6c…`.
+  Гейт `--profile v30` PASS, `stock_integrity.py` PASS, `verify --deep` 0 problems; установлено
+  (`mod list` 0.30.0); откат — `staging-v0.28.0`.
+- **Прогон 25** — `evidence/run25/PROTOCOL.md`, установка — `evidence/run25/setup/SETUP.md`.
+  Контроль первым: Flash FM 60 с → POSHLAYA MOLLY 2.5 мин → Flash FM 30 с.
+
+## Окружение (актуально на сессию 67)
+
+- Игра: `C:\unreal_project\jeff_alpha_project` (Xbox Series 1.0.2.1, RPF9) — только чтение.
+- Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`, слой `vodka.exe` v0.8.1, VISE v0.8.0.
+- Установлено: мод **v0.30.0** (`mod list`; sounds `f550ba49…`, music `64bafd6c…`), `vicerpf_mods.dll`
+  v0.1.1, хуки **v0.5.5** (`16254200…2755`, 16 хуков), c208-hook v0.1.0, проба `c7601fe4…671dd`.
+  Откат данных: `work/konchelga-native/staging-v0.28.0`; откат хуков:
+  `work/session67/backup/konchelga_runtime_hooks-v0.5.3.asi`. (Блок «Окружение (кратко)» выше описывает
+  состояние на сессию 53 — v0.25.0 / хуки v0.4.2.)
+- Python 3.13 (WorkBuddy: capstone, pefile, PIL), системный 3.10; ffmpeg/ffprobe в `C:\ffmpeg\bin`;
+  Rust 1.98; MSVC 14.44 (сборка хуков — `mods/konchelga_radio/vise/build-runtime-hooks.cmd`).
+
 ## Открытые вопросы к владельцу
 
 - NVIDIA Overlay (Alt+F1) в игре не работает (оверлей в desktop-режиме, к `vodka.exe` не цепляется);

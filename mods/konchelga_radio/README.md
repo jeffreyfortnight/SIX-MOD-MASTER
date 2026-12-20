@@ -15,8 +15,8 @@
 | `stream_pick` type=1: планировщик, class-32, часы, чередование треков | **Проверено запуском** (прогоны 13–14) |
 | class-208 (голосовой поток) | **Проверено запуском** (прогоны 16, 18, 19): создаётся на окне немузыки (ветка 4 тика `0x2199c0`), живёт, пока станция включена |
 | Звук на нашей станции (стоковый контент) | **Проверено запуском** (прогон 24, валидный, v0.28.0 + хуки v0.5.3): entry 1 (стоковый class-15 row 9437, «2 PHONES») играет слышимо, state 5, kill(7), мировой звук при выходе из машины; перебивки — стоковые Flash FM |
-| Выдача голоса нашей цепочке (entry 0: наш class-15 → class-8 → leaf → банк good_4_u) | **НЕТ (стена 11).** Прогон 24: **209× kill(2), handle 0xffff**, в state 5 не доходит; сентинел FF×16 не помог (D25 опровергнут; kill(2)=0 прогона 22 — артефакт сломанного хука v0.5.4, D27) |
-| Причина (офлайн-RE) | class-208 даёт только ветка 4 тика `0x2199c0` (type=3); ей нужен второй type-1 объект с `w44=0x0000` из немузыкальной категории (пройдено: прогон 16). Текущий блокер — `0x80EBB0` (2→3) → `0x245BA80` возвращает ≥ 2 для нашей цепочки; см. `evidence/run24/ANALYSIS.md` |
+| Выдача голоса нашей цепочке (entry 0: наш class-15 → class-8 → leaf → банк good_4_u) | **НЕТ (стена 11).** Прогон 24: **209× kill(2), handle 0xffff**, в state 5 не доходит; сентинел FF×16 не помог (D25/D28 опровергнуты). Сессия 67: подозреваются **номера наших строк в таблицах ресурса** (sref 198193/198194, ext 98212..98222 — дописаны в конец, счётчики увеличены); тест — v0.30.0 (4 байта) + хуки v0.5.5, прогон 25 |
+| Причина (офлайн-RE) | `0x80EBB0` (2→3) → `0x245BA80` возвращает ≥ 2 для нашей цепочки: ветки voice lookup / `[[obj+0x318]+0x48]==0` / `0x4E66270(id)==0` / провайдер пуст после `0x149E6E0` / `0x8404B0` ret 2. `0x4E66270(id)` — резолвер id в runtime-реестре (`0x764E3A0`, граница `dword[g+0x94]`); `0x149E6E0` идёт по hash class-8. См. `evidence/SESSION67_ID_VALIDATION.md`, `SESSION67_ROWID_RE.md`, `run24/ANALYSIS.md` |
 
 ## Структура
 
@@ -39,37 +39,47 @@
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `konchelga.json` — конфиг станции и треков.
 
-## Текущий шаг (сессия 66)
+## Текущий шаг (сессия 67)
 
-- **Стена 11 (звук).** Прогон 23 — `INVALID (instrumentation)`: хук v0.5.4 `stream_ready 0x245BA80` (реально
-  8 аргументов, хук — 1) ломал открытие потока у всех станций; хуки откачены на **v0.5.3** (16 хуков).
-  **Прогон 24 (валидный):** сток звучит; на POSHLAYA MOLLY **entry 1 (2 PHONES) играет слышимо**;
-  **entry 0 (наша цепочка) — 209× kill(2), handle 0xffff** (в state 5 не доходит). Сентинел FF×16 не помог.
-- **Дальше (офлайн, без прогона):** исправленный 8-аргументный хук `stream_ready` (v0.5.5) или дамп пробы
-  `+0x2F0..+0x340` — найти ветку ret 2 в `0x245BA80` для нашей цепочки (`edx`, `[r9+0x48]`,
-  `0x4E66270(edx)`, провайдер, `[obj+0x318]`, `[obj+0x2F8]`); затем одна правка данных и прогон 25.
-- **v0.29.0 подготовлен, НЕ установлен** (`work/konchelga-native/staging-v0.29.0`, `tools/build_v0290.py`,
-  гейт `prerun_verify.py --profile v29` PASS): наша цепочка обратно на наш банк. Установка — после того,
-  как entry 0 начнёт получать голос.
+- **Стена 11 (звук).** Прогон 24 (валидный, v0.28.0 + хуки v0.5.3): сток звучит; на POSHLAYA MOLLY
+  **entry 1 (2 PHONES) играет слышимо**; **entry 0 (наша цепочка) — 209× kill(2), handle 0xffff**.
+- **Сессия 67 (офлайн):** `0x4E66270`/`0x149E6E0`/пять веток ret 2 разобраны
+  (`evidence/SESSION67_ID_VALIDATION.md`, `SESSION67_ROWID_RE.md`); цензус строк —
+  `evidence/sref-range-check.json` (sref 198193/198194 — вне стокового блока и таблицы; ext
+  98212..98222 — дописаны, счётчик 98223; счётчики увеличены); инструменты `tools/sref_range_check.py`,
+  `tools/arity_check.py` (`evidence/hook-arity-callsites.json`), гейт дополнен таблицей арности и
+  профилем `v30`.
+- **Хуки v0.5.5** (`16254200…2755`, 16 хуков): в существующий kill-detour добавлены `kill_fields` /
+  `kill_hex` (reason 2/7, наша станция и Flash FM) + read-only проба реестра id (`idreg_ours`,
+  `idreg_ref97082`). Бэкап v0.5.3 — `work/session67/backup/`.
+- **v0.30.0** (`tools/build_v0300.py`, `evidence/build-v0300.json`): v0.28.0 + одна правка —
+  `class-8 0x852BF263 +0x15..+0x18`: 198193 → **177968** (sref-строка стокового good_4_u; меняются
+  3 байта из 4); sounds `f550ba49…`, music `64bafd6c…` без изменений. Гейт `--profile v30` PASS,
+  `stock_integrity.py` PASS, `verify --deep` 0 problems; установлено (`mod list` 0.30.0).
+- **Дальше — прогон 25** (`evidence/run25/PROTOCOL.md`): контроль Flash FM 60 с → POSHLAYA MOLLY
+  2,5 мин → Flash FM 30 с. Исходы и откат — в протоколе.
+- **v0.29.0 подготовлен, НЕ установлен** (`work/konchelga-native/staging-v0.29.0`): наша цепочка
+  обратно на наш банк. Установка — после того, как entry 0 начнёт получать голос.
 - Аналитика: `evidence/SESSION66_CHAIN_FULL.md`, `SESSION66_STREAM_RE.md`, `SESSION66_MUSIC_HEALTH.md`,
-  `run23/ANALYSIS.md`, `run24/ANALYSIS.md`, `tools/chain_audit.py`, `tools/run_music_health.py`,
-  `tools/stock_integrity.py`.
+  `SESSION67_ROWID_RE.md`, `SESSION67_ID_VALIDATION.md`, `run24/ANALYSIS.md`, `tools/chain_audit.py`,
+  `tools/run_music_health.py`, `tools/stock_integrity.py`, `tools/arity_check.py`, `tools/sref_range_check.py`.
 
-Установлено в VODKA: мод v0.28.0 (`mod list`), `vicerpf_mods.dll` v0.1.1, хуки **v0.5.3**
-(`cc65a366…00f05`, 16 хуков), c208-hook v0.1.0, проба `c7601fe4…671dd`.
+Установлено в VODKA: мод v0.30.0 (`mod list`), `vicerpf_mods.dll` v0.1.1, хуки **v0.5.5**
+(`16254200…2755`, 16 хуков), c208-hook v0.1.0, проба `c7601fe4…671dd`.
 
 ## Откат и снятие мода
 
 1. **Откат данных на предыдущую версию:** переустановить staging тем же CLI:
-   `vicerpf.exe mod install "C:/unreal_project/jeff_alpha_project" "work/konchelga-native/staging-v0.25.0"`
-   (v0.25.0 — последняя версия с нашей цепочкой на наш банк; v0.27.0/v0.28.0 — с цепочкой на стоковый
-   банк good_4_u; v0.29.0 — подготовлена, наша цепочка на наш банк + FF×16).
+   `vicerpf.exe mod install "C:/unreal_project/jeff_alpha_project" "work/konchelga-native/staging-v0.28.0" --mods "C:/unreal_project/VODKA/mods" --layer vodka`
+   (v0.28.0 — последняя проверенная прогоном 24 версия; v0.30.0 — v0.28.0 + 4 байта sref-строки;
+   v0.29.0 — подготовлена, наша цепочка на наш банк + FF×16).
 2. **Снять мод полностью (чистая игра):** `vicerpf.exe mod uninstall "Konchelga FM native demo" --mods
-   "C:/unreal_project/VODKA/mods"`; плагины `VODKA\plugins\konchelga_runtime_hooks.asi` и
+   "C:/unreal_project/VODKA/mods" --layer vodka`; плагины `VODKA\plugins\konchelga_runtime_hooks.asi` и
    `konchelga_c208_hook.asi` перенести в `VODKA\plugins\.disabled`, `VODKA\mods\konchelga_probe.dll`
    — в `work\session66\backup\`. Логи — `VODKA\*.log`, `VODKA\logs\*`.
-3. **Резервные копии хуков/логов:** `work/sessionNN/backup/`, `work/session66/vodka-logs-backup/`,
-   `work/session66/vodka-logs-backup-run23/`; ASI v0.5.4 (сломанный хук) — `work/session66/backup/`.
+3. **Резервные копии хуков/логов:** `work/session67/backup/konchelga_runtime_hooks-v0.5.3.asi`,
+   `work/session66/backup/`, `work/session66/vodka-logs-backup/`, `work/session66/vodka-logs-backup-run23/`,
+   `work/session66/vodka-logs-backup-run24/`.
 
 ## Правила контента
 
