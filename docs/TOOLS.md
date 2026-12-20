@@ -78,3 +78,10 @@
 
 Бинарники в git не коммитим. `tools/fetch-tools.ps1` скачивает нужную версию в `tools/bin/<tool>/`
 (папка в `.gitignore`). Сейчас скрипт умеет ставить **vicerpf v0.4.0** (Windows x64) с проверкой SHA-256.
+
+**Наш патченный vicerpf** (`work/vicerpf-src/target/release/vicerpf.exe`, патч
+`mods/konchelga_radio/tools/patches/vicerpf-core-toc-sort.patch`): поддерживает `.patch.json` и
+сортировку TOC при пересборке архивов. Полезные команды для прогонов:
+`mod install <game> <staging> --mods <mods> --layer vodka`, `mod list --mods <mods> --layer vodka`,
+`mod check`, `mod reads <game> --mods <mods> --layer vodka` (какие изменённые записи реально читала
+игра в последнем запуске, по логу загрузчика), `verify --deep <archive>`.

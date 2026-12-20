@@ -6,7 +6,7 @@
 
 | Мод | Папка | Статус |
 |---|---|---|
-| Konchelga Radio — новая радиостанция нативным путём | [`konchelga_radio/`](konchelga_radio/README.md) | Мод v0.24.0 установлен; прогон 14 (19.12, 09:13–09:17): 1 fps устранён, но **звука нет** — станция регистрируется, выбирает музыку, создаёт class-32 (type=1), class-208 не создаётся. Причина (сессия 50, офлайн-RE): class-208 даёт только ветка 4 тика `0x2199c0`, ей нужен второй type-1 объект с `w44=0x0000` из немузыкальной категории; у нас `category_select` всегда даёт музыку. См. `konchelga_radio/evidence/SESSION50_STATIC_RE.md` |
+| Konchelga Radio — новая радиостанция нативным путём | [`konchelga_radio/`](konchelga_radio/README.md) | Станция, UI, плейлист, class-208 и стоковый entry 1 (2 PHONES) работают; **своя музыка ещё не звучит**: entry 0 доходит до state 5, но `leaf.bank = 0xffffffff` (провайдер не создаётся). Подготовлен прогон 31: v0.35.0 + проба v0.22.0 + хуки v0.5.5 (`evidence/run31/PROTOCOL.md`). См. `PROJECT_STATE.md` |
 
 ## Правила
 

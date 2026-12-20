@@ -9,7 +9,7 @@ from audit71 import window
 
 OFF = {'ours':'922e6f', 'good4u':'882c8f', '2phones':'893f59'}
 FIELDS = ('sref','next_bank','next_wave','next_defA','next_defB')
-FULL = re.compile(r'store1_full: (ours|good4u|2phones)@0x([0-9a-f]+):in\[class=8\]=([0-9a-f]{92})$')
+FULL = re.compile(r'store1_full: ([a-z0-9]+)@0x([0-9a-f]+):in\[class=8\]=([0-9a-f]{92})$')
 
 
 def windows(lines, static):
@@ -20,10 +20,15 @@ def windows(lines, static):
         if 'store1_full:' not in line:
             continue
         m = FULL.search(line)
-        if not m or m[2] != OFF[m[1]]:
+        if not m:
             bad.append(n)
             continue
         name, _, hx = m.groups()
+        if name not in OFF:
+            continue  # extra stock windows added by probe v0.22; parsed by radio78
+        if m[2] != OFF[name]:
+            bad.append(n)
+            continue
         w = window(bytes.fromhex(hx))
         if 'next_defB' not in w or (name=='ours' and w['duration_ms']!=196341):
             bad.append(n)

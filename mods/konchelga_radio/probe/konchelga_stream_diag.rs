@@ -138,6 +138,40 @@ const STOCK_2PHONES_OFF: u32 = 0x0089_3F59; // stock 2_PHONES class-8 0x9FDF8718
 const OUR_ID: u32 = 0x0021_7FA6;            // runtime id of our class-15 (0x200000 | 98214)
 const STOCK_2PHONES_ID: u32 = 0x0021_7B3A;  // runtime id of 2_PHONES class-15 (0x200000 | 97082)
 
+// ---- Session 78 (probe v0.22): read-only BankSizes map probe + extra stock leaf windows ----
+// 0x1D28790 builds a SwissTable-like map (buckets of 16 x 24-byte slots + 16 control bytes = 0x190)
+// keyed by BankSizes row key (container hash), value = {size, loaded, header, group, flag}.
+// Globals: dword[RVA 0x09AB7D80] = bucket count (power of two), qword[RVA 0x09AB7D88] = buckets.
+// The probe only reads this map; it never calls game code and never writes memory.
+const BANKSIZES_MAP_COUNT_RVA: usize = 0x09AB_7D80;
+const BANKSIZES_MAP_PTR_RVA: usize = 0x09AB_7D88;
+const BANKMAP_BUCKET_BYTES: usize = 0x190;
+const STOCK_WINDOWS: &[(&str, u32)] = &[
+    ("ours", OUR_CLASS8_OFF),
+    ("good4u", STOCK_GOOD4U_OFF),
+    ("2phones", STOCK_2PHONES_OFF),
+    ("f1901", 0x0088_2787),
+    ("candy", 0x0088_28F7),
+    ("dvno", 0x0088_2A67),
+    ("friends", 0x0088_2BD7),
+    ("heat", 0x0088_2D47),
+    ("lemon", 0x0088_2EB7),
+    ("wild", 0x0088_3449),
+];
+const BANKMAP_KEYS: &[(&str, u32)] = &[
+    ("ours", 0xCD34_0973),
+    ("new", 0x4309_E344),
+    ("good4u", 0x819E_CF49),
+    ("2phones", 0xB28A_65E1),
+    ("f1901", 0xA388_35ED),
+    ("candy", 0xF0AF_6AEB),
+    ("dvno", 0x7FBC_BD7C),
+    ("friends", 0xA55B_962D),
+    ("heat", 0x9AB4_0C44),
+    ("wild", 0xADD3_3AAE),
+];
+static LAST_BANKMAP_NB: AtomicUsize = AtomicUsize::new(usize::MAX);
+
 static GAME_BASE: AtomicUsize = AtomicUsize::new(0);
 static ORIG_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static REG_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -1397,6 +1431,95 @@ unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
 }
 
 /// Session 68: id-store probe (store 1 = objects by data offset, store 2 = music ext ids), read-only.
+/// BankSizes map hash, copied from the insert loop at RVA 0x1D28790 (read in code, not called).
+fn bank_hash(key: u32) -> u32 {
+    let mut x = key;
+    x ^= x >> 16;
+    x = x.wrapping_mul(0x85eb_ca6b);
+    x ^= x >> 13;
+    x = x.wrapping_mul(0xc2b2_ae35);
+    x ^= x >> 16;
+    x
+}
+
+/// Returns (control byte h2, start bucket) for a key and a power-of-two bucket count.
+fn bank_bucket(key: u32, nbuckets: u32) -> (u8, u32) {
+    let h = bank_hash(key);
+    ((h & 0x7f) as u8, (h >> 7) & nbuckets.wrapping_sub(1))
+}
+
+/// Read-only lookup in the BankSizes map: logs bucket count, pointer and the slot handle
+/// (bucket << 4 | slot) for known container hashes, or notfound when the probe chain ends.
+unsafe fn log_bank_map_probe(tag: &str) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    if base == 0 {
+        return;
+    }
+    let nb = read_u32(base + BANKSIZES_MAP_COUNT_RVA).unwrap_or(0);
+    let ptr = read_usize(base + BANKSIZES_MAP_PTR_RVA).unwrap_or(0);
+    log_line(&format!("{tag} bankmap: nbuckets={nb} ptr={ptr:#x}"));
+    if nb == 0 || ptr == 0 || !nb.is_power_of_two() {
+        return;
+    }
+    for (nm, key) in BANKMAP_KEYS.iter().copied() {
+        let (h2, start) = bank_bucket(key, nb);
+        let mut cur = start;
+        let mut probes = 0usize;
+        let mut found = None;
+        let mut empty_seen = false;
+        while probes < 8 {
+            let baddr = ptr + (cur as usize) * BANKMAP_BUCKET_BYTES;
+            let mut ctrl = [0u8; 16];
+            if !unsafe { read_bytes(baddr, &mut ctrl) } {
+                break;
+            }
+            let mut match_slot = None;
+            let mut empty_slot = None;
+            for s in 0..16usize {
+                if ctrl[s] == 0x80 {
+                    if empty_slot.is_none() {
+                        empty_slot = Some(s);
+                    }
+                } else if ctrl[s] == h2 && read_u32(baddr + 0x10 + s * 24) == Some(key) {
+                    match_slot = Some(s);
+                    break;
+                }
+            }
+            if let Some(s) = match_slot {
+                let e = baddr + 0x10 + s * 24;
+                found = Some((
+                    cur,
+                    s,
+                    probes,
+                    read_u32(e + 4).unwrap_or(0),
+                    read_u32(e + 8).unwrap_or(0),
+                    read_u32(e + 12).unwrap_or(0),
+                    read_u32(e + 16).unwrap_or(0),
+                    read_u32(e + 20).unwrap_or(0),
+                ));
+                break;
+            }
+            if empty_slot.is_some() {
+                empty_seen = true;
+                break;
+            }
+            cur = (cur + 1) & (nb - 1);
+            probes += 1;
+        }
+        match found {
+            Some((b, s, pr, size, loaded, header, group, flag)) => log_line(&format!(
+                "{tag} bankmap_key: {nm} key={key:#010x} found handle={:#06x} bucket={b} slot={s} \
+                 probes={pr} size={size} loaded={loaded} header={header} group={group:#010x} flag={flag}",
+                ((b as usize) << 4) | s
+            )),
+            None => log_line(&format!(
+                "{tag} bankmap_key: {nm} key={key:#010x} notfound bucket={start} h2={h2:#04x} \
+                 empty_seen={empty_seen} probes={probes}"
+            )),
+        }
+    }
+}
+
 unsafe fn log_store_probe(tag: &str) {
     let base = GAME_BASE.load(Ordering::SeqCst);
     if base == 0 {
@@ -1422,11 +1545,7 @@ unsafe fn log_store_probe(tag: &str) {
             let cnt = read_u32(g + 0x18).unwrap_or(0);
             let sbase = read_usize(g + 0x10).unwrap_or(0);
             let mut parts = Vec::new();
-            for (nm, off) in [
-                ("ours", OUR_CLASS8_OFF),
-                ("good4u", STOCK_GOOD4U_OFF),
-                ("2phones", STOCK_2PHONES_OFF),
-            ] {
+            for (nm, off) in STOCK_WINDOWS.iter().copied() {
                 if sbase != 0 && off < cnt {
                     let remaining = cnt - off;
                     if remaining < 32 || sbase.checked_add(off as usize + 32).is_none() {
@@ -1496,6 +1615,13 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
         let ours = find_station(mgr, STATION_HASH).unwrap_or(0);
         let ctrl = find_station(mgr, CONTROL_HASH).unwrap_or(0);
         let tag = format!("PERIODIC t={}s tick={}", tick * 2, tick);
+        let bbase = GAME_BASE.load(Ordering::SeqCst);
+        if bbase != 0 {
+            let nb = read_u32(bbase + BANKSIZES_MAP_COUNT_RVA).unwrap_or(0) as usize;
+            if nb != 0 && LAST_BANKMAP_NB.swap(nb, Ordering::SeqCst) != nb {
+                unsafe { log_bank_map_probe(&tag) };
+            }
+        }
         log_line(&format!(
             "{tag} ours_ptr={ours:#x} control_ptr={ctrl:#x} \
              station_count={}",
@@ -1575,6 +1701,7 @@ unsafe fn dump_initial(mgr: usize) {
         unsafe { log_deck_providers("INITIAL", label, &bytes) };
         if label == "ours" {
             unsafe { log_store_probe("INITIAL") };
+            unsafe { log_bank_map_probe("INITIAL") };
         }
         log_pointer_trace("INITIAL", label, &bytes);
     }
@@ -1627,6 +1754,19 @@ pub unsafe extern "system" fn DllMain(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bankmap_hash_matches_disassembly() {
+        // Values recomputed offline from the insert loop at RVA 0x1D28790.
+        assert_eq!(bank_hash(0x819E_CF49), 0xA863_9446);
+        assert_eq!(bank_hash(0xB28A_65E1), 0xC1F7_BFBD);
+        assert_eq!(bank_hash(0xCD34_0973), 0xA37E_DA47);
+        assert_eq!(bank_bucket(0x819E_CF49, 512), (70, 296));
+        assert_eq!(bank_bucket(0xB28A_65E1, 512), (61, 383));
+        assert_eq!(bank_bucket(0xCD34_0973, 512), (71, 436));
+        assert_eq!(STOCK_WINDOWS.len(), 10);
+        assert_eq!(BANKMAP_KEYS.len(), 10);
+    }
 
     #[test]
     fn provider_handle_decodes_stock_and_empty() {

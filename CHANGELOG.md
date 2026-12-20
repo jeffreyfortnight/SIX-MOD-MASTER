@@ -1,5 +1,39 @@
 # Changelog
 
+## Сессия 78 · чистка, порядок в документах, `session.py`, проба v0.22.0, подготовка прогона 31 (20.12.2026)
+
+- **Чистка диска:** удалены `work/scan-*` (≈11 ГБ), старые `work/session24–65`, дубликаты извлечений
+  (`session76/before-*`, `after-*`, `deployed`, `session72/flash-pack`, `session71/raw28` и др.),
+  лишние стейджинги `konchelga-native`, внешние комплекты `C:\radio74`, `C:\Temp\SIX77`,
+  `C:\unreal_project\radio76`, устаревшая папка `mods/konchelga radio/` (160 МБ), `__pycache__`.
+  `work/` уменьшен с ~20 ГБ до ~1,7 ГБ; `mods/` — с 498 до 357 МБ.
+- **Документы:** `PROJECT_STATE.md` переписан как живой снимок «сейчас» (было 215 КБ логов),
+  `README.md`, `AI_CONTEXT.md`, `mods/konchelga_radio/README.md`, `evidence/README.md` (индекс вместо
+  423 строк истории), `docs/KONCHELGA_ROADMAP.md` (обновлены стены, добавлены D35–D38, сжата
+  «страховка»), `probe/README.md`, `tools/README.md`, `docs/ROADMAP.md`, `docs/TOOLS.md`.
+  Удалены устаревшие `NEXT_STEP_KILL_HOOK.md`, `NEXT_STEP_STATE_MACHINE.md`; дубль `work/session77`
+  убран (канон — `evidence/session77/`).
+- **Рабочий процесс:** добавлен `mods/konchelga_radio/tools/session.py` (`check`, `tests`, `prepare --closed`,
+  `finish --closed`) с тестами `test_session.py` (8 OK): бэкап бинарников, установка стейджинга,
+  **автоматическое включение загрузчика** (инцидент прогона 29), включение/снятие пробы и хуков,
+  перенос/сбор логов, сверка SHA слоя. `vicerpf mod reads` подтверждён как штатная телеметрия чтений.
+- **RE (офлайн):** `BankSizes` (schema 26, obj `0xdb84788c`) грузится в карту `0x1D28790`
+  (SwissTable-подобная, `mix32(key)`, корзина `0x190` Б, 512 корзин); `0x8EAD80` возвращает `header`.
+  Прогноз handle `good4u=0x1283`, `2phones=0x17f6`, `new=0x131e` **не равен** наблюдаемым
+  `leaf.bank` `0x9de`/`0xfdf` → `leaf.bank` берётся не из этой карты (D37). Подтверждено по run 26/29:
+  без записей в хвостовых массивах релокаций наши поля остаются сырыми (D38), v0.33.0 их переписывает.
+- **Проба v0.22.0:** добавлены карта `BankSizes` (bucket count/ptr + поиск 10 ключей) и 10 окон
+  `class-8 + leaf` (7 стоковых треков Flash FM); Rust-тесты 9/9; DLL SHA
+  `38027a64d9b45528e594b5fc50e4f04cad2a1746aafac09aab061ff3a548d136`.
+- **Анализ:** `tools/radio78.py` + `test_radio78.py` (4 OK), `radio73.py` терпит дополнительные окна;
+  всего Python-тестов 94 OK. `evidence/run31/PROTOCOL.md`.
+- **Обзор чужих радио-модов:** [`docs/RADIO_PRIOR_ART.md`](docs/RADIO_PRIOR_ART.md) — почти все используют
+  рантайм-хуки/клон станции/захват звука; data-level только замена песен в стоковых станциях
+  (`radio-swap-vi`); нового нативной станции через audio-config в публичном поиске не найдено.
+- **Сессия 78 подготовлена (`session.py prepare --closed`):** активны v0.35.0, проба v0.22.0, хуки
+  v0.5.5, c208, загрузчик; `audio.rpf` SHA `6ebe15a9…`; `work/session78/session.json` → `READY`.
+  Игра не запускалась; звук NOT_TESTED. Дальше — прогон 31 владельцем, `finish --closed`, `radio78.py`.
+
 ## Сессия 77 · статическое сравнение контейнеров (20.12.2026)
 
 - Добавлены `tools/radio77.py`/`test_radio77.py`, 82 теста OK; полный аудит с независимым стоковым BankSizes `bacbfd62…` дал `STATIC_COMPARISON`, код 0, `stock_order_verified=true`.

@@ -1,106 +1,114 @@
-# Konchelga Radio (нативный мод)
+# Konchelga Radio — POSHLAYA MOLLY (нативный мод)
 
-Мод добавляет **новую радиостанцию** (POSHLAYA MOLLY, внутреннее имя KONCHELGA FM, `0xEC536D31`) в
-радиоколесо GTA VI, не заменяя стоковые станции. Только нативный путь: объекты audio-config
-(`music_common`/`sounds_common`), наш AWC-пак `core.radiostation.konchelga_fm.rpf`, метки в локалях,
-иконка в `ttdb_ui.ttpf`, запись в `radiostationmetadata.zmt`. Внешние плееры и WASAPI не используются.
+Мод добавляет **новую радиостанцию** POSHLAYA MOLLY (внутреннее имя `konchelga_fm`, хеш станции
+`0xEC536D31`) в радиоколесо GTA VI, не заменяя стоковые станции. Только нативный путь: объекты
+audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в локалях, иконка в `ttdb_ui.ttpf`,
+запись в `radiostationmetadata.zmt`. Внешние плееры и WASAPI не используются.
 
 ## Статус (честно)
 
 | Что | Состояние |
 |---|---|
-| Регистрация в радиоколесе: 142 станции, `UI[24] match=true`, имя «POSHLAYA MOLLY», иконка | **Проверено запуском** (v0.11.0–v0.24.0) |
-| Выбор станции, категория music, перечисление треков (2 трека) | **Проверено запуском** (v0.22.0+, `byte1=0x04` снял исключение item'а) |
-| AWC-формат: наши AWC звучат нативно в подмене Flash FM (прогон 4) | **Проверено запуском** |
-| `stream_pick` type=1: планировщик, class-32, часы, чередование треков | **Проверено запуском** (прогоны 13–14) |
-| class-208 (голосовой поток) | **Проверено запуском** (прогоны 16, 18, 19): создаётся на окне немузыки (ветка 4 тика `0x2199c0`), живёт, пока станция включена |
-| Звук на нашей станции (стоковый контент) | **Проверено запуском** (прогон 24, валидный, v0.28.0 + хуки v0.5.3): entry 1 (стоковый class-15 row 9437, «2 PHONES») играет слышимо, state 5, kill(7), мировой звук при выходе из машины; перебивки — стоковые Flash FM |
-| Выдача голоса нашей цепочке (entry 0: наш class-15 → class-8 → leaf → банк good_4_u) | **НЕТ (стена 11).** Прогон 26 (v0.31.0, class-8 побайтно = good_4_u; проба v0.20.0): store1 покрывает наш offset (MATCH25), реестр ок, но `0x245BA80` снова ret 2 → провайдер не создан (D33/D34 опровергнуты). Новое: runtime-блок переписывает стоковые объекты (class-8 `+0x15` → `0x100000\|row`, leaf `+2` → runtime-id), наши дописанные — нет (H-REL). Установлен **контроль alias 0.32.0** (`ext[98214].hash` → `0x124EE6F9`), прогон 27 |
-| Причина (офлайн-RE) | `0x245BA80` ветки 1–3 проходят; ветка 4 — создание провайдера для нашего class-8. `0x16BB6C0` получает **offset** class-8 в data `sounds_common`, `0x16BBBB0` ищет его в store1 (`0x4DD3390`), затем `0x45F6E0` (class 8). Доказанный механизм «state 5 без провайдера»: при `station+0x61c == -1` `0x80EBB0` не вызывает `0x245BA80`. См. `evidence/run26/ANALYSIS.md`, `SESSION68_PROVIDER_RE.md` |
+| Регистрация в радиоколесе (142 станции), имя POSHLAYA MOLLY, иконка, 2 трека в списке | **Проверено запуском** |
+| AWC-формат: наши AWC звучат нативно (подмена стокового банка Flash FM, прогон 4) | **Проверено запуском** |
+| Планировщик, class-32 (type=1), class-208 (голос), state-машина, kill(7) | **Проверено запуском** (прогоны 13–24) |
+| Стоковый entry 1 «2 PHONES» звучит на нашей станции (в т.ч. мировой звук) | **Проверено запуском** (прогоны 24, 27–30) |
+| Наша class-15 `0x29C9079D` и ext-строка 98214 (alias 0.32.0 → good_4_u) | **Проверено запуском** (прогон 27) |
+| **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Не звучит.** Прогоны 28–29: state 5, но `prov_ok=0(empty)`, в памяти `leaf.bank=0xffffffff` (у стока `0x9de`/`0xfdf`). Прогон 30 (v0.35.0, без телеметрии): только 2 PHONES |
+| Причина отказа | `leaf.bank` не разрешается в runtime-id. Схема id неизвестна; прогон 31 проверяет карту `BankSizes` и 10 стоковых окон (`probe v0.22.0`) |
+
+Подробности — [`evidence/run29/ANALYSIS.md`](evidence/run29/ANALYSIS.md),
+[`evidence/run30/REPORT.md`](evidence/run30/REPORT.md),
+[`evidence/run31/PROTOCOL.md`](evidence/run31/PROTOCOL.md) и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md).
+
+## Цепочка звука (что известно)
+
+```
+TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
+  class-15 +0x0C → ext 98214 (0x852BF263, 2) → class-8 «Буду твоим пёсиком» (25 Б, 196341 мс)
+    class-8 +0x15 = 198193 → sref[198193] = (0x3A80D69F, 2) → leaf (class-12, 21 Б)
+      leaf +0x02 container = joaat("<pack>/<bank>")  (v0.33.0: 0xCD340973 konchelga_fm; v0.35.0: 0x4309E344 flash_fm)
+      leaf +0x06 wave      = joaat("<bank>")          (0xD7082B91)
+      leaf +0x0D/+0x11     = строки 177187/177188 → общие class-17 defs 0xB301223E / 0x20E07DFF
+```
+
+- Провайдер создаётся по `id` class-15: `0x4E66270(id)` → `{hash, offset, flags}` → `0x149E6E0` →
+  `0x16BB6C0(offset, engine, desc)` → `0x45F6E0` (class-8 voice factory). При `station+0x61c == -1`
+  `0x80EBB0` пропускает `0x245BA80` → state 5 без провайдера (тишина, часы 1:1, kill(7)).
+- Runtime переписывает поля объектов `sounds_common`: `class-8 +0x15` и `leaf +0x0D/+0x11` →
+  `0x100000|row`; `leaf.bank` → runtime-id банка (`0x9de`/`0xfdf` у стока) или `0xffffffff`.
+  Дописанные нами объекты (offset ≥ `0x922E6F`) переписываются только при наличии их смещений в
+  хвостовых массивах релокаций (v0.33.0 добавила 4 записи; см. `tools/radio70.py`).
+- `BankSizes` (schema 26, obj `0xdb84788c`, 5957 строк `{key,size,loaded,header,group,flag}`) грузится
+  в runtime-карту (`0x1D28790`, hash `mix32(key)`, корзина `0x190` Б, 512 корзин); `0x8EAD80(key)` →
+  `header`. Прогноз handle `0x1283`/`0x17f6` не равен наблюдаемым `0x9de`/`0xfdf` — источник id открыт.
 
 ## Структура
 
-- `tools/` — `native_author.py` (writer графа audio-config, `patch-v0190`/`patch-v0220`),
-  `make_awc.py` (Ogg Opus → стоковый музыкальный AWC), `author_track_meta.py` (class-19 `RTT_/RTB_`),
-  `build_v0240.py` (v0.24.0: имя волны = имя банка), `prerun_verify.py` (обязательный гейт перед
-  прогоном), `decode_registry.py`, `test_native_author.py`, `patches/` (патч vicerpf).
-- `vise/` — `konchelga_runtime_hooks.c` v0.3.1 (9 read-only хуков: 7 регистрация/категория/плейлист
-  + `stream_pick 0x245e150` + `stream_setup 0x11b0a90`), `konchelga_c208_hook.c` (конструкторы
-  class-208), `build-runtime-hooks.cmd`, SDK VISE.
-- `probe/` — `konchelga_stream_diag.rs` (read-only проба: `STATION_LIST_ID = 0x00217FAE`, дампы
-  станции/плейлиста, окно 480 с).
-- `evidence/` — отчёты и логи: `run8`–`run14` (логи + `ANALYSIS.md` + `setup/`), `run*-result.json`,
-  `SESSION42_RESEARCH.md` (статический RE class-16/категорий/плейлистов), `SESSION50_STATIC_RE.md`
-  (ветки тика `0x2199c0`, гейт class-208), `playlist-population-re.json`, `track-meta-report.json`,
-  `station-graph-compare.json`, `substitution-result.json`, `schedule-linkage.json`,
-  `sref-name-hash-convention.json`, `registry-decode.json`, `class17-wave-def-reverse.json`.
+- `tools/` — генератор и сборки (`native_author.py`, `make_awc.py`, `author_track_meta.py`,
+  `build_v0240.py`…`build_v0310.py`, `radio70.py`, `build_control.py`), гейты (`prerun_verify.py`,
+  `stock_integrity.py`, `arity_check.py`, `sref_range_check.py`, `companion_census.py`,
+  `check_owner_audio.py`, `chain_audit.py`, `chain_diff.py`), анализ прогонов (`radio72.py`…`radio78.py`,
+  `audit71.py`, `audit_run26.py`, `timeline70.py`, `control71.py`), `session.py` (жизненный цикл прогона),
+  `patches/` (патч vicerpf), тесты `test_*.py`.
+- `vise/` — `konchelga_runtime_hooks.c` **v0.5.5** (16 read-only хуков: регистрация/категория/плейлист,
+  `stream_pick 0x245e150`, `stream_setup 0x11b0a90`, kill/eval/duration/position, `kill_fields`/`idreg`),
+  `konchelga_c208_hook.c` (class-208), `build-runtime-hooks.cmd`, `sdk/`.
+- `probe/` — `konchelga_stream_diag.rs` **v0.22.0** (read-only: станция/плейлист, дек/провайдер,
+  store1/store2, карта `BankSizes`, 10 окон `class-8 + leaf`; окно 1200 с).
+- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run31` (отчёты, JSON,
+  протоколы, логи), `session77/`, тематические `SESSION*.md`, `build-v*.json`.
+- `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `templates/` — шаблоны патчей (`global.zldbmt.json`, `radiostationmetadata.zmt.patch.json`,
   `vicerpf-mod.json.example`, `native-audio-gates.example.json`).
-- `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `konchelga.json` — конфиг станции и треков.
 
-## Текущий шаг (сессия 67)
+## Рабочий цикл
 
-- **Стена 11 (звук).** Прогон 24 (валидный, v0.28.0 + хуки v0.5.3): сток звучит; на POSHLAYA MOLLY
-  **entry 1 (2 PHONES) играет слышимо**; **entry 0 (наша цепочка) — 209× kill(2), handle 0xffff**.
-- **Сессия 67 (офлайн):** `0x4E66270`/`0x149E6E0`/пять веток ret 2 разобраны
-  (`evidence/SESSION67_ID_VALIDATION.md`, `SESSION67_ROWID_RE.md`); цензус строк —
-  `evidence/sref-range-check.json` (sref 198193/198194 — вне стокового блока и таблицы; ext
-  98212..98222 — дописаны, счётчик 98223; счётчики увеличены); инструменты `tools/sref_range_check.py`,
-  `tools/arity_check.py` (`evidence/hook-arity-callsites.json`), гейт дополнен таблицей арности и
-  профилем `v30`.
-- **Хуки v0.5.5** (`16254200…2755`, 16 хуков): в существующий kill-detour добавлены `kill_fields` /
-  `kill_hex` (reason 2/7, наша станция и Flash FM) + read-only проба реестра id (`idreg_ours`,
-  `idreg_ref97082`). Бэкап v0.5.3 — `work/session67/backup/`.
-- **v0.30.0** (`tools/build_v0300.py`, `evidence/build-v0300.json`): v0.28.0 + одна правка —
-  `class-8 0x852BF263 +0x15..+0x18`: 198193 → **177968** (sref-строка стокового good_4_u; меняются
-  3 байта из 4); sounds `f550ba49…`, music `64bafd6c…` без изменений. Гейт `--profile v30` PASS,
-  `stock_integrity.py` PASS, `verify --deep` 0 problems; установлено (`mod list` 0.30.0).
-- **Дальше — прогон 25** (`evidence/run25/PROTOCOL.md`): контроль Flash FM 60 с → POSHLAYA MOLLY
-  2,5 мин → Flash FM 30 с. Исходы и откат — в протоколе.
-- **Прогон 25 (20.12, v0.30.0 + хуки v0.5.5): ВАЛИДЕН, entry 0 снова без звука** (`evidence/run25/ANALYSIS.md`,
-  `run25-result.json`): контроль ок (Flash FM, 2 PHONES слышим); реестр id в порядке (H-ID1/H-R2
-  опровергнута); стоковая sref-строка 177968 не лечит (H-ID2/H-R1 не подтверждена); срабатывает ветка 4
-  `0x245BA80` — провайдер не создаётся в `0x149E6E0` для нашего class-8 (hash 0x852BF263, offset 0x922E6F).
-  Первая выборка (st61c=-1) прошла state 5 без провайдера (f94=0, p340 пуст) и отыграла 169.591 с в тишине.
-- **Сессия 69:** логи run 26 (в файлах два запуска — хвост run 25 + run 26) сохранены и разобраны
-  (`evidence/run26/ANALYSIS.md`): H-P1 опровергнута, v0.31.0 не помогла, 0 kill(2) (eval-путь сбрасывает),
-  H-REL (runtime-переписывание стоковых объектов vs наши). Инструменты `audit_run26.py`, `build_control.py`,
-  `check_owner_audio.py`, `test_radio69.py`. Установлен контроль **alias 0.32.0** (`evidence/build-v0320-alias.json`,
-  music `8e657f47…`), **прогон 27** — `evidence/run27/PROTOCOL.md`.
-- **Сессия 68:** A1 — наш class-8 vs good_4_u: 24/25, отличие 1 байт (`+0x0F` duration 169591 vs 169590);
-  A2 — спутники: у нас нет `RTDJ_<hash>`, но у 755 из 2 697 стоковых треков он тоже отсутствует (не обязателен);
-  B — таблица отказов провайдера (`evidence/SESSION68_PROVIDER_RE.md`), первый аргумент `0x16BB6C0` = offset;
-  проба **v0.20.0** (`42a4dc5a…`: store1/провайдер/`p318`); **v0.31.0** = v0.30.0 + 1 байт duration 169590
-  (class-8 побайтно = good_4_u; sounds `a35bff48…`), установлена; **прогон 26** — `evidence/run26/PROTOCOL.md`.
-- **v0.29.0 подготовлен, НЕ установлен** (`work/konchelga-native/staging-v0.29.0`): наша цепочка
-  обратно на наш банк. Установка — после того, как entry 0 начнёт получать голос.
-- Аналитика: `evidence/SESSION66_CHAIN_FULL.md`, `SESSION66_STREAM_RE.md`, `SESSION66_MUSIC_HEALTH.md`,
-  `SESSION67_ROWID_RE.md`, `SESSION67_ID_VALIDATION.md`, `run24/ANALYSIS.md`, `tools/chain_audit.py`,
-  `tools/run_music_health.py`, `tools/stock_integrity.py`, `tools/arity_check.py`, `tools/sref_range_check.py`.
+```powershell
+cd "C:\unreal_project\SIX MOD MASTER"
+python mods\konchelga_radio\tools\session.py check
+python mods\konchelga_radio\tools\session.py tests          # 94 теста (Python) + 9 (Rust, отдельно)
+# перед запуском (игра закрыта):
+python mods\konchelga_radio\tools\session.py prepare --closed --id 78 `
+  --staging work\session76\staging-v0.35.0 --probe work\probe\konchelga_probe_v0.22.0.dll
+# после закрытия игры:
+python mods\konchelga_radio\tools\session.py finish --closed
+python mods\konchelga_radio\tools\radio78.py work\session78\logs --out work\session78\report.json
+```
 
-Установлено в VODKA: мод **0.32.0 alias** (диагностика GOOD 4 U; `mod list`; music `8e657f47…`, sounds
-`a35bff48…`), `vicerpf_mods.dll` v0.1.1, хуки **v0.5.5** (`16254200…2755`, 16 хуков), c208-hook v0.1.0,
-проба **v0.20.0** (`42a4dc5a…`).
+`session.py` сам: бэкапит активные бинарники в `work/sessionNN/backup/`, ставит стейджинг
+(`vicerpf mod install`), **включает загрузчик** (если он оказался `.disabled`), включает пробу и хуки,
+уносит старые логи в `prior/`, пишет `session.json`; `finish` — снимает диагностику (в `.disabled`),
+копирует логи в `work/sessionNN/logs/` и сверяет SHA слоя. Без `--closed` команды не выполняются.
 
-## Откат и снятие мода
+Сборка пробы и хуков:
 
-1. **Откат данных на предыдущую версию:** переустановить staging тем же CLI:
-   `vicerpf.exe mod install "C:/unreal_project/jeff_alpha_project" "work/konchelga-native/staging-v0.28.0" --mods "C:/unreal_project/VODKA/mods" --layer vodka`
-   (v0.28.0 — последняя проверенная прогоном 24 версия; v0.30.0 — v0.28.0 + 4 байта sref-строки;
-   v0.29.0 — подготовлена, наша цепочка на наш банк + FF×16).
-2. **Снять мод полностью (чистая игра):** `vicerpf.exe mod uninstall "Konchelga FM native demo" --mods
-   "C:/unreal_project/VODKA/mods" --layer vodka`; плагины `VODKA\plugins\konchelga_runtime_hooks.asi` и
-   `konchelga_c208_hook.asi` перенести в `VODKA\plugins\.disabled`, `VODKA\mods\konchelga_probe.dll`
-   — в `work\session66\backup\`. Логи — `VODKA\*.log`, `VODKA\logs\*`.
-3. **Резервные копии хуков/логов:** `work/session67/backup/konchelga_runtime_hooks-v0.5.3.asi`,
-   `work/session66/backup/`, `work/session66/vodka-logs-backup/`, `work/session66/vodka-logs-backup-run23/`,
-   `work/session66/vodka-logs-backup-run24/`.
+```powershell
+rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
+  -o work\probe\konchelga_probe_v0.22.0.dll mods\konchelga_radio\probe\konchelga_stream_diag.rs
+rustc --edition=2021 --test mods\konchelga_radio\probe\konchelga_stream_diag.rs -o work\probe\probe_tests.exe
+mods\konchelga_radio\vise\build-runtime-hooks.cmd
+```
 
-## Правила контента
+## Установленные версии и откат
 
-- Названия наших треков/станции — **всегда латиница (ASCII)**: `BUDU TVOIM PESIKOM`, `RAYSKIYE TSVETY`
-  (проверяется ассертом в `tools/author_track_meta.py`).
-- Стоковые станции не трогаем; перед прогоном — `python tools/stock_integrity.py` (стоковые объекты
-  `music_common`/`sounds_common` не изменены) и `vicerpf verify --deep` на собранном `audio.rpf`.
-- Если в прогоне стоковый контроль молчит — прогон `INVALID (control failed)`, выводов о переменной нет.
+- Текущий эксперимент: **v0.35.0** (`work/session76/staging-v0.35.0`, `audio.rpf` SHA
+  `6ebe15a9…`) + проба v0.22.0 + хуки v0.5.5; `mod list` → `0.35.0`. Состояние сессии 78 — `READY`.
+- Проверенная предыдущая: **v0.33.0** (`work/session70/staging-v0.33.0`, SHA `25c5d563…`).
+- Откат: `session.py prepare --closed --staging work\session70\staging-v0.33.0 --no-hooks`.
+- Снять мод полностью: `vicerpf.exe mod uninstall "Konchelga FM native demo" --mods "C:/unreal_project/VODKA/mods" --layer vodka`,
+  плагины из `VODKA\plugins` убрать в `VODKA\plugins\.disabled`, пробу — в `.disabled`.
+- Резервы: `work/session78/backup/`, `work/session73/backup/vicerpf_mods.dll.disabled`,
+  `work/session70/backup/konchelga_probe-v0.20.0-42a4dc5a.dll`.
+
+## Правила контента и прогонов
+
+- Названия наших треков/станции — только латиница (ASCII): `BUDU TVOIM PESIKOM`, `RAYSKIYE TSVETY`.
+- Стоковые станции не трогаем; контроль в каждом прогоне — Flash FM (и entry 1 «2 PHONES»). Молчащий
+  контроль → прогон `INVALID (control failed)`, выводов о переменной нет.
+- Гейты перед прогоном: `prerun_verify.py`, `stock_integrity.py`, `vicerpf mod check`,
+  `vicerpf verify --deep` на собранном архиве, сверка SHA развёрнутого слоя.
+- Хуки только read-only; никаких per-station per-tick detour'ов; новые detour'ы на функции >4 аргументов
+  — только после проверки арности и 2-минутного stock-smoke.
+- Менять одну переменную за раз; гипотезы, не подтверждённые запуском, не считать фактами.

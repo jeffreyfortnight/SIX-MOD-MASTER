@@ -8,7 +8,13 @@
 | Файл | Назначение |
 |---|---|
 | `fetch-tools.ps1` | Скачивает **vicerpf v0.4.0** (Windows x64) в `tools/bin/vicerpf/`, сверяет SHA-256 (`6a3161df…86fa`) |
-| `bin/` | Сюда ставятся инструменты (в git не попадает) |
+| `awc_audit.py`, `bank_ref_check.py`, `chain_diff.py` | аудит AWC, адресации банков и диффа цепочек |
+| `run19_forensics.py`, `run19_structure.py` | форензика/структура логов прогона 19 |
+| `mods/konchelga_radio/tools/patches/vicerpf-core-toc-sort.patch` | патч vicerpf: поддержка `.patch.json` и сортировки TOC (патченный бинарник — `work/vicerpf-src/target/release/vicerpf.exe`) |
+| `bin/` | Сюда ставятся сторонние бинарники (в git не попадает) |
+
+Инструменты самого мода (сборки, гейты, `session.py`, анализ прогонов, тесты) — в
+`mods/konchelga_radio/tools/`; их описание — в `mods/konchelga_radio/README.md`.
 
 ## Установка vicerpf
 

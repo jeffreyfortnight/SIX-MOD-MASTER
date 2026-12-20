@@ -24,92 +24,85 @@ never ask for game files to be uploaded to the repo.
 | Game install (READ-ONLY) | `C:\unreal_project\jeff_alpha_project` | GTA VI Xbox Series build **1.0.2.1** (Scarlett), RAGE 9, RPF9 archives |
 | Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA v0.7.7 (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
 | Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe` |
-| VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0 |
-| VODKA data | `%LOCALAPPDATA%\app.skuza.vodka` | launcher/runtime data |
-| Launcher log | `C:\unreal_project\VODKA\logs\launcher.log` | |
-| Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, indexes, dumps |
+| VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0; disabled ones in `.disabled` |
+| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | |
+| Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, stagings, dumps |
 
-Facts about the game folder (verified by listing on 2026-12-17):
+Facts about the game folder (verified by listing):
 
-- Executable `game_scarlett_master.exe` (120 MB), `MicrosoftGame.Config`, GDK/Xbox DLLs (`Bink2Scarlett.dll`, `XCurl.dll`, `amd_fidelityfx_*`, `libHttpClient.GDK.dll`, …).
-- RPF9 archives: `audio.rpf` 27 GB, `levels.rpf` 71 GB, `movies.rpf` 8.3 GB, `navmeshes.rpf` 6.3 GB, `packs.rpf` 4.5 GB, `anim.rpf` 4.2 GB, `data.rpf` 460 MB, `shaders.rpf` 393 MB, `textures.rpf` 184 MB, `common.rpf` 6.4 MB, `script.rpf` 4.2 MB, `appdata0.rpf` 9 KB.
-- Loose folders: `pack/` (30 GB, e.g. `core_restofworld`, `story000`, `core_bvh4`), `data/` (57 GB, `ttdb` texture stores).
-- **Launchers change.** Other layers exist (larp, VIctory forks, darner, ProjectReCity) and VODKA itself updates. Treat all paths above as configuration, not constants — see `docs/GAME_ENVIRONMENT.md`.
+- Executable `game_scarlett_master.exe` (120 MB, ~299k functions), GDK/Xbox DLLs, RPF9 archives:
+  `audio.rpf` 27 GB, `levels.rpf` 71 GB, `movies.rpf` 8.3 GB, `navmeshes.rpf` 6.3 GB, `packs.rpf` 4.5 GB,
+  `anim.rpf` 4.2 GB, `data.rpf` 460 MB, `shaders.rpf` 393 MB, `textures.rpf` 184 MB, `common.rpf` 6.4 MB,
+  `script.rpf` 4.2 MB, `appdata0.rpf` 9 KB.
+- Audio metadata lives in `audio.rpf/core.metadata.rpf/` (16 metadata chunks + `config/chunklist.txt`,
+  `config/packlist_rel.txt`); radio AWC banks live in `audio.rpf/sfx/core.radiostation.<pack>.rpf/`.
+- **Launchers change.** Treat all paths above as configuration, not constants — see `docs/GAME_ENVIRONMENT.md`.
 
 ## Rules (non-negotiable)
 
 1. **Never write into the game folder.** Read from it, copy what you need into `work/`.
-2. **Never commit game files** (`.rpf`, extracted models/textures/audio, executables, keys). `.gitignore` blocks the main patterns. Only our own code, docs and our own assets go to git.
-3. **Work assets are committed temporarily.** Incoming materials (external AI archives, test files, drafts, intermediate assets) may be pushed while work is in progress; once integrated/processed they are removed and only what is needed for work (code, final mod assets, docs) stays in the repository.
-4. **No invented facts.** Keep "verified by running" and "read in code / docs" clearly apart. If something is unknown, write "unknown" and what would verify it. This is the owner's #1 rule.
-5. **One repo, clear structure.** New mod → `mods/<mod name>/` with `README.md`, code, `docs/`. New shared tool → `tools/`. Research → `docs/`.
-6. **Update state.** Every session updates `PROJECT_STATE.md` (what is done / verified / next) and `CHANGELOG.md`.
-7. **Third-party tools** are referenced, not vendored: download scripts put binaries into `tools/bin/` or `work/downloads/` (gitignored). Always pin a version and check SHA-256 from the official release page.
-8. **Native path only.** The owner requires the game's own audio engine (world emitter, `audRadioStation`, AWC/audio-config). External players, WASAPI emulation and third-party radio runtimes were removed from the repository and VODKA on 18.12.2026 and must not be reintroduced.
+2. **Never commit game files** (`.rpf`, extracted models/textures/audio, executables, keys). Only our own
+   code, docs and our own assets go to git.
+3. **Work assets are committed temporarily**; once integrated they are removed.
+4. **No invented facts.** Keep "verified by running" and "read in code / data" clearly apart. If something
+   is unknown, write "unknown" and what would verify it. This is the owner's #1 rule.
+5. **One repo, clear structure.** New mod → `mods/<mod name>/` with `README.md`, code, `evidence/`.
+6. **Update state.** Every session updates `PROJECT_STATE.md` (living snapshot) and `CHANGELOG.md` (history).
+7. **Third-party tools** are referenced, not vendored: download scripts put binaries into `tools/bin/` or
+   `work/downloads/` (gitignored); pin versions and SHA-256.
+8. **Native path only.** The owner requires the game's own audio engine (world emitter, `audRadioStation`,
+   AWC/audio-config). External players, WASAPI emulation and third-party radio runtimes were removed and
+   must not be reintroduced.
+9. **Stock stations stay untouched** (Flash FM is the control in every run; 2 PHONES is the built-in control
+   entry on our station). A run where the control is silent is `INVALID (control failed)`.
+10. **Hook safety:** no per-station per-tick detours (`0x2199c0`, `0x4f22990` caused a 1 fps incident);
+    hooks with >4 args need arity proof and a 2-minute stock smoke test; prefer read-only dumps over new detours.
 
-## Repo map
+## Current work: `mods/konchelga_radio` (POSHLAYA MOLLY, `0xEC536D31`)
 
-```
-README.md            RU overview + current state
-AI_CONTEXT.md        this file (EN, for AI/reviewers)
-PROJECT_STATE.md     current status, next steps, open questions
-CHANGELOG.md         history
-docs/TOOLS.md        verified catalogue of GTA VI tools (2026-12-17)
-docs/GAME_ENVIRONMENT.md  game folder, VODKA, layers, mods folders
-docs/MODDING_NOTES.md     RPF9, mod loaders, audio/AWC, textures, PSIN
-docs/RADIO_RESEARCH.md    how radio works in GTA VI + native approach
-docs/ROADMAP.md      future mods: clothing, cars, props, city with traffic & peds
-tools/               fetch-tools.ps1, local tool wrappers
-mods/konchelga_radio/     first mod (see its README.md)
-```
+Goal: a **new** radio station (not replacing stock ones) whose two owner tracks play through the game's
+audio engine. Full status in [`PROJECT_STATE.md`](PROJECT_STATE.md) and the mod's
+[`README.md`](mods/konchelga_radio/README.md). Short version:
 
-## Current work: `mods/konchelga_radio`
+- Station registration, wheel UI, playlist, track selection, scheduler, class-208 voice stream: **work**
+  (verified in game). Stock entry 1 (2 PHONES) plays audibly on our station; stock Flash FM is fine.
+- Our own chain (entry 0: class-15 `0x29C9079D` → class-8 `0x852BF263` → sref row 198193 → leaf
+  `0x3A80D69F` → bank `0xCD340973` / wave `0xD7082B91`) reaches state 5 but **the provider is never
+  created**. In runtime memory `sref`, `defA`, `defB` are rewritten to runtime ids (`0x100000|row`), but
+  `leaf.bank` becomes `0xffffffff` (stock controls: `good4u=0x9de`, `2phones=0xfdf`).
+- Alias control (run 27, v0.32.0): pointing entry 0 to the stock good_4_u chain **plays GOOD 4 U**, so
+  our class-15 and ext-id registry entry are valid; the defect is in our class-8/leaf/bank environment.
+- Data facts (read in code/data): `sounds_common` schema 166 tail has relocation arrays; appended
+  objects need their field offsets appended to those arrays (v0.33.0 did this for `sref`/`defA`/`defB`/`bank`);
+  `BankSizes` (schema 26, obj `0xdb84788c`, 5957 rows `{key,size,loaded,header,group,flag}`) is loaded into
+  a runtime SwissTable-like map by `0x1D28790` (hash `mix32(key)`, 0x190-byte buckets, 512 buckets), lookup
+  `0x8EAD80` returns `header`. Its predicted slot handles (`0x1283`/`0x17f6`) do **not** match observed
+  `leaf.bank` (`0x9de`/`0xfdf`) — so where `leaf.bank` ids come from is still open.
+- **Next run (31, session 78, READY):** experiment v0.35.0 moves our AWC into the stock Flash FM pack and
+  sets container key `0x4309e344 = joaat("core.radiostation.flash_fm/budu_tvoim_pesikom")`; probe v0.22.0
+  dumps the `BankSizes` map (10 keys) and 10 stock/our `class-8 + leaf` windows; hooks v0.5.5 give
+  `track_select`/`state5_eval`/provider telemetry. Protocol:
+  [`mods/konchelga_radio/evidence/run31/PROTOCOL.md`](mods/konchelga_radio/evidence/run31/PROTOCOL.md).
 
-Goal: add a **new** radio station (not replace existing ones) with sound through the game's own audio
-engine — world emitter, `audRadioStation`, AWC/audio-config. No external player, no WASAPI.
+## Tooling on the owner's machine
 
-What exists now (see `mods/konchelga_radio/README.md` for the honest status):
-
-- `tools/` — `native_author.py` (audio-config graph writer schema 86/166; `patch-v0190`, `patch-v0220`),
-  `make_awc.py` (Ogg Opus -> stock-shaped streamed music AWC), `author_track_meta.py` (class-19
-  `RTT_/RTB_`), `build_v0240.py`, `prerun_verify.py` (mandatory pre-run gate), `decode_registry.py`,
-  `test_native_author.py`, `patches/vicerpf-core-toc-sort.patch`.
-- `vise/` — read-only VISE hooks: `konchelga_runtime_hooks.c` v0.3.1 (9 hooks: registration/wrapper/
-  category/playlist + `stream_pick 0x245e150` + `stream_setup 0x11b0a90`), `konchelga_c208_hook.c`
-  (class-208 constructors), `build-runtime-hooks.cmd`, SDK.
-- `probe/` — read-only Rust probe (`konchelga_stream_diag.rs`, `STATION_LIST_ID = 0x00217FAE`).
-- `evidence/` — run logs/analyses `run8`..`run14`, `run*-result.json`, `SESSION42_RESEARCH.md`
-  (class-16 / category / playlist static RE), `SESSION50_STATIC_RE.md` (station-tick stream branches,
-  class-208 gate), `playlist-population-re.json`, `track-meta-report.json`, etc.
-- `assets/` — owner assets (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/`).
-- Installed in VODKA: mod **«Konchelga FM native demo» v0.24.0** (patched `vicerpf` CLI, rebuilt
-  `audio.rpf`/`data.rpf`/`ttdb_ui.ttpf`), `vicerpf_mods.dll` v0.1.1, read-only probe
-  `konchelga_probe.dll` (`29e4eae6…775e50f`), VISE v0.8.0 with `konchelga_runtime_hooks.asi` v0.3.1
-  (`bed7f59b…bb9ab5`) and `konchelga_c208_hook.asi` v0.1.0.
-- Status (run 14, 2026-12-19): station registers in the radio wheel (142 stations, `UI[24] match=true`,
-  name POSHLAYA MOLLY, icon), category music and both tracks are enumerated, the scheduler creates a
-  class-32 type-1 stream and ticks its clock. **Sound is not open yet**: the class-208 voice stream is
-  never created, AWC data is never read. Session 50 static RE (no game runs): class-208 is produced
-  only by tick branch 4 (`0x4eddac0`, type=3, pool case 3 -> ctor `0x11746d0`); for "program" stations
-  like our Flash FM class-16 clone it needs two type-1 stream objects and `[first+0x3a4]==0`,
-  `[second+0x3a3]==0`, i.e. an entry with `w44=0x0000` built from a non-music category (e.g.
-  `0x68dcf72c`). Our `category_select` (`0x1cb250`) returned music `0x2be42a81` 460/460 times and
-  `program_select` the default program `0x002000b2` 467/467 times. Why is not proven yet; next step:
-  offline RE of `0x1cb910`/`0x1cb9c0`/class-30 `0x230acf1d`, and (only with the owner's agreement) one
-  short run with cold hooks on `0x1cb250`/`0x1cb630`.
-
-## Environment / tooling available on the owner's machine
-
-- Python 3.13 (also 3.10/3.15 on PATH), Node 22, ffmpeg/ffprobe (`C:\ffmpeg\bin`), git, Rust/cargo, MSVC (VS 18).
-- `vicerpf` CLI v0.4.0 can be fetched with `tools/fetch-tools.ps1` into `tools/bin/vicerpf/`; it reads keys
-  from the game's own `game_scarlett_master.exe` (nothing game-specific is stored in the repo).
-  Useful commands: `vicerpf info <archive>`, `ls -r -l`, `cat`, `extract`, `find`, `search`, `convert`, `mod …`.
-- Patched `vicerpf` CLI (supports `.patch.json` and TOC sorting): `work/vicerpf-src/target/release/vicerpf.exe`.
+- Python 3.13 (capstone, pefile, PIL), Rust 1.98, MSVC, ffmpeg/ffprobe (`C:\ffmpeg\bin`), git.
+- Patched `vicerpf` CLI: `work/vicerpf-src/target/release/vicerpf.exe` (supports `.patch.json` and TOC
+  sorting; stock v0.4.0 from `tools/fetch-tools.ps1` cannot install our mod). Useful:
+  `mod list|install|check|verify|reads`, `ls -r -l`, `extract`, `cat`, `verify --deep`.
+- `mods/konchelga_radio/tools/session.py` — run lifecycle: `check`, `tests`, `prepare --closed`, `finish --closed`.
+- `mods/konchelga_radio/tools/radio78.py` — run 31 analysis (bank map, windows, provider verdict).
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (v0.22.0); built with
+  `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`.
+- `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks v0.5.5 (16 read-only hooks).
 
 ## What we want from an external AI
 
-- Deep research / review of the mod architecture and docs (see `PROJECT_STATE.md` → "Open questions").
-- Concrete artefacts: docs, specs, code patches, test plans, checklists — placed into the repo structure above.
-- If you need game data to answer something, write a precise **request list** (which archive/entry/path,
-  what to extract, which vicerpf command) — the owner can run it locally and commit the result (if it is
-  not copyrighted game data; hashes/names/metadata are fine).
+- Ideas on how GTA VI / RAGE9 resolves an audio **container** hash (`leaf+0x02`) to a runtime bank id
+  (`0x9de`/`0xfdf`) and why a newly added container gives `0xffffffff`. Prior art review (who else built
+  GTA VI radio mods and how) is in [`docs/RADIO_PRIOR_ART.md`](docs/RADIO_PRIOR_ART.md): public mods use
+  runtime hooks/cloning or swap songs inside stock stations; no data-level new-station project was found.
+- Concrete artefacts: docs, analysis of logs/JSON we commit, code patches, test plans — placed into the
+  repo structure above.
+- If you need game data, write a precise request list (archive/entry/command); the owner can run it locally
+  and commit hashes/names/metadata (not copyrighted game data).

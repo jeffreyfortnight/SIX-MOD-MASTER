@@ -1,39 +1,48 @@
 # SIX MOD MASTER
 
-Генеральная папка — единый монорепозиторий для всех модов, инструментов и ассетов под **GTA VI**
-(Xbox Series build 1.0.2.1, RAGE 9 / RPF9).
+Единый монорепозиторий для модов, инструментов и ассетов под **GTA VI** (Xbox Series build 1.0.2.1,
+RAGE 9 / RPF9).
 
-- Репозиторий: <https://github.com/jeffreyfortnight/SIX-MOD-MASTER>
+- Репозиторий: <https://github.com/jeffreyfortnight/SIX-MOD-MASTER> (`main`)
 - Локальная папка: `C:\unreal_project\SIX MOD MASTER`
 - Игра (только чтение): `C:\unreal_project\jeff_alpha_project`
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`
 
-## Текущее состояние · эксперимент v0.33.0
+## Сейчас · POSHLAYA MOLLY
 
-**Своя музыка пока не подтверждена на слух.** Станция POSHLAYA MOLLY использует нативный аудиодвижок. В прогоне 28 на своей цепочке нет замеров с готовым провайдером (0/174), у 2 PHONES — 207/274. Это не счётчик проигрываний. [Состояние](PROJECT_STATE.md) · [Журнал](CHANGELOG.md)
+**Своя музыка пока не подтверждена на слух.** На станции слышен только стоковый entry 1 (2 PHONES);
+entry 0 (наша цепочка) выбирается, доходит до state 5, но провайдер не создаётся: в памяти
+`leaf.bank = 0xffffffff` вместо runtime-id (у стоковых контролей `0x9de`/`0xfdf`).
+
+Подготовлен **прогон 31** (сессия 78, `READY`): эксперимент **v0.35.0** (наш AWC в стоковом паке
+Flash FM, ключ контейнера `0x4309e344`), проба **v0.22.0** (карта `BankSizes` + 10 окон `class-8 + leaf`),
+хуки v0.5.5. Протокол: [`evidence/run31/PROTOCOL.md`](mods/konchelga_radio/evidence/run31/PROTOCOL.md).
+Состояние и следующий шаг — [`PROJECT_STATE.md`](PROJECT_STATE.md), история — [`CHANGELOG.md`](CHANGELOG.md).
 
 ## ROADMAP · POSHLAYA MOLLY
 
-- [x] Зарегистрировать станцию в радиоколесе и проверить штатный контроль 2 PHONES.
-- [x] Проследить попытку своей цепочки до state 5 в прогоне 28.
-- [ ] Сверить развернутый слой, цель sref, регистрацию пака и значение банка с контролем.
-      Статика совпала (staging/live, SHA, AWC, packlist). Кажущееся отличие имени пак-архива объясняется
-      локальным `names.txt`: `854b3f0cd21c8679` = name64(`sfx/core.radiostation.konchelga_fm`).
-      Переустановка с именем в копии списка данные не изменила; причина отказа разрешения UNKNOWN.
+- [x] Зарегистрировать станцию в радиоколесе, проверить штатный контроль 2 PHONES.
+- [x] Проследить попытку своей цепочки до state 5; доказать исправность class-15/ext-id (alias 0.32.0).
+- [x] Закрыть релокации хвоста `sounds_common` (v0.33.0): `sref`/`defA`/`defB` переписываются.
+- [ ] Установить, как runtime разрешает `leaf.bank` (контейнер) и почему наш ключ даёт `0xffffffff`.
 - [ ] Добиться валидного активного провайдера для «Буду твоим пёсиком» без изменения стока.
-- [ ] Перенести проверенную правку в генератор с тестами на двух новых парах. Добавить «Райские цветы».
-- [ ] Пройти две полные ротации, проверить затухание вне машины, возврат и другие станции.
+- [ ] Добавить второй трек («Райские цветы») в TL и проверить ротацию.
+- [ ] Перенести проверенную правку в генератор с тестами; две полные ротации, затухание/возврат, другие станции.
 - [ ] Собственные джинглы, реклама, нагрузка и выпуск только после слуховой приёмки.
 
-[Разбор прогона 28](mods/konchelga_radio/evidence/run28/ANALYSIS.md) · [История экспериментов](docs/KONCHELGA_ROADMAP.md) · [Другие моды](docs/ROADMAP.md)
+[Дорожная карта и стены](docs/KONCHELGA_ROADMAP.md) · [Другие моды](docs/ROADMAP.md)
 
 ## Правила
 
-1. **В папке с игрой не мусорим.** `jeff_alpha_project` — только чтение. Что нужно извлечь — кладём в `work/` (в git не попадает).
-2. **Файлы игры в git не коммитим** (`.rpf`, извлечённые ассеты — см. `.gitignore`). В репозитории — только наши файлы: код, документация, наши ассеты.
-3. **Ассеты для работы пушим временно.** Входящие материалы (архивы от внешнего ИИ, тестовые файлы, черновики, промежуточные ассеты) можно коммитить в репозиторий на время работы. После интеграции/отработки вычищаем их из репозитория и пушим только необходимое для работы (код, финальные ассеты модов, документацию).
-4. **Каждая сессия заканчивается обновлением** [`PROJECT_STATE.md`](PROJECT_STATE.md) и [`CHANGELOG.md`](CHANGELOG.md): что сделано, что проверено запуском, что прочитано в коде, что дальше.
-5. **Только нативный путь.** Звук радиостанции должен идти через аудиодвижок игры (world emitter, `audRadioStation`, AWC/audio-config). Внешние плееры, WASAPI-имитации и сторонние рантаймы радио не используются и удалены из проекта.
+1. **В папке с игрой не мусорим.** `jeff_alpha_project` — только чтение. Извлечённое — в `work/` (в git не попадает).
+2. **Файлы игры в git не коммитим** (`.rpf`, извлечённые ассеты, AWC/opus/mp3 владельца — см. `.gitignore`).
+3. **Временные материалы** (архивы от внешнего ИИ, черновики) можно коммитить на время работы; после
+   интеграции они удаляются, в репозитории остаются только код, финальные ассеты и документация.
+4. **Каждая сессия** обновляет `PROJECT_STATE.md` (снимок «сейчас») и `CHANGELOG.md` (запись о сессии).
+5. **Только нативный путь.** Звук — через аудиодвижок игры (world emitter, `audRadioStation`,
+   AWC/audio-config). Внешние плееры, WASAPI-имитации и сторонние рантаймы радио исключены.
+6. **Не выдавать гипотезу за факт.** «Проверено запуском» и «прочитано в коде» — разными словами;
+   неизвестное помечается как неизвестное.
 
 ## Структура
 
@@ -41,34 +50,45 @@
 SIX MOD MASTER/
 ├─ README.md              этот файл
 ├─ AI_CONTEXT.md          бриф для внешнего ИИ и ревьюера (EN)
-├─ PROJECT_STATE.md       текущее состояние: сделано / проверено / дальше
-├─ CHANGELOG.md           история изменений
+├─ PROJECT_STATE.md       текущее состояние: проверено / прочитано / гипотезы / дальше
+├─ CHANGELOG.md           история сессий и прогонов
 ├─ docs/
 │  ├─ TOOLS.md            каталог инструментов GTA VI
 │  ├─ GAME_ENVIRONMENT.md игра, лаунчер VODKA, слои, папки модов
-│  ├─ MODDING_NOTES.md    как устроен моддинг: RPF9, загрузчики, аудио, текстуры
-│  ├─ RADIO_RESEARCH.md   исследование радиостанций GTA VI
-│  ├─ KONCHELGA_ROADMAP.md  дорожная карта радио: стены, %, реестр опровергнутого
-│  └─ ROADMAP.md          будущие моды: одежда, машины, пропсы, город
-├─ tools/
-│  ├─ README.md           локальные инструменты
-│  └─ fetch-tools.ps1     скачать vicerpf в tools/bin (в git не хранится)
+│  ├─ MODDING_NOTES.md    RPF9, загрузчики, аудио/AWC, текстуры, PSIN
+│  ├─ RADIO_RESEARCH.md   как устроено радио GTA VI и нативный путь
+│  ├─ RADIO_PRIOR_ART.md  обзор чужих радио-модов GTA VI (кто что сделал, что взять)
+│  ├─ KONCHELGA_ROADMAP.md стены, реестр опровергнутого, страховка от кругов
+│  └─ ROADMAP.md          будущие моды: пропсы, одежда, машины, город
+├─ tools/                 общие скрипты (fetch-tools.ps1, аудит AWC/банков/цепочек)
 ├─ mods/
-│  ├─ README.md           список модов и правила оформления
-│  └─ konchelga_radio/    ★ мод: новая радиостанция нативным путём
-│     ├─ tools/           native_author.py, make_awc.py, author_track_meta.py,
-│     │                   prerun_verify.py, build_v0240.py, build_v0250.py, decode_registry.py, тесты
-│     ├─ vise/            read-only хуки VISE (konchelga_runtime_hooks.c, konchelga_c208_hook.c)
-│     ├─ probe/           read-only диагностика (Rust)
-│     ├─ evidence/        отчёты, JSON-доказательства, логи прогонов 8–18
-│     └─ assets/          ассеты владельца (AWC, opus/mp3, иконки)
-└─ work/                  временная папка для извлечённых файлов игры (в git не хранится)
+│  ├─ README.md           список модов
+│  └─ konchelga_radio/    ★ мод «POSHLAYA MOLLY» (нативная радиостанция)
+│     ├─ tools/           генератор, сборки, гейты, session.py, тесты
+│     ├─ vise/            read-only хуки VISE (runtime hooks v0.5.5, c208)
+│     ├─ probe/           read-only проба (Rust, v0.22.0)
+│     ├─ evidence/        отчёты, JSON, протоколы и логи прогонов
+│     ├─ assets/          ассеты владельца (AWC, opus/mp3, иконки)
+│     └─ templates/       шаблоны патчей
+└─ work/                  временная папка (извлечённое, стейджинги, логи; в git не попадает)
 ```
+
+## Рабочий цикл (кратко)
+
+```powershell
+cd "C:\unreal_project\SIX MOD MASTER"
+python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (сейчас 94 OK)
+python mods\konchelga_radio\tools\session.py prepare --closed --staging <staging> --probe <dll>   # перед запуском
+python mods\konchelga_radio\tools\session.py finish --closed                                      # после закрытия игры
+```
+
+Подробности — [`mods/konchelga_radio/README.md`](mods/konchelga_radio/README.md).
 
 ## Инструменты
 
 ```powershell
-# скачать vicerpf v0.4.0 (CLI + GUI для RPF9) в tools\bin\vicerpf
+# скачать vicerpf v0.4.0 в tools\bin\vicerpf (релизный; патченный с .patch.json — work\vicerpf-src\target\release\vicerpf.exe)
 powershell -ExecutionPolicy Bypass -File tools\fetch-tools.ps1
 ```
 
