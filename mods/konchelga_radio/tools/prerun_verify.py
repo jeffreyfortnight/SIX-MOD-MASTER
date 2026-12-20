@@ -173,6 +173,11 @@ PROFILES = {
     "v30": dict(rtt_key=0x1B65, container=0x819ECF49, wave=0x4FA36BB9, sref_row=177968,
                 leaf=0x915CB173, leaf_kind=2,
                 desc="v0.30: class-8 sref row -> stock good_4_u row 177968 (H-ID2 test)"),
+    # Session 68: v0.31.0 = v0.30.0 + 1 byte: class-8 0x852BF263 +0x0F duration 169591 -> 169590;
+    # the class-8 becomes byte-identical (25/25) to stock good_4_u 0x124EE6F9.
+    "v31": dict(rtt_key=0x1B65, container=0x819ECF49, wave=0x4FA36BB9, sref_row=177968,
+                leaf=0x915CB173, leaf_kind=2, class8_duration_ms=169590, class8_identical_good4u=True,
+                desc="v0.31: class-8 duration 169590 -> byte-identical to stock good_4_u"),
 }
 
 
@@ -261,6 +266,20 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                     fail("chain_leaf_unexpected", report["music"]["chain"])
                 if (cont, wave) != (prof["container"], prof["wave"]):
                     fail(f"leaf_expected_{prof['container']:08x}_{prof['wave']:08x}", report["music"]["chain"])
+                if "class8_duration_ms" in prof:
+                    dur = struct.unpack_from("<I", b8, 0x0F)[0]
+                    report["music"]["chain"]["class8_duration_expected"] = prof["class8_duration_ms"]
+                    if dur != prof["class8_duration_ms"]:
+                        fail(f"class8_duration_expected_{prof['class8_duration_ms']}", dur)
+                if prof.get("class8_identical_good4u"):
+                    if 0x124EE6F9 in sm.by_hash:
+                        gb = sm.obj_bytes(sm.objects[sm.by_hash[0x124EE6F9]])
+                        report["music"]["class8_identical_good4u"] = (b8 == gb)
+                        if b8 != gb:
+                            fail("class8_not_identical_good4u",
+                                 [i for i in range(min(len(b8), len(gb))) if b8[i] != gb[i]])
+                    else:
+                        fail("stock_good4u_class8_missing", True)
             except Exception as e:  # noqa: BLE001
                 fail("chain_check_error", str(e))
         report["music"]["our_tl"]["entries"] = ents

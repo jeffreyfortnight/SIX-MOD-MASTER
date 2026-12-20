@@ -1592,14 +1592,39 @@ pfudio.rpf`
   сначала 2-мин stock-smoke Flash FM); дискриминатор v0.31.0 (`class-15 +0x0C` → стоковая строка 94263).
   Протокол/установка прогона 25 — `evidence/run25/PROTOCOL.md`, `evidence/run25/setup/SETUP.md`.
 
-## Окружение (актуально на сессию 67)
+## Сессия 68 (20.12.2026) — class-8 = good_4_u (1 байт), спутники, таблица отказов провайдера, проба v0.20.0, v0.31.0 (прогон 26 готов)
+
+- **A1 (`SESSION68_CLASS8_IDENTITY.md`):** наш class-8 `0x852BF263` (v0.30.0) vs стоковый good_4_u
+  `0x124EE6F9` — **24/25**; единственное отличие — `+0x0F..+0x12` duration **169 591 vs 169 590** (1 байт).
+  Форма и sref-строка 177968 — MATCH. A3: sref[177968] = `(0x915CB173, 2)`, leaf
+  `0c0049cf9e81b96ba34f00000223b4020024b40200` — обратной ссылки на хеш звука нет.
+- **A2 (`tools/companion_census.py` → `SESSION68_COMPANIONS.md`, `companions.json`):** у наших хешей есть
+  RTT/RTB (`RTT_852BF263` 0xA0DB2C35, `RTB_852BF263` 0x6AF066F7; `RTT_D1449318` 0x0A554F83, `RTB_D1449318`
+  0x034858A1), **нет RTDJ** (у good_4_u/2_PHONES есть). Но RTDJ есть лишь у 755 из 2 697 стоковых музыкальных
+  class-8 (RTT 909, RTB 803) → спутники не обязательны; RTA/RTMCI/RTS/RTW/RTM/RTC/RTP нет ни у кого.
+- **B (`SESSION68_PROVIDER_RE.md`):** таблица отказов `0x149E6E0/0x149E750/0x149E820/0x16BB6C0/0x16BBBB0/
+  0x4DD3390/0x45F6E0(class 8 → 0x460563)/0x1511190`. Уточнение: `dword0` записи реестра = hash (0x4E66270),
+  `dword1` = **offset class-8 в data `sounds_common`** (0x00922E6F; у 2_PHONES 0x00893F59) — он идёт в
+  `0x149E6E0` → `0x16BB6C0`, а не hash. H-P1: в store1 граница `off & 0xFFFFFF < dword[g+0x18]`; наш offset
+  0x922E6F = ровно стоковый `data_len` (9 580 143).
+- **D: проба v0.20.0** (`42a4dc5a…`, 210 432 Б, тесты 8/8, бэкап `c7601fe4…` в `work/session68/backup/`):
+  `deck+0x020/0x028` (state/handle/f94/st61c/id_sound/p318/p340/p348/`prov_ok`/`prov_ptr`/`prov40`,
+  `p318[0..0x60]`), `store1_offsets`, `store2_ids`; установлена.
+- **C: v0.31.0** (`tools/build_v0310.py`, `evidence/build-v0310.json`): v0.30.0 + 1 байт `+0x0F` 0x77→0x76
+  (duration 169590) → class-8 побайтно = good_4_u; sounds `a35bff48…`, music `64bafd6c…`. Гейт
+  `--profile v31` PASS, `stock_integrity` PASS (`evidence/stock-integrity-v0310.json`), `mod check` 0 ошибок,
+  `verify --deep` 0 problems; установлено (`mod list` 0.31.0). Откат — `staging-v0.30.0`.
+- **Прогон 26** — `evidence/run26/PROTOCOL.md`, установка — `evidence/run26/setup/SETUP.md`.
+
+## Окружение (актуально на сессию 68)
 
 - Игра: `C:\unreal_project\jeff_alpha_project` (Xbox Series 1.0.2.1, RPF9) — только чтение.
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`, слой `vodka.exe` v0.8.1, VISE v0.8.0.
-- Установлено: мод **v0.30.0** (`mod list`; sounds `f550ba49…`, music `64bafd6c…`), `vicerpf_mods.dll`
-  v0.1.1, хуки **v0.5.5** (`16254200…2755`, 16 хуков), c208-hook v0.1.0, проба `c7601fe4…671dd`.
-  Откат данных: `work/konchelga-native/staging-v0.28.0`; откат хуков:
-  `work/session67/backup/konchelga_runtime_hooks-v0.5.3.asi`. (Блок «Окружение (кратко)» выше описывает
+- Установлено: мод **v0.31.0** (`mod list`; sounds `a35bff48…`, music `64bafd6c…`), `vicerpf_mods.dll`
+  v0.1.1, хуки **v0.5.5** (`16254200…2755`, 16 хуков), c208-hook v0.1.0, проба **v0.20.0** (`42a4dc5a…`).
+  Откат данных: `work/konchelga-native/staging-v0.30.0`; откат хуков:
+  `work/session67/backup/konchelga_runtime_hooks-v0.5.3.asi`; откат пробы:
+  `work/session68/backup/konchelga_probe-c7601fe4.dll`. (Блок «Окружение (кратко)» выше описывает
   состояние на сессию 53 — v0.25.0 / хуки v0.4.2.)
 - Python 3.13 (WorkBuddy: capstone, pefile, PIL), системный 3.10; ffmpeg/ffprobe в `C:\ffmpeg\bin`;
   Rust 1.98; MSVC 14.44 (сборка хуков — `mods/konchelga_radio/vise/build-runtime-hooks.cmd`).

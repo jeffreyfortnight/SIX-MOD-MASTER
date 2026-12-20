@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-12-20 — сессия 68: class-8 = good_4_u (24/25 → 1 байт), спутники (RTDJ опционален), таблица отказов провайдера, проба v0.20.0, v0.31.0 (прогон 26 готов)
+
+- **A1 (`evidence/SESSION68_CLASS8_IDENTITY.md`):** наш class-8 `0x852BF263` (v0.30.0) vs стоковый good_4_u
+  `0x124EE6F9` — **24/25; единственное отличие: `+0x0F..+0x12` duration 169 591 vs 169 590** (1 байт `0x77` vs
+  `0x76`). sref-строка 177968 и форма — MATCH. Кандидат №1.
+- **A3:** sref[177968] = `(0x915CB173, 2)`; leaf `0c0049cf9e81b96ba34f00000223b4020024b40200` (container
+  `0x819ECF49`, wave `0x4FA36BB9`, строки 177187/177188) — **обратной ссылки на хеш звука нет**; гипотеза
+  «sref-строка с чужим хешем создаёт рассогласование» опровергнута.
+- **A2 (`tools/companion_census.py` → `SESSION68_COMPANIONS.md`, `companions.json`):** у наших хешей есть
+  `RTT_852BF263`/`RTB_852BF263` (`RTT_D1449318`/`RTB_D1449318`), **нет `RTDJ_<hash>`** (у good_4_u и 2_PHONES
+  есть, cls19/44 Б); но из 2 697 стоковых музыкальных class-8 RTT есть у 909, RTB — 803, RTDJ — 755 →
+  спутники не обязательны для провайдера. Прочие 7 префиксов (RTA/RTMCI/RTS/RTW/RTM/RTC/RTP) нет ни у кого.
+- **B (`SESSION68_PROVIDER_RE.md`):** таблица всех отказов `0x149E6E0 → 0x149E750 → 0x149E820 → 0x16BB6C0 →
+  0x16BBBB0 → 0x4DD3390(store1) → 0x45F6E0(class 8 → 0x460563)`, плюс `0x1511190`. **Уточнение маркировки:**
+  `dword0` записи = hash (его возвращает `0x4E66270`), `dword1` = **offset class-8 в data `sounds_common`**
+  (0x00922E6F у нас = смещение в v0.30.0; 0x00893F59 у 2_PHONES = его смещение в base) — именно offset идёт
+  в `0x149E6E0`/`0x16BB6C0`, а не hash. Главный подозреваемый H-P1: граница `idx = off & 0xFFFFFF <
+  dword[g+0x18]` в store1 — наш offset `0x922E6F` = ровно стоковый `data_len` (9 580 143); при стоковом
+  счётчике объект вне границы.
+- **D: проба v0.20.0** (`42a4dc5a…`, 210 432 Б, тесты 8/8, бэкап `c7601fe4…` — `work/session68/backup/`):
+  в каждом тике `deck+0x020/0x028` (state, handle, f94, st61c, id_sound, p318, p340, p348, `prov_ok`,
+  `prov_ptr`, `prov40`, `p318[0..0x60]`), `store1_offsets` (g0cnt/g0base/записи по 0x922E6F/0x882C8F/0x893F59),
+  `store2_ids`; установлена в `VODKA\mods`.
+- **C: v0.31.0** (`tools/build_v0310.py`, `evidence/build-v0310.json`): v0.30.0 + **1 байт** `+0x0F` duration
+  169591 → 169590 → наш class-8 **побайтно идентичен good_4_u (25/25)**; sounds `a35bff48…`, music
+  `64bafd6c…` без изменений. Гейт `--profile v31` PASS (в т.ч. `class8_duration_ms=169590`,
+  `class8_identical_good4u=true`), `stock_integrity.py` PASS, `mod check` 0 ошибок, `verify --deep`
+  0 problems; установлено (`mod list` 0.31.0; развёрнутый sounds совпал со staging). Откат — `staging-v0.30.0`.
+- **Прогон 26** — `evidence/run26/PROTOCOL.md`, `evidence/run26/setup/SETUP.md`. Ждёт владельца.
+- **Правила/документы:** «Страховка» п.19 (`f94`/`p340` не абсолютный признак звука — калибровать по
+  слышимому контролю), п.20 (доказанный механизм «state 5 без провайдера при `station+0x61c == -1`»),
+  п.21; roadmap D31, D32, стена 11 переформулирована; `PROJECT_STATE.md`, `README.md` мода,
+  `evidence/README.md`.
+
 ## 2026-12-20 — сессия 67 (прогон 25): ВАЛИДЕН; H-ID1/H-R2 опровергнута, H-ID2/H-R1 не подтверждена; срабатывает ветка 4 `0x245BA80`
 
 - **Прогон 25 (v0.30.0 + хуки v0.5.5, 16/16 ok, t_max 457 с):** Flash FM и сток в порядке (10× kill(7),

@@ -393,3 +393,17 @@
   проходят. Фаза 1 entry 0 (st61c=-1): state 5 без провайдера (f94=0, p340 пуст), часы 1:1 до 169.591,
   kill(7) в тишине. Фаза 3 (t=354.19, st61c=3): 3× kill(2) при пустом p340 → ветка 4 (провайдер пуст
   после `0x149E6E0`); стоковая sref-строка 177968 не лечит.
+
+## Сессия 68 — class-8 = good_4_u (1 байт), спутники, таблица отказов провайдера, проба v0.20.0, v0.31.0
+
+- `SESSION68_CLASS8_IDENTITY.md` — A1/A3: наш class-8 `0x852BF263` vs стоковый good_4_u `0x124EE6F9` — 24/25,
+  единственное отличие `+0x0F` duration 169591 vs 169590; sref[177968] = `(0x915CB173, 2)` без обратной
+  ссылки на хеш звука.
+- `SESSION68_COMPANIONS.md`, `companions.json` (`tools/companion_census.py`) — спутники по 4 хешам: у наших
+  есть RTT/RTB, нет RTDJ; RTDJ есть лишь у 755 из 2697 стоковых музыкальных class-8 (RTT 909, RTB 803).
+- `SESSION68_PROVIDER_RE.md` — таблица отказов `0x149E6E0/0x149E750/0x149E820/0x16BB6C0/0x16BBBB0/0x4DD3390/
+  0x45F6E0/0x1511190`; offset vs hash (dword1 записи = offset class-8 в data `sounds_common`); H-P1 (store1).
+- `build-v0310.json`, `stock-integrity-v0310.json` — v0.31.0: v0.30.0 + 1 байт (`+0x0F` 0x77→0x76, duration
+  169590; class-8 побайтно = good_4_u); sounds `a35bff48…`, music `64bafd6c…`.
+- `run26/PROTOCOL.md`, `run26/setup/SETUP.md`, `run26/setup/prerun-report.json`, `run26/setup/verify-deep.txt`
+  — протокол/установка прогона 26 (v0.31.0 + хуки v0.5.5 + проба v0.20.0 `42a4dc5a…`).

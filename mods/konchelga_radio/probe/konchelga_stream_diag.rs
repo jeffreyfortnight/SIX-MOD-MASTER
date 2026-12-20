@@ -123,6 +123,21 @@ const MEM_IMAGE: u32 = 0x100_0000;
 const PAGE_READWRITE: u32 = 0x04;
 const PAGE_EXECUTE_READWRITE: u32 = 0x40;
 
+// ---- Session 68 (probe v0.20.0): read-only deck provider dump + id-store probe ----
+// 0x4DDB100(idx) -> qword[base + 0x764E3A0 + idx*8]: 10 runtime stores.
+//   store 1 = sounds objects by data offset (group +0x18 count, +0x10 base, +0xF1 flag; 0x4DD3390)
+//   store 2 = music ext ids (group +0x94 count, +0x98 array of 10-byte records {u32 hash; u32 off; u16 flags})
+// 0x4DA31B0(handle at deck+0x340) decodes {u32 id; u16 slot&0x7FF; u8 pool&0xF} -> pool slot pointer.
+const STORES_RVA: usize = 0x0764_E3A0;
+const POOLS_RVA: usize = 0x0AB7_3AA0;
+const POOL_STRIDE_RVA: usize = 0x0AB7_3A88;
+const POOL_BYTES: usize = 0x8AD0;
+const OUR_CLASS8_OFF: u32 = 0x0092_2E6F;    // our class-8 0x852BF263 offset in v0.30.0 sounds_common data
+const STOCK_GOOD4U_OFF: u32 = 0x0088_2C8F;  // stock good_4_u class-8 0x124EE6F9 offset in base
+const STOCK_2PHONES_OFF: u32 = 0x0089_3F59; // stock 2_PHONES class-8 0x9FDF8718 offset in base
+const OUR_ID: u32 = 0x0021_7FA6;            // runtime id of our class-15 (0x200000 | 98214)
+const STOCK_2PHONES_ID: u32 = 0x0021_7B3A;  // runtime id of 2_PHONES class-15 (0x200000 | 97082)
+
 static GAME_BASE: AtomicUsize = AtomicUsize::new(0);
 static ORIG_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static REG_TRAMP: AtomicUsize = AtomicUsize::new(0);
@@ -1298,6 +1313,160 @@ fn log_changed_offsets(tag: &str, label: &str, before: &[u8], after: &[u8]) {
     ));
 }
 
+/// Decode the packed provider handle at deck+0x340: {u32 id; u16 slot (bits 0..10); u8 pool (low nibble); pad}.
+/// 0x4DA31B0 returns NULL when id == 0, pool == 0xF or slot == 0x7FF (empty sentinel 000F07FF00000000).
+fn decode_provider_handle(h: u64) -> Option<(u32, u32, u32)> {
+    let id = (h & 0xFFFF_FFFF) as u32;
+    let slot = ((h >> 32) & 0x7FF) as u32;
+    let pool = ((h >> 48) & 0xF) as u32;
+    if id == 0 || pool == 0xF || slot == 0x7FF {
+        None
+    } else {
+        Some((id, slot, pool))
+    }
+}
+
+/// Resolve the provider pointer the same way 0x4DA31B0 does (read-only): pool table + slot*stride.
+/// Returns (ptr, id, slot, pool); ptr == 0 when the slot table id does not match (getter would return NULL).
+unsafe fn provider_ptr(base: usize, h: u64) -> Option<(usize, u32, u32, u32)> {
+    let (id, slot, pool) = decode_provider_handle(h)?;
+    let pools = read_usize(base + POOLS_RVA)?;
+    if pools == 0 {
+        return None;
+    }
+    let stride = read_u32(base + POOL_STRIDE_RVA)? as usize;
+    let pool_off = (pool as usize) * POOL_BYTES;
+    let pbase = read_usize(pools + pool_off + 0x8AB8)?;
+    let alt = ((h >> 48) & 0x10) != 0;
+    let tbl = if alt { 0x7608 } else { 0x6208 };
+    let table_id = read_u32(pools + pool_off + tbl + (slot as usize) * 4)?;
+    if pbase == 0 || stride == 0 || table_id != id {
+        return Some((0, id, slot, pool));
+    }
+    Some((pbase + (slot as usize) * stride, id, slot, pool))
+}
+
+/// Session 68: per-tick provider dump for the decks at station +0x020/+0x028 (read-only).
+unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    let st61c = u32_at(station, 0x61C) as i32;
+    for off in [0x020usize, 0x028usize] {
+        let deck = u64_at(station, off) as usize;
+        if !is_readable_region(deck) {
+            continue;
+        }
+        let state = read_u32(deck + 0x54).unwrap_or(0);
+        let handle = read_u16(deck + 0x50).unwrap_or(0);
+        let f94 = read_u32(deck + 0x94).unwrap_or(0);
+        let p340 = read_u64(deck + 0x340).unwrap_or(0);
+        let p348 = read_u64(deck + 0x348).unwrap_or(0);
+        let p318 = read_usize(deck + 0x318).unwrap_or(0);
+        let p2f8 = read_usize(deck + 0x2F8).unwrap_or(0);
+        let id_sound = if p2f8 != 0 { read_u32(p2f8 + 0x0C).unwrap_or(0) } else { 0 };
+        let extra = match unsafe { provider_ptr(base, p340) } {
+            Some((pp, id, slot, pool)) if pp != 0 => {
+                let mut pbuf = [0u8; 0x40];
+                if unsafe { read_bytes(pp, &mut pbuf) } {
+                    format!(
+                        " prov_ok=1 prov_ptr={pp:#x} prov_id={id:#x} slot={slot} pool={pool} prov40={}",
+                        hex(&pbuf)
+                    )
+                } else {
+                    format!(" prov_ok=1 prov_ptr={pp:#x} unreadable")
+                }
+            }
+            Some((_, id, slot, pool)) => {
+                format!(" prov_ok=0 slot_mismatch handle_id={id:#x} slot={slot} pool={pool}")
+            }
+            None => " prov_ok=0(empty)".to_string(),
+        };
+        log_line(&format!(
+            "{tag} {label} deck+0x{off:03X} deck={deck:#x} state={state} handle={handle:#06x} f94={f94} \
+             st61c={st61c} id_sound={id_sound:#010x} p318={p318:#x} p340={p340:#018x} p348={p348:#018x}{extra}"
+        ));
+        if p318 != 0 {
+            let mut cbuf = [0u8; 0x60];
+            if unsafe { read_bytes(p318, &mut cbuf) } {
+                log_line(&format!(
+                    "{tag} {label} deck+0x{off:03X} p318[0..0x60]={}",
+                    hex(&cbuf)
+                ));
+            }
+        }
+    }
+}
+
+/// Session 68: id-store probe (store 1 = objects by data offset, store 2 = music ext ids), read-only.
+unsafe fn log_store_probe(tag: &str) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    if base == 0 {
+        return;
+    }
+    for (idx, label) in [(1usize, "store1_offsets"), (2usize, "store2_ids")] {
+        let store = read_usize(base + STORES_RVA + idx * 8).unwrap_or(0);
+        if store == 0 {
+            log_line(&format!("{tag} {label}: store=0"));
+            continue;
+        }
+        let gcount = read_u16(store + 0x60).unwrap_or(0);
+        let gptr = read_usize(store + 0x58).unwrap_or(0);
+        if gptr == 0 || gcount == 0 {
+            log_line(&format!(
+                "{tag} {label}: store={store:#x} groups={gcount} gptr={gptr:#x}"
+            ));
+            continue;
+        }
+        let g = gptr; // group 0
+        let flag = read_u8(g + 0xF1).unwrap_or(0);
+        if idx == 1 {
+            let cnt = read_u32(g + 0x18).unwrap_or(0);
+            let sbase = read_usize(g + 0x10).unwrap_or(0);
+            let mut parts = Vec::new();
+            for (nm, off) in [
+                ("ours", OUR_CLASS8_OFF),
+                ("good4u", STOCK_GOOD4U_OFF),
+                ("2phones", STOCK_2PHONES_OFF),
+            ] {
+                if sbase != 0 && off < cnt {
+                    let mut b = [0u8; 0x20];
+                    if unsafe { read_bytes(sbase + off as usize, &mut b) } {
+                        parts.push(format!("{nm}@{off:#x}:in[class={}]={}", b[0], hex(&b)));
+                    } else {
+                        parts.push(format!("{nm}@{off:#x}:in-unreadable"));
+                    }
+                } else {
+                    parts.push(format!("{nm}@{off:#x}:OUT(off>=cnt)"));
+                }
+            }
+            log_line(&format!(
+                "{tag} {label}: store={store:#x} groups={gcount} g0flag={flag} g0cnt={cnt} g0base={sbase:#x} {}",
+                parts.join(" ")
+            ));
+        } else {
+            let cnt = read_u32(g + 0x94).unwrap_or(0);
+            let arr = read_usize(g + 0x98).unwrap_or(0);
+            let mut parts = Vec::new();
+            for (nm, id) in [("ours", OUR_ID), ("2phones", STOCK_2PHONES_ID)] {
+                let i = id & 0x7FFFF;
+                if arr != 0 && i < cnt {
+                    let mut b = [0u8; 10];
+                    if unsafe { read_bytes(arr + (i as usize) * 10, &mut b) } {
+                        parts.push(format!("{nm}@{i}:{}", hex(&b)));
+                    } else {
+                        parts.push(format!("{nm}@{i}:unreadable"));
+                    }
+                } else {
+                    parts.push(format!("{nm}@{i}:OUT"));
+                }
+            }
+            log_line(&format!(
+                "{tag} {label}: store={store:#x} groups={gcount} g0flag={flag} g0cnt={cnt} g0arr={arr:#x} {}",
+                parts.join(" ")
+            ));
+        }
+    }
+}
+
 unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
     let mgr = DIAG_MGR.load(Ordering::SeqCst);
     log_line(&format!(
@@ -1332,6 +1501,10 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
             log_hex(&tag, label, &bytes);
             log_object_summary(&tag, label, &bytes);
             log_playlist_dumps(&tag, label, &bytes);
+            unsafe { log_deck_providers(&tag, label, &bytes) };
+            if label == "ours" {
+                unsafe { log_store_probe(&tag) };
+            }
             if !prev.is_empty() && prev.as_slice() != bytes.as_slice() {
                 log_changed_offsets(&tag, label, prev, &bytes);
                 log_pointer_trace(&tag, label, &bytes);
@@ -1383,6 +1556,10 @@ unsafe fn dump_initial(mgr: usize) {
         log_hex("INITIAL", label, &bytes);
         log_object_summary("INITIAL", label, &bytes);
         log_playlist_dumps("INITIAL", label, &bytes);
+        unsafe { log_deck_providers("INITIAL", label, &bytes) };
+        if label == "ours" {
+            unsafe { log_store_probe("INITIAL") };
+        }
         log_pointer_trace("INITIAL", label, &bytes);
     }
 }
@@ -1434,6 +1611,18 @@ pub unsafe extern "system" fn DllMain(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn provider_handle_decodes_stock_and_empty() {
+        // stock 2_PHONES provider handle from run 25: id=0x1E5A1 slot=0x3A pool=5
+        assert_eq!(decode_provider_handle(0x0005_003A_0001_E5A1), Some((0x0001_E5A1, 0x3A, 5)));
+        // empty sentinel 000F07FF00000000 -> id 0 -> None
+        assert_eq!(decode_provider_handle(0x000F_07FF_0000_0000), None);
+        assert_eq!(decode_provider_handle(0), None);
+        // id set but slot 0x7FF -> None; pool 0xF -> None
+        assert_eq!(decode_provider_handle(0x0005_07FF_0000_0001), None);
+        assert_eq!(decode_provider_handle(0x000F_0001_0000_0001), None);
+    }
 
     #[test]
     fn wheel_visibility_matches_native_predicate() {

@@ -1,0 +1,724 @@
+{
+  "schema": "companions/1",
+  "session": 68,
+  "sources": {
+    "music": "..\\..\\work\\konchelga-native\\base\\config\\music_common.dat86.rel",
+    "sounds": "..\\..\\work\\konchelga-native\\base\\config\\sounds_common.dat166.rel",
+    "staging_music": "..\\..\\work\\konchelga-native\\staging-v0.30.0\\audio.rpf\\core.metadata.rpf\\721304c4e3b39fd6",
+    "staging_sounds": "..\\..\\work\\konchelga-native\\staging-v0.30.0\\audio.rpf\\core.metadata.rpf\\eea904bacae41bbe"
+  },
+  "prefixes": [
+    "RTT",
+    "RTB",
+    "RTDJ",
+    "RTA",
+    "RTMCI",
+    "RTS",
+    "RTW",
+    "RTM",
+    "RTC",
+    "RTP"
+  ],
+  "hashes": {
+    "0x852BF263": {
+      "hash": "0x852bf263",
+      "suffix": "852BF263",
+      "prefixes": {
+        "RTT": {
+          "name": "RTT_852BF263",
+          "joaat": "0xa0db2c35",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 20,
+            "off": 7147787,
+            "hex": "13aaaaaaaa0000000100000000000000651b0000"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTB": {
+          "name": "RTB_852BF263",
+          "joaat": "0x6af066f7",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 68,
+            "off": 7147807,
+            "hex": "13aaaaaaaa00000007000000a906000020000000695f0000500000005dd00000200000001f2901007000000034c70100100000006ef4010071000000fa930200"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTDJ": {
+          "name": "RTDJ_852BF263",
+          "joaat": "0xed8ab03e",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTA": {
+          "name": "RTA_852BF263",
+          "joaat": "0x4fd19742",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTMCI": {
+          "name": "RTMCI_852BF263",
+          "joaat": "0x6410e53d",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTS": {
+          "name": "RTS_852BF263",
+          "joaat": "0x24e7261f",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTW": {
+          "name": "RTW_852BF263",
+          "joaat": "0xa72f4d61",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTM": {
+          "name": "RTM_852BF263",
+          "joaat": "0xf0513ac2",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTC": {
+          "name": "RTC_852BF263",
+          "joaat": "0x5ed841f5",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTP": {
+          "name": "RTP_852BF263",
+          "joaat": "0x2dd497c9",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        }
+      },
+      "direct_rows": {
+        "base_music_rows": [],
+        "base_sounds_rows": [],
+        "staging_music_rows": [
+          [
+            98214,
+            2
+          ]
+        ],
+        "staging_sounds_rows": []
+      }
+    },
+    "0xD1449318": {
+      "hash": "0xd1449318",
+      "suffix": "D1449318",
+      "prefixes": {
+        "RTT": {
+          "name": "RTT_D1449318",
+          "joaat": "0x0a554f83",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 20,
+            "off": 7147875,
+            "hex": "13aaaaaaaa0000000100000000000000eb030000"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTB": {
+          "name": "RTB_D1449318",
+          "joaat": "0x034858a1",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 69,
+            "off": 7147895,
+            "hex": "13aaaaaaaa000000070000007005000020000000ed4d0000500000002daa000020000000abf2000070000000c873010010000000b998010071000000081b0200"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTDJ": {
+          "name": "RTDJ_D1449318",
+          "joaat": "0x17257048",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTA": {
+          "name": "RTA_D1449318",
+          "joaat": "0x1cc8a508",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTMCI": {
+          "name": "RTMCI_D1449318",
+          "joaat": "0x83ac7cdd",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTS": {
+          "name": "RTS_D1449318",
+          "joaat": "0xd70ecab3",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTW": {
+          "name": "RTW_D1449318",
+          "joaat": "0x4e351281",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTM": {
+          "name": "RTM_D1449318",
+          "joaat": "0xcd9d9fc3",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTC": {
+          "name": "RTC_D1449318",
+          "joaat": "0x3b724af0",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTP": {
+          "name": "RTP_D1449318",
+          "joaat": "0x7e54b0f7",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        }
+      },
+      "direct_rows": {
+        "base_music_rows": [],
+        "base_sounds_rows": [],
+        "staging_music_rows": [
+          [
+            98216,
+            2
+          ]
+        ],
+        "staging_sounds_rows": []
+      }
+    },
+    "0x124EE6F9": {
+      "hash": "0x124ee6f9",
+      "suffix": "124EE6F9",
+      "prefixes": {
+        "RTT": {
+          "name": "RTT_124EE6F9",
+          "joaat": "0x40142a88",
+          "base_music": {
+            "cls": 19,
+            "size": 20,
+            "off": 6253528,
+            "hex": "13aaaaaaaa0000000100000000000000651b0000"
+          },
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 20,
+            "off": 6253532,
+            "hex": "13aaaaaaaa0000000100000000000000651b0000"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTB": {
+          "name": "RTB_124EE6F9",
+          "joaat": "0x0d60c6de",
+          "base_music": {
+            "cls": 19,
+            "size": 68,
+            "off": 6308852,
+            "hex": "13aaaaaaaa00000007000000a806000020000000695f0000500000005cd00000200000001e2901007000000033c70100100000006ef4010071000000f9930200"
+          },
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 68,
+            "off": 6308856,
+            "hex": "13aaaaaaaa00000007000000a806000020000000695f0000500000005cd00000200000001e2901007000000033c70100100000006ef4010071000000f9930200"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTDJ": {
+          "name": "RTDJ_124EE6F9",
+          "joaat": "0x023ab8d0",
+          "base_music": {
+            "cls": 19,
+            "size": 44,
+            "off": 6429408,
+            "hex": "13aaaaaaaa00000004000000fe3e0000ba8796440a5c00005ee0c62c525e0200a09fce7dbd8f0200addcd871"
+          },
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 44,
+            "off": 6429412,
+            "hex": "13aaaaaaaa00000004000000fe3e0000ba8796440a5c00005ee0c62c525e0200a09fce7dbd8f0200addcd871"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTA": {
+          "name": "RTA_124EE6F9",
+          "joaat": "0x4d1c35b5",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTMCI": {
+          "name": "RTMCI_124EE6F9",
+          "joaat": "0x40e01018",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTS": {
+          "name": "RTS_124EE6F9",
+          "joaat": "0x0bfc4f82",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTW": {
+          "name": "RTW_124EE6F9",
+          "joaat": "0xa90b720c",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTM": {
+          "name": "RTM_124EE6F9",
+          "joaat": "0xd5e12089",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTC": {
+          "name": "RTC_124EE6F9",
+          "joaat": "0xdc19e8e2",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTP": {
+          "name": "RTP_124EE6F9",
+          "joaat": "0xb66e700e",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        }
+      },
+      "direct_rows": {
+        "base_music_rows": [
+          [
+            94263,
+            2
+          ]
+        ],
+        "base_sounds_rows": [],
+        "staging_music_rows": [
+          [
+            94263,
+            2
+          ]
+        ],
+        "staging_sounds_rows": []
+      }
+    },
+    "0x9FDF8718": {
+      "hash": "0x9fdf8718",
+      "suffix": "9FDF8718",
+      "prefixes": {
+        "RTT": {
+          "name": "RTT_9FDF8718",
+          "joaat": "0x1992c1cd",
+          "base_music": {
+            "cls": 19,
+            "size": 20,
+            "off": 6262232,
+            "hex": "13aaaaaaaa000000010000000000000009060000"
+          },
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 20,
+            "off": 6262236,
+            "hex": "13aaaaaaaa000000010000000000000009060000"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTB": {
+          "name": "RTB_9FDF8718",
+          "joaat": "0x907bf370",
+          "base_music": {
+            "cls": 19,
+            "size": 28,
+            "off": 6377056,
+            "hex": "13aaaaaaaa0000000200000017020000d80000000240030001000000"
+          },
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 28,
+            "off": 6377060,
+            "hex": "13aaaaaaaa0000000200000017020000d80000000240030001000000"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTDJ": {
+          "name": "RTDJ_9FDF8718",
+          "joaat": "0x15d2dc23",
+          "base_music": {
+            "cls": 19,
+            "size": 44,
+            "off": 6442296,
+            "hex": "13aaaaaaaa0000000400000019100000ba8796447e4100005ee0c62c73040300a09fce7d3f3a0300addcd871"
+          },
+          "base_sounds": null,
+          "staging_music": {
+            "cls": 19,
+            "size": 44,
+            "off": 6442300,
+            "hex": "13aaaaaaaa0000000400000019100000ba8796447e4100005ee0c62c73040300a09fce7d3f3a0300addcd871"
+          },
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTA": {
+          "name": "RTA_9FDF8718",
+          "joaat": "0x4c28e60a",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTMCI": {
+          "name": "RTMCI_9FDF8718",
+          "joaat": "0x2d98a0cb",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTS": {
+          "name": "RTS_9FDF8718",
+          "joaat": "0x7414b955",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTW": {
+          "name": "RTW_9FDF8718",
+          "joaat": "0x730d442b",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTM": {
+          "name": "RTM_9FDF8718",
+          "joaat": "0xa32d1509",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTC": {
+          "name": "RTC_9FDF8718",
+          "joaat": "0xac54be6a",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        },
+        "RTP": {
+          "name": "RTP_9FDF8718",
+          "joaat": "0x0c15aee6",
+          "base_music": null,
+          "base_sounds": null,
+          "staging_music": null,
+          "staging_sounds": null,
+          "in_names": null,
+          "base_music_rows": [],
+          "base_sounds_rows": [],
+          "staging_music_rows": [],
+          "staging_sounds_rows": []
+        }
+      },
+      "direct_rows": {
+        "base_music_rows": [
+          [
+            97082,
+            2
+          ]
+        ],
+        "base_sounds_rows": [],
+        "staging_music_rows": [
+          [
+            97082,
+            2
+          ]
+        ],
+        "staging_sounds_rows": []
+      }
+    }
+  },
+  "stock_prefixes": [
+    "RTB",
+    "RTDJ",
+    "RTT"
+  ],
+  "our_prefixes": [
+    "RTB",
+    "RTT"
+  ],
+  "missing_in_staging": [
+    {
+      "prefix": "RTDJ",
+      "stock_has": true,
+      "ours_has": false
+    }
+  ],
+  "stock_music_class8_companion_stats": {
+    "total": 2697,
+    "RTT": 909,
+    "RTB": 803,
+    "RTDJ": 755
+  }
+}
