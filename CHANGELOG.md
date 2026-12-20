@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-20 — сессия 71: комплект для внешнего разбора, логи прогона 28 и инструменты аудита (ANALYSIS не написан)
+
+- Добавлен `radio-music-playback-technical-specification.zip` для коммита `0842056`: `TASK.md`, `README.md`,
+  `01-tools.patch`, `02-probe.patch`, `capture71.py`, `SHA256SUMS.txt`. Это диагностический комплект, не готовый мод.
+- Сохранены логи прогона 28 до нового запуска: `mods/konchelga_radio/evidence/run28/run/` (сырые probe/hooks
+  с SHA), `evidence/run28/slices/` (ровно один сеанс, 45 284 / 11 861 строк с SHA), `audit-run28.json`
+  (1.5 МБ), `trace28_nonpos.txt`, `SHA256SUMS.txt`.
+- Применён `01-tools.patch`: `tools/audit71.py`, `tools/control71.py`, `tools/test_radio71.py`;
+  `unittest test_radio69 test_radio70 test_radio71` — 24 OK. `02-probe.patch` оставлен не применённым.
+- Первый офлайн-аудит：`CUSTOM_ROW`, 292 замера нашего row; `sref` нашего class-8 в памяти `0x130631`
+  (`0x100000|198193`, маркер релокации сработал), но `state5_f94_2_prov1=0` для `0x217fa6` против 207
+  у `0x217b3a`. Выводы о звуке и выборе трека из сэмплов не делались.
+- Обновлены `PROJECT_STATE.md`, `CHANGELOG.md`. `evidence/run28/ANALYSIS.md` и коммит инструментов — дальше;
+  v0.33.0/v0.34.0 остаются диагностическими сборками, не исправлением.
+
 ## 2026-12-20 — сессия 70: разбор run 27 (alias 0.32.0 подтверждён, GOOD 4 U зазвучал; тишина = `track_select entries=0`), инструменты radio70, кандидат v0.33.0 + проба v0.20.1 установлены (прогон 28)
 
 - **Логи run 27 сохранены до любых действий** (`work/session70/run27/` + `SHA256SUMS.csv`); в файлах три запуска;
