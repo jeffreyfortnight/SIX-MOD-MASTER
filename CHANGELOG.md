@@ -1,5 +1,11 @@
 # Changelog
 
+## Сессия 73 · подготовка прогона 29 (20.12.2026)
+
+- Коммит `7a5ce71` (запушен): `tools/radio73.py`, `tools/test_radio73.py`, 13 тестов OK; `session.py prepare --closed` — READY.
+- Активны probe v0.21.0, hooks v0.5.5 и c208; старые логи в `work/session73/prior/`.
+- Исправлено вне репо: включён `vicerpf_mods.dll` (SHA `0d09b392…`), без которого RPF-слой и наша станция не загружаются. Резерв — `work/session73/backup/vicerpf_mods.dll.disabled`. Игра не запускалась.
+
 ## Сессия 72 · офлайн-разбор прогона 28
 
 - [ANALYSIS](mods/konchelga_radio/evidence/run28/ANALYSIS.md): поколение H240–2686, 60 совпадений по deck+handle без провайдера. Не доказано, что ffffffff — ошибка регистрации.

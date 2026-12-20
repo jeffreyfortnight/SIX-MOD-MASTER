@@ -23,6 +23,12 @@
   нет: пробы и хуки лежат в `.disabled` с прежними SHA `b859c9e6…`, `16254200…`, `68cb67ce…`.
   Установка и короткий smoke — отдельный шаг после решения владельца; граф/DLL/данные v0.33.0 не тронуты.
 
+## Сессия 73 · подготовка прогона 29 (20.12.2026)
+- Коммит `7a5ce71` запушен: `tools/radio73.py`, `tools/test_radio73.py` (13 тестов OK). База `3eb4206` == origin/main, `session.py check` — бинарники OK, `mod list` 0.33.0.
+- `session.py prepare --closed` выполнен: активны probe v0.21.0 (`67ef8d87…`), hooks v0.5.5 (`16254200…`), c208 (`68cb67ce…`); старые логи в `work/session73/prior/`, SHA audio.rpf `25c5d563…`.
+- **Найдено и исправлено вне репо:** `vicerpf_mods.dll` (загрузчик RPF-слоя) был отключён как `.disabled`; без него станция не появляется. Включён: активная копия `VODKA/mods/vicerpf_mods.dll`, SHA `0d09b392b65ce32cadcd727a5a9a7bc158ed28572deb2f0e100a0cea0310ea69`; резерв — `work/session73/backup/vicerpf_mods.dll.disabled`. Hooks/probe из сессии 73 не менялись.
+- Игра не запускалась. Состояние — **READY for ONE owner launch**; после запуска владельцем — `session.py finish`, `radio73.py`, `evidence/run29/ANALYSIS.md`.
+
 ### Предыдущие записи
 
 Обновлено: **20.12.2026** (сессия 71).
