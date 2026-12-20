@@ -1,0 +1,49 @@
+{
+  "schema": "run25-result/1",
+  "session": 67,
+  "date": "2026-12-20",
+  "status": "VALID (control passed): data v0.30.0 + hooks v0.5.5 (16 hooks). Flash FM and stock stations fine; entry 1 (2 PHONES, stock row 9437) audible on POSHLAYA MOLLY. Entry 0 (our chain, id 0x217FA6, class-8 0x852BF263, stock sref row 177968) still NOT audible: first selection (t=29.4-139.6, station+0x61c == -1) reached state 5 via the 0x80EBB0 skip path WITHOUT provider (p340 empty, f94=0) and ran to kill(7); second selection (t=354.19, st61c=3, reused deck) gave 3 x kill(2) at 362.58/363.58/363.61 -> branch 4 of 0x245BA80 (provider null after 0x149E6E0).",
+  "owner_report": "POSHLAYA MOLLY: 'GOOD 4 U' on screen, no sound; after ~1.5 min a DJ jingle and '2 PHONES' audible. Switched to Flash FM - everything fine, as all stock radios. Returned to POSHLAYA MOLLY, ~2 min later jingles and '2 PHONES' again (loops). No our titles and no our music.",
+  "verified_by_run": {
+    "t_max_s": 457.17,
+    "log_lines": 7349,
+    "hooks": "v0.5.5, 16/16 ok(0); kill_fields 14, kill_hex 14",
+    "flash": {
+      "kill": "10 x, all reason=7",
+      "stream_setup": 22,
+      "state5_eval": "1642 (f94=2: 356; p340 valid: 1256)",
+      "durations_s": [215.686, 283.367, 167.076, 16.6, 10.018],
+      "audible": "yes (owner)"
+    },
+    "ours": {
+      "id_registry_probe": {
+        "our_id": "0x00217fa6 (0x200000 | 98214): store2, groups=3, flag=1, cnt=98223, rec=63f22b856f2e92000100 -> {hash 0x852BF263; offset 0x00922E6F; flags 1}",
+        "stock_ref_97082": "0x00217b3a (0x200000 | 97082): store2, cnt=98223, rec=1887df9f593f89000100 -> {hash 0x9FDF8718; offset 0x00893F59; flags 1}",
+        "record_layout": "u32 hash; u32 data_offset_in_sounds_common; u16 flags — offsets match the built resources (ours 0x922E6F in v0.30.0 sounds; stock 0x893F59 in base)",
+        "verdict": "0x4E66270(id) != 0 (branch 3 passes); r9_48 = 0x10BB5BDA0 != 0 (branch 2 passes); H-ID1/H-R2 REFUTED"
+      },
+      "phase1_entry0_first": "t=29.42 setup obj 0x2930A3920 out00=0.0 track 0x10E58062B (our class-15 0x29C9079D); t=33.16 re-setup out00=2.4853; state5_eval t=31.38..139.58: state=5, handle 0x00b0->0x013b, f94=0, p340=p348=000F07FF00000000 (empty) at all samples, ret=0 until 127.88, ret=1 at 139.58 (position=duration=169.591) -> kill(7); position advances 1:1 (100.39@70.25 -> 167.87@137.74); no kill(2). Cause: st61c=-1 at t=31.38 -> 0x80EBB0 skips 0x245BA80 (0x80EC1D path) -> providers null -> returns 1 -> state 3..5 without provider -> silent. After t=105.70 st61c=3 but f94 stayed 0 (0x1511190(obj) returned 0) -> provider never created.",
+      "phase2_entry1": "t~140.14-354.17 2 PHONES deck 0x2930C5380 (id 0x217B3A, d2f8_8 0x3FDE28E0, d350=213.991, out00=108.5855): p340=0005003A0001E5A1 -> 000500360003A3F0 (valid), f94=2, position 0.21->211.53, kill(7) at 354.17 — audible (owner)",
+      "phase3_entry0_second": "t=354.19 setup obj 0x2930C5380 out00=337.1765 track 0x10E58062B; st61c=3 -> 0x245BA80 called -> 3 x kill(2) at 362.58/363.58/363.61 (caller 0x12775C, handle 0xffff, state=6); kill_fields: id=0x217FA6, p318=0x10DC27E80, r9_48=0x10BB5BDA0, p340=000F07FF00000000 (empty); registry OK -> branch 4 (provider null after 0x149E6E0)",
+      "phase3_after": "t=363.64 cat 0xACA2A0C4 jingle; t=368.66 2 PHONES again on deck 0x2930A3920 (out00=343.1765, p340=0005003700052FE3 valid); t=374.64 entry 0 again on 0x2930C5380 (out00=554.1675, waits in state 1/2; no kill/eval until log end 457.17)"
+    }
+  },
+  "hypotheses": {
+    "H-ID1/H-R2 (id 98214 not registered / counter not increased)": "REFUTED — store2 cnt=98223 > 98214; record {hash 0x852BF263; offset 0x922E6F; flags 1} valid and consistent with the loaded sounds_common",
+    "H-ID2/H-R1 (sref row 198193 outside stock block)": "NOT CONFIRMED — v0.30.0 with stock row 177968 still returns 2 from 0x245BA80 when the gate is exercised (t=362.58)",
+    "actual branch": "branch 4 of 0x245BA80: provider null after 0x149E6E0 (0x245BE59). Provider creation fails for our class-8 (hash/data offset 0x00922E6F) even with stock sref row, valid registry and non-null r9_48.",
+    "side_finding": "when station+0x61c == -1 (start of session), 0x80EBB0 does not call 0x245BA80 at all and returns 1 with null providers -> deck reaches state 5 and runs its clock to kill(7) without provider (silent) — explains 'GOOD 4 U without sound' at the beginning"
+  },
+  "not_proven": [
+    "which condition inside 0x149E750 / 0x149E820 / 0x16BB6C0(hash=0x00922E6F, engine, desc) fails for our class-8",
+    "why 0x1511190(obj) returned 0 in phase 1 at st61c=3"
+  ],
+  "next": [
+    "offline RE: 0x149E750 / 0x149E820 / 0x16BB6C0 — which fields of the descriptor / class-8 object they read; compare our class-8 (offset 0x922E6F) with stock 2_PHONES (0x893F59)",
+    "hooks v0.5.6: hook 0x245BA80 with the verified 8-arg signature (arity_check = 8; per rule: 2-min stock-smoke Flash FM first) — log id, r9_48, provider before/after 0x149E6E0, 0x8404B0 ret, final ret",
+    "data discriminator v0.31.0 (ladder step): class-15 +0x0C -> stock kind-2 row 94263 (good_4_u class-8 0x124EE6F9) — fully stock chain; if audible -> defect in our class-8/leaf; if not -> in our class-15 / ext row 98219"
+  ],
+  "analysis": "evidence/run25/ANALYSIS.md",
+  "protocol": "evidence/run25/PROTOCOL.md",
+  "setup": "evidence/run25/setup/SETUP.md"
+}
