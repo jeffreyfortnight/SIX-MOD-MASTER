@@ -1,5 +1,12 @@
 # Changelog
 
+## Сессия 77 · статическое сравнение контейнеров (20.12.2026)
+
+- Добавлены `tools/radio77.py`/`test_radio77.py`, 82 теста OK; полный аудит с независимым стоковым BankSizes `bacbfd62…` дал `STATIC_COMPARISON`, код 0, `stock_order_verified=true`.
+- Изменена ровно одна строка index 5955: key `0xcd340973` → `0x4309e344`, остальные поля и соседи неизменны; вторая песня и Flash-диапазоны без изменений.
+- Runtime registry и выбор в прогоне 30 — UNKNOWN; звук NOT_TESTED. Добавлены `evidence/session77/REPORT.md`, `full.json`, `summary.json`.
+- Дальше — штатный экспорт разрешения контейнеров/провайдеров, не повтор аудита.
+
 ## Сессия 76 · прогон 30 v0.35.0 и откат (20.12.2026)
 
 - Подготовлен и установлен эксперимент v0.35.0: our AWC в Flash FM pack, bank `0xcd340973` → `0x4309e344`. 65 тестов OK, `mod check` 0 ошибок / 3 warning, `verify --deep` 0 problems, `LAYER_MATCH`, `stock_unchanged=169`. SHA архива `6ebe15a9…`.

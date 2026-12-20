@@ -23,6 +23,13 @@
   нет: пробы и хуки лежат в `.disabled` с прежними SHA `b859c9e6…`, `16254200…`, `68cb67ce…`.
   Установка и короткий smoke — отдельный шаг после решения владельца; граф/DLL/данные v0.33.0 не тронуты.
 
+## Сессия 77 · статическое сравнение контейнеров (20.12.2026)
+- Комплект из `C:\Temp\SIX77`; `start77.py --tests-only` — 82 теста OK; патч добавил `tools/radio77.py`/`test_radio77.py`.
+- Полный аудит с независимым стоковым BankSizes `bacbfd62…`: `STATIC_COMPARISON`, код 0, `stock_order_verified=true`. Изменена ровно одна строка index 5955: key `0xcd340973` → `0x4309e344`; остальные поля и соседи неизменны. Вторая песня index 5956 key `0x7ca79c8f`, wave `0x8de8da2`.
+- Flash: 159/159 AWC сопоставлено, ranges `[1896,1986]`/`[1997,2064]`, nearest distance 3891. `control_row_delta=1594` против `run29_control_id_delta=1537` — не формула.
+- `runtime_registry=UNKNOWN`, `selection_run30=UNKNOWN`, звук NOT_TESTED. Игра не запускалась. Отчёт: `evidence/session77/REPORT.md`, `full.json`, `summary.json`.
+- Дальше — штатный экспорт разрешения контейнеров/провайдеров этой сборки; не повторять тот же аудит и не править байты наугад.
+
 ## Сессия 76 · прогон 30 v0.35.0, откат (20.12.2026)
 - Эксперимент: AWC «Буду твоим пёсиком» перенесён в Flash FM pack, bank `0xcd340973` → `0x4309e344`, group `0x2df83b87`. 65 тестов OK, `mod check` 0 ошибок / 3 warning, `verify --deep` 0 problems, `LAYER_MATCH`, `stock_unchanged=169`. SHA архива: `25c5d563…` → `6ebe15a9…`.
 - Владелец: Flash FM и сток ок; POSHLAYA MOLLY — 2 PHONES сразу и почти непрерывно до ~14 минуты, диджеи на ~0:40 и ~4:20, переключение на Flash в ~5:30 ок, возврат в ~8:00 — снова 2 PHONES. Своя песня не прозвучала; затухание/возврат не проверялись.

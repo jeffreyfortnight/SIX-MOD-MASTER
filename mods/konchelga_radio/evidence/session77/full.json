@@ -1,0 +1,1794 @@
+{
+  "schema": "radio77/1",
+  "status": "STATIC_COMPARISON",
+  "runtime_registry": "UNKNOWN",
+  "selection_run30": "UNKNOWN",
+  "sound": "NOT_TESTED",
+  "stock_file_sha256": "bacbfd62d30ee136e0ce3d3bffeb14cc68379eaeb399da38c3716ab8c510c5e4",
+  "stock_order_verified": true,
+  "changed_index": 5955,
+  "key_only_in_table": true,
+  "header": "1b3cfb02aaaaaaaa45170000",
+  "versions": {
+    "033": {
+      "focus": {
+        "budu": {
+          "index": 5955,
+          "offset": "0x4d6d4",
+          "key": "0xcd340973",
+          "size": 4325680,
+          "loaded": 4325680,
+          "header": 2048,
+          "group": "0x2df83b87",
+          "flag": 2,
+          "waves": [
+            "0xd7082b91"
+          ],
+          "differing_fields": [],
+          "neighbors": [
+            {
+              "index": 5953,
+              "offset": "0x4d6a4",
+              "key": "0x7e6ead4e",
+              "size": 141680,
+              "loaded": 141680,
+              "header": 2048,
+              "group": "0x803e392c",
+              "flag": 1
+            },
+            {
+              "index": 5954,
+              "offset": "0x4d6bc",
+              "key": "0x226a4ff8",
+              "size": 152112,
+              "loaded": 152112,
+              "header": 2048,
+              "group": "0x803e392c",
+              "flag": 1
+            },
+            {
+              "index": 5956,
+              "offset": "0x4d6ec",
+              "key": "0x7ca79c8f",
+              "size": 2879776,
+              "loaded": 2879776,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            }
+          ]
+        },
+        "rayskiye": {
+          "index": 5956,
+          "offset": "0x4d6ec",
+          "key": "0x7ca79c8f",
+          "size": 2879776,
+          "loaded": 2879776,
+          "header": 2048,
+          "group": "0x2df83b87",
+          "flag": 2,
+          "waves": [
+            "0x8de8da2"
+          ],
+          "differing_fields": [
+            "key",
+            "size",
+            "loaded"
+          ],
+          "neighbors": [
+            {
+              "index": 5954,
+              "offset": "0x4d6bc",
+              "key": "0x226a4ff8",
+              "size": 152112,
+              "loaded": 152112,
+              "header": 2048,
+              "group": "0x803e392c",
+              "flag": 1
+            },
+            {
+              "index": 5955,
+              "offset": "0x4d6d4",
+              "key": "0xcd340973",
+              "size": 4325680,
+              "loaded": 4325680,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            }
+          ]
+        },
+        "good4u": {
+          "index": 2021,
+          "offset": "0x36604",
+          "key": "0x819ecf49",
+          "size": 2908736,
+          "loaded": 2908736,
+          "header": 2048,
+          "group": "0x2df83b87",
+          "flag": 2,
+          "waves": [
+            "0x4fa36bb9"
+          ],
+          "differing_fields": [
+            "key",
+            "size",
+            "loaded"
+          ],
+          "neighbors": [
+            {
+              "index": 2019,
+              "offset": "0x365d4",
+              "key": "0x20de507a",
+              "size": 3494288,
+              "loaded": 3494288,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 2020,
+              "offset": "0x365ec",
+              "key": "0xa860bc8e",
+              "size": 3457472,
+              "loaded": 3457472,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 2022,
+              "offset": "0x3661c",
+              "key": "0x9ed6adcd",
+              "size": 2259344,
+              "loaded": 2259344,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 2023,
+              "offset": "0x36634",
+              "key": "0xa183a36e",
+              "size": 3856800,
+              "loaded": 3856800,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            }
+          ]
+        },
+        "2phones": {
+          "index": 3615,
+          "offset": "0x3fb74",
+          "key": "0xb28a65e1",
+          "size": 3658112,
+          "loaded": 3658112,
+          "header": 2048,
+          "group": "0x2df83b87",
+          "flag": 2,
+          "waves": [
+            "0x20d604d"
+          ],
+          "differing_fields": [
+            "key",
+            "size",
+            "loaded"
+          ],
+          "neighbors": [
+            {
+              "index": 3613,
+              "offset": "0x3fb44",
+              "key": "0x77133d35",
+              "size": 3189216,
+              "loaded": 3189216,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 3614,
+              "offset": "0x3fb5c",
+              "key": "0xb8b8115a",
+              "size": 3345264,
+              "loaded": 3345264,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 3616,
+              "offset": "0x3fb8c",
+              "key": "0x958e4e5f",
+              "size": 2591184,
+              "loaded": 2591184,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 3617,
+              "offset": "0x3fba4",
+              "key": "0x7725f126",
+              "size": 2605456,
+              "loaded": 2605456,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            }
+          ]
+        }
+      },
+      "stock_rows": 5955,
+      "stock_same_shape": 2828,
+      "stock_same_group": 2840,
+      "stock_duplicate_keys": 0,
+      "flash_awc": 159,
+      "unique_matches": 159,
+      "unresolved": [],
+      "differences": [
+        {
+          "file": "djspeech.awc",
+          "row": {
+            "index": 1912,
+            "offset": "0x35bcc",
+            "key": "0xf52c5f97",
+            "size": 13652800,
+            "loaded": 13652800,
+            "header": 12288,
+            "group": "0xe8f68d48",
+            "flag": 0
+          },
+          "size_equal": true,
+          "same_shape": false,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_01.awc",
+          "row": {
+            "index": 1959,
+            "offset": "0x36034",
+            "key": "0xafdbc0d2",
+            "size": 376928,
+            "loaded": 376928,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_02.awc",
+          "row": {
+            "index": 1960,
+            "offset": "0x3604c",
+            "key": "0x5fca2084",
+            "size": 325728,
+            "loaded": 325728,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_03.awc",
+          "row": {
+            "index": 1961,
+            "offset": "0x36064",
+            "key": "0x7dc65c7c",
+            "size": 161888,
+            "loaded": 161888,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_04.awc",
+          "row": {
+            "index": 1962,
+            "offset": "0x3607c",
+            "key": "0x8c68f9c1",
+            "size": 129120,
+            "loaded": 129120,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_05.awc",
+          "row": {
+            "index": 1963,
+            "offset": "0x36094",
+            "key": "0x9a341557",
+            "size": 141408,
+            "loaded": 141408,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_06.awc",
+          "row": {
+            "index": 1964,
+            "offset": "0x360ac",
+            "key": "0xb6cb4e85",
+            "size": 165984,
+            "loaded": 165984,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_07.awc",
+          "row": {
+            "index": 1965,
+            "offset": "0x360c4",
+            "key": "0xc48fea0e",
+            "size": 178272,
+            "loaded": 178272,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_08.awc",
+          "row": {
+            "index": 1966,
+            "offset": "0x360dc",
+            "key": "0xd36e07ca",
+            "size": 165984,
+            "loaded": 165984,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_09.awc",
+          "row": {
+            "index": 1967,
+            "offset": "0x360f4",
+            "key": "0xe12ba345",
+            "size": 153696,
+            "loaded": 153696,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_10.awc",
+          "row": {
+            "index": 1968,
+            "offset": "0x3610c",
+            "key": "0x984690b4",
+            "size": 204896,
+            "loaded": 204896,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_11.awc",
+          "row": {
+            "index": 1969,
+            "offset": "0x36124",
+            "key": "0x87be6fa4",
+            "size": 149600,
+            "loaded": 149600,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_12.awc",
+          "row": {
+            "index": 1970,
+            "offset": "0x3613c",
+            "key": "0x7578cb19",
+            "size": 198752,
+            "loaded": 198752,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_13.awc",
+          "row": {
+            "index": 1971,
+            "offset": "0x36154",
+            "key": "0x629ba55f",
+            "size": 71776,
+            "loaded": 71776,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_14.awc",
+          "row": {
+            "index": 1972,
+            "offset": "0x3616c",
+            "key": "0x514d02c2",
+            "size": 176224,
+            "loaded": 176224,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_15.awc",
+          "row": {
+            "index": 1973,
+            "offset": "0x36184",
+            "key": "0x5feaa001",
+            "size": 313440,
+            "loaded": 313440,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_16.awc",
+          "row": {
+            "index": 1974,
+            "offset": "0x3619c",
+            "key": "0x4eb77d93",
+            "size": 286816,
+            "loaded": 286816,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_01.awc",
+          "row": {
+            "index": 1975,
+            "offset": "0x361b4",
+            "key": "0xaadf1f8a",
+            "size": 88160,
+            "loaded": 88160,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_02.awc",
+          "row": {
+            "index": 1976,
+            "offset": "0x361cc",
+            "key": "0xb812b9f1",
+            "size": 69728,
+            "loaded": 69728,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_03.awc",
+          "row": {
+            "index": 1977,
+            "offset": "0x361e4",
+            "key": "0xc544d455",
+            "size": 102496,
+            "loaded": 102496,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_04.awc",
+          "row": {
+            "index": 1978,
+            "offset": "0x361fc",
+            "key": "0xd59f750a",
+            "size": 94304,
+            "loaded": 94304,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_05.awc",
+          "row": {
+            "index": 1979,
+            "offset": "0x36214",
+            "key": "0x640b11df",
+            "size": 90208,
+            "loaded": 90208,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_06.awc",
+          "row": {
+            "index": 1980,
+            "offset": "0x3622c",
+            "key": "0x71132bef",
+            "size": 61536,
+            "loaded": 61536,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_08.awc",
+          "row": {
+            "index": 1981,
+            "offset": "0x36244",
+            "key": "0x29409c4b",
+            "size": 86112,
+            "loaded": 86112,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_09.awc",
+          "row": {
+            "index": 1982,
+            "offset": "0x3625c",
+            "key": "0x378638d6",
+            "size": 63584,
+            "loaded": 63584,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djdodoreference_01.awc",
+          "row": {
+            "index": 1983,
+            "offset": "0x36274",
+            "key": "0xfdf2d58",
+            "size": 71776,
+            "loaded": 71776,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djdodoreference_02.awc",
+          "row": {
+            "index": 1984,
+            "offset": "0x3628c",
+            "key": "0xfe1589c5",
+            "size": 147552,
+            "loaded": 147552,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djdodoreference_03.awc",
+          "row": {
+            "index": 1985,
+            "offset": "0x362a4",
+            "key": "0x3453f641",
+            "size": 194656,
+            "loaded": 194656,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djdodoreference_04.awc",
+          "row": {
+            "index": 1986,
+            "offset": "0x362bc",
+            "key": "0x229152bc",
+            "size": 67680,
+            "loaded": 67680,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_01.awc",
+          "row": {
+            "index": 1997,
+            "offset": "0x363c4",
+            "key": "0xbdf8e2e9",
+            "size": 176224,
+            "loaded": 176224,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_03.awc",
+          "row": {
+            "index": 1998,
+            "offset": "0x363dc",
+            "key": "0x6258aba2",
+            "size": 114784,
+            "loaded": 114784,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_06.awc",
+          "row": {
+            "index": 1999,
+            "offset": "0x363f4",
+            "key": "0x708c4809",
+            "size": 108640,
+            "loaded": 108640,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_09.awc",
+          "row": {
+            "index": 2000,
+            "offset": "0x3640c",
+            "key": "0x728bcc14",
+            "size": 90208,
+            "loaded": 90208,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_11.awc",
+          "row": {
+            "index": 2001,
+            "offset": "0x36424",
+            "key": "0x8d47987",
+            "size": 122976,
+            "loaded": 122976,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_12.awc",
+          "row": {
+            "index": 2002,
+            "offset": "0x3643c",
+            "key": "0xf73f565d",
+            "size": 145504,
+            "loaded": 145504,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_13.awc",
+          "row": {
+            "index": 2003,
+            "offset": "0x36454",
+            "key": "0xac534086",
+            "size": 96352,
+            "loaded": 96352,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_15.awc",
+          "row": {
+            "index": 2004,
+            "offset": "0x3646c",
+            "key": "0x4ff987cc",
+            "size": 92256,
+            "loaded": 92256,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_19.awc",
+          "row": {
+            "index": 2005,
+            "offset": "0x36484",
+            "key": "0x7fcfe77c",
+            "size": 139360,
+            "loaded": 139360,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_21.awc",
+          "row": {
+            "index": 2006,
+            "offset": "0x3649c",
+            "key": "0x91238fb7",
+            "size": 143456,
+            "loaded": 143456,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_22.awc",
+          "row": {
+            "index": 2007,
+            "offset": "0x364b4",
+            "key": "0x73bc54e5",
+            "size": 120928,
+            "loaded": 120928,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "unwitten.awc",
+          "row": {
+            "index": 2061,
+            "offset": "0x369c4",
+            "key": "0xe70253b0",
+            "size": 4045392,
+            "loaded": 4045392,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        }
+      ],
+      "flash_ranges_inclusive": [
+        [
+          1896,
+          1986
+        ],
+        [
+          1997,
+          2064
+        ]
+      ],
+      "nearest_flash_distance": 3891,
+      "control_row_delta": 1594,
+      "run29_control_id_delta": 1537,
+      "banksizes_sha256": "954192de338f992f477da42620308bbec1e1f44e6068585070ccac53cfd5de1d",
+      "sounds_sha256": "6469fcaff9d42e4a0a7114cb47ba18c291d533a254bc859b81ed1f9fdcb52241"
+    },
+    "035": {
+      "focus": {
+        "budu": {
+          "index": 5955,
+          "offset": "0x4d6d4",
+          "key": "0x4309e344",
+          "size": 4325680,
+          "loaded": 4325680,
+          "header": 2048,
+          "group": "0x2df83b87",
+          "flag": 2,
+          "waves": [
+            "0xd7082b91"
+          ],
+          "differing_fields": [],
+          "neighbors": [
+            {
+              "index": 5953,
+              "offset": "0x4d6a4",
+              "key": "0x7e6ead4e",
+              "size": 141680,
+              "loaded": 141680,
+              "header": 2048,
+              "group": "0x803e392c",
+              "flag": 1
+            },
+            {
+              "index": 5954,
+              "offset": "0x4d6bc",
+              "key": "0x226a4ff8",
+              "size": 152112,
+              "loaded": 152112,
+              "header": 2048,
+              "group": "0x803e392c",
+              "flag": 1
+            },
+            {
+              "index": 5956,
+              "offset": "0x4d6ec",
+              "key": "0x7ca79c8f",
+              "size": 2879776,
+              "loaded": 2879776,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            }
+          ]
+        },
+        "rayskiye": {
+          "index": 5956,
+          "offset": "0x4d6ec",
+          "key": "0x7ca79c8f",
+          "size": 2879776,
+          "loaded": 2879776,
+          "header": 2048,
+          "group": "0x2df83b87",
+          "flag": 2,
+          "waves": [
+            "0x8de8da2"
+          ],
+          "differing_fields": [
+            "key",
+            "size",
+            "loaded"
+          ],
+          "neighbors": [
+            {
+              "index": 5954,
+              "offset": "0x4d6bc",
+              "key": "0x226a4ff8",
+              "size": 152112,
+              "loaded": 152112,
+              "header": 2048,
+              "group": "0x803e392c",
+              "flag": 1
+            },
+            {
+              "index": 5955,
+              "offset": "0x4d6d4",
+              "key": "0x4309e344",
+              "size": 4325680,
+              "loaded": 4325680,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            }
+          ]
+        },
+        "good4u": {
+          "index": 2021,
+          "offset": "0x36604",
+          "key": "0x819ecf49",
+          "size": 2908736,
+          "loaded": 2908736,
+          "header": 2048,
+          "group": "0x2df83b87",
+          "flag": 2,
+          "waves": [
+            "0x4fa36bb9"
+          ],
+          "differing_fields": [
+            "key",
+            "size",
+            "loaded"
+          ],
+          "neighbors": [
+            {
+              "index": 2019,
+              "offset": "0x365d4",
+              "key": "0x20de507a",
+              "size": 3494288,
+              "loaded": 3494288,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 2020,
+              "offset": "0x365ec",
+              "key": "0xa860bc8e",
+              "size": 3457472,
+              "loaded": 3457472,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 2022,
+              "offset": "0x3661c",
+              "key": "0x9ed6adcd",
+              "size": 2259344,
+              "loaded": 2259344,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 2023,
+              "offset": "0x36634",
+              "key": "0xa183a36e",
+              "size": 3856800,
+              "loaded": 3856800,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            }
+          ]
+        },
+        "2phones": {
+          "index": 3615,
+          "offset": "0x3fb74",
+          "key": "0xb28a65e1",
+          "size": 3658112,
+          "loaded": 3658112,
+          "header": 2048,
+          "group": "0x2df83b87",
+          "flag": 2,
+          "waves": [
+            "0x20d604d"
+          ],
+          "differing_fields": [
+            "key",
+            "size",
+            "loaded"
+          ],
+          "neighbors": [
+            {
+              "index": 3613,
+              "offset": "0x3fb44",
+              "key": "0x77133d35",
+              "size": 3189216,
+              "loaded": 3189216,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 3614,
+              "offset": "0x3fb5c",
+              "key": "0xb8b8115a",
+              "size": 3345264,
+              "loaded": 3345264,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 3616,
+              "offset": "0x3fb8c",
+              "key": "0x958e4e5f",
+              "size": 2591184,
+              "loaded": 2591184,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            },
+            {
+              "index": 3617,
+              "offset": "0x3fba4",
+              "key": "0x7725f126",
+              "size": 2605456,
+              "loaded": 2605456,
+              "header": 2048,
+              "group": "0x2df83b87",
+              "flag": 2
+            }
+          ]
+        }
+      },
+      "stock_rows": 5955,
+      "stock_same_shape": 2828,
+      "stock_same_group": 2840,
+      "stock_duplicate_keys": 0,
+      "flash_awc": 159,
+      "unique_matches": 159,
+      "unresolved": [],
+      "differences": [
+        {
+          "file": "djspeech.awc",
+          "row": {
+            "index": 1912,
+            "offset": "0x35bcc",
+            "key": "0xf52c5f97",
+            "size": 13652800,
+            "loaded": 13652800,
+            "header": 12288,
+            "group": "0xe8f68d48",
+            "flag": 0
+          },
+          "size_equal": true,
+          "same_shape": false,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_01.awc",
+          "row": {
+            "index": 1959,
+            "offset": "0x36034",
+            "key": "0xafdbc0d2",
+            "size": 376928,
+            "loaded": 376928,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_02.awc",
+          "row": {
+            "index": 1960,
+            "offset": "0x3604c",
+            "key": "0x5fca2084",
+            "size": 325728,
+            "loaded": 325728,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_03.awc",
+          "row": {
+            "index": 1961,
+            "offset": "0x36064",
+            "key": "0x7dc65c7c",
+            "size": 161888,
+            "loaded": 161888,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_04.awc",
+          "row": {
+            "index": 1962,
+            "offset": "0x3607c",
+            "key": "0x8c68f9c1",
+            "size": 129120,
+            "loaded": 129120,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_05.awc",
+          "row": {
+            "index": 1963,
+            "offset": "0x36094",
+            "key": "0x9a341557",
+            "size": 141408,
+            "loaded": 141408,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_06.awc",
+          "row": {
+            "index": 1964,
+            "offset": "0x360ac",
+            "key": "0xb6cb4e85",
+            "size": 165984,
+            "loaded": 165984,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_07.awc",
+          "row": {
+            "index": 1965,
+            "offset": "0x360c4",
+            "key": "0xc48fea0e",
+            "size": 178272,
+            "loaded": 178272,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_08.awc",
+          "row": {
+            "index": 1966,
+            "offset": "0x360dc",
+            "key": "0xd36e07ca",
+            "size": 165984,
+            "loaded": 165984,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_09.awc",
+          "row": {
+            "index": 1967,
+            "offset": "0x360f4",
+            "key": "0xe12ba345",
+            "size": 153696,
+            "loaded": 153696,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_10.awc",
+          "row": {
+            "index": 1968,
+            "offset": "0x3610c",
+            "key": "0x984690b4",
+            "size": 204896,
+            "loaded": 204896,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_11.awc",
+          "row": {
+            "index": 1969,
+            "offset": "0x36124",
+            "key": "0x87be6fa4",
+            "size": 149600,
+            "loaded": 149600,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_12.awc",
+          "row": {
+            "index": 1970,
+            "offset": "0x3613c",
+            "key": "0x7578cb19",
+            "size": 198752,
+            "loaded": 198752,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_13.awc",
+          "row": {
+            "index": 1971,
+            "offset": "0x36154",
+            "key": "0x629ba55f",
+            "size": 71776,
+            "loaded": 71776,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_14.awc",
+          "row": {
+            "index": 1972,
+            "offset": "0x3616c",
+            "key": "0x514d02c2",
+            "size": 176224,
+            "loaded": 176224,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_15.awc",
+          "row": {
+            "index": 1973,
+            "offset": "0x36184",
+            "key": "0x5feaa001",
+            "size": 313440,
+            "loaded": 313440,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_16.awc",
+          "row": {
+            "index": 1974,
+            "offset": "0x3619c",
+            "key": "0x4eb77d93",
+            "size": 286816,
+            "loaded": 286816,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_01.awc",
+          "row": {
+            "index": 1975,
+            "offset": "0x361b4",
+            "key": "0xaadf1f8a",
+            "size": 88160,
+            "loaded": 88160,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_02.awc",
+          "row": {
+            "index": 1976,
+            "offset": "0x361cc",
+            "key": "0xb812b9f1",
+            "size": 69728,
+            "loaded": 69728,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_03.awc",
+          "row": {
+            "index": 1977,
+            "offset": "0x361e4",
+            "key": "0xc544d455",
+            "size": 102496,
+            "loaded": 102496,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_04.awc",
+          "row": {
+            "index": 1978,
+            "offset": "0x361fc",
+            "key": "0xd59f750a",
+            "size": 94304,
+            "loaded": 94304,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_05.awc",
+          "row": {
+            "index": 1979,
+            "offset": "0x36214",
+            "key": "0x640b11df",
+            "size": 90208,
+            "loaded": 90208,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_06.awc",
+          "row": {
+            "index": 1980,
+            "offset": "0x3622c",
+            "key": "0x71132bef",
+            "size": 61536,
+            "loaded": 61536,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_08.awc",
+          "row": {
+            "index": 1981,
+            "offset": "0x36244",
+            "key": "0x29409c4b",
+            "size": 86112,
+            "loaded": 86112,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djbanter_robyn_09.awc",
+          "row": {
+            "index": 1982,
+            "offset": "0x3625c",
+            "key": "0x378638d6",
+            "size": 63584,
+            "loaded": 63584,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djdodoreference_01.awc",
+          "row": {
+            "index": 1983,
+            "offset": "0x36274",
+            "key": "0xfdf2d58",
+            "size": 71776,
+            "loaded": 71776,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djdodoreference_02.awc",
+          "row": {
+            "index": 1984,
+            "offset": "0x3628c",
+            "key": "0xfe1589c5",
+            "size": 147552,
+            "loaded": 147552,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djdodoreference_03.awc",
+          "row": {
+            "index": 1985,
+            "offset": "0x362a4",
+            "key": "0x3453f641",
+            "size": 194656,
+            "loaded": 194656,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djdodoreference_04.awc",
+          "row": {
+            "index": 1986,
+            "offset": "0x362bc",
+            "key": "0x229152bc",
+            "size": 67680,
+            "loaded": 67680,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_01.awc",
+          "row": {
+            "index": 1997,
+            "offset": "0x363c4",
+            "key": "0xbdf8e2e9",
+            "size": 176224,
+            "loaded": 176224,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_03.awc",
+          "row": {
+            "index": 1998,
+            "offset": "0x363dc",
+            "key": "0x6258aba2",
+            "size": 114784,
+            "loaded": 114784,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_06.awc",
+          "row": {
+            "index": 1999,
+            "offset": "0x363f4",
+            "key": "0x708c4809",
+            "size": 108640,
+            "loaded": 108640,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_09.awc",
+          "row": {
+            "index": 2000,
+            "offset": "0x3640c",
+            "key": "0x728bcc14",
+            "size": 90208,
+            "loaded": 90208,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_11.awc",
+          "row": {
+            "index": 2001,
+            "offset": "0x36424",
+            "key": "0x8d47987",
+            "size": 122976,
+            "loaded": 122976,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_12.awc",
+          "row": {
+            "index": 2002,
+            "offset": "0x3643c",
+            "key": "0xf73f565d",
+            "size": 145504,
+            "loaded": 145504,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_13.awc",
+          "row": {
+            "index": 2003,
+            "offset": "0x36454",
+            "key": "0xac534086",
+            "size": 96352,
+            "loaded": 96352,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_15.awc",
+          "row": {
+            "index": 2004,
+            "offset": "0x3646c",
+            "key": "0x4ff987cc",
+            "size": 92256,
+            "loaded": 92256,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_19.awc",
+          "row": {
+            "index": 2005,
+            "offset": "0x36484",
+            "key": "0x7fcfe77c",
+            "size": 139360,
+            "loaded": 139360,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_21.awc",
+          "row": {
+            "index": 2006,
+            "offset": "0x3649c",
+            "key": "0x91238fb7",
+            "size": 143456,
+            "loaded": 143456,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "flashfm_djwelcome_22.awc",
+          "row": {
+            "index": 2007,
+            "offset": "0x364b4",
+            "key": "0x73bc54e5",
+            "size": 120928,
+            "loaded": 120928,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        },
+        {
+          "file": "unwitten.awc",
+          "row": {
+            "index": 2061,
+            "offset": "0x369c4",
+            "key": "0xe70253b0",
+            "size": 4045392,
+            "loaded": 4045392,
+            "header": 2048,
+            "group": "0x2df83b87",
+            "flag": 2
+          },
+          "size_equal": true,
+          "same_shape": true,
+          "name_wave_in_leaf": false
+        }
+      ],
+      "flash_ranges_inclusive": [
+        [
+          1896,
+          1986
+        ],
+        [
+          1997,
+          2064
+        ]
+      ],
+      "nearest_flash_distance": 3891,
+      "control_row_delta": 1594,
+      "run29_control_id_delta": 1537,
+      "banksizes_sha256": "f994719eb3532addc447fdf71806bd411e604bba12cb36d4dcf0cb10553860c8",
+      "sounds_sha256": "19feab6cba7fd643a72b76183f197dc49f1e30d92b6917ba9600c3a4677eaa7e"
+    }
+  }
+}

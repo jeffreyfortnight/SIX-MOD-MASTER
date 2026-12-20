@@ -1,0 +1,31 @@
+{
+  "base": "ce49317db876e666ec40da8b966aa60b39877d73",
+  "status": "STATIC_COMPARISON",
+  "changed_index": 5955,
+  "key_only_in_table": true,
+  "stock_order_verified": true,
+  "runtime_registry": "UNKNOWN",
+  "selection_run30": "UNKNOWN",
+  "sound": "NOT_TESTED",
+  "banksizes_033": "954192de338f992f477da42620308bbec1e1f44e6068585070ccac53cfd5de1d",
+  "banksizes_035": "f994719eb3532addc447fdf71806bd411e604bba12cb36d4dcf0cb10553860c8",
+  "stock_file_sha256": "bacbfd62d30ee136e0ce3d3bffeb14cc68379eaeb399da38c3716ab8c510c5e4",
+  "flash_matches_033": 159,
+  "flash_matches_035": 159,
+  "flash_ranges": [
+    [
+      1896,
+      1986
+    ],
+    [
+      1997,
+      2064
+    ]
+  ],
+  "nearest_flash_distance": 3891,
+  "second_song": {
+    "index": 5956,
+    "key": "0x7ca79c8f"
+  },
+  "game_launched": false
+}
