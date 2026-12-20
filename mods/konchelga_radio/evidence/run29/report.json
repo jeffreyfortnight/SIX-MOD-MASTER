@@ -1,0 +1,119 @@
+{
+  "status": "REVIEW_TRANSITIONS",
+  "row": "CUSTOM_ROW",
+  "disk": {
+    "duration_ms": 196341,
+    "sref": "0x00030631",
+    "next_bank": "0xcd340973",
+    "next_wave": "0xd7082b91",
+    "next_defA": "0x0002b423",
+    "next_defB": "0x0002b424"
+  },
+  "full": {
+    "ours": [
+      {
+        "first_P": 80,
+        "count": 425,
+        "duration_ms": 196341,
+        "sref": "0x00130631",
+        "next_bank": "0xffffffff",
+        "next_wave": "0xd7082b91",
+        "next_defA": "0x0012b423",
+        "next_defB": "0x0012b424",
+        "changed_vs_disk": [
+          "sref",
+          "next_bank",
+          "next_defA",
+          "next_defB"
+        ],
+        "last_P": 69046
+      }
+    ],
+    "good4u": [
+      {
+        "first_P": 81,
+        "count": 425,
+        "duration_ms": 169590,
+        "sref": "0x0012b730",
+        "next_bank": "0x000009de",
+        "next_wave": "0x4fa36bb9",
+        "next_defA": "0x0012b423",
+        "next_defB": "0x0012b424",
+        "last_P": 69047
+      }
+    ],
+    "2phones": [
+      {
+        "first_P": 82,
+        "count": 68,
+        "duration_ms": 213991,
+        "sref": "0x0012bd72",
+        "next_bank": "0x00000fdf",
+        "next_wave": "0x020d604d",
+        "next_defA": "0x0012b423",
+        "next_defB": "0x0012b424",
+        "last_P": 10323
+      },
+      {
+        "first_P": 10488,
+        "count": 357,
+        "duration_ms": 213991,
+        "sref": "0x0012bd72",
+        "next_bank": "0x00000fdf",
+        "next_wave": "0x020d604d",
+        "next_defA": "0x0012b423",
+        "next_defB": "0x0012b424",
+        "last_P": 69048
+      }
+    ]
+  },
+  "rejected_P": [],
+  "candidates": [
+    {
+      "setup_H": 67,
+      "end": [
+        "reuse",
+        236
+      ],
+      "first_P": 688,
+      "last_P": 688,
+      "matched": 1,
+      "slot020_state5": 1,
+      "joint_valid": 0,
+      "first_valid_P": null
+    },
+    {
+      "setup_H": 236,
+      "end": [
+        "kill",
+        2450
+      ],
+      "first_P": 845,
+      "last_P": 10647,
+      "matched": 62,
+      "slot020_state5": 62,
+      "joint_valid": 0,
+      "first_valid_P": null
+    }
+  ],
+  "all_slots": {
+    "0x217fa6 samples": 476,
+    "0x217b3a samples": 161,
+    "0x217b3a state5_f94_2_prov1": 98,
+    "empty_select_station": 5
+  },
+  "music_entries": {
+    "2": 2360,
+    "1": 2360,
+    "0": 5
+  },
+  "warnings": [
+    "Samples are not selections or audible playback. next_* is adjacent, not necessarily referenced. Compare against exact staging. Separate clocks."
+  ],
+  "note": "Candidates by unique observed object + handle only. Independent clocks. Not audibility.",
+  "audibility": "OWNER_ONLY",
+  "sha256": {
+    "probe.log": "b3e83bfb6f17fa9557fd3b76e8fa273b303e6a5b30adb1b0cfeae19f7db5824c",
+    "hooks.log": "61bb1948cf38764da3fec934a6877bbaae33cd516c6dd540dad01a65cc1b86f9"
+  }
+}
