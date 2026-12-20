@@ -1428,8 +1428,24 @@ unsafe fn log_store_probe(tag: &str) {
                 ("2phones", STOCK_2PHONES_OFF),
             ] {
                 if sbase != 0 && off < cnt {
+                    let remaining = cnt - off;
+                    if remaining < 32 || sbase.checked_add(off as usize + 32).is_none() {
+                        parts.push(format!("{nm}@{off:#x}:partial"));
+                        continue;
+                    }
+                    let address = sbase + off as usize;
+                    // Extra read-only record. Adjacency does NOT establish a reference.
+                    if flag == 1 && remaining >= 46 && address.checked_add(46).is_some() {
+                        let mut full = [0u8; 46];
+                        if unsafe { read_bytes(address, &mut full) } {
+                            log_line(&format!(
+                                "{tag} store1_full: {nm}@{off:#x}:in[class={}]={}",
+                                full[0], hex(&full)
+                            ));
+                        }
+                    }
                     let mut b = [0u8; 0x20];
-                    if unsafe { read_bytes(sbase + off as usize, &mut b) } {
+                    if unsafe { read_bytes(address, &mut b) } {
                         parts.push(format!("{nm}@{off:#x}:in[class={}]={}", b[0], hex(&b)));
                     } else {
                         parts.push(format!("{nm}@{off:#x}:in-unreadable"));

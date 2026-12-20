@@ -9,10 +9,13 @@
 ### Сессия 72 · проверка развёрнутого слоя v0.33.0 (офлайн)
 - Свежее извлечение слоя VODKA и `radio72.py --layer`: staging и live совпадают по `static_target` и всем
   проверкам (music/sounds/BankSizes, оба AWC, BankSizes signature). packlistidentical, 103 строки, 0 дубликатов.
-- Найдено конкретное отличие: наш пак `audio.rpf/854b3f0cd21c8679.rpf` (SHA `a6a8f4ee…`) против рабочего
-  Flash FM `audio.rpf/sfx/core.radiostation.flash_fm.rpf` (SHA `72f705c0…`). Сток не тронут. Предложено
-  одно изменение — переименовать наш вложенный RPF в `audio.rpf/sfx/core.radiostation.konchelga_fm.rpf`,
-  не трогая packlist/TL/граф/DLL. Не применялось; причина отказа не доказана.
+- Коррекция: `854b3f0cd21c8679` = `name64('sfx/core.radiostation.konchelga_fm')`. Кажущееся отличие от
+  Flash FM объясняется отсутствием строки в локальном `names.txt`. Повторная установка с добавлением
+  имени в копию списка сделала имя видимым, но данные/TL/граф/DLL не изменила — это не исправление.
+  Причина отказа разрешения контейнера остаётся UNKNOWN.
+- Подготовлена расширенная проба: `02-probe.patch` применён, 8 Rust-тестов OK, сборка в `work/session72/`
+  (SHA `67ef8d87…`), `PATCH_LIST=false`, `DIAG_TICKS=600`. Не установлена; активные probe/hooks в VODKA
+  по-прежнему отключены (`.disabled`). Игра не запускалась.
 - `02-probe.patch`, v0.34.0, DLL и данные v0.33.0 не менялись. Игра не запускалась.
 
 ### Предыдущие записи
