@@ -1,0 +1,19 @@
+{
+  "schema": "codec-probe/1",
+  "status": "NOT_RUN",
+  "reason": "no decoded names dump; known-plaintext codec probe requires konchelga_names.bin",
+  "names_dump": "not_found",
+  "verdict": "UNKNOWN - no new known-plaintext material in run 36",
+  "read_in_code_and_data": {
+    "entropy": "7.9992 (run36/PROTOCOL.md; 7.999 in run35/CRASH.md)",
+    "length_preserved": true,
+    "excluded": [
+      "zlib",
+      "lzma",
+      "bz2",
+      "short-period XOR"
+    ]
+  },
+  "build_v0370": "BLOCKED",
+  "next_step": "static RE with Ghidra/GhidraMCP on 0x1b4b3d0 and the resource decoder; see CODEC.md"
+}

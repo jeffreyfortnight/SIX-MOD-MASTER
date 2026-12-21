@@ -1,0 +1,27 @@
+{
+  "schema": "names36/1",
+  "status": "not_found",
+  "produced_by": "manual evidence record; names36.py exited 2 (names.bin missing)",
+  "bin": "work/session84/konchelga_names.bin",
+  "exists": false,
+  "probe_verdict": "names: not_found on ticks 3, 4, 5",
+  "valid": false,
+  "bytes": 0,
+  "expected_bytes": 250744,
+  "count": 4990,
+  "errors": [
+    "names.bin missing: probe logged names: not_found on all three ticks"
+  ],
+  "first_name": null,
+  "keys_crosscheck": "NOT_RUN (no decoded names)",
+  "supplementary": {
+    "file": "work/session84/table1.decoded.bin",
+    "sha256": "7610ede6f5f5e9abb2e31223e3176403d47a1ff33fcb7e2e68e1f079861680ec",
+    "bytes": 250744,
+    "names36_valid": false,
+    "first_name": "core.script\\\\Cooking",
+    "first_name_joaat": "0x8cfb69fa",
+    "expected_first_name_joaat": "0xfde2c994",
+    "interpretation": "not the container names table; provenance UNKNOWN; not committed"
+  }
+}

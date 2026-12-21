@@ -1,5 +1,35 @@
 # Changelog
 
+## Сессия 85 · прогон 36 закрыт: CONTROL VALID, `names: not_found`, кодек UNKNOWN, STOP перед v0.37.0 (21.12.2026)
+
+- **Уборка тестовой ветки:** `ai-test/intellect-4` удалена и локально, и на origin; `git fetch --prune`,
+  папки `ai_test/` в рабочем дереве нет. В `git branch -a` остались три предсуществовавшие локальные
+  ветки (`backup/session35-old-layout`, `backup/session35-run-c-logs`, `session69`) — не трогались.
+- **Прогон 36 закрыт.** Сессия 84 уже была `CLOSED` (`closed=2026-12-21T08:06:10+02:00`,
+  `archive_unchanged=true`); повторный `session.py finish --closed` вернул `STOP: no READY session found`
+  (exit 2). `radio78.py`/`radio80.py` уже создали `report.json`/`scan.json` в 08:06; повторный запуск
+  отказался перезаписывать (`FileExistsError`), SHA не изменились. Оба файла скопированы в
+  `evidence/run36/` с нормализацией переводов строк (LF, финальный перевод строки); JSON не менялся.
+- **Вердикт пробы — `names: not_found`:** на тиках 3/4/5 записаны `names: not_found scanned_bytes=8590802944/
+  8592175104/8592842752 regions=4202/4220/4220`; `VODKA\logs\konchelga_names.bin` отсутствует и не
+  выдумывался. `names36.py` создан дословно по ТЗ; при отсутствии дампа он честно завершился exit 2.
+- **Контроль — VALID:** владелец (дословно): «Включил наше радио, c первой секунды cлышу 2 рhones.
+  Примepнo нa тридцaтой ceкунде диджeйcкая перебивка и cpaзу продoлжaeт играть 2 рhоnеѕ. Слушал 2 минуты
+  и закрыл игру.» `report.json`: `2phones` 48 сэмплов `next_bank=0x00000fdf`,
+  `all_slots["0x217b3a state5_f94_2_prov1"]=44`; `launcher.log` — без Crash, `[launcher] Play finished`.
+  Entry 1 выбран первым случайно; entry 0 могла не попасть в окно — не дефект.
+- **Наша entry 0:** 48 сэмплов, `next_bank=0xffffffff`, `next_wave=0xd7082b91`, state 5, `st61c=-1`,
+  `f94=0`, пустой провайдер, `model_id=0x137e` — как в прогоне 35.
+- **Кодек — STOP:** `names_report.json` (`status=not_found`), `codec_probe.json` (`status=NOT_RUN`),
+  `CODEC.md` с планом Ghidra 12.1.4/12.2 + GhidraMCP 2.0 по `0x1b4b3d0` и декодеру ресурса. v0.37.0
+  **не собиралась**, `session.py prepare` не запускался, игра не запускалась.
+- **Дополнительное наблюдение (не дамп):** `work/session84/table1.decoded.bin` (250744 Б, SHA
+  `7610ede6…680ec`) отклонён `names36.py`: `first_name=core.script\Cooking`, `joaat=0x8cfb69fa ≠
+  0xfde2c994`, последняя строка с внутренним NUL. Происхождение `UNKNOWN`; в git не коммитится.
+- **Еvidеnce/доки:** `evidence/run36/{ANALYSIS.md,CODEC.md,report.json,scan.json,names_report.json,
+  codec_probe.json}`, `tools/names36.py`, обновлены `evidence/README.md`, `PROJECT_STATE.md`.
+  Полные блоки/дампы игровых данных в git не добавлены.
+
 ## Сессия 84 · прогон 35 (откат) разобран: валиден по контролю; проба v0.26.1, прогон 36 подготовлен (21.12.2026)
 
 - **Прогон 35 (откат на v0.35.0 + проба v0.25.0 + хуки v0.5.5) разобран** (`work/session83/logs`, 5 файлов,
