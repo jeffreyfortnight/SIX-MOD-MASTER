@@ -1,0 +1,17 @@
+{
+  "decoded_bytes": 250744,
+  "encoded_bytes": 250744,
+  "keystream_head64": "c69a9ded24791cbc4ff1c9cfa03552cbece8fb6cef0231d9bee2c628ae22877646081d11e9c2ca9871f674eec5a3690522184cfbc600c01cc0cea392f3fb3029",
+  "keystream_sha256": "1d341d74252dfd9ee597093d3dc4bdbfe106fe80f6d69137fab88971f7ffaf3f",
+  "rc4_match": null,
+  "prng_match": null,
+  "structure_hints": {
+    "autocorr_lag_256": 0.0041,
+    "autocorr_lag_512": 0.0039,
+    "autocorr_lag_1024": 0.0036,
+    "autocorr_lag_4096": 0.0039,
+    "autocorr_lag_16384": 0.004,
+    "autocorr_lag_65536": 0.0038
+  },
+  "verdict": "no RC4/PRNG candidate matched - codec is custom; proceed to Ghidra RE of the stream reader/decoder"
+}

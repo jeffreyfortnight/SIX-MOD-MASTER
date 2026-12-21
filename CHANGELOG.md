@@ -1,5 +1,35 @@
 # Changelog
 
+## Сессия 87 · кодек table1 восстановлен, v0.37.0 собран, прогон 37 READY (21.12.2026)
+
+- **F0:** поиск по `work/` не нашёл скрипт/алгоритм, создавший `table1.decoded.bin`; provenance
+  (`21.12.2026 08:25:45`, 250744 Б, SHA `7610ede6…680ec`) остаётся UNKNOWN.
+- **F1:** `tools/codec_attack.py` (дословно по ТЗ) — RC4/LCG/xorshift32/MT19937 не совпали;
+  дополнительный Rust-перебор 2^32 сидов тоже не дал совпадения. Verdict: `codec is custom`.
+- **F2:** Ghidra 12.2 headless (JDK 25, 16 ГБ heap) по копии exe в `work/re/`; декодер
+  `FUN_145541720` RVA `0x5541720`, вызов `0x1b4b475`. Найден настоящий callback аудио-менеджера
+  `0x14585f3f0` (устанавливается в `FUN_145cb31a0`); для hash `0xac9e7e35` он возвращает данные
+  `0x1465f92a0` → ключ `f261d3db 06a8b9ba 4f0ca747 8070b780`. Алгоритм: 6-раундовый XTEA-like
+  цепной transform, дельта `0x61c88647`, стартовая сумма `0xb54cda56`. Ранее найденная таблица
+  `0x1461d2a90` оказалась другой таблицей ключей, не аудио — не совпала с known plaintext.
+- **F3:** round-trip зелёный: `decode(encoded)==decoded` SHA `7610ede6…680ec`,
+  `encode(decoded)==encoded` SHA `5b1cc610…53d2b`. `tools/codec_recovered.py` содержит полный
+  кодировщик/декодировщик с генератором для блоков любой длины, кратной 4.
+- **F4:** `tools/build_v0370.py` → `work/session87/staging-v0.37.0`, `evidence/build-v0370.json`.
+  v0.35.0 + 4991-е имя `Core.RadioStation.flash_fm\budu_tvoim_pesikom` (joaat `0x4309e344`).
+  Отклонение от ТЗ: +52 Б вместо +50 (payload 250796, len 250800) — кодек поко Word'овый,
+  поэтому добавлены 2 байта паддинга по образцу стокового хвоста. 4990 стоковых имён, объекты,
+  индекс, sref и релокации — побайтно как в v0.35.0; sounds SHA `b084d5e3…0471`.
+- **Гейты:** `stock_integrity`, `chain_audit`, `sref_range_check`, `prerun_verify --profile v37`
+  (профиль добавлен: v0.35/v0.37 имеют `rtt_key=0x3eb`, `container=0x4309e344`), `vicerpf mod check`
+  (0 ошибок), `vicerpf verify --deep` (audio 7285 / data 23075 записей, 0 проблем), 126 тестов OK.
+- **Подготовка:** `session.py prepare --closed --id 87` с пробой v0.26.1 и хуками v0.5.5 → READY,
+  `session.py check` STATUS OK. Протокол — `evidence/run37/PROTOCOL.md`. Игра не запускалась.
+- **Еvidеnce:** `evidence/run36/CODEC_RECOVERED.md` (алгоритм, ключ, RVA, оба SHA), `codec_attack.json`,
+  `build-v0370.json`, `run37/PROTOCOL.md`; полные блоки, `names.bin` и копия exe в git не добавлены.
+- **UNKNOWN:** происхождение decoded-блока, причина `names: not_found` у пробы v0.26.1 и поведение
+  v0.37.0 в игре (прогон 37 ещё не conducted).
+
 ## Сессия 86 · decoded-блок опознан как таблица контейнеров: 4990/4990, кодек stream-like, STOP перед v0.37.0 (21.12.2026)
 
 - Добавлен `mods/konchelga_radio/tools/table1_check.py` дословно по ТЗ (stdlib + `names36`,

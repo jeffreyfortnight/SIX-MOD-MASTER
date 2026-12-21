@@ -178,6 +178,13 @@ PROFILES = {
     "v31": dict(rtt_key=0x1B65, container=0x819ECF49, wave=0x4FA36BB9, sref_row=177968,
                 leaf=0x915CB173, leaf_kind=2, class8_duration_ms=169590, class8_identical_good4u=True,
                 desc="v0.31: class-8 duration 169590 -> byte-identical to stock good_4_u"),
+    # Session 87: v0.35.0 (and v0.37.0, which only appends a pre-index name) use RTT key
+    # 0x03EB and our leaf already references the not-yet-registered container key
+    # 0x4309E344. Earlier profiles describe older chains; this one checks the actual
+    # v0.35/v0.37 read-back without weakening the other gates.
+    "v37": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
+                desc="v0.35/v0.37: our leaf -> container 0x4309e344 (id 4990 in table1)"),
 }
 
 

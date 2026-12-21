@@ -27,12 +27,14 @@
 | 34 | v0.35.0 + проба v0.25.0 + хуки v0.5.5 | **валиден по контролю, 6 запусков (в разборе 1–3)**: в запуске 1 (отчёт владельца) наш дек state 5 с пустым провайдером ~116 с → `kill(7)` → перебивка → 2 PHONES с валидным провайдером 159.2→266 с; скан 12 ГиБ: **таблица контейнеров найдена** — `keys[4990]` (id → ключ) + глобальная карта `(key → id)`; наш ключ в неё не попал (`keys[4990]=0`, 4990 = `count` pre-index таблицы 1) → H-TABLE1 подтверждена как граница; D43/D44 | `run34/ANALYSIS.md`, `run34/report.json`, `run34/scan.json` |
 | 35 (попытка) | v0.36.0 (`count` pre-index таблицы 1 4990 → 4991) | ❌ **краш на старте 6/6** (D45): `0xC0000005` в `joaat`; дамп вскрыл формат — таблица контейнеров = `joaat(имя)` из pre-index таблицы 1 `[count][offsets][strings]`; откат | `run35/CRASH.md` |
 | 35 (откат) | v0.35.0 + проба v0.25.0 + хуки v0.5.5 | **валиден по контролю, 1 запуск (~3 мин, 2 PHONES + перебивка)**: откат стартует; `ours=0xffffffff` (147 сэмплов, модель 0x137e), 2 PHONES `0xfdf` (116+31), ключ `0x4309e344` в карте `BankSizes` (`handle 0x1b310`); скан 12.886 ГиБ: `hits_sig=1, hits_new=2, hits_good4u=7, hits_2phones=7`; наш дек state 5 с пустым провайдером | `run35/ANALYSIS.md`, `run35/report.json`, `run35/scan.json`, `run35/CRASH.md` |
-| 36 | v0.35.0 + проба v0.26.1 + хуки v0.5.5 | **валиден по контролю, 1 запуск (~2 мин, 2 PHONES + перебивка на ~30 с)**: CONTROL OK; `2phones` 48 сэмплов `next_bank=0xfdf` (`state5_f94_2_prov1=44`), наша entry 0 — 48 сэмплов `next_bank=0xffffffff`, state 5, провайдер пуст; `archive_unchanged=true`. Проба дала `names: not_found`, но сессия 86 подтвердила `table1.decoded.bin` как сырую таблицу контейнеров (`slash` 4990/4990, padding 2); кодек stream-like → v0.37.0 не собран, STOP перед сборкой, план статического RE | `run36/ANALYSIS.md`, `run36/CODEC.md`, `run36/TABLE1.md`, `run36/report.json`, `run36/scan.json`, `run36/t1_report.json`, `run36/names_report.json`, `run36/codec_probe.json`, `run36/PROTOCOL.md` |
+| 36 | v0.35.0 + проба v0.26.1 + хуки v0.5.5 | **валиден по контролю, 1 запуск (~2 мин, 2 PHONES + перебивка на ~30 с)**: CONTROL OK; `2phones` 48 сэмплов `next_bank=0xfdf` (`state5_f94_2_prov1=44`), наша entry 0 — 48 сэмплов `next_bank=0xffffffff`, state 5, провайдер пуст; `archive_unchanged=true`. Проба дала `names: not_found`, но сессия 86 подтвердила `table1.decoded.bin` как сырую таблицу контейнеров (`slash` 4990/4990, padding 2) | `run36/ANALYSIS.md`, `run36/CODEC.md`, `run36/TABLE1.md`, `run36/report.json`, `run36/scan.json`, `run36/t1_report.json`, `run36/names_report.json`, `run36/codec_probe.json`, `run36/PROTOCOL.md` |
+| 37 (READY) | v0.37.0 + проба v0.26.1 + хуки v0.5.5 | Сессия 87: кодек table1 восстановлен (XTEA-like 6 rounds, RVA `0x5541720`, ключ `f261d3db…8070b780`), round-trip зелёный; 4991-е имя `0x4309e344` добавлено, весь payload перекодирован (+52 Б); гейты зелёные; ждём запуска владельцем | `run36/CODEC_RECOVERED.md`, `run37/PROTOCOL.md`, `build-v0370.json` |
 
 ## Тематические разборы (офлайн-RE и аудит)
 
 | Файл | О чём |
 |---|---|
+| `run36/CODEC_RECOVERED.md` | сессия 87: XTEA-like кодек table1, ключ, RVA, round-trip SHA, сборка v0.37.0 |
 | `SESSION42_RESEARCH.md` | регистрация станций, категории, плейлисты (class-16/17) |
 | `SESSION50_STATIC_RE.md` | ветки тика `0x2199c0`, гейт class-208 |
 | `SESSION54_STATIC_NOTES.md`, `STATE_MACHINE_RE.md` | state-машина class-32 |
@@ -46,7 +48,8 @@
 
 ## JSON-артефакты сборок и аудитов
 
-- Сборки: `build-v0250.json` … `build-v0330.json`, `build-v0320-alias.json`, `build-v0360.json`, `census-v0330.json`.
+- Сборки: `build-v0250.json` … `build-v0330.json`, `build-v0320-alias.json`, `build-v0360.json`,
+  `build-v0370.json`, `census-v0330.json`.
 - Цепочка/банки: `awc-audit.json`, `bank-chain-audit.json`, `bank-group-test.json`, `chain-audit-v0280.json`,
   `companions.json`, `ours-chain.json`, `stock-chain-9437.json`, `stock-chain-good4u.json`,
   `class17-wave-def-reverse.json`, `sref-range-check.json`, `hook-arity-callsites.json`,

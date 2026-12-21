@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: 2026-12-21 (сессия 86: decoded-блок опознан как таблица контейнеров — `slash` 4990/4990; кодек stream-like, v0.37.0 не собран). Это живой снимок «сейчас»; история по сессиям — в
+Обновлено: 2026-12-21 (сессия 87: кодек table1 восстановлен полностью — XTEA-like 6 rounds, RVA `0x5541720`, ключ `f261d3db06a8b9ba4f0ca7478070b780`; round-trip зелёный, v0.37.0 собран, прогон 37 READY). Это живой снимок «сейчас»; история по сессиям — в
 [CHANGELOG.md](CHANGELOG.md), стены и реестр опровергнутого — в
 [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md).
 
@@ -27,9 +27,10 @@
   понижается загрузчиком) даёт **4990/4990** `joaat==keys`, `trailing_padding_bytes=2`. В сыром виде
   первое имя `core.script\Cooking`; good4u = `Core.RadioStation.flash_fm\good_4_u` (idx 2526),
   2phones = `Core.RadioStation.vcrr\2_phones` (idx 4063). Новое имя для v0.37.0 должно быть
-  `Core.RadioStation.flash_fm\budu_tvoim_pesikom` (после нормализации `0x4309e344`). В файле блок
-  закодирован (250744 Б, энтропия 7.9992, длина сохраняется; не zlib/lzma/bz2, не короткий XOR);
-  known-plaintext проверка дала stream-cipher/PRNG-like keystream — нужен кодек/кодер или RE декодера.
+  `Core.RadioStation.flash_fm\budu_tvoim_pesikom` (после нормализации `0x4309e344`). Сессия 87
+  восстановила кодек statically: `FUN_145541720` (RVA `0x5541720`), 6-раундовый XTEA-like цепной
+  transform, ключ `f261d3db06a8b9ba4f0ca7478070b780` из callback `0x14585f3f0` по hash `0xac9e7e35`
+  (данные `0x1465f92a0`). Round-trip зелёный: `decode` → `7610ede6…680ec`, `encode` → `5b1cc610…53d2b`.
   Цель прежняя: `keys[4990]=0x4309e344` → `leaf.bank=0x137e` → провайдер.
 - **Прогон 36 (сессия 84) закрыт и разобран — валиден по контролю** ([run36/ANALYSIS.md](mods/konchelga_radio/evidence/run36/ANALYSIS.md),
   `run36/report.json`, `run36/scan.json`): 1 запуск ~2 мин; владелец слышал 2 PHONES с первой секунды,
@@ -38,11 +39,19 @@
   `archive_unchanged=true`, диагностика снята, загрузчик активен. Entry 1 выбран первым случайно;
   entry 0 могла не попасть в окно 2 мин — не дефект.
   **Проба v0.26.1 дала `names: not_found` на тиках 3/4/5**, `konchelga_names.bin` нет; но сессия 86
-  опознала decoded-блок как таблицу контейнеров (`TABLE1.md`, `t1_report.json`). Кодек остаётся
-  `UNKNOWN` (stream-like keystream), v0.37.0 **не собран**. STOP перед сборкой, план статического RE —
-  [run36/CODEC.md](mods/konchelga_radio/evidence/run36/CODEC.md).
-- **Последний завершённый прогон — 36 (валиден по контролю).** Предыдущий — 35 (валиден по контролю);
-  таблица контейнеров `keys[4990]` + карта `(key→id)` найдена в прогоне 34, D43/D44.
+  опознала decoded-блок как таблицу контейнеров (`TABLE1.md`, `t1_report.json`), а сессия 87
+  восстановила кодек и собрала v0.37.0 (`CODEC_RECOVERED.md`, `build-v0370.json`).
+- **Прогон 37 подготовлен (сессия 87, READY):** v0.37.0 = v0.35.0 + 4991-е имя контейнера в
+  pre-index table1 `sounds_common` (count 4991, `offset[4990]=230784`, payload 250796, len 250800;
+  +52 Б вместо +50 из ТЗ — кодек поко Word'овый, добавлены 2 байта паддинга). Кодер перекодировал
+  весь блок; 4990 стоковых имён, объекты, индекс, sref и релокации побайтно неизменны.
+  Гейты `stock_integrity`/`chain_audit`/`sref_range_check`/`prerun_verify --profile v37`,
+  `vicerpf mod check` (0 ошибок), `vicerpf verify --deep` (0 проблем), 126 тестов — зелёные.
+  Проба v0.26.1 + хуки v0.5.5 активны; протокол — [run37/PROTOCOL.md](mods/konchelga_radio/evidence/run37/PROTOCOL.md).
+  Ждём запуска владельцем; игра в сессии 87 не запускалась.
+- **Последний завершённый прогон — 36 (валиден по контролю); подготовлен, но не запущен — 37.**
+  Предыдущий — 35 (валиден по контролю); таблица контейнеров `keys[4990]` + карта `(key→id)`
+  найдена в прогоне 34, D43/D44.
 
 ## Проверено запуском в игре
 
@@ -108,34 +117,32 @@
 
 - **H-TABLE1 (подтверждена прогонами 34–35, D45):** таблица контейнеров = `joaat(имя)` по списку имён
   pre-index таблицы 1 `sounds_common` (4990 стоковых имён; `keys[4990]=0`). Правка одного `count`
-  невозможна (краш v0.36.0). План: прогон 36 даёт декодированный блок из памяти (`konchelga_names.bin`,
-  250744 Б) → сравнить с блоком на диске (`[len=250748][count=4990]` + 250744 Б с 9588027) → найти
-  кодек/кодер (при необходимости Ghidra/GhidraMCP по `0x1b4b3d0` и декодеру) → v0.37.0 добавит имя
-  `"core.radiostation.flash_fm/budu_tvoim_pesikom"` (`count` 4991, новый offset = длина блока строк) и
-  закодирует блок обратно.
-- **H-CODEX:** кодек блока pre-index таблицы 1 (250744 Б, энтропия 7.9992, длина сохраняется; не
-  zlib/lzma/bz2, не короткий XOR) не найден. Прогон 36 дал `names: not_found`, но decoded-блок
-  получен вне пробы и в сессии 86 подтверждён как таблица контейнеров (`slash` 4990/4990).
-  Known-plaintext проверка «память ↔ диск» выполнена: stream-cipher/PRNG-like keystream, короткого
-  периода и простой подстановки нет, ключ/сид не восстановлены. Дальше — статический RE
-  (`0x1b4b3d0` + декодер ресурса, Ghidra/GhidraMCP), см. `run36/CODEC.md` и `run36/TABLE1.md`.
+  невозможна (краш v0.36.0). Сессия 87 закрыла план: блок декодирован, добавлено 4991-е имя,
+  закодировано обратно, v0.37.0 подготовлен к прогону 37. Проверка гипотезы `keys[4990]=0x4309e344`
+  и `leaf.bank=0x137e` — **ожидает запуска владельцем**.
+- **H-CODEX (закрыта сессией 87):** кодек блока pre-index таблицы 1 — 6-раундовый XTEA-like цепной
+  transform `FUN_145541720` (RVA `0x5541720`), дельта `0x61c88647`, сумма `0xb54cda56`, ключ
+  `f261d3db 06a8b9ba 4f0ca747 8070b780` из callback `0x14585f3f0` (hash `0xac9e7e35`).
+  Known-plaintext « XOR-keystream» оказался побочным эффектом цепного transform, а не потоковым
+  шифром. Round-trip зелёный, подробности — `run36/CODEC_RECOVERED.md`.
 - **H-CLASS8:** даже при разрешённом банке отказ может быть в `0x45F6E0`/`0x16BB6C0` для нашего
   class-8 (прогон 26: class-8 побайтно = good_4_u, но сырой sref из-за отсутствия релокации).
 - **D44:** почему строка 5955 в массиве rows в памяти имеет `{0x803e392c, 1}` вместо файловых
   `{0x2df83b87, 2}` при файловых значениях в карте `BankSizes` — открыто.
-- **Неизвестно:** кодек блока pre-index таблицы 1 (250744 Б, длина сохраняется); кто и зачем переписывает group/kind
+- **Неизвестно:** кто и зачем переписывает group/kind
   строки в массиве rows; зачем в памяти две копии массива rows и сырые leaf-копии `sounds_common`;
   почему в запусках 2/3/5 прогона 34 2 PHONES не получил провайдера (в запуске 1 — получил); причина
   обработанных `first-chance` исключений `konchelga_runtime_hooks.asi+0x1d41d` (на игру не влияют).
 
 ## Артефакты и откат
 
-- Стейджинги: `work/session76/staging-v0.35.0` (v0.35.0, SHA `6ebe15a9…`, **активен** после отката),
+- Стейджинги: `work/session87/staging-v0.37.0` (v0.37.0, audio SHA `edef52d9…`, **активен, прогон 37 READY**),
+  `work/session76/staging-v0.35.0` (v0.35.0, SHA `6ebe15a9…`, запасной откат),
   `work/session82/staging-v0.36.0` (v0.36.0, sounds SHA `3d47319b…`, **крашит старт — не использовать**),
   `work/session70/staging-v0.33.0`;
   `work/konchelga-native/staging-v0.29.0` (база v0.33.0), `staging-v0.28.0`, `staging-v0.30.0`, `staging-v0.5.0`.
-- Пробы: `work/probe/konchelga_probe_v0.26.1.dll` (v0.26.1, `6811950e…5295`, **активна**), исходник
-  `mods/konchelga_radio/probe/konchelga_stream_diag.rs`; Rust-тесты 12/12, Python 120 OK; в
+- Пробы: `work/probe/konchelga_probe_v0.26.1.dll` (v0.26.1, `2e944805…4026f`, **активна**), исходник
+  `mods/konchelga_radio/probe/konchelga_stream_diag.rs`; Rust-тесты 12/12, Python 126 OK; в
   `VODKA\mods\konchelga_probe.dll` установлена v0.26.1 (хэш совпадает). Запас: v0.25.0 (`625bd9fa…ff93`),
   v0.24.0 (`65afedb0…d283`), v0.23.0 (`8f265cea…d76bd`); v0.26.0 собрана, но не запускалась и заменена
   на v0.26.1. Бэкапы: `work/session78/backup/` … `work/session84/backup/`,
@@ -154,21 +161,16 @@
   **0.9.0-rc.1** (build `a9189406079d-20261220213810`, была 0.8.1). Моды `VODKA\mods` (`vicerpf_mods.dll` v0.1.1,
   `konchelga_probe.dll`, `rpf\`), плагины `VODKA\plugins` (VISE v0.8.0; `.disabled` — выключенные).
 - Python 3.13 (capstone, pefile, PIL), Rust 1.98, MSVC; ffmpeg `C:\ffmpeg\bin`.
-- RE-инструменты (проверено наличием файлов; в этой задаче ещё не запускались): Ghidra 12.1.4 и 12.2
-  (`C:\Users\ItcyP\Tools\mcp\ghidra_12.1.4_PUBLIC`, `ghidra_12.2_PUBLIC`), проекты `ghidra_projects`,
-  GhidraMCP 2.0 (`GhidraMCP-2.0.zip`, `ghidra_mcp_whl`, `C:\Users\ItcyP\.local\bin\ghidra-mcp.exe`),
-  JDK Temurin 17.
+- RE-инструменты: Ghidra 12.2 headless (`C:\Users\ItcyP\Tools\mcp\ghidra_12.2_PUBLIC`), JDK 25 из
+  `work/downloads/jdk25/`, проект `work/re/ghidra_projects/game87`, скрипты `work/re/scripts/*.java`.
+  Копия exe для RE — `work/re/game_scarlett_master.exe` (игровая папка не трогалась).
 
 ## Следующий шаг
 
-1. **STOP перед сборкой.** Decoded-блок опознан (`slash` 4990/4990, `TABLE1.md`), но кодек
-   stream-like: обратимого кодека и round-trip gate нет. v0.37.0 не собирать, `session.py prepare`
-   не запускать. Ф3 не срабатывает (идентичность `CONFIRMED`, не `NOT/NEAR`), проба v0.27.0 не правилась.
-2. Отдельная сессия статического RE: Ghidra 12.1.4/12.2 + GhidraMCP 2.0 по копии
-   `game_scarlett_master.exe` в `work/`; цели — `0x1b4b3d0` (цикл `keys[i]=joaat(name_i)`) и
-   функция декодирования payload pre-index таблицы 1 `sounds_common`. Нужны алгоритм, ключ/сид и
-   возможность собрать кодировщик. Детали — [run36/CODEC.md](mods/konchelga_radio/evidence/run36/CODEC.md).
-3. После зелёного round-trip gate: v0.37.0 = `count` 4991, `offset[4990]=230784`,
-   payload 250744→250794, `len` 250748→250798; сырое имя
-   `Core.RadioStation.flash_fm\budu_tvoim_pesikom` (регистр/backslash как у стоковых), полные
-   fixup'ы schema-166 и все гейты; затем `prepare --closed --id 85` и прогон 37 запускает владелец.
+1. **Владелец запускает прогон 37** (1–2 минуты, контроль 2 PHONES) по
+   [run37/PROTOCOL.md](mods/konchelga_radio/evidence/run37/PROTOCOL.md). Сессия 87 уже в `READY`,
+   игра в ней не запускалась.
+2. После закрытия: `session.py finish --closed --id 87`, затем разбор `work/session87/logs`
+   (`keys[4990]=0x4309e344`, `leaf.bank=0x137e`, валидный провайдер, слышный наш трек).
+3. Краш или молчащий контроль → откат на `work/session76/staging-v0.35.0` и разбор; не менять пробу
+   v0.26.1 (`names: not_found` — отдельная задача).
