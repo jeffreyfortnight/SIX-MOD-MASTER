@@ -24,20 +24,19 @@ STOP: names.bin missing: work\session84\konchelga_names.bin (probe likely logged
 - Ожидаемая первая строка — `core.script/cooking`, `joaat=0xfde2c994`. В `run35/scan.json`
   `keys_array_head[0].keys[0] = 0xfde2c994`, то есть сигнатура пробы согласована с runtime-таблицей.
 
-## Дополнительное наблюдение (не подменять дамп!)
+## Дополнительное наблюдение (уточнение сессии 86)
 
 В `work/session84/` до начала сессии лежал `table1.decoded.bin` (250744 Б, SHA-256
-`7610ede6f5f5e9abb2e31223e3176403d47a1ff33fcb7e2e68e1f079861680ec`). `names36.py` отверг его:
+`7610ede6f5f5e9abb2e31223e3176403d47a1ff33fcb7e2e68e1f079861680ec`). `names36.py` отверг его,
+потому что сравнивал с уже нормализованным `core.script/cooking` и не допускал trailer из 2 байт.
+Решающая проверка `table1_check.py` в сессии 86 показала **`identity_confirmed=true`, `slash`
+4990/4990**: это **сырая форма той самой таблицы контейнеров**, хранящая `core.script\Cooking`
+(регистр смешан, `\` заменяется на `/` и понижается регистр перед `joaat`). Это не дамп пробы;
+происхождение файла — `UNKNOWN`, в git он не идёт. Подробности — `TABLE1.md`.
 
-```text
-names valid: False | bytes: 250744 | errors: 3
-first errors: ['name 4989 has interior NUL', 'name 4989 not printable ASCII', "first name != 'core.script/cooking' (got 'core.script\\\\Cooking')"]
-```
-
-`joaat("core.script\\Cooking") = 0x8cfb69fa ≠ 0xfde2c994`; последняя строка содержит внутренние NUL.
-Это **не** таблица контейнеров и не дамп пробы. Происхождение файла — `UNKNOWN`; в git он не идёт.
-Гипотеза о несовпадении разделителя `/` vs `\` не подтверждена: для настоящей таблицы `keys[0]`
-соответствует именно `/`-форме.
+Known-plaintext проверка на этом блоке дала stream-cipher/PRNG-like keystream (без короткого
+периода): `xor_keystream_entropy=7.9993`, `repeating_xor=null`, `constant_single_byte_xor=false`.
+То есть decoding-блок получен, но ключ/сид кодеком не восстановлены.
 
 ## План статического RE (отдельная сессия)
 

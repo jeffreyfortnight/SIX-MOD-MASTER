@@ -1,0 +1,73 @@
+{
+  "schema": "table1-check/1",
+  "bin": "work\\session84\\table1.decoded.bin",
+  "sha256": "7610ede6f5f5e9abb2e31223e3176403d47a1ff33fcb7e2e68e1f079861680ec",
+  "bytes": 250744,
+  "count": 4990,
+  "structure": {
+    "errors": [],
+    "nonprintable_names": 0,
+    "trailing_padding_bytes": 2,
+    "strings_len": 230784
+  },
+  "first_name_raw": "'core.script\\\\Cooking'",
+  "last_name_raw": "'core.streams\\\\loading_music_om_m18_v2'",
+  "sample_first5": [
+    "core.script\\Cooking",
+    "Core.Props\\props.treadmill",
+    "Core.Script\\Props.GasPump",
+    "Core.Script\\DISCO_Control_Panel",
+    "core.script\\NIE_Animal_Control_Remove_Gator_Pool"
+  ],
+  "sample_last5": [
+    "core.streams\\RespawnOS_OM_MMv8_Sleep",
+    "core.streams\\loading_music_as3",
+    "core.streams\\loading_music_om_m13_v4",
+    "core.streams\\loading_music_om_m14_v3",
+    "core.streams\\loading_music_om_m18_v2"
+  ],
+  "keys_crosscheck_by_normalization": {
+    "raw": {
+      "matched": 0,
+      "of": 4990,
+      "all_match": false
+    },
+    "lower": {
+      "matched": 0,
+      "of": 4990,
+      "all_match": false
+    },
+    "slash": {
+      "matched": 4990,
+      "of": 4990,
+      "all_match": true
+    },
+    "lower+slash": {
+      "matched": 4990,
+      "of": 4990,
+      "all_match": true
+    }
+  },
+  "best_normalization": "slash",
+  "best_matched": 4990,
+  "identity_confirmed": true,
+  "codec_probe": {
+    "disk_len_field": 250748,
+    "disk_count_field": 4990,
+    "disk_payload_bytes": 250744,
+    "length_match": true,
+    "decoded_bytes": 250744,
+    "encoded_bytes": 250744,
+    "encoded_entropy": 7.9992,
+    "xor_keystream_entropy": 7.9993,
+    "xor_keystream_head32": "c69a9ded24791cbc4ff1c9cfa03552cbece8fb6cef0231d9bee2c628ae228776",
+    "constant_single_byte_xor": false,
+    "repeating_xor": null,
+    "monoalphabetic_substitution_consistent": false,
+    "substitution_distinct_pairs": 1,
+    "chain_xor_plain_prev_ratio": 0.0042,
+    "chain_xor_cipher_prev_ratio": 0.0039,
+    "verdict": "stream-cipher/PRNG-like keystream (no short period, near-uniform) - needs key recovery or Ghidra RE of the decoder"
+  },
+  "verdict": "CONFIRMED container-names table (raw form); normalization=slash gives 4990/4990 joaat==keys"
+}

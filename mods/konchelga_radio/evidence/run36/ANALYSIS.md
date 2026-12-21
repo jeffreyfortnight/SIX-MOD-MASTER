@@ -51,15 +51,18 @@ PERIODIC t=10s tick=5 names: not_found scanned_bytes=8592842752 regions=4220
 - Для справки: в `evidence/run35/scan.json` `keys_array_head[0].keys[0] = 0xfde2c994`, что совпадает
   с `joaat("core.script/cooking")`. Это подтверждает, что ожидаемая пробой сигнатура корректна.
 - В `work/session84/` до начала работы лежал `table1.decoded.bin` (250744 Б, SHA-256
-  `7610ede6f5f5e9abb2e31223e3176403d47a1ff33fcb7e2e68e1f079861680ec`). Это **не** дамп пробы и
-  **не** таблица контейнеров: `names36.py` отверг его (`first_name=core.script\Cooking`,
-  `joaat=0x8cfb69fa ≠ 0xfde2c994`; последняя строка с внутренним NUL). Происхождение файла
-  `UNKNOWN`; в git он не коммитится.
+  `7610ede6f5f5e9abb2e31223e3176403d47a1ff33fcb7e2e68e1f079861680ec`). В сессии 85 он был ошибочно
+  принят за «не таблицу контейнеров»: `names36.py` ожидал уже нормализованное имя
+  `core.script/cooking`. Сессия 86 опровергла это: `table1_check.py` дал
+  **`identity_confirmed=true`, `slash` 4990/4990** — файл содержит сырую форму таблицы контейнеров
+  (`core.script\Cooking`, регистр смешан, `\` → `/` при загрузке). Дампом пробы он не является
+  (создан вне пробы, provenance `UNKNOWN`); в git не коммитится. Подробности — `TABLE1.md`.
 
 ## UNKNOWN
 
 - Причина, по которой проба не нашла декодированный блок (адрес/регион/формат строки) — `UNKNOWN`.
-- Кодек on-disk блока имён по-прежнему `UNKNOWN`: новый known-plaintext материал не получен.
+- Кодек on-disk блока имён по-прежнему `UNKNOWN`: decoded-блок теперь есть, но known-plaintext
+  анализ дал stream-cipher/PRNG-like keystream, ключ/сид не восстановлены (см. `TABLE1.md`).
 - Provenance `work/session84/table1.decoded.bin` — `UNKNOWN`.
 - Ветка `ai-test/intellect-4` удалена; в `git branch -a` остались три предсуществовавшие локальные
   ветки (`backup/session35-old-layout`, `backup/session35-run-c-logs`, `session69`) — не удалялись,

@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: 2026-12-21 (сессия 85: прогон 36 закрыт и разобран — валиден по контролю; дамп имён не получен, кодек UNKNOWN, STOP перед v0.37.0). Это живой снимок «сейчас»; история по сессиям — в
+Обновлено: 2026-12-21 (сессия 86: decoded-блок опознан как таблица контейнеров — `slash` 4990/4990; кодек stream-like, v0.37.0 не собран). Это живой снимок «сейчас»; история по сессиям — в
 [CHANGELOG.md](CHANGELOG.md), стены и реестр опровергнутого — в
 [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md).
 
@@ -21,19 +21,25 @@
   ровно 4990 стоковых ключей, нашего нет. Откат подтверждён: v0.36.0 крашил старт 6/6 (D45, `CRASH.md`).
 - **Причина тишины нашей entry 0:** таблица контейнеров строится загрузчиком `0x1b4b3d0` как
   `keys[i] = joaat(name_i)` из **pre-index таблицы 1 `sounds_common`**: в памяти это
-  `[u32 len][u32 count][u32 offsets[count]][strings]` (первое имя `core.script/cooking`,
-  `joaat=0xfde2c994=keys[0]`), 4990 стоковых имён; имени нашего контейнера там нет. В файле блок
-  закодирован (250744 Б, энтропия 7.9992, длина сохраняется; не zlib/lzma/bz2, не короткий XOR).
-  Нужен кодек/кодер блока, чтобы добавить 4991-е имя (`core.radiostation.flash_fm/budu_tvoim_pesikom`)
-  и получить `keys[4990]=0x4309e344` → `leaf.bank=0x137e` → провайдер.
+  `[u32 len][u32 count][u32 offsets[count]][strings]`, 4990 стоковых имён; имени нашего контейнера
+  там нет. Сессия 86 подтвердила `work/session84/table1.decoded.bin` как **сырую форму именно этой
+  таблицы**: `table1_check.py` → `identity_confirmed=true`, нормализация `slash` (`\`→`/`, регистр
+  понижается загрузчиком) даёт **4990/4990** `joaat==keys`, `trailing_padding_bytes=2`. В сыром виде
+  первое имя `core.script\Cooking`; good4u = `Core.RadioStation.flash_fm\good_4_u` (idx 2526),
+  2phones = `Core.RadioStation.vcrr\2_phones` (idx 4063). Новое имя для v0.37.0 должно быть
+  `Core.RadioStation.flash_fm\budu_tvoim_pesikom` (после нормализации `0x4309e344`). В файле блок
+  закодирован (250744 Б, энтропия 7.9992, длина сохраняется; не zlib/lzma/bz2, не короткий XOR);
+  known-plaintext проверка дала stream-cipher/PRNG-like keystream — нужен кодек/кодер или RE декодера.
+  Цель прежняя: `keys[4990]=0x4309e344` → `leaf.bank=0x137e` → провайдер.
 - **Прогон 36 (сессия 84) закрыт и разобран — валиден по контролю** ([run36/ANALYSIS.md](mods/konchelga_radio/evidence/run36/ANALYSIS.md),
   `run36/report.json`, `run36/scan.json`): 1 запуск ~2 мин; владелец слышал 2 PHONES с первой секунды,
   на ~30 с джингл/перебивка и продолжение. `2phones` — 48 сэмплов, `next_bank=0xfdf`,
   `state5_f94_2_prov1=44`; наша entry 0 — 48 сэмплов, `next_bank=0xffffffff`, state 5, провайдер пуст.
   `archive_unchanged=true`, диагностика снята, загрузчик активен. Entry 1 выбран первым случайно;
   entry 0 могла не попасть в окно 2 мин — не дефект.
-  **Проба v0.26.1 дала `names: not_found` на тиках 3/4/5**; `konchelga_names.bin` нет, кодек
-  остаётся `UNKNOWN`, v0.37.0 **не собран**. STOP перед сборкой, план статического RE —
+  **Проба v0.26.1 дала `names: not_found` на тиках 3/4/5**, `konchelga_names.bin` нет; но сессия 86
+  опознала decoded-блок как таблицу контейнеров (`TABLE1.md`, `t1_report.json`). Кодек остаётся
+  `UNKNOWN` (stream-like keystream), v0.37.0 **не собран**. STOP перед сборкой, план статического RE —
   [run36/CODEC.md](mods/konchelga_radio/evidence/run36/CODEC.md).
 - **Последний завершённый прогон — 36 (валиден по контролю).** Предыдущий — 35 (валиден по контролю);
   таблица контейнеров `keys[4990]` + карта `(key→id)` найдена в прогоне 34, D43/D44.
@@ -108,9 +114,11 @@
   `"core.radiostation.flash_fm/budu_tvoim_pesikom"` (`count` 4991, новый offset = длина блока строк) и
   закодирует блок обратно.
 - **H-CODEX:** кодек блока pre-index таблицы 1 (250744 Б, энтропия 7.9992, длина сохраняется; не
-  zlib/lzma/bz2, не короткий XOR) не найден. Прогон 36 дал `names: not_found`, `konchelga_names.bin`
-  отсутствует — запланированная проверка «память ↔ диск» не состоялась; переходим к статическому RE
-  (`0x1b4b3d0` + декодер ресурса, Ghidra/GhidraMCP), см. `run36/CODEC.md`.
+  zlib/lzma/bz2, не короткий XOR) не найден. Прогон 36 дал `names: not_found`, но decoded-блок
+  получен вне пробы и в сессии 86 подтверждён как таблица контейнеров (`slash` 4990/4990).
+  Known-plaintext проверка «память ↔ диск» выполнена: stream-cipher/PRNG-like keystream, короткого
+  периода и простой подстановки нет, ключ/сид не восстановлены. Дальше — статический RE
+  (`0x1b4b3d0` + декодер ресурса, Ghidra/GhidraMCP), см. `run36/CODEC.md` и `run36/TABLE1.md`.
 - **H-CLASS8:** даже при разрешённом банке отказ может быть в `0x45F6E0`/`0x16BB6C0` для нашего
   class-8 (прогон 26: class-8 побайтно = good_4_u, но сырой sref из-за отсутствия релокации).
 - **D44:** почему строка 5955 в массиве rows в памяти имеет `{0x803e392c, 1}` вместо файловых
@@ -153,15 +161,14 @@
 
 ## Следующий шаг
 
-1. **STOP перед сборкой.** Прогон 36 не дал дампа (`names: not_found`), поэтому known-plaintext
-   атака на кодек невозможна. v0.37.0 не собирать, `session.py prepare` не запускать.
+1. **STOP перед сборкой.** Decoded-блок опознан (`slash` 4990/4990, `TABLE1.md`), но кодек
+   stream-like: обратимого кодека и round-trip gate нет. v0.37.0 не собирать, `session.py prepare`
+   не запускать. Ф3 не срабатывает (идентичность `CONFIRMED`, не `NOT/NEAR`), проба v0.27.0 не правилась.
 2. Отдельная сессия статического RE: Ghidra 12.1.4/12.2 + GhidraMCP 2.0 по копии
    `game_scarlett_master.exe` в `work/`; цели — `0x1b4b3d0` (цикл `keys[i]=joaat(name_i)`) и
-   функция декодирования payload pre-index таблицы 1 `sounds_common`. Детали и критерии —
-   [run36/CODEC.md](mods/konchelga_radio/evidence/run36/CODEC.md).
-3. Гипотеза (не факт): критерий поиска пробы можно расширить — искать не только точную строку
-   `core.script/cooking`, но и структуру из 4990 возраставших смещений перед NUL-строкой. Любая
-   правка пробы — отдельная сессия, без изменения слоя v0.35.0.
-4. После получения настоящего дампа: `names36.py` → `valid=true`, `bytes=250744`,
-   `keys_crosscheck.all_match=true` (4990/4990) → только затем кодек и обязательный гейт round-trip
-   (`encode(decode(block)) == block` по SHA-256) → v0.37.0 → прогон 37 запускает владелец.
+   функция декодирования payload pre-index таблицы 1 `sounds_common`. Нужны алгоритм, ключ/сид и
+   возможность собрать кодировщик. Детали — [run36/CODEC.md](mods/konchelga_radio/evidence/run36/CODEC.md).
+3. После зелёного round-trip gate: v0.37.0 = `count` 4991, `offset[4990]=230784`,
+   payload 250744→250794, `len` 250748→250798; сырое имя
+   `Core.RadioStation.flash_fm\budu_tvoim_pesikom` (регистр/backslash как у стоковых), полные
+   fixup'ы schema-166 и все гейты; затем `prepare --closed --id 85` и прогон 37 запускает владелец.

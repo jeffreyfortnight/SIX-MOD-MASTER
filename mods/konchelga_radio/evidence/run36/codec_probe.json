@@ -1,9 +1,21 @@
 {
   "schema": "codec-probe/1",
-  "status": "NOT_RUN",
-  "reason": "no decoded names dump; known-plaintext codec probe requires konchelga_names.bin",
+  "status": "RUN_ON_TABLE1_DECODED_BLOCK",
+  "reason": "konchelga_names.bin missing, but table1.decoded.bin was confirmed as the raw container-names table and used as known plaintext",
   "names_dump": "not_found",
-  "verdict": "UNKNOWN - no new known-plaintext material in run 36",
+  "known_plaintext_source": "work/session84/table1.decoded.bin (identity_confirmed=true, slash 4990/4990)",
+  "verdict": "UNKNOWN - stream-cipher/PRNG-like keystream, no short period, key/seed not recovered",
+  "measurements": {
+    "decoded_bytes": 250744,
+    "encoded_bytes": 250744,
+    "encoded_entropy": 7.9992,
+    "xor_keystream_entropy": 7.9993,
+    "constant_single_byte_xor": false,
+    "repeating_xor": null,
+    "monoalphabetic_substitution_consistent": false,
+    "chain_xor_plain_prev_ratio": 0.0042,
+    "chain_xor_cipher_prev_ratio": 0.0039
+  },
   "read_in_code_and_data": {
     "entropy": "7.9992 (run36/PROTOCOL.md; 7.999 in run35/CRASH.md)",
     "length_preserved": true,
@@ -14,6 +26,6 @@
       "short-period XOR"
     ]
   },
-  "build_v0370": "BLOCKED",
-  "next_step": "static RE with Ghidra/GhidraMCP on 0x1b4b3d0 and the resource decoder; see CODEC.md"
+  "build_v0370": "BLOCKED (codec not reversible; round-trip gate not possible)",
+  "next_step": "static RE with Ghidra/GhidraMCP on 0x1b4b3d0 and the resource decoder; see CODEC.md and TABLE1.md"
 }

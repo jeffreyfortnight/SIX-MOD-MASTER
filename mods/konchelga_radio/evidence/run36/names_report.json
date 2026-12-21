@@ -22,6 +22,6 @@
     "first_name": "core.script\\\\Cooking",
     "first_name_joaat": "0x8cfb69fa",
     "expected_first_name_joaat": "0xfde2c994",
-    "interpretation": "not the container names table; provenance UNKNOWN; not committed"
+    "interpretation": "CONFIRMED raw container-names table by table1_check.py (slash normalization 4990/4990); names36.py rejection was normalization/padding; provenance UNKNOWN; not committed"
   }
 }

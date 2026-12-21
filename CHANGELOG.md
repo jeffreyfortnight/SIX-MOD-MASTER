@@ -1,5 +1,36 @@
 # Changelog
 
+## Сессия 86 · decoded-блок опознан как таблица контейнеров: 4990/4990, кодек stream-like, STOP перед v0.37.0 (21.12.2026)
+
+- Добавлен `mods/konchelga_radio/tools/table1_check.py` дословно по ТЗ (stdlib + `names36`,
+  read-only). Первый запуск с `evidence/run35/scan.json` не смог сделать кросс-чек: в том файле
+  нет полного массива `keys[4990]`, только `keys_array_head` (3 ключа) и `sig_tail`.
+- Для решающей проверки в `work/session84/model_keys_scan.json` создан производный список
+  `radio80.model_keys_of(sounds_common)[:4990]` (4990 первых различных ключей `tail+4`).
+  Первые 4 ключа совпали с runtime `keys[0..3]` (`0xfde2c994`, `0x645c193d`, `0xdd9873d`,
+  `0xf36b5049`), индексы 2526/4063 — с good4u/2phones из `run35/scan.json`.
+- **Результат: `identity_confirmed=true`, `best_normalization=slash`, 4990/4990**
+  (`raw=0`, `lower=0`, `slash=4990`, `lower+slash=4990`), `trailing_padding_bytes=2`,
+  `errors=[]`, `nonprintable_names=0`. `work/session84/table1.decoded.bin` — **сырая форма таблицы
+  имён контейнеров**, а не посторонняя таблица; вывод сессии 85 «не таблица» опровергнут
+  (`names36.py` просто ожидал нормализованное имя и не допускал padding 2 Б).
+- **Сырая конвенция:** `core.script\Cooking` (idx 0), `Core.RadioStation.flash_fm\good_4_u`
+  (idx 2526, `0x819ecf49`), `Core.RadioStation.vcrr\2_phones` (idx 4063, `0xb28a65e1`).
+  Загрузчик нормализует `\`→`/` и регистр; новое имя v0.37.0 обязано быть
+  `Core.RadioStation.flash_fm\budu_tvoim_pesikom` → `0x4309e344`.
+- **Кодек:** known-plaintext на decoded↔on-disk — length match, `encoded_entropy=7.9992`,
+  `xor_keystream_entropy=7.9993`, `repeating_xor=null`, `constant_single_byte_xor=false`,
+  `monoalphabetic_substitution_consistent=false`; вердикт **stream-cipher/PRNG-like keystream**.
+  Round-trip кодировщик невозможен → **Ф2 заблокирован**. Ф3 формально не срабатывает
+  (`CONFIRMED`, не `NOT/NEAR`), поэтому проба v0.27.0 не изменялась. v0.37.0 не собрана,
+  `prepare`/игра не запускались.
+- **Provenance:** `work/session84/table1.decoded.bin`, 250744 Б, `LastWriteTime=21.12.2026 08:25:45`,
+  SHA `7610ede6…680ec`; в CHANGELOG/скриптах до сессии 85 записи о создании нет, автор/способ
+  `UNKNOWN`.
+- **Еvidеnce:** `evidence/run36/TABLE1.md`, `t1_report.json`; исправлены `ANALYSIS.md`, `CODEC.md`,
+  `names_report.json`, `codec_probe.json`, `evidence/README.md`, `PROJECT_STATE.md`. Полный блок
+  и `names.bin` в git не добавлены.
+
 ## Сессия 85 · прогон 36 закрыт: CONTROL VALID, `names: not_found`, кодек UNKNOWN, STOP перед v0.37.0 (21.12.2026)
 
 - **Уборка тестовой ветки:** `ai-test/intellect-4` удалена и локально, и на origin; `git fetch --prune`,
