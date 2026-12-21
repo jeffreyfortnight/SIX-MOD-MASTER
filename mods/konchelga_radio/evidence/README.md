@@ -30,7 +30,7 @@
 | 36 | v0.35.0 + проба v0.26.1 + хуки v0.5.5 | **валиден по контролю, 1 запуск (~2 мин, 2 PHONES + перебивка на ~30 с)**: CONTROL OK; `2phones` 48 сэмплов `next_bank=0xfdf` (`state5_f94_2_prov1=44`), наша entry 0 — 48 сэмплов `next_bank=0xffffffff`, state 5, провайдер пуст; `archive_unchanged=true`. Проба дала `names: not_found`, но сессия 86 подтвердила `table1.decoded.bin` как сырую таблицу контейнеров (`slash` 4990/4990, padding 2) | `run36/ANALYSIS.md`, `run36/CODEC.md`, `run36/TABLE1.md`, `run36/report.json`, `run36/scan.json`, `run36/t1_report.json`, `run36/names_report.json`, `run36/codec_probe.json`, `run36/PROTOCOL.md` |
 | 37 | v0.37.0 + проба v0.26.1 + хуки v0.5.5 | **Наш трек впервые услышан ≈1 с в начале**; `keys[4990]=0x4309e344`, `leaf.bank=0x137e`, провайдер создаётся (5 сэмплов против 90 у 2 PHONES); дальше тишина → 2 PHONES → реклама (~3:40–6:00) → тишина. CONTAINER_TABLE_HAS_OURS, контроль жив, краша нет; обрыв звука разбирается отдельно | `run36/CODEC_RECOVERED.md`, `run37/ANALYSIS.md`, `run37/PROTOCOL.md`, `run37/report.json`, `run37/scan.json`, `build-v0370.json` |
 | 38 | v0.38.0 + проба v0.26.1 + хуки v0.5.5 | Проведён владельцем: наш трек («Буду твоим пёсиком») снова слышен ровно ~1 с; затем ~5 с тишины, 2 PHONES, реклама 3:40–4:00, тишина 4:00–5:00. Разбор логов: `f88=19.8490/35.8034` (RTT-правка не дала ≈0.001), позиция 36.24→75.96, `kill` не на EOF, 2 provider-тика против 89; **H1/H3 опровергнуты, H2 подтверждена** | `run37/AWC.json`, `run37/POSITION.*`, `build-v0380.json`, `run38/PROTOCOL.md`, `run38/RUN38_OBSERVATION.md`, `run38/POSITION38.*`, `run38/READPATH.md`, `run38/marker_survey*.json` |
-| 39 (READY) | v0.38.0 + проба v0.27.0 + хуки v0.5.5 | Сессия 89: read-only `readpath`/`readpath_sect` вместо новой правки; вопрос — дата-путь обрывается на ~1 с или читает дальше, и чем наша таблица секций отличается от 2 PHONES. Все гейты зелёные, слой v0.38.0 не тронут | `run39/PROTOCOL.md`, `run38/READPATH.md` |
+| 39 | v0.38.0 + проба v0.27.0 + хуки v0.5.5 | Проведён владельцем, **3 запуска**: ни в одном не слышно нашего трека; 3-й запуск — 2 PHONES с первой секунды ~35 с → диджейская перебивка → тишина, слушал 2 мин. В логах 3 attach-маркера, 338 строк `readpath`, 638 `readpath_sect`. Сессия 89 `CLOSED`, диагностика снята. Сырые логи не разбирались — ждём ТЗ | `run39/PROTOCOL.md`, `run39/RUN39_OBSERVATION.md`, `run39/logs/`, `run38/READPATH.md` |
 
 ## Тематические разборы (офлайн-RE и аудит)
 
@@ -41,6 +41,7 @@
 | `run38/RUN38_OBSERVATION.md` | прогон 38: сырой отчёт владельца (наш трек ~1 с, отмечена догадка о позиции) |
 | `run38/POSITION38.md`, `run38/POSITION38.json` | сессия 89: потиковый разбор логов прогона 38, вердикт H1/H2/H3 |
 | `run38/READPATH.md`, `run38/marker_survey*.json` | сессия 89: xref маркеров, таблица секций `deck+0xb0`, kill/read-path, survey стоковых AWC |
+| `run39/RUN39_OBSERVATION.md`, `run39/logs/`, `run38/logs/` | сырой отчёт владельца по прогону 39 и логи 39/38 (запушены по явной просьбе; разбор — по отдельному ТЗ) |
 | `SESSION42_RESEARCH.md` | регистрация станций, категории, плейлисты (class-16/17) |
 | `SESSION50_STATIC_RE.md` | ветки тика `0x2199c0`, гейт class-208 |
 | `SESSION54_STATIC_NOTES.md`, `STATE_MACHINE_RE.md` | state-машина class-32 |
