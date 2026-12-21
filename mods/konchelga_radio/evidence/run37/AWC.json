@@ -1,0 +1,218 @@
+{
+  "budu": {
+    "bytes": 4325680,
+    "sha256": "015802c0523c903ee38a1d6047d16c5e8509f9bd4420e6df2df6c9d295b0718f",
+    "codec": 11,
+    "rate": 48000,
+    "channels": 2,
+    "blocks": 9,
+    "block_size": 524288,
+    "data_size": 4325376,
+    "data_off": 304,
+    "cid": "0x17082b91",
+    "a3": [
+      0,
+      2284800,
+      4673280,
+      6998400,
+      9319680,
+      11744640,
+      14090880,
+      16264320,
+      18328320
+    ],
+    "markers": [
+      {
+        "key": "0xa6d93246",
+        "value": 1148895232,
+        "offset": 0,
+        "ms": 0.0
+      },
+      {
+        "key": "0xda8f5f53",
+        "value": 0,
+        "offset": 0,
+        "ms": 0.0
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1107296256,
+        "offset": 94704,
+        "ms": 1973.0
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1117782016,
+        "offset": 1357344,
+        "ms": 28278.0
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1107296256,
+        "offset": 2964144,
+        "ms": 61753.0
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1121976320,
+        "offset": 4226832,
+        "ms": 88059.0
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1098907648,
+        "offset": 6475728,
+        "ms": 134911.0
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1122107392,
+        "offset": 7119216,
+        "ms": 148317.0
+      },
+      {
+        "key": "0x5d40b28d",
+        "value": 0,
+        "offset": 9376348,
+        "ms": 195340.6
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1073741824,
+        "offset": 9388896,
+        "ms": 195602.0
+      }
+    ]
+  },
+  "stock_2phones": {
+    "bytes": 3658112,
+    "sha256": "83cdb4b9ec26d16bc67179d8d0e95ebfc0faf9ec677cb89afa31ef47f12f6c42",
+    "codec": 11,
+    "rate": 48000,
+    "channels": 2,
+    "blocks": 7,
+    "block_size": 524288,
+    "data_size": 3657728,
+    "data_off": 384,
+    "cid": "0x020d604d",
+    "a3": [
+      0,
+      3006720,
+      5932800,
+      8858880,
+      11784960,
+      14711040,
+      17637120
+    ],
+    "markers": [
+      {
+        "key": "0xa6d93246",
+        "value": 1153507328,
+        "offset": 0,
+        "ms": 0.0
+      },
+      {
+        "key": "0xda8f5f53",
+        "value": 0,
+        "offset": 2186,
+        "ms": 45.5
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1129840640,
+        "offset": 25723,
+        "ms": 535.9
+      },
+      {
+        "key": "0x3a423fe8",
+        "value": 0,
+        "offset": 72953,
+        "ms": 1519.9
+      },
+      {
+        "key": "0x08dba0f8",
+        "value": 1150715834,
+        "offset": 197822,
+        "ms": 4121.3
+      },
+      {
+        "key": "0x08dba0f8",
+        "value": 751231070,
+        "offset": 804773,
+        "ms": 16766.1
+      },
+      {
+        "key": "0x74e06fac",
+        "value": 0,
+        "offset": 1583791,
+        "ms": 32995.6
+      },
+      {
+        "key": "0x3a423fe8",
+        "value": 0,
+        "offset": 3094651,
+        "ms": 64471.9
+      },
+      {
+        "key": "0x74e06fac",
+        "value": 0,
+        "offset": 4605431,
+        "ms": 95946.5
+      },
+      {
+        "key": "0x3a423fe8",
+        "value": 0,
+        "offset": 6116364,
+        "ms": 127424.2
+      },
+      {
+        "key": "0x74e06fac",
+        "value": 0,
+        "offset": 7627112,
+        "ms": 158898.2
+      },
+      {
+        "key": "0x3a423fe8",
+        "value": 0,
+        "offset": 9137798,
+        "ms": 190370.8
+      },
+      {
+        "key": "0x08dba0f8",
+        "value": 2110693280,
+        "offset": 9491866,
+        "ms": 197747.2
+      },
+      {
+        "key": "0x5d40b28d",
+        "value": 0,
+        "offset": 10011239,
+        "ms": 208567.5
+      },
+      {
+        "key": "0x08dba0f8",
+        "value": 1910037677,
+        "offset": 10152915,
+        "ms": 211519.1
+      },
+      {
+        "key": "0xe89ae78c",
+        "value": 1065353216,
+        "offset": 10223756,
+        "ms": 212994.9
+      }
+    ]
+  },
+  "AWC_OK": true,
+  "check_owner_audio": {
+    "budu_tvoim_pesikom": "all checks true",
+    "rayskiye_tsvety": "all checks true"
+  },
+  "differences_from_stock_2phones": [
+    "cid 0x17082b91 vs 0x020d604d",
+    "blocks 9 vs 7",
+    "data_off 304 vs 384",
+    "budu markers: 10 incl. outro@195340.6ms and beat@195602ms; 2phones: 16 markers",
+    "budu duration 196341ms; 2phones 213991ms"
+  ]
+}

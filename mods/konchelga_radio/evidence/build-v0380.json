@@ -1,0 +1,27 @@
+{
+  "rtt_objects": [
+    "0xa0db2c35",
+    "0x0a554f83"
+  ],
+  "value_before": 0,
+  "value_after": 1,
+  "title_id": "0x000003eb",
+  "patch_offsets": [
+    7147807,
+    7147895
+  ],
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session87\\staging-v0.37.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session88\\staging-v0.38.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/721304c4e3b39fd6",
+    "vicerpf-mod.json"
+  ],
+  "files": 22,
+  "readback": "PASS",
+  "sounds_sha256": "b084d5e34c2be95dd7351953030345d424d795a02b27064657de4c255e240471",
+  "music_sha256_before": "d45119c4c9ec6db579a026bd79507e48fbad56c0331b8eb3cf3fbbb004d2b844",
+  "music_sha256_after": "80ec42d3d073beac6f7345afa4a4f320d815b99895abb305d021ea1526553856",
+  "tree_readback": "PASS",
+  "one_variable": "RTT_ entry value 0 -> 1 (near-zero start offset)"
+}

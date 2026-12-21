@@ -1,5 +1,32 @@
 # Changelog
 
+## Сессия 88 · AWC закрыт, H1 подтверждена, v0.38.0 собран, прогон 38 READY (21.12.2026)
+
+- **Ф1:** `parse_back` на `budu_tvoim_pesikom.awc` и `check_owner_audio.py` зелёные: codec=11,
+  48000 Гц, 2 канала, cid `0x17082b91`, 9 блоков по 524288, data_size 4325376,
+  A3-seek `[0 … 18328320]`, маркеры trackid/intro/beat 1973…195602/outro 195340 мс.
+  Сравнение со стоковым `2_phones.awc` (извлечён в `work/session88/`) — только cid/блоки/
+  data_off/маркеры; `AWC_OK=true`. Гипотеза «AWC отдаёт данные только в начале» закрыта.
+- **Ф2:** из логов прогона 37 извлечён потиковый таймлайн (`work/session88/position_timeline.md`,
+  `evidence/run37/POSITION.md`/`.json`). У нашего трека `f88=[obj+0x88]` = 155.8955 с (1-й setup)
+  и 101.5598 с (2-й setup), у 2 PHONES — 0.0000 с; 35 против 751 позиционного тика,
+  5 против 90 provider-тиков. `FUN_1411b0bd0` (RVA `0x11B0BD0`) показывает, что `f88` —
+  стартовый offset, и при `value <= 0` RTT_ setup может оставить унаследованное значение.
+  **H1 подтверждена; H3 опровергнута** (`d350=196.341` = AWC duration, RTB outro 195602 мс
+  совпадает с маркером); **H2 не подтверждена** (читающих ошибок нет).
+- **Ф3 (одна переменная):** `tools/author_track_meta.py` теперь пишет `RTT = [(1, title_id)]`
+  вместо `[(0, title_id)]`; `tools/build_v0380.py` меняет только entry value `0 → 1` в двух
+  RTT_ объектах (`0xa0db2c35`, `0x0a554f83`) — 2 байта в music. Sounds/table1/кодек/контейнер/
+  AWC/duration/cue-grid/sref/релокации байт-в-байт v0.37.0. Music SHA `80ec42d3…3856`,
+  audio.rpf SHA `f084dfbb…130f`.
+- **Гейты:** stock_integrity, chain_audit, sref_range_check, prerun_verify `--profile v37`,
+  vicerpf mod check (0 ошибок), verify --deep (audio 7285 / data 23075, 0 проблем), 129 тестов OK.
+- **Подготовка:** `session.py prepare --closed --id 88` с пробой v0.26.1 и хуками v0.5.5 → READY,
+  `session.py check` STATUS OK. Протокол — `evidence/run38/PROTOCOL.md`. Игра не запускалась.
+- **Еvidеnce:** `run37/{AWC.json,POSITION.md,POSITION.json}`, `build-v0380.json`, `run38/PROTOCOL.md`;
+  STATE/CHANGELOG/evidence README обновлены. UNKNOWN: точный источник числа 155.8955 с и
+  поведение v0.38.0 в игре (прогон 38 ещё не conducted).
+
 ## Прогон 37 · сессия 87 закрыта: наш трек впервые услышан (21.12.2026)
 
 - Владелец: включил POSHLAYA MOLLY, **с первой секунды ровно одну секунду слышал наш трек**

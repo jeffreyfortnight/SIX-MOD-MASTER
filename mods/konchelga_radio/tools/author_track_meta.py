@@ -7,7 +7,7 @@ Session 37 static RE (see ../evidence/playlist-population-re.json): the class-32
 markers are embedded in the AWC 0xBD block (trackid/beat/dj) by tools/make_awc.py.
 
 Values written per track (must match the markers make_awc.py writes):
-  RTT_<h>: count 1, entry {0, title_id}                    (title_id default 0x3EB placeholder)
+  RTT_<h>: count 1, entry {1, title_id}                    (title_id default 0x3EB placeholder)
   RTB_<h>: full 7-point stock cue grid scaled to duration (same ms/flags as make_awc.py beat markers)
   RTDJ_<h>: NOT created (no DJ banter on our station)
 
@@ -46,9 +46,14 @@ def class19(entries: list[tuple[int, int]]) -> bytearray:
 
 
 def track_meta_entries(dur_ms: int, title_id: int) -> dict[str, list[tuple[int, int]]]:
-    """RTT = {0, title_id}; RTB = full scaled cue grid (same ms/flags as make_awc.py beat markers);
+    """RTT = {1, title_id}; RTB = full scaled cue grid (same ms/flags as make_awc.py beat markers);
     no RTDJ (our tracks have no DJ banter; 155 stock tracks also lack it)."""
-    rtt = [(0, title_id)]
+    # Session 88: value 0 makes setup 0x11B0BD0 fall back to duration * float[+0x40]
+    # and can leave a stale [obj+0x88] start offset inherited from a reused class-32
+    # object (run 37: 155.8955 s / 101.5598 s while 2 PHONES had 0.0000).
+    # A tiny positive value forces an explicit near-zero start: dVar18 > 0 and
+    # duration > dVar18, so [obj+0x88] = 0.001 s instead of the inherited tail.
+    rtt = [(1, title_id)]
     rtb = cue_grid(dur_ms)
     return {"RTT": rtt, "RTB": rtb}
 
