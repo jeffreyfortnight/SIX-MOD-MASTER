@@ -14,11 +14,14 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 | Планировщик, class-32 (type=1), class-208 (голос), state-машина, kill(7) | **Проверено запуском** (прогоны 13–24) |
 | Стоковый entry 1 «2 PHONES» звучит на нашей станции (в т.ч. мировой звук) | **Проверено запуском** (прогоны 24, 27–31, 34 зап. 1) |
 | Наша class-15 `0x29C9079D` и ext-строка 98214 (alias 0.32.0 → good_4_u) | **Проверено запуском** (прогон 27) |
-| **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Не звучит.** Прогоны 28–29, 31–34: state 5 (прогон 34 зап. 1 — ~116 с) или state 1, но `prov_ok=0(empty)`, в памяти `leaf.bank=0xffffffff` (у стока `0x9de`/`0xfdf`) |
-| Причина отказа | `leaf.bank` не разрешается: наш ключ `0x4309e344` отсутствует в таблице контейнеров (`keys[4990]` + карта `key→id`, прогон 34). Краш v0.36.0 (D45) вскрыл формат: таблица = `joaat(имя)` по списку имён pre-index таблицы 1 `sounds_common` (`[count][offsets][strings]`, в файле блок закодирован); имени нашего контейнера в 4990 стоковых нет |
+| **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Не звучит.** Прогоны 28–29, 31–35: state 5 (прогон 34 зап. 1 — ~116 с; прогон 35 — 147 сэмплов) или state 1, провайдер пуст (`prov_ok=0(empty)`), в памяти `leaf.bank=0xffffffff` (у стока `0x9de`/`0xfdf`) |
+| Причина отказа | `leaf.bank` не разрешается: наш ключ `0x4309e344` отсутствует в таблице контейнеров (`keys[4990]` + карта `key→id`, прогоны 34–35). Краш v0.36.0 (D45) вскрыл формат: таблица = `joaat(имя)` по списку имён pre-index таблицы 1 `sounds_common` (`[count][offsets][strings]`, в файле блок закодирован, кодек не найден); имени нашего контейнера в 4990 стоковых нет. Прогон 36 (сессия 84, READY) дампит декодированный блок имён из памяти в `VODKA\logs\konchelga_names.bin` |
+| Откат v0.35.0 после краша v0.36.0 | **Проверено запуском:** 1 запуск ~3 мин, контроль 2 PHONES с валидным провайдером; наш дек state 5 с пустым провайдером (прогон 35) |
 
 Подробности — [`evidence/run34/ANALYSIS.md`](evidence/run34/ANALYSIS.md),
-[`evidence/run35/PROTOCOL.md`](evidence/run35/PROTOCOL.md),
+[`evidence/run35/ANALYSIS.md`](evidence/run35/ANALYSIS.md),
+[`evidence/run35/CRASH.md`](evidence/run35/CRASH.md),
+[`evidence/run36/PROTOCOL.md`](evidence/run36/PROTOCOL.md),
 [`evidence/run31/ANALYSIS.md`](evidence/run31/ANALYSIS.md) и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md).
 
 ## Цепочка звука (что известно)
@@ -55,6 +58,8 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   закодирован. Наш ключ `0x4309e344` = `joaat("core.radiostation.flash_fm/budu_tvoim_pesikom")` — его
   имени в списке из 4990 стоковых имён нет (`keys[4990]=0`). Правка одного `count` (v0.36.0) → краш на
   старте (`0xC0000005` в `joaat`); нужны данные имени и кодек блока (`evidence/run35/CRASH.md`).
+  **Важно:** наша станция — отдельная, не копия Flash FM; пакет `core.radiostation.flash_fm.rpf` в
+  v0.35.0 — временный хост для нашего AWC, не финальная схема. Стоковые станции и их треки не меняем.
 
 ## Структура
 
@@ -67,9 +72,11 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 - `vise/` — `konchelga_runtime_hooks.c` **v0.5.5** (16 read-only хуков: регистрация/категория/плейлист,
   `stream_pick 0x245e150`, `stream_setup 0x11b0a90`, kill/eval/duration/position, `kill_fields`/`idreg`),
   `konchelga_c208_hook.c` (class-208), `build-runtime-hooks.cmd`, `sdk/`.
-- `probe/` — `konchelga_stream_diag.rs` **v0.25.0** (read-only: станция/плейлист, дек/провайдер,
-  store1/store2, карта `BankSizes`, 10 окон `class-8 + leaf`, стор 0 реестра и поиск ключей, скан памяти 12 ГиБ; окно 1200 с).
-- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run35` (отчёты, JSON,
+- `probe/` — `konchelga_stream_diag.rs` **v0.26.1** (read-only: станция/плейлист, дек/провайдер,
+  store1/store2, карта `BankSizes`, 10 окон `class-8 + leaf`, стор 0 реестра и поиск ключей, скан памяти
+  12 ГиБ; **в v0.26.1** — дамп декодированного блока имён pre-index таблицы 1 в `konchelga_names.bin`
+  на тиках 3–5; окно 1200 с).
+- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run36` (отчёты, JSON,
   протоколы, логи), `session77/`, тематические `SESSION*.md`, `build-v*.json`.
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `templates/` — шаблоны патчей (`global.zldbmt.json`, `radiostationmetadata.zmt.patch.json`,
@@ -81,17 +88,18 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check
-python mods\konchelga_radio\tools\session.py tests          # 120 тестов (Python) + 11 (Rust, отдельно)
+python mods\konchelga_radio\tools\session.py tests          # 120 тестов (Python) + 12 (Rust, отдельно)
 # перед запуском (игра закрыта):
-python mods\konchelga_radio\tools\session.py prepare --closed --id 83 `
-  --staging work\session76\staging-v0.35.0 --probe work\probe\konchelga_probe_v0.25.0.dll
+python mods\konchelga_radio\tools\session.py prepare --closed --id 84 `
+  --staging work\session76\staging-v0.35.0 --probe work\probe\konchelga_probe_v0.26.1.dll
 # после закрытия игры:
 python mods\konchelga_radio\tools\session.py finish --closed
-python mods\konchelga_radio\tools\radio78.py work\session83\logs --out work\session83\report.json `
+python mods\konchelga_radio\tools\radio78.py work\session84\logs --out work\session84\report.json `
   --sounds work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe
-python mods\konchelga_radio\tools\radio80.py work\session83\logs --out work\session83\scan.json `
+python mods\konchelga_radio\tools\radio80.py work\session84\logs --out work\session84\scan.json `
   --sounds work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe `
   --banksizes work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\85428c98e5b4a8a6
+# отдельно скопировать C:\unreal_project\VODKA\logs\konchelga_names.bin в work\session84\
 ```
 
 `session.py` сам: бэкапит активные бинарники в `work/sessionNN/backup/`, ставит стейджинг
@@ -103,15 +111,16 @@ python mods\konchelga_radio\tools\radio80.py work\session83\logs --out work\sess
 
 ```powershell
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o work\probe\konchelga_probe_v0.25.0.dll mods\konchelga_radio\probe\konchelga_stream_diag.rs
-rustc --edition=2021 --test mods\konchelga_radio\probe\konchelga_stream_diag.rs -o work\probe\probe_tests.exe
+  -o work\probe\konchelga_probe_v0.26.1.dll mods\konchelga_radio\probe\konchelga_stream_diag.rs
+rustc --edition=2021 --test mods\konchelga_radio\probe\konchelga_stream_diag.rs -o work\probe\probe_tests_v0261.exe
+& work\probe\probe_tests_v0261.exe   # 12/12
 mods\konchelga_radio\vise\build-runtime-hooks.cmd
 ```
 
 ## Установленные версии и откат
 
-- Текущая (после отката): **v0.35.0** (`work/session76/staging-v0.35.0`, `audio.rpf` SHA `6ebe15a9…`)
-  + проба v0.25.0 + хуки v0.5.5; `mod list` → `0.35.0`. Состояние сессии 83 — `READY`.
+- Текущая (прогон 36, сессия 84, `READY`): **v0.35.0** (`work/session76/staging-v0.35.0`, `audio.rpf`
+  SHA `6ebe15a9…`) + проба v0.26.1 (`6811950e…5295`) + хуки v0.5.5; `mod list` → `0.35.0`.
   **v0.36.0** (`work/session82/staging-v0.36.0`) — `count` pre-index таблицы 1 4990 → 4991 без данных —
   **крашит старт** (`0xC0000005` в `joaat`), не использовать (см. `evidence/run35/CRASH.md`).
 - До неё проверенная: v0.33.0 (`work/session70/staging-v0.33.0`, SHA `25c5d563…`).

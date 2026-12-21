@@ -1,5 +1,38 @@
 # Changelog
 
+## Сессия 84 · прогон 35 (откат) разобран: валиден по контролю; проба v0.26.1, прогон 36 подготовлен (21.12.2026)
+
+- **Прогон 35 (откат на v0.35.0 + проба v0.25.0 + хуки v0.5.5) разобран** (`work/session83/logs`, 5 файлов,
+  SHA в `session.json`; сессия 83 `CLOSED`, `archive_unchanged=true`): `evidence/run35/ANALYSIS.md`,
+  `run35/report.json` (`radio78.py`) и `run35/scan.json` (`radio80.py`) закоммичены. **Валиден по контролю:**
+  1 запуск ~3 мин; владелец: ~2 мин тишины → джингл/перебивка → **2 PHONES**. `report.json`:
+  `attempt.status=REVIEW_TRANSITIONS`, `row=CUSTOM_ROW`, `audibility=OWNER_ONLY`; `ours` 147 сэмплов
+  `next_bank=0xffffffff` (модель 0x137e); `2phones` 116+31 сэмплов `next_bank=0xfdf`; стоковые 9/9 совпали;
+  `new_key_in_map.found=true` (`handle=111376=0x1b310`); `distinct_keys=4991`. `hooks.log`: наш дек
+  state 5 с пустым провайдером (`st61c=-1→3`, `d350=196.3410`), 2 PHONES `f94=2, st61c=3, p340=000500480001C903`,
+  `d350=213.9910`; `kill(7)` нашего дека t≈316.7 с. `scan.json`: `scanned_bytes=12 886 040 576`,
+  `regions=5319`, `skipped_committed_bytes=1 836 695 552`, `hits_sig=1, hits_new=2, hits_good4u=7,
+  hits_2phones=7`, `keys_array_head` в `0x100200000+0x49400000` (`0x10a1db4b0`), `keys_array` индексы
+  2526/4063. В `keys[]` ровно 4990 стоковых ключей, наш ключ `0x4309e344` отсутствует.
+- **Проба v0.26.1** (исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs`): ищет на тиках 3–5
+  строку `core.script/cooking` (первое имя pre-index таблицы 1 `sounds_common`, `joaat=0xfde2c994`),
+  читает 250744 Б от `hit - 4990*4`, проверяет `names_block_ok_with` (4990 строго возрастающих смещений,
+  первое 0, NUL-terminated печатные ASCII-имена), пишет `VODKA\logs\konchelga_names.bin` и логирует
+  `names_hit`/`names_head` (иначе `names: not_found`); `SCAN_CARRY` 16 → 32. Собрана
+  `work/probe/konchelga_probe_v0.26.1.dll` (SHA-256
+  `6811950e50b670fda3756133ce798ab49e8c576f68d250e258200d913c4f5295`); Rust-тесты 12/12 (+1 тест
+  `names_block_validator_accepts_contiguous_names_only`), Python 120 OK. v0.26.0 собрана, не запускалась и
+  заменена на v0.26.1 (`work/session84/session.v0260-superseded.json`).
+- **Прогон 36 подготовлен (сессия 84, READY):** слой v0.35.0 без изменений (`audio.rpf` `6ebe15a9…`,
+  `sounds_common` `19feab6c…`, `count=4990`), проба v0.26.1 установлена в `VODKA\mods\konchelga_probe.dll`
+  (хэш совпадает), хуки v0.5.5, загрузчик активен; `session.py check` → `STATUS: OK`, `session.py prepare`
+  `READY`; `evidence/run36/PROTOCOL.md`. Игра не запускалась; звук NOT_TESTED.
+- **Документы:** `PROJECT_STATE.md`, `docs/KONCHELGA_ROADMAP.md`, `mods/konchelga_radio/README.md`,
+  `probe/README.md`, `evidence/README.md`, `AI_CONTEXT.md` (добавлены Ghidra 12.1.4/12.2, GhidraMCP 2.0,
+  JDK 17; подтверждено наличие, в задаче ещё не запускались). Зафиксировано: наша станция — не копия
+  Flash FM (пакет Flash FM в v0.35.0 — временный хост AWC); треки в стоковых станциях не заменяем;
+  публичные GitHub-рецепты решают только AWC, не таблицу контейнеров.
+
 ## Сессия 83 · v0.36.0 крашит старт (D45): таблица контейнеров = joaat имён pre-index таблицы 1; откат на v0.35.0, прогон 35 заново (21.12.2026)
 
 - **Попытка прогона 35 (сессия 82, v0.36.0) — краш на старте 6/6** (04:23–04:28, `work/session82/logs/launcher.log`,

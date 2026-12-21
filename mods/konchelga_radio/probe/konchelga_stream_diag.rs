@@ -1746,7 +1746,7 @@ const SCAN_CHUNK: usize = 0x40_0000;       // 4 MiB per read
 const SCAN_MAX_REGION: usize = 0x1_0000_0000; // 4 GiB per region (run 33 skipped the big heap pool)
 const SCAN_MAX_TOTAL: usize = 0x3_0000_0000;  // 12 GiB overall
 const SCAN_MAX_HITS: usize = 24;
-const SCAN_CARRY: usize = 16;
+const SCAN_CARRY: usize = 32;
 const SCAN_SKIP_LOG: usize = 6;
 static SCAN_DONE: AtomicBool = AtomicBool::new(false);
 
@@ -1873,6 +1873,180 @@ unsafe fn scan_container_table(tag: &str) {
     }
 }
 
+// ---- Session 84 (probe v0.26.1): dump the decoded container-name block ----
+// The v0.36.0 startup crash (run 35 attempt, D45) showed that the runtime container table
+// keys[i] = joaat(name_i) is built from the pre-index table 1 of sounds_common:
+//   [u32 len][u32 count][u32 offsets[count]][strings], offsets relative to the strings start.
+// On disk the block is encoded (entropy 7.999, same length); in memory the loader reads it
+// decoded. The first name is "core.script/cooking": joaat = 0xfde2c994 = first distinct key
+// of tail+4 (model). This one-shot read-only dump finds that string, validates the preceding
+// 4990-entry offset array and the NUL-terminated printable names, and writes
+// [offsets 4990*4][strings 230784] = 250744 bytes to <log dir>\konchelga_names.bin, so the
+// on-disk <-> in-memory pair can be compared offline.
+const NAMES_PATTERN: &[u8] = b"core.script/cooking";
+const NAMES_COUNT: usize = 4990;
+const NAMES_STRINGS: usize = 250744 - NAMES_COUNT * 4; // 230784
+const NAMES_DUMP_BYTES: usize = 250744; // 4990*4 offsets + 230784 strings
+const NAMES_SCAN_BUDGET: usize = 0x2_0000_0000; // 8 GiB per attempt
+const NAMES_ATTEMPT_TICKS: [usize; 3] = [3, 4, 5];
+static NAMES_FOUND: AtomicBool = AtomicBool::new(false);
+
+fn names_block_ok_with(dump: &[u8], count: usize, strings_len: usize) -> bool {
+    let offs_len = count * 4;
+    if count == 0 || strings_len == 0 || dump.len() != offs_len + strings_len {
+        return false;
+    }
+    let strings = &dump[offs_len..];
+    let mut pos = 0usize;
+    let mut prev = 0u32;
+    for i in 0..count {
+        let v = u32::from_le_bytes([dump[i * 4], dump[i * 4 + 1], dump[i * 4 + 2], dump[i * 4 + 3]]);
+        if i == 0 && v != 0 {
+            return false;
+        }
+        if i > 0 && v <= prev {
+            return false;
+        }
+        prev = v;
+        let off = v as usize;
+        if off < pos || off >= strings.len() {
+            return false;
+        }
+        while pos < off {
+            if strings[pos] != 0 {
+                return false;
+            }
+            pos += 1;
+        }
+        let start = pos;
+        while pos < strings.len() && strings[pos] != 0 {
+            if !(0x20..=0x7e).contains(&strings[pos]) {
+                return false;
+            }
+            pos += 1;
+        }
+        if pos >= strings.len() || pos == start {
+            return false;
+        }
+        pos += 1;
+    }
+    while pos < strings.len() {
+        if strings[pos] != 0 {
+            return false;
+        }
+        pos += 1;
+    }
+    true
+}
+
+fn names_block_ok(dump: &[u8]) -> bool {
+    names_block_ok_with(dump, NAMES_COUNT, NAMES_STRINGS)
+}
+
+unsafe fn dump_container_names(tag: &str) {
+    log_line(&format!("{tag} names: start"));
+    let mut addr: usize = 0x10000;
+    let mut total: usize = 0;
+    let mut regions: usize = 0;
+    while addr < 0x7FFF_FFFF_0000 && total < NAMES_SCAN_BUDGET {
+        let Some(mbi) = (unsafe { query_region(addr) }) else {
+            break;
+        };
+        let base = mbi.base_address as usize;
+        let size = mbi.region_size;
+        let next = base.saturating_add(size);
+        let readable = mbi.state == MEM_COMMIT
+            && mbi.region_type != MEM_IMAGE
+            && matches!(mbi.protect, 0x02 | 0x04 | 0x20 | 0x40 | 0x80)
+            && size >= 0x1000
+            && size <= SCAN_MAX_REGION;
+        if readable {
+            regions += 1;
+            let mut off = 0usize;
+            let mut carry_len = 0usize;
+            let mut prev_tail = [0u8; SCAN_CARRY];
+            while off < size && total < NAMES_SCAN_BUDGET {
+                let n = SCAN_CHUNK.min(size - off);
+                let mut buf = vec![0u8; carry_len + n];
+                buf[..carry_len].copy_from_slice(&prev_tail[..carry_len]);
+                if unsafe { read_bytes(base + off, &mut buf[carry_len..]) } {
+                    let mut from = 0usize;
+                    while let Some(pos) = find_sub(&buf, NAMES_PATTERN, from) {
+                        from = pos + 1;
+                        let abs = (base + off) as isize + pos as isize - carry_len as isize;
+                        if abs < 0 {
+                            continue;
+                        }
+                        let hit = abs as usize;
+                        if hit < NAMES_COUNT * 4 {
+                            continue;
+                        }
+                        let start = hit - NAMES_COUNT * 4;
+                        let mut dump = vec![0u8; NAMES_DUMP_BYTES];
+                        if !unsafe { read_bytes(start, &mut dump) } || !names_block_ok(&dump) {
+                            continue;
+                        }
+                        let path = LOG_PATH
+                            .get()
+                            .and_then(|p| p.parent().map(|d| d.join("konchelga_names.bin")));
+                        let mut wrote = 0usize;
+                        if let Some(p) = &path {
+                            if let Ok(mut f) = File::create(p) {
+                                if f.write_all(&dump).is_ok() {
+                                    wrote = dump.len();
+                                }
+                            }
+                        }
+                        let mut offs: Vec<u32> = Vec::new();
+                        for i in 0..NAMES_COUNT {
+                            let v = u32::from_le_bytes([
+                                dump[i * 4],
+                                dump[i * 4 + 1],
+                                dump[i * 4 + 2],
+                                dump[i * 4 + 3],
+                            ]);
+                            if i < 8 || i + 4 >= NAMES_COUNT {
+                                offs.push(v);
+                            }
+                        }
+                        let mut head = [0u8; 48];
+                        let head_ok = unsafe { read_bytes(hit, &mut head) };
+                        let head_ascii: String = head
+                            .iter()
+                            .map(|&b| if (0x20..0x7f).contains(&b) { b as char } else { '.' })
+                            .collect();
+                        log_line(&format!(
+                            "{tag} names_hit: at={hit:#x} region={base:#x}+{size:#x} start={start:#x} read_ok=true wrote={wrote} file={}",
+                            path.as_ref().map(|p| p.display().to_string()).unwrap_or_default()
+                        ));
+                        log_line(&format!(
+                            "{tag} names_head: offsets_first8={:?} offsets_last4={:?} offsets_monotonic=true strings_ok={head_ok} ascii={head_ascii:?}",
+                            &offs[..8],
+                            &offs[8..]
+                        ));
+                        NAMES_FOUND.store(true, Ordering::SeqCst);
+                        return;
+                    }
+                    let keep = SCAN_CARRY.min(n);
+                    prev_tail[..keep].copy_from_slice(&buf[carry_len + n - keep..carry_len + n]);
+                    carry_len = keep;
+                } else {
+                    carry_len = 0;
+                }
+                off += n;
+                total += n;
+            }
+        }
+        if next <= addr {
+            break;
+        }
+        addr = next;
+    }
+    log_line(&format!(
+        "{tag} names: not_found scanned_bytes={total} regions={regions}"
+    ));
+}
+
 unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
     let mgr = DIAG_MGR.load(Ordering::SeqCst);
     log_line(&format!(
@@ -1895,6 +2069,9 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
             unsafe { log_container_store(&tag, false) };
             if tick == 2 {
                 unsafe { scan_container_table(&tag) };
+            }
+            if NAMES_ATTEMPT_TICKS.contains(&tick) && !NAMES_FOUND.load(Ordering::SeqCst) {
+                unsafe { dump_container_names(&tag) };
             }
         }
         log_line(&format!(
@@ -2184,6 +2361,37 @@ mod tests {
         assert_eq!(&CONTAINER_SIG[0..4], &0xfde2_c994u32.to_le_bytes());
         assert_eq!(&CONTAINER_SIG[4..8], &0x645c_193du32.to_le_bytes());
         assert_eq!(&CONTAINER_SIG[8..12], &0x0dd9_873du32.to_le_bytes());
+    }
+
+    #[test]
+    fn names_block_validator_accepts_contiguous_names_only() {
+        // count=2, offsets [0, 3] relative to strings, strings "aa\0bbb\0" (7 B)
+        let mut block = Vec::new();
+        block.extend_from_slice(&0u32.to_le_bytes());
+        block.extend_from_slice(&3u32.to_le_bytes());
+        block.extend_from_slice(b"aa\0bbb\0");
+        assert!(names_block_ok_with(&block, 2, 7));
+
+        assert_eq!(NAMES_COUNT * 4 + NAMES_STRINGS, NAMES_DUMP_BYTES);
+        assert_eq!(NAMES_DUMP_BYTES, 250744);
+        assert_eq!(NAMES_PATTERN, &b"core.script/cooking"[..]);
+        assert!(NAMES_PATTERN.len() < SCAN_CARRY);
+
+        let mut bad = block.clone();
+        bad[..4].copy_from_slice(&1u32.to_le_bytes()); // first offset must be 0
+        assert!(!names_block_ok_with(&bad, 2, 7));
+        let mut bad = block.clone();
+        bad[4..8].copy_from_slice(&0u32.to_le_bytes()); // offsets strictly increase
+        assert!(!names_block_ok_with(&bad, 2, 7));
+        let mut bad = block.clone();
+        *bad.last_mut().unwrap() = b'x'; // last name must be NUL-terminated
+        assert!(!names_block_ok_with(&bad, 2, 7));
+        let mut bad = block.clone();
+        bad[8] = 0x01; // names must be printable ASCII
+        assert!(!names_block_ok_with(&bad, 2, 7));
+        assert!(!names_block_ok_with(&block[..block.len() - 1], 2, 7));
+        assert!(!names_block_ok_with(&block, 0, 7));
+        assert!(!names_block_ok_with(&block, 2, 0));
     }
 
     #[test]

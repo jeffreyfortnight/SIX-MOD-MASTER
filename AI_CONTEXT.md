@@ -22,10 +22,10 @@ never ask for game files to be uploaded to the repo.
 | What | Path | Notes |
 |---|---|---|
 | Game install (READ-ONLY) | `C:\unreal_project\jeff_alpha_project` | GTA VI Xbox Series build **1.0.2.1** (Scarlett), RAGE 9, RPF9 archives |
-| Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA v0.7.7 (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
+| Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA **0.9.0-rc.1** (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
 | Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe` |
 | VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0; disabled ones in `.disabled` |
-| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | |
+| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` (`konchelga_names.bin` after run 36) | |
 | Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, stagings, dumps |
 
 Facts about the game folder (verified by listing):
@@ -82,20 +82,29 @@ audio engine. Full status in [`PROJECT_STATE.md`](PROJECT_STATE.md) and the mod'
   `(key → id)` hash map. Ids 0..4989 are the `sounds_common` containers (`good4u=0x9de`, `2phones=0xfdf`);
   later ids belong to other audio metadata resources (up to `0x116f0`+). Our key `0x4309e344` is
   **absent** (`keys[4990]=0`), which is why relocation writes `0xffffffff`.
-- **Run 35 attempt (v0.36.0, `count` 4990 → 4991 alone) crashed the game at startup 6/6** (`0xC0000005` in
-  `joaat`, RVA `0x4fc21f5`): the loader (`0x1b4b3d0`, loop over `count`) reads `keys[i] = joaat(strings +
-  offsets[i])` from `sounds_common`'s pre-index table 1, whose decoded layout is
-  `[u32 len][u32 count][u32 offsets[count]][strings]` (names like `core…`); entry #4990 read `"core"` as an
-  offset. So the container table is built from **container name strings** in pre-index table 1 (4990 stock
-  names), not from `tail+4`; the block is encoded in the file (length-preserving, entropy 7.999, codec not
-  yet identified). Details: [`mods/konchelga_radio/evidence/run35/CRASH.md`](mods/konchelga_radio/evidence/run35/CRASH.md).
-- **Next run (35 re-prepared, session 83, READY):** rollback to v0.35.0 (`work/session76/staging-v0.35.0`)
-  + probe v0.25.0 + hooks v0.5.5; `session.py` now moves `.disabled` files instead of copying so the VODKA
-  0.9 launcher shows no duplicate "file conflict" rows. Protocol:
-  [`mods/konchelga_radio/evidence/run35/PROTOCOL.md`](mods/konchelga_radio/evidence/run35/PROTOCOL.md);
-  run 34 analysis: [`mods/konchelga_radio/evidence/run34/ANALYSIS.md`](mods/konchelga_radio/evidence/run34/ANALYSIS.md).
-  After the rollback is confirmed: add the container name `core.radiostation.flash_fm/budu_tvoim_pesikom`
-  to the decoded pre-index block (count 4991, new offset = strings length) and re-encode it (codec TBD).
+- **Run 35 (rollback to v0.35.0 + probe v0.25.0 + hooks v0.5.5) is valid by control (1 launch, ~3 min):**
+  owner heard ~2 min of silence → jingle/ad → **2 PHONES** with a valid provider (`next_bank=0xfdf`,
+  116+31 samples); our entry 0 reached state 5 with empty provider (`leaf.bank=0xffffffff`, 147 samples,
+  model `0x137e`); our key `0x4309e344` is present in the runtime `BankSizes` map (`handle 0x1b310`) but
+  absent from the container table (`keys[4990]=0`, 4990 stock keys; 12 GiB scan: `hits_sig=1, hits_new=2,
+  hits_good4u=7, hits_2phones=7`, `keys_array_head` at `0x10a1db4b0`). Analysis:
+  [`mods/konchelga_radio/evidence/run35/ANALYSIS.md`](mods/konchelga_radio/evidence/run35/ANALYSIS.md),
+  `run35/report.json`, `run35/scan.json`.
+- **Why the container is not resolved:** the table is built by `0x1b4b3d0` as `keys[i] = joaat(name_i)` from
+  `sounds_common`'s **pre-index table 1** (in memory `[u32 len][u32 count][u32 offsets[count]][strings]`,
+  4990 stock names, first `core.script/cooking`). On disk the name block is encoded (250744 B, entropy
+  7.9992, length preserved; not zlib/lzma/bz2 or short XOR); codec/encoder is still unknown. Need to add
+  the 4991st name `core.radiostation.flash_fm/budu_tvoim_pesikom` to the decoded block and re-encode it
+  → `keys[4990]=0x4309e344`, `leaf.bank=0x137e`, provider.
+- **Next run (36 prepared, session 84, READY):** v0.35.0 layer + **probe v0.26.1** (`6811950e…5295`,
+  installed) + hooks v0.5.5. On ticks 3–5 the probe searches memory for `core.script/cooking`, validates
+  the preceding 4990 offsets + printable NUL-terminated names, and writes the decoded 250744-byte block to
+  `VODKA\logs\konchelga_names.bin` (`names_hit`/`names_head`, or `names: not_found`). Rust tests 12/12,
+  Python 120 OK. Protocol:
+  [`mods/konchelga_radio/evidence/run36/PROTOCOL.md`](mods/konchelga_radio/evidence/run36/PROTOCOL.md).
+  After the run copy `konchelga_names.bin` manually (`session.py finish` copies only 5 logs), compare with
+  the on-disk block (`sounds_common` table1 at offset 9588019: `len=250748`, `count=4990`, payload
+  250744 B from 9588027), identify the codec (Ghidra/GhidraMCP if needed), then build v0.37.0.
 
 ## Tooling on the owner's machine
 
@@ -105,11 +114,17 @@ audio engine. Full status in [`PROJECT_STATE.md`](PROJECT_STATE.md) and the mod'
   `mod list|install|check|verify|reads`, `ls -r -l`, `extract`, `cat`, `verify --deep`.
 - `mods/konchelga_radio/tools/session.py` — run lifecycle: `check`, `tests`, `prepare --closed`, `finish --closed`.
 - `mods/konchelga_radio/tools/radio78.py` — run 31+ analysis (bank map, windows, provider verdict, bank-id model);
-  `tools/radio80.py` — run 34 scan analysis (`keys[]` / pair map / rows / raw leaf classification).
-- `mods/konchelga_radio/tools/build_v0360.py` — builds the v0.36.0 staging (pre-index table 1 count 4990 → 4991).
-- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (v0.25.0); built with
-  `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`.
+  `tools/radio80.py` — run 34+ scan analysis (`keys[]` / pair map / rows / raw leaf classification).
+- `mods/konchelga_radio/tools/build_v0360.py` — builds the v0.36.0 staging (pre-index table 1 count 4990 → 4991);
+  **crashes the game at startup 6/6 (D45) — do not install.**
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.26.1**); built with
+  `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`; Rust tests 12/12.
 - `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks v0.5.5 (16 read-only hooks).
+- RE tooling present on the owner's machine (checked by file existence, not yet used for this task):
+  Ghidra 12.1.4 / 12.2 (`C:\Users\ItcyP\Tools\mcp\ghidra_12.1.4_PUBLIC`, `ghidra_12.2_PUBLIC`),
+  GhidraMCP 2.0 (`GhidraMCP-2.0.zip`, `ghidra_mcp_whl`, `C:\Users\ItcyP\.local\bin\ghidra-mcp.exe`),
+  Ghidra projects (`ghidra_projects`), JDK Temurin 17. Useful if static RE of `0x1b4b3d0` / the resource
+  codec is needed after run 36.
 
 ## What we want from an external AI
 
