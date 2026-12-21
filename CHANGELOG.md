@@ -1,5 +1,25 @@
 # Changelog
 
+## Прогон 37 · сессия 87 закрыта: наш трек впервые услышан (21.12.2026)
+
+- Владелец: включил POSHLAYA MOLLY, **с первой секунды ровно одну секунду слышал наш трек**
+  (какой именно из двух — не определил), затем тишина, ~5 с — 2 PHONES; слушал 7 минут:
+  реклама ~3:40–6:00, полная тишина на ~6:00. Краша нет, CONTROL OK.
+- `session.py finish --closed --id 87`: `CLOSED`, `archive_unchanged=true`, диагностика снята,
+  загрузчик активен; логи в `work/session87/logs/` и `SHA256SUMS.txt`.
+- `radio78.py` → `report.json`: `ours_banks=['0x0000137e']` (было `0xffffffff`), два окна нашего
+  class-8 с `next_bank=0x137e`; `state5_f94_2_prov1=5` у нашей entry 0 против 90 у 2 PHONES;
+  `new_key_in_map`: handle `0x1b310`, size=loaded=4325680, `flag=2`; `status=REVIEW_TRANSITIONS`.
+- `radio80.py` → `scan.json`: `keys[4990]=0x4309e344`, `key_4991=0`, `matches_model=true`,
+  `ours_in_container_table=true`, verdict **`CONTAINER_TABLE_HAS_OURS`**; 11.08 ГиБ, 3682 региона,
+  `hits_sig=1`, `hits_new=4`. Хуки: наш трек выбран первым, `stream_setup ret=1`, затем выбор
+  2 PHONES; `kill(7)` нашего объекта на 206.7 с при `state=6` — без краша.
+- **Вывод:** D45/H-TABLE1 закрыта запуском — codec + 4991-е имя дали ключ и валидный провайдер.
+  Оставшаяся проблема — обрыв audible output после ~1 с при живом провайдере; гипотезы (AWC
+  маркеры/размер, вытеснение слота, унаследованная позиция) зафиксированы, но не применены.
+- **Еvidеnce:** `run37/ANALYSIS.md`, `run37/report.json`, `run37/scan.json`, `run37/PROTOCOL.md`
+  (помечен как выполненный); `evidence/README.md`, `PROJECT_STATE.md` обновлены.
+
 ## Сессия 87 · кодек table1 восстановлен, v0.37.0 собран, прогон 37 READY (21.12.2026)
 
 - **F0:** поиск по `work/` не нашёл скрипт/алгоритм, создавший `table1.decoded.bin`; provenance
