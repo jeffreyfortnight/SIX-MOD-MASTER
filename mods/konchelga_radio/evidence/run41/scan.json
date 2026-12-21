@@ -1,6 +1,6 @@
 {
   "schema": "run41-scan/1",
-  "status": "PENDING — run 41 has not been conducted; no runtime scan data exists yet",
+  "status": "CONDUCTED — run 41, 1 launch, logs in run41/logs/",
   "probe": "konchelga_probe_v0.27.0.dll (8bd1f7a948c6c7b0d4ac0fab3854a7686304fb6c56e7f9bee078af47723bf9d9)",
   "expected_fields_after_owner_run": [
     "attach/launch markers in VODKA/logs/konchelga-probe.log",
@@ -17,12 +17,22 @@
       "sect_ptr": "0x0",
       "bankmap_size": 4325680
     },
-    "expected_after_fix": {
-      "d350": 196.341,
-      "sect_count": "unknown until run — must be > 0 to pass",
+    "run41_observed": {
       "bankmap_size": 4325856,
-      "note": "size verified post-install offline; runtime value still to be confirmed by probe"
+      "d350": 196.341,
+      "sect_cap": 13,
+      "sect_count_by_tick": {"2": 0, "3": 0, "4": 0, "5": 10},
+      "sect_ptr_at_tick_5": "0x139272990",
+      "readpath_sect_samples": [
+        {"index": 0, "start": 0, "end": "0x1f4", "kind": 4},
+        {"index": 1, "start": 1394, "end": "0x7641", "kind": 3},
+        {"index": 2, "start": 30273, "end": "0xe711", "kind": 2},
+        {"index": 3, "start": 59153, "end": "0x157e0", "kind": 3},
+        {"index": 4, "start": 88032, "end": "0x1c8b1", "kind": 2}
+      ],
+      "verdict": "PASS — section table parsed after the BankSizes fix"
     }
   },
+  "counts": {"readpath_rows": 1518, "readpath_sect_rows": 900, "attach_markers": 1, "last_tick": 155},
   "no_invented_data": true
 }

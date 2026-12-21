@@ -3,7 +3,7 @@
   "session": 92,
   "version": "0.40.0",
   "date": "2026-12-21",
-  "state": "READY (owner run not performed yet)",
+  "state": "CLOSED (run 41 conducted by owner, 1 launch)",
   "one_variable": "BankSizes {size,loaded} 4325680 -> 4325856 for key 0x4309e344, matching the rebuilt budu AWC",
   "offline_confirmation": {
     "run40_probe": {
@@ -68,15 +68,26 @@
     "disk_free_after_cleanup": "~192.5 GB"
   },
   "run41": {
-    "status": "NOT CONDUCTED",
-    "objective_gate": "probe.log: our deck d350=196.3410 must show sect_count>0",
-    "owner_target": "our track audible longer than ~1 s (ideal: full ~196 s rotation), control 2 PHONES / Flash FM alive, no crash",
+    "status": "CONDUCTED (owner report in RUN41_OBSERVATION.md, logs in run41/logs/)",
+    "owner_words": "our music ~1 s from the first second, then ~5-10 s silence, then 2 PHONES; ad 3:40-5:30; listened 6 minutes, closed game",
+    "launches": 1,
+    "objective_gate": {
+      "bankmap_size_in_runtime": 4325856,
+      "our_deck_d350": 196.341,
+      "sect_count": "0 at ticks 2-4, then 10 at tick 5 (t=10s), sect_ptr=0x139272990",
+      "verdict": "PASS - sections parsed after the BankSizes fix (run40 had sect_count=0 for all 157 ticks)"
+    },
+    "provider": "tick 5: prov_ok=1, prov_id=0x38ba, f94=2; tick 6: same deck switches to d350=213.9910, f88=0, prov_id=0x5e5c (stock 2 PHONES)",
+    "control": "2 PHONES and Flash FM/ad alive; no crash (only known first-chance hook exceptions)",
+    "telemetry": {"readpath_rows": 1518, "readpath_sect_rows": 900, "last_tick": 155},
+    "conclusion": "The BankSizes length fix reached the engine and made the section table parse, but audible duration stayed ~1 s with fallback to 2 PHONES. Cause of the cutoff is NOT the bank size and NOT an empty section table; further analysis requires a new TЗ.",
     "unknown": [
-      "sect_count of our deck in run41",
-      "seconds our track plays per owner",
-      "whether the section table parses with the corrected size in game"
+      "why the deck switches to the stock bank after the first audible second",
+      "why only one tick has prov_ok=1 for our deck",
+      "whether the second track (no BankSizes row) behaves differently"
     ]
   },
+  "finish": {"state": "CLOSED", "archive_unchanged": true, "diagnostics_active": {"probe": false, "hooks": []}, "loader_active": true},
   "artifacts_committed": [
     "evidence/run41/PROTOCOL.md", "evidence/run41/ANALYSIS.md", "evidence/run41/report.json",
     "evidence/run41/scan.json", "evidence/run41/bank_sync.json", "evidence/run41/build-v0.40.0.json",
