@@ -15,7 +15,7 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 | Стоковый entry 1 «2 PHONES» звучит на нашей станции (в т.ч. мировой звук) | **Проверено запуском** (прогоны 24, 27–31, 34 зап. 1) |
 | Наша class-15 `0x29C9079D` и ext-строка 98214 (alias 0.32.0 → good_4_u) | **Проверено запуском** (прогон 27) |
 | **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Не звучит.** Прогоны 28–29, 31–34: state 5 (прогон 34 зап. 1 — ~116 с) или state 1, но `prov_ok=0(empty)`, в памяти `leaf.bank=0xffffffff` (у стока `0x9de`/`0xfdf`) |
-| Причина отказа | `leaf.bank` не разрешается: наш ключ `0x4309e344` отсутствует в таблице контейнеров (`keys[4990]` + карта `key→id`, прогон 34), т.к. перечисление ограничено 4990 = `count` pre-index таблицы 1 `sounds_common`. Прогон 35 (v0.36.0): `count` 4990 → 4991 (`probe v0.25.0`) |
+| Причина отказа | `leaf.bank` не разрешается: наш ключ `0x4309e344` отсутствует в таблице контейнеров (`keys[4990]` + карта `key→id`, прогон 34). Краш v0.36.0 (D45) вскрыл формат: таблица = `joaat(имя)` по списку имён pre-index таблицы 1 `sounds_common` (`[count][offsets][strings]`, в файле блок закодирован); имени нашего контейнера в 4990 стоковых нет |
 
 Подробности — [`evidence/run34/ANALYSIS.md`](evidence/run34/ANALYSIS.md),
 [`evidence/run35/PROTOCOL.md`](evidence/run35/PROTOCOL.md),
@@ -48,12 +48,13 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   в runtime-карту (`0x1D28790`, корзина `0x190` Б, **8192 корзины** в игре);
   `0x8EADB0(key)` → `header`. В прогоне 31 наш ключ `0x4309e344` в карте найден (`handle 0x1b310`),
   но `leaf.bank` остался `0xffffffff`: `handle` — позиция в SwissTable, не id банка (D37).
-- **Таблица контейнеров (прогон 34):** плотный массив `keys[4990]` (`id → ключ`, аллокация `0x4e00` =
-  8 + 4990×4, голова = `sig_first3`) + глобальная карта `(key → id)`; id 0..4989 — ключи
-  `sounds_common` в порядке первого появления в `tail+4`, дальше другие ресурсы. Наш ключ в таблицу
-  не попал (`keys[4990]=0`): её граница 4990 = `count` pre-index таблицы 1 `sounds_common`
-  (`[len=0x3d37c][count=0x137e][блоб 250744 Б]`), которую тул копирует из стока. v0.36.0 меняет
-  только этот `count` (4990 → 4991).
+- **Таблица контейнеров (прогон 34; формат — краш v0.36.0):** плотный массив `keys[4990]` (`id → ключ`,
+  аллокация `0x4e00` = 8 + 4990×4, голова = `sig_first3`) + глобальная карта `(key → id)`; id 0..4989 —
+  `sounds_common`, дальше другие ресурсы. `keys[i] = joaat(name_i)` по списку имён pre-index таблицы 1
+  `sounds_common`: в памяти `[u32 len][u32 count][u32 offsets[count]][strings]` (`"core…"`), в файле блок
+  закодирован. Наш ключ `0x4309e344` = `joaat("core.radiostation.flash_fm/budu_tvoim_pesikom")` — его
+  имени в списке из 4990 стоковых имён нет (`keys[4990]=0`). Правка одного `count` (v0.36.0) → краш на
+  старте (`0xC0000005` в `joaat`); нужны данные имени и кодек блока (`evidence/run35/CRASH.md`).
 
 ## Структура
 
@@ -80,17 +81,17 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check
-python mods\konchelga_radio\tools\session.py tests          # 119 тестов (Python) + 11 (Rust, отдельно)
+python mods\konchelga_radio\tools\session.py tests          # 120 тестов (Python) + 11 (Rust, отдельно)
 # перед запуском (игра закрыта):
-python mods\konchelga_radio\tools\session.py prepare --closed --id 82 `
-  --staging work\session82\staging-v0.36.0 --probe work\probe\konchelga_probe_v0.25.0.dll
+python mods\konchelga_radio\tools\session.py prepare --closed --id 83 `
+  --staging work\session76\staging-v0.35.0 --probe work\probe\konchelga_probe_v0.25.0.dll
 # после закрытия игры:
 python mods\konchelga_radio\tools\session.py finish --closed
-python mods\konchelga_radio\tools\radio78.py work\session82\logs --out work\session82\report.json `
-  --sounds work\session82\staging-v0.36.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe
-python mods\konchelga_radio\tools\radio80.py work\session82\logs --out work\session82\scan.json `
-  --sounds work\session82\staging-v0.36.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe `
-  --banksizes work\session82\staging-v0.36.0\audio.rpf\core.metadata.rpf\85428c98e5b4a8a6
+python mods\konchelga_radio\tools\radio78.py work\session83\logs --out work\session83\report.json `
+  --sounds work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe
+python mods\konchelga_radio\tools\radio80.py work\session83\logs --out work\session83\scan.json `
+  --sounds work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe `
+  --banksizes work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\85428c98e5b4a8a6
 ```
 
 `session.py` сам: бэкапит активные бинарники в `work/sessionNN/backup/`, ставит стейджинг
@@ -109,11 +110,11 @@ mods\konchelga_radio\vise\build-runtime-hooks.cmd
 
 ## Установленные версии и откат
 
-- Текущий эксперимент: **v0.36.0** (`work/session82/staging-v0.36.0`, `audio.rpf` SHA
-  `c99119b6…`; от v0.35.0 отличается одним u32 — `count` pre-index таблицы 1 `sounds_common` 4990 → 4991)
-  + проба v0.25.0 + хуки v0.5.5; `mod list` → `0.36.0`. Состояние сессии 82 — `READY`.
-- Проверенная предыдущая: **v0.35.0** (`work/session76/staging-v0.35.0`, SHA `6ebe15a9…`); до неё v0.33.0
-  (`work/session70/staging-v0.33.0`, SHA `25c5d563…`).
+- Текущая (после отката): **v0.35.0** (`work/session76/staging-v0.35.0`, `audio.rpf` SHA `6ebe15a9…`)
+  + проба v0.25.0 + хуки v0.5.5; `mod list` → `0.35.0`. Состояние сессии 83 — `READY`.
+  **v0.36.0** (`work/session82/staging-v0.36.0`) — `count` pre-index таблицы 1 4990 → 4991 без данных —
+  **крашит старт** (`0xC0000005` в `joaat`), не использовать (см. `evidence/run35/CRASH.md`).
+- До неё проверенная: v0.33.0 (`work/session70/staging-v0.33.0`, SHA `25c5d563…`).
 - Откат: `session.py prepare --closed --staging work\session76\staging-v0.35.0 --no-hooks`.
 - Снять мод полностью: `vicerpf.exe mod uninstall "Konchelga FM native demo" --mods "C:/unreal_project/VODKA/mods" --layer vodka`,
   плагины из `VODKA\plugins` убрать в `VODKA\plugins\.disabled`, пробу — в `.disabled`.

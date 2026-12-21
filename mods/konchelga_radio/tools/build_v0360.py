@@ -16,6 +16,12 @@ loader bounds its container enumeration by the count, our key enters the table a
 4990 = 0x137e; if the encrypted-looking payload is the real lookup, leaf.bank stays
 0xffffffff and scan_sig_tail shows what sits at keys[4990].
 
+WARNING (session 83): v0.36.0 CRASHES THE GAME AT STARTUP (6/6, 0xC0000005 in joaat):
+the loader (0x1b4b3d0) loops `count` times over the decoded block
+[count][offsets][strings] of pre-index table 1 and hashes each container NAME with joaat;
+entry #4990 reads "core" as an offset.  Do not install v0.36.0.  See
+evidence/run35/CRASH.md and D45 in docs/KONCHELGA_ROADMAP.md.
+
 Usage:
   python build_v0360.py [--src work/session76/staging-v0.35.0]
                         [--dst work/session82/staging-v0.36.0]

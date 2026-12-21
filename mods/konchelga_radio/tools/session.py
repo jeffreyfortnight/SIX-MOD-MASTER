@@ -138,12 +138,20 @@ def backup_active(vodka: Path, dest: Path) -> list[dict]:
 
 
 def ensure_loader(vodka: Path) -> str:
-    """Make the RPF layer loader active again if it was left as .disabled (run 29 incident)."""
+    """Make the RPF layer loader active again if it was left as .disabled (run 29 incident).
+
+    Moves the file instead of copying it: a leftover vicerpf_mods.dll.disabled next to the
+    active dll shows up in the VODKA 0.9 launcher mods tab as a duplicate with a file-conflict
+    badge (session 82, run 35 startup crash investigation).  backup_active() has already
+    copied the binary into work/sessionNN/backup/.
+    """
     p = layout(vodka)
     if p["loader"].is_file():
+        if p["loader_disabled"].is_file():
+            p["loader_disabled"].unlink()
         return "active"
     if p["loader_disabled"].is_file():
-        shutil.copy2(p["loader_disabled"], p["loader"])
+        p["loader_disabled"].rename(p["loader"])
         return "restored-from-disabled"
     raise FileNotFoundError(f"loader missing: {p['loader']} (and no .disabled copy)")
 
@@ -167,6 +175,8 @@ def enable_probe(vodka: Path, probe_src: Path | None, backup_dir: Path) -> str |
 
 
 def enable_hooks(vodka: Path, enable: bool, backup_dir: Path) -> dict:
+    """Enable or disable the hook plugins; moves files so no active+disabled duplicate remains
+    (the VODKA 0.9 launcher lists both as 'file conflict' entries)."""
     p = layout(vodka)
     out = {}
     for name in HOOKS:
@@ -176,13 +186,15 @@ def enable_hooks(vodka: Path, enable: bool, backup_dir: Path) -> dict:
             if not active.is_file():
                 if not off.is_file():
                     raise FileNotFoundError(f"hook missing: {active} and {off}")
-                shutil.copy2(off, active)
+                off.rename(active)
+            elif off.is_file():
+                off.unlink()
             out[name] = sha256(active)
         else:
             if active.is_file():
                 if off.is_file():
-                    shutil.copy2(off, backup_dir / ("disabled_" + name))
-                shutil.move(str(active), str(off))
+                    off.unlink()
+                active.rename(off)
             out[name] = "disabled"
     return out
 

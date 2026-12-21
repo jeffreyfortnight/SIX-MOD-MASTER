@@ -79,18 +79,23 @@ audio engine. Full status in [`PROJECT_STATE.md`](PROJECT_STATE.md) and the mod'
   returns `header`.
 - **Run 34 (probe v0.25.0, 12 GiB memory scan) found the runtime container table:** a dense `keys[4990]`
   array (id → container key, allocation `0x4e00` = 8 + 4990×4, head = `sig_first3`) plus a global
-  `(key → id)` hash map. Ids 0..4989 are the first 4990 distinct keys of `sounds_common`'s relocation list
-  `tail+4` in first-appearance order (`good4u=0x9de`, `2phones=0xfdf`); later ids belong to other audio
-  metadata resources (up to `0x116f0`+). Our key `0x4309e344` is the 4991st distinct `tail+4` key and is
-  **absent** (`keys[4990]=0`), which is exactly why relocation writes `0xffffffff`. 4990 is also the
-  `count` field of `sounds_common`'s pre-index table 1 (`[len=0x3d37c][count=0x137e][250744-byte blob]`),
-  which the authoring tool copies from stock unchanged → the loader's enumeration is bounded by that count
-  (H-TABLE1). Whether the blob (entropy 7.999, not parsed so far) is itself the lookup is not proven.
-- **Next run (35, session 82, READY):** experiment v0.36.0 changes exactly one u32: the pre-index table 1
-  `count` 4990 → 4991 (file offset 9588023); probe v0.25.0 and hooks v0.5.5 unchanged. Expected:
-  `scan_sig_tail` shows `keys[4990] == 0x4309e344`, windows show `ours next_bank = 0x137e`. Protocol:
+  `(key → id)` hash map. Ids 0..4989 are the `sounds_common` containers (`good4u=0x9de`, `2phones=0xfdf`);
+  later ids belong to other audio metadata resources (up to `0x116f0`+). Our key `0x4309e344` is
+  **absent** (`keys[4990]=0`), which is why relocation writes `0xffffffff`.
+- **Run 35 attempt (v0.36.0, `count` 4990 → 4991 alone) crashed the game at startup 6/6** (`0xC0000005` in
+  `joaat`, RVA `0x4fc21f5`): the loader (`0x1b4b3d0`, loop over `count`) reads `keys[i] = joaat(strings +
+  offsets[i])` from `sounds_common`'s pre-index table 1, whose decoded layout is
+  `[u32 len][u32 count][u32 offsets[count]][strings]` (names like `core…`); entry #4990 read `"core"` as an
+  offset. So the container table is built from **container name strings** in pre-index table 1 (4990 stock
+  names), not from `tail+4`; the block is encoded in the file (length-preserving, entropy 7.999, codec not
+  yet identified). Details: [`mods/konchelga_radio/evidence/run35/CRASH.md`](mods/konchelga_radio/evidence/run35/CRASH.md).
+- **Next run (35 re-prepared, session 83, READY):** rollback to v0.35.0 (`work/session76/staging-v0.35.0`)
+  + probe v0.25.0 + hooks v0.5.5; `session.py` now moves `.disabled` files instead of copying so the VODKA
+  0.9 launcher shows no duplicate "file conflict" rows. Protocol:
   [`mods/konchelga_radio/evidence/run35/PROTOCOL.md`](mods/konchelga_radio/evidence/run35/PROTOCOL.md);
   run 34 analysis: [`mods/konchelga_radio/evidence/run34/ANALYSIS.md`](mods/konchelga_radio/evidence/run34/ANALYSIS.md).
+  After the rollback is confirmed: add the container name `core.radiostation.flash_fm/budu_tvoim_pesikom`
+  to the decoded pre-index block (count 4991, new offset = strings length) and re-encode it (codec TBD).
 
 ## Tooling on the owner's machine
 

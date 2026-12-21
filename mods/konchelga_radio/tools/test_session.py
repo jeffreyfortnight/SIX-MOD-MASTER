@@ -117,6 +117,25 @@ class SessionTests(unittest.TestCase):
         done = json.loads((self.work / "session79" / "session.json").read_text(encoding="utf-8"))
         self.assertFalse(done["archive_unchanged"])
 
+    def test_prepare_leaves_no_active_plus_disabled_duplicates(self):
+        # VODKA 0.9 launcher lists an active file and its .disabled twin as two entries with a
+        # "file conflict" badge; prepare must move, not copy, so only one copy stays.
+        with mock.patch.object(session, "mod_version", return_value="0.35.0"):
+            rc = session.prepare(self.vodka, self.game, Path("v"), 80, self.staging, self.probe, True, True, "",
+                                 install=self.fake_install([]))
+        self.assertEqual(rc, 0)
+        self.assertTrue((self.vodka / "mods" / "vicerpf_mods.dll").is_file())
+        self.assertFalse((self.vodka / "mods" / "vicerpf_mods.dll.disabled").exists())
+        self.assertTrue((self.vodka / "mods" / "konchelga_probe.dll").is_file())
+        self.assertFalse((self.vodka / "mods" / "konchelga_probe.dll.disabled").exists())
+        for name in session.HOOKS:
+            self.assertTrue((self.vodka / "plugins" / name).is_file())
+            self.assertFalse((self.vodka / "plugins" / ".disabled" / name).exists())
+        # backup still holds the binaries that were moved
+        backup = self.work / "session80" / "backup"
+        self.assertTrue((backup / "vicerpf_mods.dll.disabled").is_file())
+        self.assertTrue((backup / "disabled_konchelga_runtime_hooks.asi").is_file())
+
     def test_prepare_without_probe_disables_probe_and_no_hooks(self):
         (self.vodka / "mods" / "konchelga_probe.dll").write_bytes(b"active")
         (self.vodka / "plugins" / "konchelga_runtime_hooks.asi").write_bytes(b"hooks")
