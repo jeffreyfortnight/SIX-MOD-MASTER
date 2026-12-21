@@ -1,7 +1,7 @@
 {
   "schema": "run42-report/1",
   "session": 93,
-  "status": "READY — diagnostic run not conducted yet",
+  "status": "CLOSED — run 42 conducted, live confirmation NOT achieved; no layer patch applied",
   "one_variable": "probe v0.28.0 only (read-only trigger logger); layer stays v0.40.0",
   "trigger_proven_offline": {
     "source": "trigger_re.md (Ghidra 12.2 headless decompilation + run41 timeline comparison)",
@@ -27,10 +27,21 @@
     "hooks": "v0.5.5 unchanged",
     "session_check": "STATUS OK"
   },
-  "objective_gate": "probe.log: our deck f88 != 0 at the tick when f94=2/st61c=3 and provider 0x38BA is active; hook state5_eval ret=1 and kill(7) in the same tick; stock deck f88=0",
+  "objective_gate": {
+    "expected": "our deck f88 != 0 at the tick when f94=2/st61c=3 and provider 0x38BA active, with state5_eval ret=1 and kill(7) in the same tick",
+    "result": "NOT MET — provider 0x38BA absent in run42; our entry 0 was not selected",
+    "observed": "owner heard only 2 PHONES from the first second until ~1:50, listened ~2 min, no crash; 1 launch; bankmap size=4325856",
+    "decks": {
+      "0x2930f8360": "f88≈148.8051, f94=0, no provider, 3 kill(7)",
+      "0x2931157b0": "d350=196.3410, f88=0.0000, f94=2, st61c=3, prov_id=0x1589d, 20 ticks t=82..104s, state=4, no audible music",
+      "0x293152ba0": "3 kill(7)"
+    }
+  },
+  "verdict": "Live confirmation failed: the f88 trigger chain was not reproduced because our entry was not selected. Per TЗ, no v0.41.0 patch was applied. RE chain remains proven offline, not confirmed in game.",
+  "finish": {"state": "CLOSED", "archive_unchanged": true, "diagnostics_active": {"probe": false, "hooks": []}, "loader_active": true},
   "unknown": [
     "live value of setup+0x28 at our stream_setup",
     "whether the predicate flips exactly when the sound disappears",
-    "owner-reported audible seconds in run42"
+    "why the deck with our bank held provider 0x1589d for 20 ticks in state=4 without audible sound"
   ]
 }

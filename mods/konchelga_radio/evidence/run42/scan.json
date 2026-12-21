@@ -1,6 +1,6 @@
 {
   "schema": "run42-scan/1",
-  "status": "PENDING — diagnostic run 42 not conducted yet",
+  "status": "CONDUCTED — run 42, 1 launch ~2 min, logs in run42/logs/; objective gate not met (our entry not selected)",
   "expected_log_fields": [
     "trigger deck=... f80=... f88=... f94=... st61c=... p340=... p348=... state=... d350=... p328=... f328_1c=...",
     "readpath deck=... f80/f88/d350/sect_count/sect_ptr",
@@ -10,5 +10,13 @@
     "ours": {"deck": "0x2930f83e0", "provider": "0x38ba", "expected_f88": "nonzero (run41: 137.3651)"},
     "stock_reference": {"deck": "0x2930f4c90", "provider": "0x5e5c", "expected_f88": 0.0}
   },
+  "observed": {
+    "providers": {"0x1589d": 18, "0x33b1": 39, "0x38ba": 0},
+    "ours_decks": ["0x2930f8360", "0x2931157b0", "0x293152ba0"],
+    "our_bank_deck": "0x2931157b0: d350=196.3410 f88=0.0000 f94=2 st61c=3 state=4 prov=0x1589d for 20 ticks",
+    "attach_markers": 1,
+    "last_tick": 60
+  },
+  "verdict": "trigger not reproduced live (our entry not selected); no patch applied",
   "no_invented_data": true
 }
