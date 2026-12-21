@@ -1449,6 +1449,21 @@ unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
             "{tag} {label} deck+0x{off:03X} deck={deck:#x} state={state} handle={handle:#06x} f94={f94} \
              st61c={st61c} id_sound={id_sound:#010x} p318={p318:#x} p340={p340:#018x} p348={p348:#018x}{extra}"
         ));
+        // Session 93 (probe v0.28.0): read-only inputs of the proven ~1 s cutoff trigger.
+        // f88 = obj+0x88 is added to the audio clock by position() at 0x51d3b90;
+        // f328_1c feeds FUN_140b18a10 used in the state5_eval predicate at 0x126f60.
+        let f80 = read_u64(deck + 0x80).map(f64::from_bits).unwrap_or(f64::NAN);
+        let f88 = read_u64(deck + 0x88).map(f64::from_bits).unwrap_or(f64::NAN);
+        let d350 = read_u64(deck + 0x350).map(f64::from_bits).unwrap_or(f64::NAN);
+        let p328 = read_usize(deck + 0x328).unwrap_or(0);
+        let f328_1c = if p328 != 0 {
+            read_u32(p328 + 0x1C).map(f32::from_bits).unwrap_or(f32::NAN)
+        } else { f32::NAN };
+        log_line(&format!(
+            "{tag} {label} trigger deck={deck:#x} f80={f80:.4} f88={f88:.4} f94={f94} \
+             st61c={st61c} p340={p340:#018x} p348={p348:#018x} state={state} d350={d350:.4} \
+             p328={p328:#x} f328_1c={f328_1c:.4}"
+        ));
         unsafe { log_deck_readpath(tag, label, deck) };
         if p318 != 0 {
             let mut cbuf = [0u8; 0x60];

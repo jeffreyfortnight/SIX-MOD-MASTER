@@ -1,0 +1,36 @@
+{
+  "schema": "run42-report/1",
+  "session": 93,
+  "status": "READY — diagnostic run not conducted yet",
+  "one_variable": "probe v0.28.0 only (read-only trigger logger); layer stays v0.40.0",
+  "trigger_proven_offline": {
+    "source": "trigger_re.md (Ghidra 12.2 headless decompilation + run41 timeline comparison)",
+    "field": "setup+0x28 (double) -> obj+0x88 (f88), FUN_1411b13e0 @ RVA 0x11B13E0",
+    "overwritten_path": "FUN_1411b0bd0 @ RVA 0x11B0BD0 writes obj+0x88 from setup+0x38 (RTT_=1), then FUN_1411b13e0 overwrites it",
+    "position_formula": "position = (clock - obj+0x80) + obj+0x88 (FUN_1451d3b90 @ RVA 0x51D3B90)",
+    "predicate": "FUN_140b18a10(obj) - obj+0x80 < position() in state5_eval @ RVA 0x126F60 -> provider marked, +0x340/+0x348 empty -> kill(7) caller 0x4FD405C",
+    "data": {"ours_f88": 137.3651, "stock_f88": 0.0, "our_kill_position": 175.6371, "stock_kill_position": 213.856},
+    "refuted": ["section gap intro end=500 vs 1394 (stock gap 974 ms is larger)", "p340/p348/caller fields identical"],
+    "not_proven": ["underrun (no read-return data in run41)"]
+  },
+  "probe": {
+    "source": "mods/konchelga_radio/probe/konchelga_stream_diag.rs (+ read-only trigger line)",
+    "dll": "work/probe/konchelga_probe_v0.28.0.dll",
+    "sha256": "6732a310cdff46519ae9eb71e654b259bc39b95d893b3c474075fa9c47f5227a",
+    "rust_tests": "12 passed, 0 failed",
+    "new_log_line": "trigger deck=... f80=... f88=... f94=... st61c=... p340=... p348=... state=... d350=... p328=... f328_1c=..."
+  },
+  "state": {
+    "session_json": "work/session93/session.json = READY",
+    "layer": "0.40.0 (unchanged from run41)",
+    "audio_sha256": "4ba237434535fd8667058be08e1ceef69d2f62acd37a3d73f439279014ea01c4",
+    "hooks": "v0.5.5 unchanged",
+    "session_check": "STATUS OK"
+  },
+  "objective_gate": "probe.log: our deck f88 != 0 at the tick when f94=2/st61c=3 and provider 0x38BA is active; hook state5_eval ret=1 and kill(7) in the same tick; stock deck f88=0",
+  "unknown": [
+    "live value of setup+0x28 at our stream_setup",
+    "whether the predicate flips exactly when the sound disappears",
+    "owner-reported audible seconds in run42"
+  ]
+}

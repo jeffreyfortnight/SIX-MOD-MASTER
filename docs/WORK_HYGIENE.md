@@ -61,6 +61,14 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
   rollback-сессия + staging, одна проба, `re/`, `vicerpf-src`; в списке удаления — только старое.
 - После `--apply`: `session.py check` → `STATUS OK`, повторный dry-run → `0 dead entries`.
 
+## Инструменты вне `work/` (гигиена их не трогает)
+
+- **JDK 25 для Ghidra 12.2:** после сессии 91 `work/downloads/jdk25/` был удалён; с разрешения
+  владельца JDK 25 установлен в `C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2` (вне `work/`, гигиеной не
+  трогается). Запуск headless: `JAVA_HOME=<этот путь> ...\ghidra_12.2_PUBLIC\support\analyzeHeadless`.
+- Базовые файлы гейтов (`work/konchelga-native/base/config`) и decoded table1 восстанавливаются
+  read-only из стоковой игры/из `sounds_common`, если были удалены гигиеной.
+
 ## Когда запускать
 
 В конце **каждой** сессии, сразу после `session.py finish --closed`, в обеих точках:
