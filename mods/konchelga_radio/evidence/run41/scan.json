@@ -1,0 +1,28 @@
+{
+  "schema": "run41-scan/1",
+  "status": "PENDING — run 41 has not been conducted; no runtime scan data exists yet",
+  "probe": "konchelga_probe_v0.27.0.dll (8bd1f7a948c6c7b0d4ac0fab3854a7686304fb6c56e7f9bee078af47723bf9d9)",
+  "expected_fields_after_owner_run": [
+    "attach/launch markers in VODKA/logs/konchelga-probe.log",
+    "ours deck readpath rows: deck pointer, f80, f88, d350, sect_cap, sect_count, sect_ptr, p358, p368",
+    "readpath_sect rows: {start,end,type} for every parsed section",
+    "provider samples and next_bank for our entry 0 and control",
+    "kill reason/timestamp"
+  ],
+  "objective_gate": {
+    "description": "our deck (d350=196.3410) sect_count > 0",
+    "baseline_run40": {
+      "d350": 196.341,
+      "sect_count": 0,
+      "sect_ptr": "0x0",
+      "bankmap_size": 4325680
+    },
+    "expected_after_fix": {
+      "d350": 196.341,
+      "sect_count": "unknown until run — must be > 0 to pass",
+      "bankmap_size": 4325856,
+      "note": "size verified post-install offline; runtime value still to be confirmed by probe"
+    }
+  },
+  "no_invented_data": true
+}

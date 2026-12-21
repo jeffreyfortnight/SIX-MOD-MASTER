@@ -1,0 +1,41 @@
+{
+  "schema": "bank-sync/1",
+  "tool": "tools/check_bank_sync.py (verbatim from TЗ session 92)",
+  "carrier": "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6 (schema 26, obj 0xdb84788c)",
+  "note": "The TЗ named sounds_common/eea904bacae41bbe as the BankSizes carrier; by fact it is schema 166 and holds no such row. All checks below use the real carrier.",
+  "checks": [
+    {
+      "version": "0.39.0",
+      "key": "0x4309e344",
+      "awc": "assets/audio/budu_tvoim_pesikom.awc",
+      "awc_bytes": 4325856,
+      "awc_sha256": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481",
+      "rows": [{"offset": 317140, "size": 4325680, "loaded": 4325680, "header": "0x00000800", "group": "0x2df83b87", "flag": 2}],
+      "verdict": "MISMATCH (run40 bug class reproduced offline)"
+    },
+    {
+      "version": "0.40.0",
+      "key": "0x4309e344",
+      "awc": "assets/audio/budu_tvoim_pesikom.awc",
+      "awc_bytes": 4325856,
+      "awc_sha256": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481",
+      "rows": [{"offset": 317140, "size": 4325856, "loaded": 4325856, "header": "0x00000800", "group": "0x2df83b87", "flag": 2}],
+      "verdict": "SYNC OK"
+    },
+    {
+      "version": "0.40.0",
+      "key": "0x5ad782c9",
+      "awc": "assets/audio/rayskiye_tsvety.awc",
+      "awc_bytes": 2879952,
+      "awc_sha256": "a6fec84eadd61935a76a9a0d9afd8a0acb713195d008e5c73dcacd7ad5b723cf",
+      "rows": [],
+      "verdict": "NO ROW: key absent from BankSizes metadata; TЗ allows skip ('если строка присутствует'). No row was invented. check_bank_sync exits 1 (MISMATCH) for this key."
+    }
+  ],
+  "post_install": {
+    "installed_awc_bytes": 4325856,
+    "installed_awc_sha256": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481",
+    "installed_banksizes_row": [4325856, 4325856, 2048, 771242887, 2],
+    "verdict": "SYNC OK (read back from C:/unreal_project/VODKA/mods/rpf/audio.rpf after session.py prepare)"
+  }
+}

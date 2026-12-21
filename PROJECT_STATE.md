@@ -1,15 +1,24 @@
 # Состояние проекта
 
-Обновлено: 2026-12-21 (сессия 90 закрыта: v0.39.0 с секционными маркерами проверена в прогоне 40 — наш трек снова ~1 с, затем 2 PHONES; логи запушены, разбор ждёт нового ТЗ). Это живой снимок «сейчас»; история по сессиям — в
+Обновлено: 2026-12-21 (сессия 92: причина прогона 40 подтверждена — рассинхрон `BankSizes`; собрана и установлена v0.40.0, **прогон 41 READY**, ждёт запуска владельцем). Это живой снимок «сейчас»; история по сессиям — в
 [CHANGELOG.md](CHANGELOG.md), стены и реестр опровергнутого — в
 [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md).
 
 **Сессия 91 (гигиена `work/`):** правило «`work/` не копится» введено в `README.md` (п. 7),
 `AI_CONTEXT.md` (п. 11) и [`docs/WORK_HYGIENE.md`](docs/WORK_HYGIENE.md). Инструмент
 `tools/work_hygiene.py` (dry-run → `--apply`) очистил `work/` до рабочего набора:
-`session90` + `staging-v0.39.0`,rollback `session76` + `staging-v0.35.0`, проба
+`session90` + `staging-v0.39.0`, rollback `session76` + `staging-v0.35.0`, проба
 `konchelga_probe_v0.27.0.dll`, `re/`, `vicerpf-src/`. **Освобождено 31.34 GB** (86 записей);
 повторный dry-run — 0 мёртвых записей, `session.py check` → `STATUS OK`. Свободно на C: ~192.7 GB.
+
+**Сессия 92 (v0.40.0, прогон 41 READY):** по логам прогона 40 и read-back из
+`VODKA\mods\rpf\audio.rpf` установленный AWC **не stale** (4325856 Б, `0398e53e…`), но в
+`BankSizes` для `0x4309e344` записано `size=loaded=4325680` → движок не дочитывает 176 Б
+секционных маркеров (`sect_count=0`). v0.40.0 = v0.39.0 + две u32 в строке BankSizes;
+`tools/check_bank_sync.py` для budu **SYNC OK**, для `0x5ad782c9` строки нет (не выдумывалась).
+Все гейты зелёные с оговорками в [run41/ANALYSIS.md](mods/konchelga_radio/evidence/run41/ANALYSIS.md).
+Обычная установка (без `--prepacked`) → `READY`, мод 0.40.0, post-install `size=4325856`,
+`session.py check` STATUS OK. Свободно ~192.5 ГБ; prepack-архивы удалены.
 
 ## Сейчас
 
@@ -216,9 +225,10 @@
 
 ## Артефакты и откат
 
-- Стейджинги (после гигиены сессии 91): `work/session90/staging-v0.39.0` (v0.39.0, audio SHA
-  `588cb962…`, последний собранный; прогон 40 проведён), `work/session76/staging-v0.35.0`
-  (v0.35.0, SHA `6ebe15a9…`, **единственный архивный rollback**). Старые стейджинги v0.33.0,
+- Стейджинги: `work/session92/staging-v0.40.0` (v0.40.0, audio SHA `4ba23743…`, **активен,
+  прогон 41 READY**), `work/session90/staging-v0.39.0` (v0.39.0, audio SHA `588cb962…`,
+  предыдущий), `work/session76/staging-v0.35.0` (v0.35.0, SHA `6ebe15a9…`, **единственный
+  архивный rollback**). Старые стейджинги v0.33.0,
   v0.36.0 (`3d47319b…`, крашил старт 6/6 — не использовать), v0.37.0, v0.38.0 и все
   `konchelga-native/staging-*` удалены инструментом гигиены; при необходимости собираются
   заново из `tools/build_v0*.py`.
@@ -246,10 +256,12 @@
 
 ## Следующий шаг
 
-1. **Ждать новое ТЗ.** Прогон 40 проведён (1 запуск, наш трек снова ~1 с), сессия 90
-   `CLOSED`, логи в `evidence/run40/logs/` запушены.
-2. Разбор `readpath_sect` (пересеклись ли секции после добавления маркеров), `f88/d350`,
-   `prov_ok`, `kill` и причин повторного обрыва — только по отдельному ТЗ.
-3. Новые detour'ы и правка маркеров/AWC без отдельного ТЗ не ставить; возврат к последнему
-   собранному — `session.py prepare --closed --staging work\session90\staging-v0.39.0 --no-hooks`
-   (v0.38.0 и его стейджинг удалены гигиеной сессии 91).
+1. **Прогон 41: владелец запускает игру** с v0.40.0 (READY, 2–3 мин, при необходимости 2–3
+   запуска). Сообщить: сколько секунд играл наш трек, контроль 2 PHONES/Flash FM, краша нет.
+   Объективный гейт: `probe.log` — у нашей деки `d350=196.3410` `sect_count>0` и
+   `size=4325856` для `0x4309e344`. Протокол — [run41/PROTOCOL.md](mods/konchelga_radio/evidence/run41/PROTOCOL.md).
+2. После прогона: `session.py finish --closed --id 92`, логи/наблюдение в `evidence/run41/`,
+   разбор `readpath_sect`, `f88/d350`, `prov_ok`, `kill` — по отдельному ТЗ; затем гигиена
+   `work/` (dry-run → `--apply`, `--keep work\session92`).
+3. Новые detour'ы и правка маркеров/AWC без отдельного ТЗ не ставить; возврат к предыдущему —
+   `session.py prepare --closed --staging work\session90\staging-v0.39.0 --no-hooks`.

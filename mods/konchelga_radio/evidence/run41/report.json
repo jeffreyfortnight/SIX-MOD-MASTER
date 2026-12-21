@@ -1,0 +1,85 @@
+{
+  "schema": "run41-report/1",
+  "session": 92,
+  "version": "0.40.0",
+  "date": "2026-12-21",
+  "state": "READY (owner run not performed yet)",
+  "one_variable": "BankSizes {size,loaded} 4325680 -> 4325856 for key 0x4309e344, matching the rebuilt budu AWC",
+  "offline_confirmation": {
+    "run40_probe": {
+      "log": "evidence/run40/logs/probe.log",
+      "bankmap_key_new": "key=0x4309e344 found handle=0x1b310 bucket=6961 size=4325680 loaded=4325680 header=771242887 group=0x00000800 flag=2",
+      "our_deck": "d350=196.3410 sect_cap=0 sect_count=0 sect_ptr=0x0 p358=0x00000000 (ticks 2-3)",
+      "new_awc_from_build": {"bytes": 4325856, "sha256": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481"},
+      "conclusion": "BankSizes read old length; the 176 trailing marker bytes were never parsed -> sect_count=0"
+    },
+    "installed_awc_before_fix": {
+      "source": "C:/unreal_project/VODKA/mods/rpf/audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc (read-only cat into work/session92/installed_awc)",
+      "bytes": 4325856,
+      "sha256": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481",
+      "rayskiye_bytes": 2879952,
+      "rayskiye_sha256": "a6fec84eadd61935a76a9a0d9afd8a0acb713195d008e5c73dcacd7ad5b723cf",
+      "verdict": "NOT a stale pack: installed AWC is byte-identical to the new build. The defect is the BankSizes size mismatch only."
+    }
+  },
+  "build": {
+    "report": "build-v0.40.0.json",
+    "src": "work/session90/staging-v0.39.0",
+    "dst": "work/session92/staging-v0.40.0",
+    "changed_files": ["audio.rpf/core.metadata.rpf/85428c98e5b4a8a6", "vicerpf-mod.json"],
+    "row_offset": 317140,
+    "row_before": [1124721476, 4325680, 4325680, 2048, 771242887, 2],
+    "row_after": [1124721476, 4325856, 4325856, 2048, 771242887, 2],
+    "skipped": {"0x5ad782c9": "absent from metadata; no row invented"},
+    "readback": "PASS",
+    "sounds_sha256_unchanged": "b084d5e34c2be95dd7351953030345d424d795a02b27064657de4c255e240471",
+    "music_sha256_unchanged": "80ec42d3d073beac6f7345afa4a4f320d815b99895abb305d021ea1526553856"
+  },
+  "gates": {
+    "stock_integrity": "PASS (base objects restored read-only from stock game audio.rpf after session91 hygiene removed work/konchelga-native)",
+    "chain_audit": "PASS (fallback: work/konchelga-native/staging-v0.28.0 recreated from CURRENT staging because hygiene removed the historic staging; chain object JSONs saved to work/session92/gates, committed historical evidence restored unchanged)",
+    "sref_range_check": "PASS (198195 rows, our rows appended)",
+    "prerun_verify": "PASS (profile v37)",
+    "vicerpf_mod_check": "0 errors, 21 files, 3 warnings (added entries only)",
+    "vicerpf_verify_deep": "audio: 104 archives / 7285 entries / 0 problems; data: 42 archives / 23075 entries / 0 problems",
+    "readback_stock": "unchanged (build script tree diff: only BankSizes + manifest)",
+    "codec_roundtrip": "True/True (decoded block restored from v0.40 sounds_common: sha256 221d216f3a1363a5696a4c62e6ba6570dc00d103972bda0d3f137a3aca47c926)",
+    "python_tests": "129 OK (skipped=2)",
+    "rust_tests": "12 passed, 0 failed",
+    "check_owner_audio": "source checks green for both tracks; its optional --sizes cross-check is false because it still expects the obsolete container 0xcd340973, superseded by check_bank_sync (SYNC OK for budu)",
+    "check_bank_sync": "budu SYNC OK; rayskiye key 0x5ad782c9 has no BankSizes row -> checker returns MISMATCH (documented, no row invented)"
+  },
+  "install": {
+    "method": "session.py prepare --closed --id 92 --staging work/session92/staging-v0.40.0 --probe work/probe/konchelga_probe_v0.27.0.dll (NO --prepacked)",
+    "session_state": "READY",
+    "audio_sha256": "4ba237434535fd8667058be08e1ceef69d2f62acd37a3d73f439279014ea01c4",
+    "mod_version": "0.40.0",
+    "loader": "active",
+    "probe": "active (8bd1f7a9...)",
+    "hooks": "active (runtime v0.5.5 + c208)",
+    "session_check": "STATUS OK",
+    "post_install_verified": {
+      "installed_awc_bytes": 4325856,
+      "installed_awc_sha256": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481",
+      "installed_banksizes_size": 4325856,
+      "installed_banksizes_loaded": 4325856,
+      "verdict": "SYNC OK"
+    },
+    "disk_free_after_cleanup": "~192.5 GB"
+  },
+  "run41": {
+    "status": "NOT CONDUCTED",
+    "objective_gate": "probe.log: our deck d350=196.3410 must show sect_count>0",
+    "owner_target": "our track audible longer than ~1 s (ideal: full ~196 s rotation), control 2 PHONES / Flash FM alive, no crash",
+    "unknown": [
+      "sect_count of our deck in run41",
+      "seconds our track plays per owner",
+      "whether the section table parses with the corrected size in game"
+    ]
+  },
+  "artifacts_committed": [
+    "evidence/run41/PROTOCOL.md", "evidence/run41/ANALYSIS.md", "evidence/run41/report.json",
+    "evidence/run41/scan.json", "evidence/run41/bank_sync.json", "evidence/run41/build-v0.40.0.json",
+    "tools/build_v0400.py", "tools/check_bank_sync.py"
+  ]
+}

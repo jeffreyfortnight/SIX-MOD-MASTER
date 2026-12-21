@@ -1,0 +1,49 @@
+{
+  "offset": 317140,
+  "row_before": [
+    "0x4309e344",
+    "0x00420130",
+    "0x00420130",
+    "0x00000800",
+    "0x2df83b87",
+    "0x00000002"
+  ],
+  "row_after": [
+    "0x4309e344",
+    "0x004201e0",
+    "0x004201e0",
+    "0x00000800",
+    "0x2df83b87",
+    "0x00000002"
+  ],
+  "diff_offsets": [
+    317144,
+    317148
+  ],
+  "schema": 26,
+  "object": "0xdb84788c",
+  "object_offset": "0x2a878",
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session90\\staging-v0.39.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session92\\staging-v0.40.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6",
+    "vicerpf-mod.json"
+  ],
+  "files": 22,
+  "readback": "PASS",
+  "tree_readback": "PASS",
+  "one_variable": "BankSizes {size,loaded} 4325680 -> 4325856 for 0x4309e344",
+  "bank_sha256_before": "f994719eb3532addc447fdf71806bd411e604bba12cb36d4dcf0cb10553860c8",
+  "bank_sha256_after": "41d70fc4554e6a0ef8f1ed245db19bbcf4968b62294df771bd2e79bf1fd0ea5d",
+  "sounds_sha256": "b084d5e34c2be95dd7351953030345d424d795a02b27064657de4c255e240471",
+  "music_sha256": "80ec42d3d073beac6f7345afa4a4f320d815b99895abb305d021ea1526553856",
+  "awc_sha256": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": "a6fec84eadd61935a76a9a0d9afd8a0acb713195d008e5c73dcacd7ad5b723cf"
+  },
+  "skipped_keys": {
+    "0x5ad782c9": "absent from BankSizes metadata; no row to update (no row invented)"
+  },
+  "note": "BankSizes carrier is 85428c98e5b4a8a6 (schema 26, obj 0xdb84788c); sounds_common eea904bacae41bbe is schema 166 and has no such row"
+}

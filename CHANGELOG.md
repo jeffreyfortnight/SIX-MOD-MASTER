@@ -1,5 +1,34 @@
 # Changelog
 
+## Сессия 92 · BankSizes синхронизирован, v0.40.0 установлена, прогон 41 READY (21.12.2026)
+
+- **Ф0/Ф1:** после гигиены сессии 91 свободно ~192.7 ГБ (не 11 МБ) — чистую установку можно
+  делать. По `run40/logs/probe.log`: `bankmap_key new … size=4325680` при новом AWC 4325856,
+  дека `d350=196.3410` имеет `sect_count=0, sect_ptr=0x0`. Read-only `vicerpf cat` из
+  `VODKA\mods\rpf\audio.rpf` показал, что установленный AWC **не stale**: 4325856 Б,
+  SHA `0398e53e…fe9481` (и rayskiye `a6fec84e…`). Причина — только рассинхрон длины BankSizes.
+- **Ф2 (одна переменная):** `tools/build_v0400.py` меняет две u32 в строке BankSizes
+  `0x4309e344`: `size/loaded 4325680 → 4325856` в `audio.rpf/core.metadata.rpf/85428c98e5b4a8a6`
+  (schema 26, obj `0xdb84788c`); header/group/flag, sounds/music, AWC, кодек/контейнер/имя/
+  table1/duration/RTT=1 не тронуты. ТЗ называл носителем `sounds_common` — по факту там schema 166
+  и ключа нет; патч применён к реальному файлу. Ключ `0x5ad782c9` в метаданных отсутствует,
+  строка не выдумывалась. `tools/check_bank_sync.py` (дословно): budu **SYNC OK**, rayskiye —
+  нет строки (честно `MISMATCH`).
+- **Гейты:** stock_integrity PASS, chain_audit PASS (fallback: исторический v0.28 удалён гигиеной,
+  использован текущий стейджинг; новые JSON в `work/session92/gates`, исторический evidence
+  восстановлен), sref_range_check PASS, prerun_verify v37 PASS, mod check 0 ошибок,
+  verify --deep audio 7285 / data 23075 и 0 проблем, read-back стока без изменений, кодек
+  round-trip True/True, 129 Python-тестов (2 пропущено), 12 Rust-тестов, `check_owner_audio`
+  source checks зелёные (опция `--sizes` устарела — ключ `0xcd340973`), `session.py check` STATUS OK.
+- **Ф2.6:** обычная установка `session.py prepare --closed --id 92` **без `--prepacked`** →
+  `READY`, мод 0.40.0, audio SHA `4ba23743…01c4`. Post-install read-back: AWC 4325856 Б /
+  `0398e53e…`, BankSizes `size=loaded=4325856` → **SYNC OK**. Prepack-архивы удалены,
+  свободно ~192.5 ГБ.
+- **Ф4:** `evidence/run41/` — `PROTOCOL.md`, `ANALYSIS.md`, `report.json`, `scan.json`,
+  `bank_sync.json`, `build-v0.40.0.json`; индекс evidence, STATE обновлены.
+- **UNKNOWN:** прогон 41 ещё не conducted — `sect_count` нашей деки, длительность звука на слух
+  и поведение второго трека (нет строки BankSizes) неизвестны.
+
 ## Сессия 91 · гигиена `work/`, правило одного бэкапа (21.12.2026)
 
 - **Ф1:** правило «`work/` не копится» добавлено дословно в `README.md` (п. 7) и `AI_CONTEXT.md`
