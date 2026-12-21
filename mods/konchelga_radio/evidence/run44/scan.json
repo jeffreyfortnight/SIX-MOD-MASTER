@@ -1,0 +1,48 @@
+{
+  "schema": "run44-scan/1",
+  "status": "CONDUCTED - run 44, 3 launches (t_max 437250 / 507718 / 500032 ms), logs in run44/logs/; control valid; our track heard ~10 s in launch 3",
+  "expected_log_fields": [
+    "hooks v0.7.0: state5_delta before/after, release_eval, state5_eval, kill, position, stream_setup/pick",
+    "probe v0.29.0: s4_gate, state_trace, trigger, readpath, readpath_sect",
+    "launcher.log: Play / Play finished, first-chance exceptions"
+  ],
+  "observed": {
+    "attach_markers": 3,
+    "probe_last_ticks": [155, 198, 193],
+    "hooks_headers": 3,
+    "hooks_hook_count": 17,
+    "f88_fix_lines": 0,
+    "state5_delta": {"launch1": 36, "launch2": 95, "launch3": 31, "total_data_lines": 162},
+    "release_eval": {"launch1": 1560, "launch2": 1865, "launch3": 1822, "total": 5247, "watch1": 0, "pool5_lines": 7},
+    "s4_gate": {"launch1": 100, "launch2": 162, "launch3": 8},
+    "state_trace": {"launch1": 16, "launch2": 19, "launch3": 12},
+    "our_provider_ids": {
+      "launch1": "0x1115c (d350=213.991, f88=34.0451, EOF kill 221172 at position 214.1198)",
+      "launch2": "0x292c (d350=213.991, f88=62.3450, EOF kill 188000 at position 214.1797)",
+      "launch3": "0x3756 (d350=196.341, f88=111.2081, EARLY kill 85391 at position 159.9175), then 0x8782 (2 PHONES, EOF 299610), then 0x3d6c3 (jingle, 313828)"
+    },
+    "our_track": {
+      "id_sound": "0x00217fa6",
+      "deck_launch3": "0x2930F83A0",
+      "created_ms": 63063,
+      "ready_ms": 63172,
+      "killed_ms": 85391,
+      "position_at_kill": 159.9175,
+      "d350": 196.341,
+      "prov_tbl_before_after": "0x00000000->0x00000000",
+      "raw_h340_unchanged": "0005003c00003756",
+      "owner_heard_seconds": 10
+    },
+    "state4_stalls": [
+      {"launch": 1, "deck": "0x293115BE0", "samples": 90, "g1": 1, "prov": "0x21d19", "transition": "none"},
+      {"launch": 2, "deck": "0x293116280", "samples": 112, "g1": 1, "prov": "0x180f3", "transition": "none"},
+      {"launch": 3, "deck": "0x293117920", "samples": 2, "g1": 1, "prov": "0x3d6c3", "transition": "4->5 in 4 s"}
+    ],
+    "kills_ours_station": {"launch1": {"reason7": 2}, "launch2": {"reason7": 2}, "launch3": {"reason7": 5, "reason6": 3}},
+    "kills_flash_fm": {"launch1": 8, "launch2": 9, "launch3": 6},
+    "p348_all_evals": "000F07FF00000000 (empty sentinel) - predicate branch stays dead",
+    "launcher": {"Play": 3, "Play_finished": 3, "first_chance_exceptions": 59, "fatal_crash": false}
+  },
+  "verdict": "A1 confirmed live: early loss of pool-slot id (table zero, raw handle intact) caused ret=1/kill(7) at 81.4% of our track; f88 is a start-offset input, not the cutoff trigger. A2 narrowed: first gate g1=1 for both our stalled decks and stock, so the difference is at the second gate after vtable+0x48 or at dispatcher; g2 difference is only handle high byte. Releaser caller not captured (watch=0 on all 5247 release_eval lines). Controls valid; no crash; no data fix applied.",
+  "no_invented_data": true
+}

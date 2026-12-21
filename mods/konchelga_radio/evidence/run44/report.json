@@ -1,0 +1,91 @@
+{
+  "schema": "run44-report/1",
+  "session": 95,
+  "status": "CLOSED - run 44 conducted, 3 launches, control valid, OUR TRACK heard ~10 s in launch 3; A1 confirmed live (early pool-slot id loss), A2 narrowed to second gate/dispatcher, exact releaser caller NOT captured",
+  "one_variable": "instrumentation only: read-only hooks v0.7.0 (f88 write reverted) + probe v0.29.0 (s4_gate/state_trace); layer v0.40.0 and stock unchanged",
+  "state": {
+    "session_json": "work/session95/session.json = CLOSED",
+    "archive_unchanged": true,
+    "audio_sha256": "4ba237434535fd8667058be08e1ceef69d2f62acd37a3d73f439279014ea01c4",
+    "loader_active": true,
+    "diagnostics_active": {"probe": false, "hooks": []},
+    "hooks": {
+      "version": "0.7.0",
+      "asi_sha256": "21f874e67b8b25e8105140dc8e83a74dbb2944ec26492479c9becef13ed6a70e",
+      "loaded": "17/17 status=ok(0) in each of 3 launches",
+      "f88_fix_lines": 0
+    },
+    "probe": {
+      "version": "0.29.0",
+      "dll_sha256": "588e4d18ffc943f8695a0174ea39b5166839dc0cef50cfc27fb39308522e2e0d",
+      "attach_pids": [20148, 8032, 23628]
+    }
+  },
+  "owner": {
+    "launches": 3,
+    "crash": false,
+    "launch_1": "Flash FM 1 min fine; POSHLAYA MOLLY: 2 PHONES from start, DJ interruption at 2:30, silence 2:30-6:00",
+    "launch_2": "POSHLAYA MOLLY: 2 PHONES from start, DJ interruption at 2:00, silence to 6:00; FLASH FM 1 min fine",
+    "launch_3": "POSHLAYA MOLLY: OUR TRACK heard ~10 s from first second, ~10 s silence, 2 PHONES at ~20 s, DJ at 3:50, silence 4:00-6:00; FLASH FM 1 min fine",
+    "heard_ours_seconds": 10
+  },
+  "launch_metrics": [
+    {"hooks_t_max_ms": 437250, "probe_last_tick": 155, "ours_ret1_ms": [221172], "flash_ret1_ms": [155532, 344563, 359438], "ours_kill7": 2, "flash_kill7": 8},
+    {"hooks_t_max_ms": 507718, "probe_last_tick": 198, "ours_ret1_ms": [188000], "flash_ret1_ms": [178203, 461734, 500515], "ours_kill7": 2, "flash_kill7": 9},
+    {"hooks_t_max_ms": 500032, "probe_last_tick": 193, "ours_ret1_ms": [85391, 299610, 313828], "flash_ret1_ms": [221360, 353047, 362500], "ours_kill7": 5, "flash_kill7": 6}
+  ],
+  "a1_live_confirmed": {
+    "launch": 3,
+    "deck": "0x2930F83A0",
+    "id_sound": "0x00217fa6",
+    "provider_created_ms": 63063,
+    "provider_ready_ms": 63172,
+    "provider_id": "0x3756",
+    "p340": "0005003c00003756",
+    "d350": 196.341,
+    "out00": 4.5547,
+    "f88": 111.2081,
+    "position_at_creation": 137.7575,
+    "provider_lifetime_s": 22.2,
+    "kill_ms": 85391,
+    "position_at_kill": 159.9175,
+    "remaining_fraction": 0.8145,
+    "cutoff_early_seconds": 36.423,
+    "state5_delta": "ret=0x1 f94=2->2 h340 unchanged prov_st=2->2 prov_tbl=0x00000000->0x00000000 sect=10 flag3a0=0x01010101",
+    "kill": "reason=7 caller=0x4fd405c, kill_fields id_2f8_0c=0x00217fa6",
+    "next_provider": "0x8782 (2 PHONES, d350=213.9910, f88=0) created 85672, EOF kill 299610",
+    "interpretation": "f94==2 getter FUN_144da31b0(obj+0x340) == 0 because pool table [5][0x3c] already zero; f88 predicate branch dead (p348 sentinel); f88 is a start-offset input, not the cutoff trigger"
+  },
+  "a1_not_proven": {
+    "releaser_caller": null,
+    "release_eval_lines": 5393,
+    "watch1_lines": 0,
+    "reason": "watch list did not capture our provider id; should_log(16) throttling left only unrelated pool frees; table already zero before the logged state5_eval"
+  },
+  "a2_narrowed": [
+    {"launch": 1, "deck": "0x293115BE0", "ticks": 90, "t_s": "132..310", "f94": 2, "st61c": 4, "prov": "0x21d19/0x4b/5", "g1": 1, "g2": "0x0000", "v": 0, "w": 0, "limit": 0, "transition": "none (1->4 only)"},
+    {"launch": 2, "deck": "0x293116280", "ticks": 112, "t_s": "104..326", "f94": 2, "st61c": 3, "prov": "0x180f3/0x4/5", "g1": 1, "g2": "0x0000", "v": 0, "w": 0, "limit": 0, "transition": "none (2->4 only)"},
+    {"launch": 3, "deck": "0x293117920", "t_s": "194->198", "f94": 2, "st61c": 3, "prov": "0x3d6c3/0x3d/5", "g1": 1, "g2": "0x0000", "v": 0, "w": 0, "limit": 0, "transition": "4->5 achieved"},
+    {"control": "Flash FM decks 0x293113350 / 0x29310F4C90 / 0x2930F4BD0 / 0x2931139F0 pass 1->4 -> 4->5 in 2-4 s with g1=1, same v/w/limit, with valid, stale or absent provider"}
+  ],
+  "a2_not_proven": "first gate input G does not discriminate; second FUN_1451cca70 after vtable+0x48 and dispatcher 0x4FD4020 were not instrumented (hot), so exact cause of 4->5 stall remains unknown",
+  "decision_table": {
+    "row1_root_a1": "matched",
+    "row2_root_g": "not matched - gate inputs identical; narrowed to second gate/dispatcher",
+    "row3_st61c_minus1": "observed but explained by station deactivation (owner switched to FLASH FM), not a scheduler give-up",
+    "row4_entry_not_selected": "not applicable - our entry was selected in launch 3",
+    "row5_control_failed": "not applicable - Flash FM and 2 PHONES controls valid"
+  },
+  "control": {
+    "flash_fm": "3 launches, 8/9/6 reason=7 kills, 3 ret=1 per launch, all at EOF; owner: fine",
+    "two_phones": "launches 1-2 full rotation: position 214.1198 / 214.1797 with d350=213.991 at kill; launch 3 after our cutoff: 85.672 -> 299.610 s"
+  },
+  "logs": {
+    "attach_markers": 3,
+    "files": 5,
+    "sha256sums": "logs/SHA256SUMS.txt",
+    "first_chance_exceptions": 59,
+    "first_chance_note": "handled read-only probes at konchelga_runtime_hooks.asi+0x1e08d/+0x1e094/+0x1e09a; same class as run43 (22), no fatal crash, Play finished x3"
+  },
+  "verdict": "Run 44 is VALID by controls. A1 confirmed live: our provider 0x3756 was killed at 159.9175/196.341 s because the pool-slot id table was already zero, not by the f88 predicate; exact releaser caller unknown. A2 narrowed: gate inputs do not discriminate; the stall is at the second gate or dispatcher. Our track was audible ~10 s (provider alive 22.2 s), no crash. No data fix applied; v0.41.0 remains uninstalled."
+}
