@@ -1,11 +1,33 @@
 # Состояние проекта
 
-Обновлено: 2026-12-22 (прогон 43 закрыт: фикс f88 v0.6.0 сработал только для нашей станции,
-2 PHONES на нашей деке доиграл полную ротацию до EOF; наша entry 0 не дошла до `state=5` с
-провайдером — 1-я попытка без провайдера при `st61c=-1`, 2-я застряла в `state=4`; успех не объявлен,
-вывод сессии 93 о предикате f88 ревизован). Это живой снимок «сейчас»; история по сессиям — в
-[CHANGELOG.md](CHANGELOG.md), стены и реестр опровергнутого — в
-[docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md).
+Обновлено: 2026-12-22 (сессия 95: RE блока релиза / гейта `4→5` / жизненного цикла провайдера,
+write-хук f88 откачен — D46; хуки v0.7.0 read-only (`state5_delta`, `release_eval`) + проба v0.29.0
+(`s4_gate`, `state_trace`); все гейты зелёные, `prepare --closed --id 95` → READY, прогон 44 ждёт
+владельца). Это живой снимок «сейчас»; история по сессиям — в [CHANGELOG.md](CHANGELOG.md), стены и
+реестр опровергнутого — в [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md).
+
+**Сессия 95 (D46, v0.7.0, проба v0.29.0, прогон 44 READY):** диагностическая, одна переменная —
+инструментация, всё read-only; слой v0.40.0 и сток не менялись. Фаза 0: `evidence/run44/RE/DIFF41_43.md`
+(поля нашей деки vs стоковых в одинаковых фазах; p348/p328/d388/flag3a0/sect_count/d94 не различают,
+главный кандидат A1 — валидность pool-слота провайдера). Фаза A (Ghidra): `RE/RELEASE_BLOCK.md` — блок
+`f94==2` никого не освобождает, `ret=1` = оба геттера `FUN_144da31b0` вернули 0 при сыром
+`p340=0005000B000038BA` (таблица `[pool 5][slot 11]` уже не содержит id); слот освобождает
+`FUN_144dde700(provider, pool)` (0x4DDE700) из деструкторов провайдеров (vtable+0x50); кандидат (д):
+`f88` входит в `stream_ready 0x245BA80` через `position(obj)` → стартовый офсет провайдера ≈ f88.
+`RE/STATE4_TO_5.md` — диспетчер `0x4FD4020` (hot), гейт `4→5` — `FUN_140127220` (hot): голосовой
+менеджер `DAT_14a924088+0x1660` (`v=u32[mgr+0x608+h*8]`, `w=u16[mgr+0x60c+h*8]`, `v <= u32[DAT_14a924088+0x1548]`,
+`(w&0x7fff)!=0x7fff`), `FUN_140279ff0(h)`, vtable+0x48, повторный `FUN_1451cca70`; при отказе второго —
+молчаливое застревание в state=4. `RE/PROVIDER_LIFECYCLE.md` — создание `0x245BA80`→`0x149E6E0`→…→`0x16BB6C0`
+→`0x4A7AD0`→`0x513CCB0`, готовность `0x8404B0`, освобождение `0x4DDE700`, поля pool-слота.
+B: f88-write удалён из detour8 (f88_fix в бинаре отсутствует); detour13 расширен before/after снапшотом
+(`state5_delta`, порт `FUN_144da31b0` read-only, первые 3 eval деки); новый detour16 `release_eval` на
+`0x4DDE700` (2 арг., arity PASS, watch-list id из слотов `p340/p348`); detour17 не ставился (гейт hot);
+проба v0.29.0 (`s4_gate`, `state_trace`, 13/13 Rust-тестов). Хуки v0.7.0 — `21f874e6…a70e` (187 392 Б),
+проба — `588e4d18…2e0d`. Гейты: arity 17/17 PASS, prerun v37 PASS, stock_integrity PASS, chain_audit PASS,
+sref PASS, mod check 0 ошибок, verify --deep 0 проблем (data 23075 / audio 7285), read-back слоя совпал
+(AWC `0398e53e…`, BankSizes `41d70fc4…`, сток `good_4_u` `701f8d53…`), SYNC OK, кодек True/True,
+129 Python + 13 Rust. `prepare --closed --id 95` (слой v0.40.0, проба v0.29.0) → **READY**; протокол и
+решающая таблица — `evidence/run44/PROTOCOL.md`.
 
 **Прогон 43 (сессия 94 CLOSED, 1 запуск ~6:39):** владелец слышал 2 PHONES с первой секунды ~3 мин
 (3:35), затем диджейскую перебивку и тишину; на 3:30 переключился на Flash FM — «порядок», краша нет.
@@ -21,7 +43,9 @@ EOF. **Наша entry 0 выбиралась дважды, но в `state=5` с 
 1289/1289 в 43) → ветка мертва для музыкальных деков; `kill(7)` в 88 250 прогона 41 — освобождение
 провайдера в блоке `f94==2`; стоковая Flash FM в начале прогона 43 имела `f88=92.3691` и `ret=0` при
 `f94=2`. Логи и разбор — `evidence/run43/` (`ANALYSIS.md`, `RUN43_OBSERVATION.md`, `report.json`,
-`scan.json`, `logs/`).
+`scan.json`, `logs/`). **D46 (сессия 95):** вывод сессии 93 о предикате f88 опровергнут (предикат внутри
+`if (slot+0x348 != 0)`, p348 пуст во всех 2783 замерах; `kill(7)` в 88 250 — освобождение провайдера);
+write-хук откачен.
 
 **Сессия 94 (v0.6.0, прогон 43 READY):** в `detour8` (`stream_setup 0x11b0a90`) после возврата
 оригинала для `OUR_STATION` (`0xec536d31`) в `obj+0x88` (`f88`) пишется `0.0` (SEH, лог `f88_fix`);
@@ -32,7 +56,7 @@ EOF. **Наша entry 0 выбиралась дважды, но в `state=5` с 
 mod check 0 ошибок, verify --deep 0 проблем, read-back слоя совпал, SYNC OK, кодек True/True,
 129 Python + 12 Rust). `session.py prepare --closed --id 94` (слой v0.40.0 + проба v0.28.0) → **READY**,
 `session.py check` STATUS OK; протокол — `evidence/run43/PROTOCOL.md`. Прогон 43 проведён и закрыт
-(см. блок выше).
+(см. блок выше). **Write-хук f88 откачен в сессии 95 (v0.7.0, D46).**
 
 **Сессия 91 (гигиена `work/`):** правило «`work/` не копится» введено в `README.md` (п. 7),
 `AI_CONTEXT.md` (п. 11) и [`docs/WORK_HYGIENE.md`](docs/WORK_HYGIENE.md). Инструмент
@@ -257,6 +281,31 @@ Ghidra 12.2 headless (JDK 25 установлен с разрешения вла
   у наших AWC всех трёх типов нет; прямого гейта «нет секции → kill» в коде не найдено.
   `kill(7)` = `state5_eval 0x126f60` → `0x4fd4184` (`edx=7`) → `0x127320`; возврат 1 бывает
   и на EOF (`0x127027`), и при отсутствии компаньонов `+0x340/+0x348` (`0x127168`).
+- **Блок релиза `f94==2` (сессия 95, `evidence/run44/RE/RELEASE_BLOCK.md`):** `FUN_140b182f0`
+  (громкость/3D), `FUN_141733e70`, `FUN_1418718e0` (секции), `FUN_14245b240` (бит), `FUN_140869ba0`
+  (подписи/`d388`), `FUN_14053c060` (категория) провайдера **не освобождают**. `ret=1` = оба геттера
+  `FUN_144da31b0` вернули 0: сырой `p340` в деке остаётся (`0005000B000038BA`), но таблица
+  `[pool*0x8AD0 + DAT_14ab73aa0 + 0x6208 + slot*4]` уже не равна id. Слот освобождает
+  `FUN_144dde700(provider, pool)` (0x4DDE700, 2 арг.: битсет `+0x6000`, таблицы `0x6208/0x7608` → 0,
+  free-list `+0x8AC8/+0x5600`) — вызывается деструкторами провайдеров через vtable+0x50
+  (`FUN_140017840`… `FUN_144de13e0`, `FUN_144de50e0`, `FUN_145445440`, …); асинхронно. `FUN_1404a7a60`
+  (через `FUN_14245ae70`/`FUN_14080eac0`) — 3D/параметры (`FUN_14501fd90`), не освобождение; `0x807B80` —
+  общий пул памяти, не аудио. Кандидат (д): `FUN_14245ba80` (`stream_ready`, 8 арг.) до создания берёт
+  `position(obj)` (= elapsed + f88) и пишет стартовый офсет в дескриптор (`FUN_144ead250`).
+- **Гейт `state 4 → 5` (сессия 95, `RE/STATE4_TO_5.md`):** диспетчер `FUN_144fd4020` (hot) зовёт для
+  state=4 `FUN_140127220` (hot): `h=u16[deck+0x50]`; `FUN_144ddb170(h)=(h!=0xffff)`; `FUN_1451cca70(h)` =
+  `FUN_144da4540(v,w)` в голосовом менеджере `DAT_14a924088+0x1660` (`v=u32[mgr+0x608+h*8]`,
+  `w=u16[mgr+0x60c+h*8]`, `v <= u32[DAT_14a924088+0x1548]`, `(w&0x7fff)!=0x7fff`); при 0 —
+  `FUN_140279ff0(h)` (`((h>>8)<<8|u8[mgr+0x60e+h*8])&0xff01`, !=0 → kill(3)); vtable+0x48; повторный
+  `FUN_1451cca70`; при 0/state==6 — **молчаливый return (state=4 навсегда)**; иначе vtable+0x20,
+  `FUN_1411b0bc0(obj,5)`. Единственный писатель state — `FUN_1411b0bc0` (9 байт, монотонный max).
+  `st61c` (`station+0x61c`): по логам — часть блока активации станции; `-1` = станция деактивирована
+  (уход со станции), писатель статически не изолирован.
+- **Провайдер (сессия 95, `RE/PROVIDER_LIFECYCLE.md`):** создание `0x245BA80` → `0x149E6E0` →
+  `0x149E720/750/820` → `0x16BB6C0` → `0x4A7AD0` (init слота) → `0x513CCB0` (упаковка handle: id из
+  таблицы, slot=(prov-base)/stride, pool=prov+0x7e&0xf; provider==0 → сентинел `000F07FF00000000`);
+  готовность `0x8404B0` (флаги `D+0x63a/0x630/0x618/0x639`, `D = *(pools+pool*0x8AD0+0x8AC0)+slot*0x8AD0`);
+  `D+0x626`, `D+0x633`, `D+0x63b`, `D+0x3d6`.
 
 ## Гипотезы и открытые вопросы
 
@@ -288,13 +337,14 @@ Ghidra 12.2 headless (JDK 25 установлен с разрешения вла
   v0.36.0 (`3d47319b…`, крашил старт 6/6 — не использовать), v0.37.0, v0.38.0 и все
   `konchelga-native/staging-*` удалены инструментом гигиены; при необходимости собираются
   заново из `tools/build_v0*.py`.
-- Проба: `work/probe/konchelga_probe_v0.28.0.dll` (`6732a310…f5227a`, активна в прогонах 42–43;
-  read-only строка `trigger`), исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs`
-  (12/12 Rust-тестов). Хуки v0.6.0 — `mods/konchelga_radio/vise/`, бэкап v0.5.5 —
-  `work/session94/rollback/`.
-- Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.6.0**, SHA `af71b115…90a518`,
-  первый write-хук `f88_fix` для `0xec536d31`), `konchelga_c208_hook.c` (`68cb67ce…`), сборка
-  `vise/build-runtime-hooks.cmd`. Бэкап v0.5.5 — `work/session94/rollback/`.
+- Проба: `work/probe/konchelga_probe_v0.29.0.dll` (`588e4d18…2e0d`, активна в прогоне 44: `s4_gate`,
+  `state_trace`; `trigger`/`readpath` сохранены), исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs`
+  (13/13 Rust-тестов); `v0.28.0` (`6732a310…`) — в прогонах 42–43. Хуки v0.7.0 — `mods/konchelga_radio/vise/`,
+  бэкапы v0.6.0 — `work/session95/rollback/`, v0.5.5 — `work/session94/rollback/`.
+- Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.7.0**, SHA `21f874e6…a70e`, 17 хуков,
+  **все read-only**: `state5_delta` в detour13, `release_eval` detour16 на `0x4DDE700`; write-хук f88
+  откачен — D46), `konchelga_c208_hook.c` (`68cb67ce…`), сборка `vise/build-runtime-hooks.cmd`.
+  Стейджинг активный — `work/session92/staging-v0.40.0` (не менялся).
 - Патченный `vicerpf`: `work/vicerpf-src/target/release/vicerpf.exe` (поддерживает `.patch.json` и
   сортировку TOC; исходник — `work/vicerpf-src`, патч — `mods/konchelga_radio/tools/patches/vicerpf-core-toc-sort.patch`).
 - Откат данных: `python mods/konchelga_radio/tools/session.py prepare --closed --staging <staging> [--no-hooks]`;
@@ -313,15 +363,13 @@ Ghidra 12.2 headless (JDK 25 установлен с разрешения вла
 
 ## Следующий шаг
 
-1. **Ждать новое ТЗ.** Прогон 43 проведён (1 запуск ~6:39), сессия 94 `CLOSED`, логи и разбор в
-   `evidence/run43/` запушены; успех не объявлен.
-2. Офлайн-RE (предложение, до новых правок): (а) блок `f94==2` в `state5_eval` — что освобождает
-   провайдера `0x38BA` на первом же eval (прогон 41) и почему провайдеры 2 PHONES/Flash FM живут до
-   EOF (`FUN_140b182f0` / `FUN_14245b240` / `FUN_140869ba0` / `FUN_14053c060`); (б) переход
-   `state 4 → 5` — почему наша entry 0 с провайдером (`0x37260` в 43, `0x1589d` в 42) остаётся в
-   `state=4`. Предикат с `f88` (сессия 93) для музыкальных деков мёртв (`p348` пуст) — гипотезу
-   не использовать как рабочую.
-3. Хуки v0.6.0 (`f88_fix`) безвредны для стока, но пользы в живом прогоне не дали; откат на v0.5.5 —
-   `work/session94/rollback/konchelga_runtime_hooks-v0.5.5.asi` (решение по новому ТЗ).
-4. Новые detour'ы без arity-proof и stock-smoke не ставить. Гигиена `work/`: dry-run → `--apply`,
-   `--keep work\session94`.
+1. **Прогон 44 (READY, `work/session95/session.json`).** Владелец запускает игру: сначала Flash FM ~1 мин
+   (stock-smoke), затем POSHLAYA MOLLY; если играет 2 PHONES — дать доиграть (~3:35) и подождать после
+   перебивки ~30–60 с; если наш трек — слушать до конца/обрыва; при невыбранной entry — до 3–4 запусков.
+   Критерий — решающая таблица в `evidence/run44/PROTOCOL.md`.
+2. После закрытия: `session.py finish --closed --id 95`, разбор `state5_delta` / `release_eval` / `s4_gate` /
+   `state_trace`, `evidence/run44/{ANALYSIS.md,RUN44_OBSERVATION.md,report.json,scan.json,logs/}`,
+   обновить STATE/CHANGELOG, коммит и пуш.
+3. Сессия 96 — правка **данных** под найденный корень (X из `release_eval` или G из `s4_gate`); без
+   живого ответа на UNKNOWN правок слоя не ставить. Новые detour'ы без arity-proof и stock-smoke не
+   ставить. Гигиена `work/`: dry-run → `--apply --keep work\session95 --keep work\session94`.

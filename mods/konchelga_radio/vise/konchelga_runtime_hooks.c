@@ -2,13 +2,14 @@
  * konchelga_runtime_hooks.c - session 44..51 read-only VISE observer for the radio
  * registration/wrapper/category/playlist/stream path.
  *
- * Session 94 (v0.6.0): FIRST write hook in the project. In detour8 (stream_setup 0x11b0a90),
- * after the original returns, obj+0x88 (f88) is forced to 0.0 for OUR_STATION only (0xEC536D31).
- * Reason (proven offline, run41/run42 trigger_re.md): FUN_1411b13e0 @0x11B13E0 copies
- * setup+0x28 -> obj+0x88 AFTER FUN_1411b0bd0 wrote RTT_=1; position() @0x51D3B90 adds f88 to
- * (clock - obj+0x80); the state5_eval @0x126F60 predicate then fires ~1 s after start -> kill(7).
- * Stock stations have f88=0 and are NOT written by construction (station check before the write).
- * All other hooks remain read-only. Output:
+ * Session 94 (v0.6.0) added a write hook (f88=0 for OUR_STATION in detour8). Session 95 (v0.7.0)
+ * REVERTED it completely: the f88 hypothesis was withdrawn (D46) and the plugin is 100% read-only
+ * again (only logs and own buffers). Session 95 (v0.7.0) instrumentation, all read-only:
+ *   - detour13 (state5_eval) now takes a before/after snapshot (state5_delta line) and logs the
+ *     provider head of the resolved pool slot (read-only port of FUN_144da31b0);
+ *   - detour16 (release_eval) observes FUN_144dde700 (provider pool-slot free, 2 args): logs every
+ *     free whose table id was seen in our/Flash deck slots (watch list) plus throttled others.
+ * Output:
  *   <runner dir>\konchelga_runtime_hooks.log
  *
  * Hooked RVAs:
@@ -42,7 +43,7 @@
 #include <intrin.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 16u
+#define HOOK_COUNT 17u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -75,6 +76,8 @@ static const uint8_t kExp12[16] = {0x56,0x57,0x48,0x83,0xEC,0x28,0x83,0x79,0x58,
 static const uint8_t kExp13[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x30,0xC5,0xF9,0x29,0x74,0x24};
 static const uint8_t kExp14[16] = {0x48,0x83,0xEC,0x38,0xC5,0xF8,0x29,0x74,0x24,0x20,0xC5,0xFB,0x10,0xB1,0x50,0x03};
 static const uint8_t kExp15[16] = {0x56,0x57,0x48,0x83,0xEC,0x38,0xC5,0xF8,0x29,0x74,0x24,0x20,0xC5,0xFB,0x10,0xB1};
+/* Session 95: provider pool-slot free FUN_144dde700(provider, pool) - cold, read-only observer. */
+static const uint8_t kExp16[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x53,0x48,0x83,0xEC,0x30,0x89,0xD0,0x48,0x8B,0x3D};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
@@ -82,7 +85,8 @@ static const uint64_t kRva[HOOK_COUNT] = {
     0x245E150ull, 0x11B0A90ull,
     0x1CB9C0ull, 0x1CB630ull,
     0x1140970ull,
-    0x127320ull, 0x126F60ull, 0x4FC4550ull, 0x51D3B90ull
+    0x127320ull, 0x126F60ull, 0x4FC4550ull, 0x51D3B90ull,
+    0x4DDE700ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
@@ -90,12 +94,14 @@ static const char* kName[HOOK_COUNT] = {
     "stream_pick", "stream_setup",
     "category_avail", "weighted_list",
     "track_select",
-    "kill", "state5_eval", "duration", "position"
+    "kill", "state5_eval", "duration", "position",
+    "release_eval"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
     kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
     kExp7, kExp8, kExp9, kExp10, kExp11,
-    kExp12, kExp13, kExp14, kExp15
+    kExp12, kExp13, kExp14, kExp15,
+    kExp16
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -522,20 +528,9 @@ static uint64_t VISE_CALL detour8(void* a, void* b, void* c)
         uint32_t sh8 = station_hash(b);
         int want8 = should_log(8);
         mark_ours(8, sh8);
-        /* v0.6.0 (session 94): force f88 (obj+0x88) = 0 for OUR station only.
-         * Proven (run41/run42 trigger_re.md): FUN_1411b13e0 @0x11B13E0 copies setup+0x28 -> obj+0x88
-         * AFTER FUN_1411b0bd0 wrote RTT_=1, inheriting a non-zero start offset; position()
-         * @0x51D3B90 = (clock - obj+0x80) + f88; state5_eval @0x126F60 predicate
-         * (FUN_140b18a10(obj) - obj+0x80 < position) fires ~1s -> kill(7) caller 0x4fd405c.
-         * Stock has f88=0; match it for our tracks. Stock stations are NOT touched. */
-        if (sh8 == OUR_STATION && a) {
-            double f88_before = rdf64((const char*)a + 0x88);
-            __try { *(volatile double*)((char*)a + 0x88) = 0.0; }
-            __except (EXCEPTION_EXECUTE_HANDLER) { /* page not writable: skip */ }
-            log_linef("%llu\t%lu\tf88_fix\tobj=%p\tstation=0x%08x\tbefore=%.4f\tafter=0.0000\n",
-                (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-                a, sh8, f88_before);
-        }
+        /* v0.7.0 (session 95): the v0.6.0 f88 write (obj+0x88 = 0) is REVERTED. D46: the f88
+         * predicate branch of state5_eval is dead (slot+0x348 is always the empty sentinel);
+         * the plugin is 100% read-only again. */
         if (sh8 == OUR_STATION || sh8 == FLASH_STATION) { if (!want8) ++g_logged[8]; want8 = 1; }
         if (want8)
         log_linef("%llu\t%lu\tstream_setup\tobj=%p\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw46=0x%04x\tret=0x%llx\n",
@@ -858,50 +853,274 @@ static uint64_t VISE_CALL detour12(void* a, void* b)
     return r;
 }
 
+/* ---- v0.7.0 (session 95): read-only before/after snapshot in detour13 (state5_eval) ---- */
+#define PROV_WATCH_MAX 64u
+static uint32_t g_prov_watch[PROV_WATCH_MAX];
+static volatile LONG g_prov_watch_n = 0;
+
+static void prov_watch_add(uint32_t id)
+{
+    LONG n, i;
+    if (!id) return;
+    n = g_prov_watch_n;
+    if (n < 0) n = 0;
+    if (n > (LONG)PROV_WATCH_MAX) n = (LONG)PROV_WATCH_MAX;
+    for (i = 0; i < n; ++i) if (g_prov_watch[i] == id) return;
+    if (n >= (LONG)PROV_WATCH_MAX) return;
+    g_prov_watch[n] = id;
+    InterlockedCompareExchange(&g_prov_watch_n, n + 1, n);
+}
+
+static int prov_watch_has(uint32_t id)
+{
+    LONG n = g_prov_watch_n, i;
+    if (!id) return 0;
+    if (n > (LONG)PROV_WATCH_MAX) n = (LONG)PROV_WATCH_MAX;
+    for (i = 0; i < n; ++i) if (g_prov_watch[i] == id) return 1;
+    return 0;
+}
+
+/* Packed handle: {u32 id; u16 slot (0..10); u8 pool (low nibble) | alt<<4}. 0 = empty/invalid. */
+static int prov_decode(uint64_t h, uint32_t* id, uint32_t* slot, uint32_t* pool)
+{
+    uint32_t i0 = (uint32_t)(h & 0xFFFFFFFFu);
+    uint32_t sl = (uint32_t)((h >> 32) & 0x7FFu);
+    uint32_t pl = (uint32_t)((h >> 48) & 0xFu);
+    if (id) *id = i0;
+    if (slot) *slot = sl;
+    if (pool) *pool = pl;
+    if (i0 == 0 || pl == 0xFu || sl == 0x7FFu) return 0;
+    return 1;
+}
+
+/* Read-only port of FUN_144da31b0: resolve handle -> provider ptr via the pool id table.
+ * status: 0 = empty/invalid handle, 1 = resolved, 2 = handle decodes but table id != handle id (stale). */
+static int prov_resolve(uint64_t h, void** out_ptr, uint32_t* out_tbl, uint32_t* out_slot, uint32_t* out_pool)
+{
+    uint32_t id = 0, slot = 0, pool = 0, stride = 0, tbl = 0;
+    void* pools = NULL; void* base = NULL;
+    if (out_ptr) *out_ptr = NULL;
+    if (out_tbl) *out_tbl = 0;
+    if (!prov_decode(h, &id, &slot, &pool)) return 0;
+    if (slot >= 0x300u) return 0;
+    if (out_slot) *out_slot = slot;
+    if (out_pool) *out_pool = pool;
+    if (!rdptr((const void*)(g_base + 0xAB73AA0ull), &pools) || !pools) return 0;
+    rd32((const void*)(g_base + 0xAB73A88ull), &stride);
+    if (!stride) return 0;
+    {
+        const char* pb = (const char*)pools + (size_t)pool * 0x8AD0u;
+        uint32_t alt = (uint32_t)((h >> 48) & 0x10u);
+        rd32(pb + (alt ? 0x7608u : 0x6208u) + (size_t)slot * 4u, &tbl);
+        rdptr(pb + 0x8AB8u, &base);
+    }
+    if (out_tbl) *out_tbl = tbl;
+    if (!base) return 2;
+    if (tbl != id) return 2;
+    if (out_ptr) *out_ptr = (void*)((const char*)base + (size_t)slot * (size_t)stride);
+    return 1;
+}
+
+typedef struct {
+    uint32_t f94, state, sect_count, flag3a0, d388;
+    int32_t  st61c;
+    uint64_t h340, h348;
+    void*    p328;
+    float    f328_18;
+    double   d350, out00, f88;
+    uint16_t handle;
+    uint8_t  st650, st655;
+    uint8_t  prov[0x40];   /* head of provider pool slot; read-only */
+    int      prov_read;
+    uint32_t prov_st, prov_id, prov_tbl;
+} deck_snap_t;
+
+static void snap_deck(void* obj, deck_snap_t* s)
+{
+    void* st = NULL; void* p328 = NULL; uint32_t v = 0;
+    memset(s, 0, sizeof(*s));
+    if (!obj) return;
+    rd32((const char*)obj + 0x94,  &s->f94);
+    rd32((const char*)obj + 0x54,  &s->state);
+    rd32((const char*)obj + 0xAC,  &s->sect_count);
+    rd32((const char*)obj + 0x3A0, &s->flag3a0);
+    rd32((const char*)obj + 0x388, &s->d388);
+    rd16((const char*)obj + 0x50,  &s->handle);
+    safe_read(&s->h340, (const char*)obj + 0x340, 8);
+    safe_read(&s->h348, (const char*)obj + 0x348, 8);
+    if (rdptr((const char*)obj + 0x328, &p328) && p328) {
+        s->p328 = p328;
+        safe_read(&s->f328_18, (const char*)p328 + 0x18, 4);
+    }
+    s->d350  = rdf64((const char*)obj + 0x350);
+    s->out00 = rdf64((const char*)obj + 0x80);
+    s->f88   = rdf64((const char*)obj + 0x88);
+    if (rdptr((const char*)obj + 0x78, &st) && st) {
+        rd32((const char*)st + 0x61C, &v); s->st61c = (int32_t)v;
+        safe_read(&s->st650, (const char*)st + 0x650, 1);
+        safe_read(&s->st655, (const char*)st + 0x655, 1);
+    }
+    {
+        void* pp = NULL; uint32_t tbl = 0, slot = 0, pool = 0;
+        int stt = prov_resolve(s->h340, &pp, &tbl, &slot, &pool);
+        s->prov_st = (uint32_t)stt;
+        s->prov_tbl = tbl;
+        s->prov_id = (uint32_t)(s->h340 & 0xFFFFFFFFu);
+        if (stt == 1 && pp) {
+            if (safe_read(s->prov, pp, sizeof(s->prov))) s->prov_read = 1;
+        }
+    }
+}
+
+/* First 3 evals of each deck are always logged (small LRU keyed by obj). */
+#define EVAL_DECK_SLOTS 16u
+static struct { void* obj; uint32_t n; } g_eval_seen[EVAL_DECK_SLOTS];
+static uint32_t eval_seen_bump(void* obj)
+{
+    uint32_t i;
+    if (!obj) return 99u;
+    for (i = 0; i < EVAL_DECK_SLOTS; ++i) {
+        if (g_eval_seen[i].obj == obj) { if (g_eval_seen[i].n < 1000u) g_eval_seen[i].n++; return g_eval_seen[i].n; }
+    }
+    for (i = 0; i < EVAL_DECK_SLOTS; ++i) {
+        if (g_eval_seen[i].obj == NULL) { g_eval_seen[i].obj = obj; g_eval_seen[i].n = 1u; return 1u; }
+    }
+    g_eval_seen[0].obj = obj; g_eval_seen[0].n = 1u; return 1u;
+}
+
 /* 0x126f60(obj): state-5 evaluator (returns 0 keep, 1 -> kill(7), 2 -> kill(5)). */
 static uint64_t VISE_CALL detour13(void* a)
 {
     fn1_t orig = (fn1_t)g_orig[13];
-    uint64_t r = orig(a);
     uint32_t sh;
+    deck_snap_t b = {0}, a2 = {0};
+    int snap = 0;
+    uint32_t nth = 99u;
     ++g_calls[13];
     sh = st_hash_cached(a);
-    if (sh != OUR_STATION && sh != FLASH_STATION) {
-        if (r != 0 && should_log(13)) {
-            ++g_logged[13];
-            log_linef("%llu\t%lu\tstate5_eval\tobj=%p\tstation=0x%08x\tret=0x%llx\tother=1\n",
-                 (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-                 a, sh, (unsigned long long)r);
+    if (sh == OUR_STATION || sh == FLASH_STATION) {
+        snap_deck(a, &b);
+        nth = eval_seen_bump(a);
+        snap = 1;
+    }
+    {
+        uint64_t r = orig(a);
+        if (!snap) {
+            if (r != 0 && should_log(13)) {
+                ++g_logged[13];
+                log_linef("%llu\t%lu\tstate5_eval\tobj=%p\tstation=0x%08x\tret=0x%llx\tother=1\n",
+                     (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                     a, sh, (unsigned long long)r);
+            }
+            return r;
         }
+        snap_deck(a, &a2);
+        {
+            uint32_t id = 0;
+            if (prov_decode(b.h340, &id, NULL, NULL)) prov_watch_add(id);
+            if (prov_decode(b.h348, &id, NULL, NULL)) prov_watch_add(id);
+        }
+        if (r != 0 || b.f94 != a2.f94 || b.h340 != a2.h340 || b.h348 != a2.h348 ||
+            b.st61c != a2.st61c || b.state != a2.state || nth <= 3u) {
+            char hb[2 * 0x40 + 4], ha[2 * 0x40 + 4];
+            hb[0] = 0; ha[0] = 0;
+            if (b.prov_read) hexdump_small(hb, sizeof(hb), b.prov, sizeof(b.prov));
+            if (a2.prov_read) hexdump_small(ha, sizeof(ha), a2.prov, sizeof(a2.prov));
+            ++g_logged[13];
+            log_linef("%llu\t%lu\tstate5_delta\tobj=%p\tstation=0x%08x\tret=0x%llx\tf94=%u->%u\th340=%016llx->%016llx\th348=%016llx->%016llx\tst61c=%d->%d\tstate=%u->%u\tsect=%u\tflag3a0=0x%08x\td388=0x%08x\tp328=%p\tf328_18=%.4f\td350=%.4f\tout00=%.4f\tf88=%.4f\tprov_before=%s\tprov_after=%s\tprov_st=%u->%u\tprov_id=0x%08x\tprov_tbl=0x%08x->0x%08x\tst650=%u->%u\tst655=%u->%u\n",
+                 (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                 a, sh, (unsigned long long)r, (unsigned)b.f94, (unsigned)a2.f94,
+                 (unsigned long long)b.h340, (unsigned long long)a2.h340,
+                 (unsigned long long)b.h348, (unsigned long long)a2.h348,
+                 (int)b.st61c, (int)a2.st61c, (unsigned)b.state, (unsigned)a2.state,
+                 (unsigned)b.sect_count, (unsigned)b.flag3a0, (unsigned)b.d388,
+                 b.p328, (double)b.f328_18, b.d350, b.out00, b.f88, hb, ha,
+                 (unsigned)b.prov_st, (unsigned)a2.prov_st, (unsigned)b.prov_id,
+                 (unsigned)b.prov_tbl, (unsigned)a2.prov_tbl,
+                 (unsigned)b.st650, (unsigned)a2.st650, (unsigned)b.st655, (unsigned)a2.st655);
+        }
+        if (r != 0 || should_log(13)) {
+            void* st = NULL; void* p340 = NULL; void* p348 = NULL;
+            uint32_t f94 = 0, st61c = 0, state = 0;
+            uint16_t h = 0;
+            uint8_t st650 = 0;
+            char raw340[40];
+            raw340[0] = 0;
+            rdptr((const char*)a + 0x78, &st);
+            if (st) {
+                rd32((const char*)st + 0x61c, &st61c);
+                safe_read(&st650, (const char*)st + 0x650, 1);
+            }
+            rd32((const char*)a + 0x94, &f94);
+            rdptr((const char*)a + 0x340, &p340);
+            rdptr((const char*)a + 0x348, &p348);
+            rd16((const char*)a + 0x50, &h);
+            rd32((const char*)a + 0x54, &state);
+            hex16(raw340, sizeof(raw340), (const char*)a + 0x340);
+            ++g_logged[13];
+            log_linef("%llu\t%lu\tstate5_eval\tobj=%p\tstation=0x%08x\tret=0x%llx\tf94=%u\tp340=%p\tp348=%p\traw340=%s\tst61c=%d\tst650=%u\thandle=0x%04x\tstate=%u\td350=%.4f\tout00=%.4f\tf88=%.4f\n",
+                 (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                 a, sh, (unsigned long long)r, (unsigned)f94, p340, p348, raw340, (int)st61c, (unsigned)st650,
+                 (unsigned)h, (unsigned)state, rdf64((const char*)a + 0x350), rdf64((const char*)a + 0x80),
+                 rdf64((const char*)a + 0x88));
+        }
+        maybe_stats();
         return r;
     }
-    if (r != 0 || should_log(13)) {
-        void* st = NULL; void* p340 = NULL; void* p348 = NULL;
-        uint32_t f94 = 0, st61c = 0, state = 0;
-        uint16_t h = 0;
-        uint8_t st650 = 0;
-        char raw340[40];
-        raw340[0] = 0;
-        rdptr((const char*)a + 0x78, &st);
-        if (st) {
-            rd32((const char*)st + 0x61c, &st61c);
-            safe_read(&st650, (const char*)st + 0x650, 1);
+}
+
+/* 0x4dde700(provider, pool): provider pool-slot free (clears id tables 0x6208/0x7608, returns slot
+ * to the free list). Read-only observer (v0.7.0): logs every free whose table id is in the watch
+ * list (provider ids seen in our/Flash deck slots) plus throttled other frees. */
+static uint64_t VISE_CALL detour16(void* a, void* b)
+{
+    fn2_t orig = (fn2_t)g_orig[16];
+    uint32_t pool = (uint32_t)(uintptr_t)b;
+    void* pools = NULL; void* base = NULL; uint32_t stride = 0, id0 = 0, id1 = 0, slot = 0, in_watch = 0;
+    uint32_t vtbl_lo = 0, p7e = 0, pfe = 0;
+    uint16_t pd4 = 0;
+    int valid = 0;
+    ++g_calls[16];
+    rdptr((const void*)(g_base + 0xAB73AA0ull), &pools);
+    rd32((const void*)(g_base + 0xAB73A88ull), &stride);
+    if (pools && a && stride) {
+        const char* pb = (const char*)pools + (size_t)(pool & 0xFu) * 0x8AD0u;
+        rdptr(pb + 0x8AB8u, &base);
+        if (base && (const char*)a >= (const char*)base) {
+            uint64_t off = (uint64_t)((const char*)a - (const char*)base);
+            slot = (uint32_t)(off / (uint64_t)stride);
+            if (slot < 0x300u) {
+                valid = 1;
+                rd32(pb + 0x6208u + (size_t)slot * 4u, &id0);
+                rd32(pb + 0x7608u + (size_t)slot * 4u, &id1);
+            }
         }
-        rd32((const char*)a + 0x94, &f94);
-        rdptr((const char*)a + 0x340, &p340);
-        rdptr((const char*)a + 0x348, &p348);
-        rd16((const char*)a + 0x50, &h);
-        rd32((const char*)a + 0x54, &state);
-        hex16(raw340, sizeof(raw340), (const char*)a + 0x340);
-        ++g_logged[13];
-        log_linef("%llu\t%lu\tstate5_eval\tobj=%p\tstation=0x%08x\tret=0x%llx\tf94=%u\tp340=%p\tp348=%p\traw340=%s\tst61c=%d\tst650=%u\thandle=0x%04x\tstate=%u\td350=%.4f\tout00=%.4f\tf88=%.4f\n",
-             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
-             a, sh, (unsigned long long)r, (unsigned)f94, p340, p348, raw340, (int)st61c, (unsigned)st650,
-             (unsigned)h, (unsigned)state, rdf64((const char*)a + 0x350), rdf64((const char*)a + 0x80),
-             rdf64((const char*)a + 0x88));
     }
-    maybe_stats();
-    return r;
+    safe_read(&vtbl_lo, a, 4);
+    safe_read(&p7e, (const char*)a + 0x7E, 1);
+    safe_read(&pd4, (const char*)a + 0xD4, 2);
+    safe_read(&pfe, (const char*)a + 0xFE, 1);
+    in_watch = (id0 && prov_watch_has(id0)) || (id1 && prov_watch_has(id1));
+    {
+        uint64_t r = orig(a, b);
+        if (in_watch || should_log(16)) {
+            uint32_t id0a = 0, id1a = 0;
+            if (valid && pools) {
+                const char* pb = (const char*)pools + (size_t)(pool & 0xFu) * 0x8AD0u;
+                rd32(pb + 0x6208u + (size_t)slot * 4u, &id0a);
+                rd32(pb + 0x7608u + (size_t)slot * 4u, &id1a);
+            }
+            ++g_logged[16];
+            log_linef("%llu\t%lu\trelease_eval\tfn=0x4dde700\tcaller=0x%llx\ta0=%p\ta1=%p\ta2=%p\ta3=%p\tpool=%u\tslot=%u\tid_tbl=0x%08x\tid_alt=0x%08x\tid_tbl_after=0x%08x\tid_alt_after=0x%08x\twatch=%u\tvtbl=0x%08x\tp7e=0x%02x\tpd4=0x%04x\tpfe=0x%02x\tret=0x%llx\n",
+                 (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                 (unsigned long long)((uint64_t)(uintptr_t)_ReturnAddress() - g_base),
+                 a, b, NULL, NULL, (unsigned)pool, (unsigned)slot, (unsigned)id0, (unsigned)id1,
+                 (unsigned)id0a, (unsigned)id1a, (unsigned)in_watch, (unsigned)vtbl_lo,
+                 (unsigned)p7e, (unsigned)pd4, (unsigned)pfe, (unsigned long long)r);
+        }
+        maybe_stats();
+        return r;
+    }
 }
 
 /* 0x4fc4550(obj): duration (double, xmm0) = max([obj+0x350], 0x4fc4590([obj+0x328], +0x350)). */
@@ -953,7 +1172,8 @@ static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
     (void*)&detour4, (void*)&detour5, (void*)&detour6,
     (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10, (void*)&detour11,
-    (void*)&detour12, (void*)&detour13, (void*)&detour14, (void*)&detour15
+    (void*)&detour12, (void*)&detour13, (void*)&detour14, (void*)&detour15,
+    (void*)&detour16
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -967,7 +1187,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.6.0";
+    static const char kVer[] = "0.7.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -1007,7 +1227,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.6.0 session 94 (16 hooks; first write hook: f88_fix obj+0x88=0 for OUR_STATION only in stream_setup detour8; rest read-only; + kill_fields/kill_hex for reason 2/7 ours+Flash; id registry probe 0x764E3A0/0x4E66270)\n");
+    log_linef("# konchelga runtime hooks v0.7.0 session 95 (17 hooks; ALL read-only, f88 write reverted (D46); + detour13 state5_delta before/after snapshot with provider head; + detour16 release_eval on FUN_144dde700 pool-slot free; + kill_fields/kill_hex; id registry probe 0x764E3A0/0x4E66270)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

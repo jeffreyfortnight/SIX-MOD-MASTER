@@ -10,14 +10,23 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
-**Своя музыка пока не подтверждена на слух.** На станции слышен только стоковый entry 1 (2 PHONES);
-entry 0 (наша цепочка) выбирается, доходит до state 5, но провайдер не создаётся: в памяти
-`leaf.bank = 0xffffffff` вместо runtime-id (у стоковых контролей `0x9de`/`0xfdf`).
+**Своя музыка пока не подтверждена на слух.** Станция, UI, контейнер, `leaf.bank=0x137e`, провайдер
+(`0x38BA`/`0x37260`) и секции работают; на слух слышен только стоковый entry 1 (2 PHONES). По
+состоянию на **прогон 43** (сессия 94 `CLOSED`, 1 запуск ~6:39): 2 PHONES на нашей станции отыграл
+полную ротацию (215.2 с до настоящего EOF), Flash FM в порядке, краша нет; наша entry 0 выбиралась
+дважды, но **ни разу не попала в `state=5` с провайдером и нашим треком** — попытка 1: `state=5`,
+`f88=0`, `st61c=-1`, провайдер не создан; попытка 2: провайдер `0x37260` создан, но дека застряла
+в `state=4`. Write-хук `f88=0` (v0.6.0) откачен (D46: предикат с `f88` мёртв, `p348` пуст во всех
+замерах).
 
-Подготовлен **прогон 31** (сессия 78, `READY`): эксперимент **v0.35.0** (наш AWC в стоковом паке
-Flash FM, ключ контейнера `0x4309e344`), проба **v0.22.0** (карта `BankSizes` + 10 окон `class-8 + leaf`),
-хуки v0.5.5. Протокол: [`evidence/run31/PROTOCOL.md`](mods/konchelga_radio/evidence/run31/PROTOCOL.md).
-Состояние и следующий шаг — [`PROJECT_STATE.md`](PROJECT_STATE.md), история — [`CHANGELOG.md`](CHANGELOG.md).
+**Два UNKNOWN (сессия 95):** (1) кто освобождает провайдера в `state5_eval f94==2` (прогон 41:
+`0x38BA` умер на первом же eval, 2 PHONES/Flash FM живут до EOF); (2) кто переводит деку
+`state 4 → 5` и почему наша entry 0 с провайдером застревает в `state=4`. RE-ответы (офлайн):
+`evidence/run44/RE/{DIFF41_43,RELEASE_BLOCK,STATE4_TO_5,PROVIDER_LIFECYCLE}.md`. Подготовлен
+**прогон 44** (сессия 95, `READY`): хуки **v0.7.0** (17 хуков, все read-only: `state5_delta` +
+`release_eval` на `0x4DDE700`) и проба **v0.29.0** (`s4_gate`, `state_trace`). Протокол:
+[`evidence/run44/PROTOCOL.md`](mods/konchelga_radio/evidence/run44/PROTOCOL.md). Состояние и
+следующий шаг — [`PROJECT_STATE.md`](PROJECT_STATE.md), история — [`CHANGELOG.md`](CHANGELOG.md).
 
 ## ROADMAP · POSHLAYA MOLLY
 

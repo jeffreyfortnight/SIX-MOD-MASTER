@@ -1,5 +1,42 @@
 # Changelog
 
+## Сессия 95 · RE релиза/гейта 4→5, write-хук f88 откачен (D46), хуки v0.7.0 read-only + проба v0.29.0, прогон 44 READY (22.12.2026)
+
+- **Ф0 (`evidence/run44/RE/DIFF41_43.md`):** поля нашей деки vs стоковых в одинаковых фазах по логам
+  run41/run43. Не различают: `p348` (пустой сентинел во всех 2783 замерах), `p328/f328_18` (0/0.0),
+  `d388` (0xffffffff у всех kill(7)), `flag3a0/sect_count`, `d94`, `st61c`. Главный кандидат A1 —
+  валидность pool-слота провайдера (сырой `p340` остаётся, геттер возвращает 0).
+- **A1 (`RE/RELEASE_BLOCK.md`):** блок `f94==2` (`FUN_140b182f0/141733e70/1418718e0/14245b240/140869ba0/14053c060`)
+  провайдера не освобождает; `ret=1` = оба геттера `FUN_144da31b0` вернули 0; слот освобождает
+  `FUN_144dde700(provider, pool)` (0x4DDE700) из деструкторов провайдеров (vtable+0x50). Кандидат (д):
+  `f88` входит в `stream_ready 0x245BA80` через `position(obj)` → стартовый офсет провайдера ≈ f88.
+- **A2 (`RE/STATE4_TO_5.md`):** диспетчер `FUN_144fd4020` (hot); гейт `4→5` — `FUN_140127220` (hot):
+  `FUN_1451cca70(h)` (`FUN_144da4540(v,w)` в голосовом менеджере `DAT_14a924088+0x1660`: `v=u32[mgr+0x608+h*8]`,
+  `w=u16[mgr+0x60c+h*8]`, `v <= u32[DAT_14a924088+0x1548]`, `(w&0x7fff)!=0x7fff`), `FUN_140279ff0(h)`,
+  vtable+0x48, повторный `FUN_1451cca70`; при отказе второго — молчаливое застревание в state=4. Единственный
+  писатель state — `FUN_1411b0bc0` (9 байт, монотонный). `st61c`: часть блока активации станции, `-1` =
+  станция деактивирована; писатель статически не изолирован.
+- **A3 (`RE/PROVIDER_LIFECYCLE.md`):** создание `0x245BA80`→`0x149E6E0`→…→`0x16BB6C0`→`0x4A7AD0`→`0x513CCB0`,
+  готовность `0x8404B0`, освобождение `0x4DDE700`, статусные поля pool-слота (`D+0x618/0x626/0x630/0x633/0x639/0x63a/0x63b`).
+- **B (инструментация, всё read-only):** f88-write удалён из detour8 (f88_fix в бинаре отсутствует);
+  detour13 расширен before/after снапшотом (`state5_delta`, порт `FUN_144da31b0` read-only, первые 3 eval
+  деки); новый detour16 `release_eval` на `0x4DDE700` (2 арг., watch-list id из слотов `p340/p348`);
+  detour17 не ставился (гейт hot); проба v0.29.0 (`s4_gate`, `state_trace`, 13/13 Rust-тестов).
+  Хуки v0.7.0 `21f874e6…a70e` (187 392 Б, `/W4 /WX`), проба `588e4d18…2e0d`.
+- **Гейты (все зелёные):** arity 17/17 PASS (`release_eval` 0x4dde700 declared=2, call-site=59); ревью
+  «ни одной записи в память игры»; `prerun_verify` v37 PASS; `stock_integrity` PASS; `chain_audit` PASS;
+  `sref_range_check` PASS; `vicerpf mod check` 0 ошибок; `verify --deep` data 23075 / audio 7285, 0 проблем;
+  read-back слоя совпал (AWC `0398e53e…`, BankSizes `41d70fc4…`, сток `good_4_u` `701f8d53…`); SYNC OK;
+  кодек True/True; Python 129 OK (2 skip), Rust 13/13. Слой v0.40.0 не менялся.
+- **READY:** `session.py prepare --closed --id 95 --staging work/session92/staging-v0.40.0 --probe
+  work/probe/konchelga_probe_v0.29.0.dll` → `work/session95/session.json` READY; `session.py check` STATUS OK.
+  Бэкапы: `work/session95/rollback/` (v0.6.0), `work/session94/rollback/` (v0.5.5). Протокол и решающая
+  таблица — `evidence/run44/PROTOCOL.md`.
+- **Документация:** `docs/KONCHELGA_ROADMAP.md` — D46 + переписана «Текущая стена (11)»; `README.md` «Сейчас»
+  синхронизирован до run43/run44; `PROJECT_STATE.md` — выводы A1–A3 в «прочитано в коде», ревизован вывод
+  сессии 93; `evidence/README.md` — строка прогона 44.
+- **Ждём:** владелец запускает игру (прогон 44). После закрытия — `session.py finish --closed --id 95` и разбор.
+
 ## Прогон 43 · фикс f88 отработал, но entry 0 не дошла до state=5 с провайдером; логи запушены (22.12.2026)
 
 - Владелец: **1 запуск**, POSHLAYA MOLLY — «с первой секунды слышу 2 phones, играл три минуты и

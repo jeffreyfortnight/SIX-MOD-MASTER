@@ -132,6 +132,15 @@ const STORES_RVA: usize = 0x0764_E3A0;
 const POOLS_RVA: usize = 0x0AB7_3AA0;
 const POOL_STRIDE_RVA: usize = 0x0AB7_3A88;
 const POOL_BYTES: usize = 0x8AD0;
+// ---- Session 95 (probe v0.29.0): state-4 gate inputs (RE A2) + provider slot data (RE A3) ----
+// FUN_144da4590() = *(usize*)(base + VOICE_MGR_PTR_RVA) + VOICE_MGR_BASE_OFF (voice manager).
+// state 4 -> 5 gate (FUN_140127220): h = u16[deck+0x50];
+//   FUN_1451cca70(h) -> FUN_144da4540(v, w): (w & 0x7fff) != 0x7fff && v <= *(u32*)(mgr_ptr + 0x1548)
+//   FUN_140279ff0(h) = ((h >> 8) << 8 | u8[mgr + 0x60e + h*8]) & 0xff01  (non-zero -> kill(3) when g1 == 0)
+// Provider voice data block D = *(usize*)(pools + pool*0x8AD0 + 0x8AC0) + slot*stride.
+const VOICE_MGR_PTR_RVA: usize = 0x1A92_4088;
+const VOICE_MGR_BASE_OFF: usize = 0x1660;
+const VOICE_MGR_LIMIT_OFF: usize = 0x1548;
 const OUR_CLASS8_OFF: u32 = 0x0092_2E6F;    // our class-8 0x852BF263 offset in v0.30.0 sounds_common data
 const STOCK_GOOD4U_OFF: u32 = 0x0088_2C8F;  // stock good_4_u class-8 0x124EE6F9 offset in base
 const STOCK_2PHONES_OFF: u32 = 0x0089_3F59; // stock 2_PHONES class-8 0x9FDF8718 offset in base
@@ -1411,6 +1420,128 @@ unsafe fn log_deck_readpath(tag: &str, label: &str, deck: usize) {
     }
 }
 
+// ---- Session 95 (probe v0.29.0): state-4 gate inputs and state transitions (read-only) ----
+static DECK_LAST_STATE: Mutex<Vec<(usize, u32)>> = Mutex::new(Vec::new());
+
+fn gate_voice_ok(v: u32, w: u16, limit: u32) -> bool {
+    (w & 0x7fff) != 0x7fff && v <= limit
+}
+
+fn gate_kill3_value(handle: u16, b: u8) -> u32 {
+    ((((handle as u32) >> 8) << 8) | b as u32) & 0xff01
+}
+
+unsafe fn log_deck_gate_line(
+    kind: &str, tag: &str, label: &str, deck: usize, slot_off: usize,
+    state_from: u32, state_to: u32, st61c: i32, st650: u8, st655: u8,
+) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    let handle = read_u16(deck + 0x50).unwrap_or(0);
+    let f94 = read_u32(deck + 0x94).unwrap_or(0);
+    let f80 = read_u64(deck + 0x80).map(f64::from_bits).unwrap_or(f64::NAN);
+    let f88 = read_u64(deck + 0x88).map(f64::from_bits).unwrap_or(f64::NAN);
+    let d350 = read_u64(deck + 0x350).map(f64::from_bits).unwrap_or(f64::NAN);
+    let d388 = read_u32(deck + 0x388).unwrap_or(0);
+    let flag3a0 = read_u32(deck + 0x3A0).unwrap_or(0);
+    let sect = read_u32(deck + 0xAC).unwrap_or(0);
+    let p328 = read_usize(deck + 0x328).unwrap_or(0);
+    let f328_18 = if p328 != 0 {
+        read_u32(p328 + 0x18).map(f32::from_bits).unwrap_or(f32::NAN)
+    } else { 0.0 };
+    let p340 = read_u64(deck + 0x340).unwrap_or(0);
+    let p348 = read_u64(deck + 0x348).unwrap_or(0);
+
+    // provider {id,slot,pool} via the same read-only resolve as FUN_144da31b0
+    let mut prov_txt = "prov={none}".to_string();
+    let mut prov_ptr = 0usize;
+    let mut prov_status = String::from("prov_st=none");
+    if let Some((pp, id, slot, pool)) = unsafe { provider_ptr(base, p340) } {
+        if pp != 0 {
+            prov_ptr = pp;
+            prov_txt = format!("prov={{id=0x{id:x},slot=0x{slot:x},pool={pool}}}");
+            let pools = read_usize(base + POOLS_RVA).unwrap_or(0);
+            let stride = read_u32(base + POOL_STRIDE_RVA).unwrap_or(0) as usize;
+            let pool_off = (pool as usize) * POOL_BYTES;
+            if pools != 0 && stride != 0 {
+                let dbase = read_usize(pools + pool_off + 0x8AC0).unwrap_or(0);
+                let d = dbase + (slot as usize) * stride;
+                if dbase != 0 {
+                    prov_status = format!(
+                        "prov_d=0x{d:x} p618=0x{:08x} p626={} p630={} p633=0x{:02x} p639=0x{:02x} p63a=0x{:02x} p63b=0x{:02x}",
+                        read_u32(d + 0x618).unwrap_or(0),
+                        read_u16(d + 0x626).unwrap_or(0),
+                        read_u16(d + 0x630).unwrap_or(0),
+                        read_u8(d + 0x633).unwrap_or(0),
+                        read_u8(d + 0x639).unwrap_or(0),
+                        read_u8(d + 0x63A).unwrap_or(0),
+                        read_u8(d + 0x63B).unwrap_or(0),
+                    );
+                }
+            }
+        } else {
+            let pools = read_usize(base + POOLS_RVA).unwrap_or(0);
+            let pool_off = (pool as usize) * POOL_BYTES;
+            let tbl = if pools != 0 {
+                read_u32(pools + pool_off + 0x6208 + (slot as usize) * 4).unwrap_or(0)
+            } else { 0 };
+            prov_txt = format!(
+                "prov={{stale,id=0x{id:x},slot=0x{slot:x},pool={pool},tbl=0x{tbl:08x}}}"
+            );
+        }
+    }
+
+    // gate inputs from the voice manager (read-only; no calls into the game)
+    let mgr_ptr = if base != 0 { read_usize(base + VOICE_MGR_PTR_RVA).unwrap_or(0) } else { 0 };
+    let mgr = if mgr_ptr != 0 { mgr_ptr + VOICE_MGR_BASE_OFF } else { 0 };
+    let limit = if mgr_ptr != 0 { read_u32(mgr_ptr + VOICE_MGR_LIMIT_OFF).unwrap_or(0) } else { 0 };
+    let (gv, gw, gb, g1, g2) = if mgr != 0 && (handle as usize) < 0x300 {
+        let off = (handle as usize) * 8;
+        let v = read_u32(mgr + 0x608 + off).unwrap_or(0);
+        let w = read_u16(mgr + 0x60C + off).unwrap_or(0);
+        let b = read_u8(mgr + 0x60E + off).unwrap_or(0);
+        let g1 = handle != 0xffff && gate_voice_ok(v, w, limit);
+        (v, w, b, g1, gate_kill3_value(handle, b))
+    } else {
+        (0, 0, 0, false, 0)
+    };
+
+    log_line(&format!(
+        "{tag} {label} {kind} deck={deck:#x} slot=0x{slot_off:03X} state={state_from}->{state_to} \
+         handle=0x{handle:04x} f94={f94} st61c={st61c} st650={st650} st655={st655} {prov_txt} \
+         p340=0x{p340:016x} p348=0x{p348:016x} sect={sect} flag3a0=0x{flag3a0:08x} d388=0x{d388:08x} \
+         f80={f80:.4} f88={f88:.4} d350={d350:.4} p328={p328:#x} f328_18={f328_18:.4} \
+         gate_mgr=0x{mgr:x} gate_limit={limit} gate_v=0x{gv:08x} gate_w=0x{gw:04x} gate_b=0x{gb:02x} \
+         g1={} g2=0x{g2:04x} prov_ptr=0x{prov_ptr:x} {prov_status}",
+        if g1 { 1 } else { 0 }
+    ));
+}
+
+unsafe fn log_deck_state_watch(
+    tag: &str, label: &str, deck: usize, slot_off: usize, state: u32,
+    st61c: i32, st650: u8, st655: u8,
+) {
+    let prev = {
+        let mut v = match DECK_LAST_STATE.lock() {
+            Ok(g) => g,
+            Err(p) => p.into_inner(),
+        };
+        let mut found = None;
+        for e in v.iter_mut() {
+            if e.0 == deck { found = Some(e.1); e.1 = state; break; }
+        }
+        if found.is_none() { v.push((deck, state)); }
+        found
+    };
+    if let Some(old) = prev {
+        if old != state {
+            unsafe { log_deck_gate_line("state_trace", tag, label, deck, slot_off, old, state, st61c, st650, st655) };
+        }
+    }
+    if state == 4 {
+        unsafe { log_deck_gate_line("s4_gate", tag, label, deck, slot_off, state, state, st61c, st650, st655) };
+    }
+}
+
 /// Session 68: per-tick provider dump for the decks at station +0x020/+0x028 (read-only).
 unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
     let base = GAME_BASE.load(Ordering::SeqCst);
@@ -1474,6 +1605,10 @@ unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
                 ));
             }
         }
+        // Session 95 (probe v0.29.0): s4_gate for state==4 decks + state_trace on any state change.
+        let st650 = u32_at(station, 0x650) as u8;
+        let st655 = u32_at(station, 0x655) as u8;
+        unsafe { log_deck_state_watch(tag, label, deck, off, state, st61c, st650, st655) };
     }
 }
 
@@ -2232,7 +2367,7 @@ pub unsafe extern "system" fn DllMain(
             let _ = LOG_PATH.set(path);
         }
         log_line(&format!(
-            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} ===",
+            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} v=0.29.0 ===",
             unsafe { GetCurrentProcessId() },
             unsafe { GetCurrentThreadId() }
         ));
@@ -2378,6 +2513,24 @@ mod tests {
         assert_eq!(known_hash_label(0x1DA1_805C), Some("our wave 1 0x1DA1805C"));
         assert_eq!(known_hash_label(0x177C_8C51), Some("our wave 2 0x177C8C51"));
         assert_eq!(known_hash_label(0xDEAD_BEEF), None);
+    }
+
+    #[test]
+    fn state4_gate_and_provider_vectors_run43() {
+        // gate_kill3_value = FUN_140279ff0: ((h>>8)<<8 | b) & 0xff01; handles 0x0144 (ours) / 0x010a (Flash)
+        assert_eq!(gate_kill3_value(0x0144, 0), 0x0100);
+        assert_eq!(gate_kill3_value(0x010a, 0), 0x0100);
+        assert_eq!(gate_kill3_value(0x00ff, 0), 0);
+        assert_eq!(gate_kill3_value(0x00ff, 1), 1);
+        // gate_voice_ok = FUN_144da4540: dead when low 15 bits of w are all ones; else v <= limit
+        assert!(!gate_voice_ok(0, 0x7fff, 100));
+        assert!(!gate_voice_ok(101, 0x0001, 100));
+        assert!(gate_voice_ok(100, 0x0001, 100));
+        // provider handles seen in run 43
+        assert_eq!(decode_provider_handle(0x0005_0038_0000_0484), Some((0x484, 0x38, 5)));
+        assert_eq!(decode_provider_handle(0x0005_0042_0003_7260), Some((0x37260, 0x42, 5)));
+        assert_eq!(decode_provider_handle(0x000F_07FF_0000_0000), None);
+        assert_eq!(decode_provider_handle(0), None);
     }
 
     #[test]
