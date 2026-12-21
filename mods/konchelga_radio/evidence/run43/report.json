@@ -1,0 +1,135 @@
+{
+  "schema": "run43-report/1",
+  "session": 94,
+  "status": "CLOSED - run 43 conducted, 1 launch, control valid, f88_fix fired for OUR_STATION only, target configuration (state=5 + provider + our track) NOT reached; success NOT declared",
+  "one_variable": "hooks v0.6.0 (first write hook: f88_fix obj+0x88=0 for OUR_STATION 0xec536d31 in stream_setup detour8); layer v0.40.0, probe v0.28.0 unchanged",
+  "hooks": {
+    "version": "0.6.0",
+    "asi_sha256": "af71b1159ba8e56540a587e34a180a3763cf5d89cac3a546c00475266390a518",
+    "asi_bytes": 183296,
+    "c208_sha256": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24",
+    "loaded": "16/16 status=ok(0), header 'v0.6.0 session 94'",
+    "rollback_v055": "work/session94/rollback/konchelga_runtime_hooks-v0.5.5.asi"
+  },
+  "state": {
+    "session_json": "work/session94/session.json = CLOSED",
+    "layer": "0.40.0 (unchanged from run 41/42)",
+    "audio_sha256": "4ba237434535fd8667058be08e1ceef69d2f62acd37a3d73f439279014ea01c4",
+    "archive_unchanged": true,
+    "probe_sha256": "6732a310cdff46519ae9eb71e654b259bc39b95d893b3c474075fa9c47f5227a",
+    "loader_active": true,
+    "diagnostics_active": {"probe": false, "hooks": []}
+  },
+  "owner": {
+    "launches": 1,
+    "words": "POSHLAYA MOLLY: from the first second heard 2 PHONES; it played ~3 minutes and ended with a DJ interruption, then silence. At 3:30 switched to FLASH FM - fine, like all stock radio. Closed the game; run ~5 minutes.",
+    "heard_ours_seconds": 0,
+    "crash": false,
+    "t_max_ms": 398844,
+    "probe_last_tick": 129
+  },
+  "f88_fix": {
+    "lines": 8,
+    "stations": ["0xec536d31"],
+    "stock_lines": 0,
+    "nonzero_before": [
+      {"t_ms": 51985, "obj": "0x2930F83E0", "before": 105.8297, "after": 0.0, "what": "our entry 0 track 0x10E17AC1B, d350=196.3410"},
+      {"t_ms": 59594, "obj": "0x2930F83E0", "before": 31.6332, "after": 0.0, "what": "2 PHONES track 0x10E09B700, d350=213.9910 (stock track on our station)"}
+    ],
+    "zero_before": 6
+  },
+  "our_station_0xec536d31": {
+    "attempt_1_entry0": {
+      "t_setup_ms": 52000,
+      "deck": "0x2930F83E0",
+      "track": "0x10E17AC1B",
+      "d350": 196.341,
+      "out00": 0.0,
+      "f88_before_fix": 105.8297,
+      "f88_after_fix": 0.0,
+      "evals": [
+        {"t_ms": 55453, "state": 5, "ret": "0x0", "f94": 0, "st61c": -1, "f88": 0.0, "position": 1.4187},
+        {"t_ms": 58547, "state": 5, "ret": "0x0", "f94": 0, "st61c": -1, "f88": 0.0, "position": 4.5013},
+        {"t_ms": 59313, "state": 5, "ret": "0x0", "f94": 0, "st61c": -1, "f88": 0.0, "position": 4.8587}
+      ],
+      "provider": "none (st61c=-1 waiting phase: 0x80EBB0 does not call 0x245BA80)",
+      "outcome": "silent; deck re-setup with 2 PHONES at 59594"
+    },
+    "entry1_2phones": {
+      "t_setup_ms": 59594,
+      "deck": "0x2930F83E0",
+      "track": "0x10E09B700",
+      "d350": 213.991,
+      "out00": 4.8587,
+      "f88_before_fix": 31.6332,
+      "f88_after_fix": 0.0,
+      "provider_id": "0x484",
+      "p340": "0005003800000484",
+      "evals_f94_2": 9,
+      "evals_ret_1": [274797],
+      "kill": {"t_ms": 274797, "reason": 7, "caller": "0x4fd405c", "position": 214.2827, "d350": 213.991, "eof": true},
+      "audible_seconds": 215.2
+    },
+    "attempt_2_entry0_scheduled": {
+      "t_setup_ms": 61000,
+      "deck": "0x2931175B0",
+      "slot": "+0x028 (pre-scheduled next track)",
+      "track": "0x10E17AC1B",
+      "id_sound": "0x00217fa6",
+      "d350": 196.341,
+      "out00": 218.8497,
+      "f80": 218.8137,
+      "f88": 0.0,
+      "state_before": 1,
+      "state_after": 4,
+      "tick_state4": 75,
+      "handle": "0x0144",
+      "f94": 2,
+      "st61c_at_tick75": 3,
+      "provider_id": "0x37260",
+      "p340": "0005004200037260",
+      "prov_ok": 1,
+      "sect_count": 0,
+      "state5_eval_calls": 0,
+      "kill": "none",
+      "ticks_in_state4": "75..129 (~108 s), st61c=-1 from tick 90",
+      "outcome": "silent (stuck in state=4, never state=5)"
+    }
+  },
+  "control": {
+    "flash_fm": {
+      "setups": 20,
+      "evals": 1276,
+      "kills_reason7": 8,
+      "final_period_t": ">=350000 ms",
+      "final_f88": [0.0],
+      "final_f94": [2],
+      "final_d350": [182.474, 192.084, 9.548],
+      "final_ret1": [352063, 359985],
+      "owner": "fine, like all stock radio"
+    },
+    "stock_f88_nonzero_at_start": {
+      "deck": "0x2930F4C90",
+      "station": "0x89290e4e (Flash FM)",
+      "values": [
+        {"t_ms": 54735, "f88": 40.0348, "d350": 188.218, "out00": 0.0, "f94": 0, "ret": "0x0"},
+        {"t_ms": 58797, "f88": 92.3691, "d350": 192.71, "out00": 4.3467, "f94": 0, "ret": "0x0"},
+        {"t_ms": 80922, "f88": 92.3691, "d350": 192.71, "out00": 4.3467, "f94": 2, "ret": "0x0", "p340": "0E70"},
+        {"t_ms": 160328, "f88": 92.3691, "f94": 0, "ret": "0x1", "kill_reason": 7}
+      ],
+      "meaning": "nonzero f88 on a stock station did NOT cause an immediate kill at f94=2 (ret=0 at 80922); kill came at position ~d350"
+    }
+  },
+  "revision_of_session93": {
+    "finding": "state5_eval predicate FUN_140b18a10(obj)-obj+0x80 < position() is inside if (slot+0x348 != 0); p348 is the empty sentinel 000F07FF00000000 in 1494/1494 (run41) and 1289/1289 (run43) evals, so the f88 predicate branch is dead for music decks",
+    "implication": "kill(7) at 88250 in run41 came from (slot340==0 && slot348==0) -> uVar7=1 after the provider 0x38BA was released inside the f94==2 block (FUN_140b182f0 / FUN_141733e70 / FUN_1418718e0 / FUN_14245b240 / FUN_140869ba0 / FUN_14053c060); exact function and condition UNKNOWN",
+    "status": "session93 trigger hypothesis needs revision; not confirmed live, contradicted by stock Flash FM with f88=92.3691 (ret=0 at f94=2)"
+  },
+  "unknown": [
+    "what releases our provider 0x38BA on the first f94=2 eval (run41) while 2 PHONES/Flash FM providers survive to EOF",
+    "who moves deck state 4 -> 5 and why our entry 0 stays in state=4 with provider 0x37260 (run43) / 0x1589d (run42)",
+    "whether f88=0 would fix the ~1 s cutoff: NOT tested live (our entry 0 never reached state=5 + provider + our track)",
+    "why f88 is nonzero for some setups on our station (105.8297, 31.6332) and occasionally on stock Flash FM (40.0348, 92.3691)"
+  ],
+  "verdict": "Run 43 valid by control (2 PHONES full rotation 215.2 s, Flash FM fine, no crash). f88_fix (v0.6.0) worked as designed: 8 lines, OUR_STATION only, no stock lines. Our track was never audible: entry 0 attempt 1 had no provider (st61c=-1), attempt 2 stuck in state=4 with provider 0x37260. Success NOT declared; f88 hypothesis neither confirmed nor refuted live; session93 predicate conclusion revised (p348 branch dead)."
+}

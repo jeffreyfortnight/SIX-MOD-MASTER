@@ -1,0 +1,39 @@
+{
+  "schema": "run43-scan/1",
+  "status": "CONDUCTED - run 43, 1 launch ~6:39 (t_max 398844 ms), logs in run43/logs/; control valid; target configuration not reached",
+  "expected_log_fields": [
+    "f88_fix obj=... station=0xec536d31 before=... after=0.0000 (hooks v0.6.0)",
+    "trigger deck=... f80=... f88=... f94=... st61c=... p340=... p348=... state=... d350=... p328=... f328_1c=...",
+    "readpath deck=... f80/f88/d350/sect_count/sect_ptr",
+    "hooks: state5_eval ret, kill reason/caller"
+  ],
+  "observed": {
+    "attach_markers": 1,
+    "probe_last_tick": 129,
+    "hooks_t_max_ms": 398844,
+    "f88_fix": {
+      "count": 8,
+      "stations": {"0xec536d31": 8},
+      "nonzero_before": {"105.8297": 1, "31.6332": 1},
+      "stock_stations_touched": 0
+    },
+    "providers": {
+      "ours_2phones_on_our_station": "0x484 (p340=0005003800000484, 9 evals ret=0, EOF ret=1 at 274797)",
+      "ours_entry0_attempt2": "0x37260 (p340=0005004200037260, state=4, ticks 75..129, no state5_eval)",
+      "flash_fm_start": "0xE70 (p340=...0E70 at t=80922, ret=0)",
+      "flash_fm_final": "0x3655 / 0x4DE6 / 0xE038 / 0xE1BE (ret=0 until EOF kills 352063, 359985)"
+    },
+    "our_station_decks": {
+      "0x2930F83E0": "entry 0 at 52000 (f88 105.8297->0, state=5, f94=0, st61c=-1, no provider, silent) then 2 PHONES at 59594 (f88 31.6332->0, full rotation, kill(7) EOF 274797)",
+      "0x2931175B0": "entry 0 scheduled at 61000 (slot +0x028, state=1); tick 75: state=4, f94=2, st61c=3, prov 0x37260; stuck state=4 until end (ticks 75..129); st61c=-1 from tick 90"
+    },
+    "kills_ours_station": [
+      {"t_ms": 274797, "obj": "0x2930F83E0", "reason": 7, "caller": "0x4fd405c", "what": "2 PHONES EOF"},
+      {"t_ms": 277563, "obj": "0x293154F00", "reason": 7, "caller": "0x4fd405c", "what": "type-3 DJ jingle"}
+    ],
+    "kills_flash_fm": 8,
+    "p348_all_evals": "000F07FF00000000 (empty sentinel) in run41 and run43"
+  },
+  "verdict": "f88_fix fired for OUR_STATION only; 2 PHONES on our deck played full rotation with f88=0 to real EOF; our track never reached state=5 with a provider (attempt 1: st61c=-1 no provider; attempt 2: stuck state=4 with provider 0x37260). Success not declared.",
+  "no_invented_data": true
+}
