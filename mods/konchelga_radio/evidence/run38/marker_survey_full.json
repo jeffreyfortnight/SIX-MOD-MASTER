@@ -1,0 +1,624 @@
+{
+  "schema": "awc-marker-survey-full/1",
+  "note": "Correct aggregation of all marker occurrences; supplied awc_marker_survey.py resets per-bank dicts and only keeps the last occurrence.",
+  "banks": {
+    "2_phones.awc": {
+      "bytes": 3658112,
+      "duration_ms": 213992.0,
+      "blocks": 7,
+      "markers": 16
+    },
+    "good_4_u.awc": {
+      "bytes": 2908736,
+      "duration_ms": 169590.8,
+      "blocks": 6,
+      "markers": 28
+    },
+    "got_your_money.awc": {
+      "bytes": 3856800,
+      "duration_ms": 225000.0,
+      "blocks": 8,
+      "markers": 17
+    },
+    "oyster.awc": {
+      "bytes": 2972032,
+      "duration_ms": 173564.8,
+      "blocks": 6,
+      "markers": 16
+    },
+    "budu_tvoim_pesikom.awc": {
+      "bytes": 4325680,
+      "duration_ms": 196340.6,
+      "blocks": 9,
+      "markers": 10
+    },
+    "rayskiye_tsvety.awc": {
+      "bytes": 2879776,
+      "duration_ms": 138512.7,
+      "blocks": 6,
+      "markers": 10
+    }
+  },
+  "marker_keys": {
+    "0xa6d93246": {
+      "banks_using": 6,
+      "total_occurrences": 6,
+      "spacing_ms": [],
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x44c12000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x45db2800"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x459e3800"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x45dc3800"
+          ]
+        },
+        "budu_tvoim_pesikom.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x447ac000"
+          ]
+        },
+        "rayskiye_tsvety.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x447ac000"
+          ]
+        }
+      }
+    },
+    "0xda8f5f53": {
+      "banks_using": 6,
+      "total_occurrences": 6,
+      "spacing_ms": [],
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            45.5
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            284.8
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            1000.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            492.8
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "budu_tvoim_pesikom.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "rayskiye_tsvety.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        }
+      }
+    },
+    "0xe89ae78c": {
+      "banks_using": 6,
+      "total_occurrences": 29,
+      "spacing_ms": [
+        582.5,
+        8737.8,
+        9457.0,
+        11578.4,
+        13406.0,
+        18557.0,
+        18558.0,
+        22720.2,
+        22721.9,
+        23616.0,
+        26305.0,
+        26306.0,
+        28915.7,
+        33053.0,
+        33359.0,
+        33475.0,
+        40469.3,
+        40843.4,
+        46852.0,
+        47285.0,
+        171678.8,
+        212459.0,
+        214260.2
+      ],
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 2,
+          "ms": [
+            535.9,
+            212994.9
+          ],
+          "values": [
+            "0x43580000",
+            "0x3f800000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 7,
+          "ms": [
+            1704.9,
+            24425.1,
+            53340.8,
+            76062.7,
+            116532.0,
+            128110.4,
+            168953.8
+          ],
+          "values": [
+            "0x42000000",
+            "0x42a00000",
+            "0x42000000",
+            "0x42e00000",
+            "0x41800000",
+            "0x42e20000",
+            "0x40000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 4,
+          "ms": [
+            407.6,
+            990.1,
+            215250.3,
+            223988.1
+          ],
+          "values": [
+            "0x3f800000",
+            "0x43b80000",
+            "0x41700000",
+            "0x42800000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 2,
+          "ms": [
+            930.8,
+            172609.6
+          ],
+          "values": [
+            "0x43c40000",
+            "0x40000000"
+          ]
+        },
+        "budu_tvoim_pesikom.awc": {
+          "count": 7,
+          "ms": [
+            1973.0,
+            28278.0,
+            61753.0,
+            88059.0,
+            134911.0,
+            148317.0,
+            195602.0
+          ],
+          "values": [
+            "0x42000000",
+            "0x42a00000",
+            "0x42000000",
+            "0x42e00000",
+            "0x41800000",
+            "0x42e20000",
+            "0x40000000"
+          ]
+        },
+        "rayskiye_tsvety.awc": {
+          "count": 7,
+          "ms": [
+            1392.0,
+            19949.0,
+            43565.0,
+            62123.0,
+            95176.0,
+            104633.0,
+            137992.0
+          ],
+          "values": [
+            "0x42000000",
+            "0x42a00000",
+            "0x42000000",
+            "0x42e00000",
+            "0x41800000",
+            "0x42e20000",
+            "0x40000000"
+          ]
+        }
+      }
+    },
+    "0x3a423fe8": {
+      "banks_using": 4,
+      "total_occurrences": 13,
+      "spacing_ms": [
+        29634.8,
+        45544.7,
+        51664.3,
+        55893.9,
+        62946.6,
+        62952.0,
+        62952.3,
+        73576.6,
+        74525.3
+      ],
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 4,
+          "ms": [
+            1519.9,
+            64471.9,
+            127424.2,
+            190370.8
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 4,
+          "ms": [
+            24399.2,
+            76063.5,
+            105698.3,
+            151243.0
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 3,
+          "ms": [
+            56884.1,
+            112778.0,
+            187303.3
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 2,
+          "ms": [
+            56989.2,
+            130565.8
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000"
+          ]
+        }
+      }
+    },
+    "0x08dba0f8": {
+      "banks_using": 4,
+      "total_occurrences": 16,
+      "spacing_ms": [
+        7435.8,
+        10757.4,
+        11500.0,
+        12644.8,
+        12650.6,
+        13576.7,
+        13771.9,
+        26000.0,
+        131656.3,
+        143403.1,
+        177500.0,
+        180981.1
+      ],
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 4,
+          "ms": [
+            4121.3,
+            16766.1,
+            197747.2,
+            211519.1
+          ],
+          "values": [
+            "0x449687ba",
+            "0x2cc6e05e",
+            "0x7dce9fa0",
+            "0x71d8dcad"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 4,
+          "ms": [
+            16126.8,
+            23562.6,
+            155218.9,
+            167869.5
+          ],
+          "values": [
+            "0x449687ba",
+            "0x2cc6e05e",
+            "0x7dce9fa0",
+            "0x71d8dcad"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 4,
+          "ms": [
+            7000.0,
+            18500.0,
+            196000.0,
+            222000.0
+          ],
+          "values": [
+            "0x449687ba",
+            "0x2cc6e05e",
+            "0x7dce9fa0",
+            "0x71d8dcad"
+          ]
+        },
+        "oyster.awc": {
+          "count": 4,
+          "ms": [
+            3996.5,
+            14753.9,
+            158157.0,
+            171733.7
+          ],
+          "values": [
+            "0x449687ba",
+            "0x2cc6e05e",
+            "0x7dce9fa0",
+            "0x71d8dcad"
+          ]
+        }
+      }
+    },
+    "0x74e06fac": {
+      "banks_using": 4,
+      "total_occurrences": 11,
+      "spacing_ms": [
+        25298.7,
+        45902.4,
+        55893.9,
+        62950.9,
+        62951.7,
+        73576.6,
+        74525.3
+      ],
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 3,
+          "ms": [
+            32995.6,
+            95946.5,
+            158898.2
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 3,
+          "ms": [
+            56181.8,
+            102084.2,
+            127382.9
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 3,
+          "ms": [
+            990.1,
+            75515.4,
+            131409.3
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 2,
+          "ms": [
+            14945.4,
+            88522.0
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000"
+          ]
+        }
+      }
+    },
+    "0x5d40b28d": {
+      "banks_using": 6,
+      "total_occurrences": 6,
+      "spacing_ms": [],
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            208567.5
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            168230.9
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            219500.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            172171.6
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "budu_tvoim_pesikom.awc": {
+          "count": 1,
+          "ms": [
+            195340.6
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "rayskiye_tsvety.awc": {
+          "count": 1,
+          "ms": [
+            137512.7
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        }
+      }
+    },
+    "0x0c801d6c": {
+      "banks_using": 2,
+      "total_occurrences": 10,
+      "spacing_ms": [
+        5783.2,
+        17347.7,
+        23132.5,
+        23136.1,
+        46561.1,
+        51636.9,
+        84087.6,
+        87591.2
+      ],
+      "per_bank": {
+        "good_4_u.awc": {
+          "count": 7,
+          "ms": [
+            994.9,
+            47556.0,
+            99192.9,
+            116540.6,
+            139676.7,
+            162809.2,
+            168592.4
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 3,
+          "ms": [
+            930.8,
+            85018.4,
+            172609.6
+          ],
+          "values": [
+            "0x00000000",
+            "0x00000000",
+            "0x00000000"
+          ]
+        }
+      }
+    }
+  }
+}

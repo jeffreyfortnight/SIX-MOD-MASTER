@@ -1,5 +1,38 @@
 # Changelog
 
+## Сессия 89 · разбор прогона 38, H2 подтверждена, проба v0.27.0, прогон 39 READY (21.12.2026)
+
+- **Ф1 (обязательный разбор):** логи прогона 38 из `VODKA` скопированы read-only в
+  `work/session89/logs`, разобраны парсером `work/session89/parse_position38.py` →
+  `evidence/run38/POSITION38.{md,json}`. `f88` = **19.8490 с** (1-й setup) и **35.8034 с**
+  (2-й setup) — правка RTT_ `0→1` **не дала ≈0.001**. Позиция нашего трека 36.2407 → 75.9634 с
+  (48 тиков), `kill(7)` на 75.9634 с, а не на EOF `d350=196.3410`; у 2 PHONES `f88=0`,
+  762 тика, kill на EOF. Провайдер: 2 валидных тика `0x718d` (наш) против 89 `0xbc05` (2 PHONES).
+  **H1 как причина обрыва опровергнута, H3 опровергнута, H2 (дата-путь) подтверждена.**
+- **Ф2:** извлечены 4 стоковых AWC (`2_phones`, `good_4_u`, `got_your_money`, `oyster`) в
+  `work/session89/stock_awc`; добавлен `tools/awc_marker_survey.py` дословно из ТЗ. Его вывод
+  (`marker_survey.json`) урезает повторяющиеся маркеры из-за переопределения словаря, поэтому
+  дополнительно сделан `marker_survey_full.json` корректной агрегации. У стока есть
+  `0x3a423fe8` (2 PHONES: 1.52/64.47/127.42/190.37 с), `0x74e06fac` (32.996/95.947/158.898 с)
+  и `0x08dba0f8` (4 фиксированных value-типа); у наших AWC этих ключей нет.
+  RE (pefile+capstone, `work/session89/{find_marker_xrefs.py,re_disasm.py}`): парсер `0x18718e0`
+  (единственный caller — `state5_eval 0x1270f2`) превращает их в секции `{start,end,type}` по
+  `deck+0xb0`; `kill(7)` = `0x126f60` → `0x4fd4184` → `0x127320`, возврат 1 и на EOF, и при
+  отсутствии компаньонов `+0x340/+0x348`. Прямого гейта «нет секции → kill» не найдено →
+  Ф2 однозначной причины не дала. Отчёт — `evidence/run38/READPATH.md`.
+- **Ф3 (одна переменная — только проба):** `konchelga_stream_diag.rs` v0.27.0 добавляет
+  read-only `readpath`/`readpath_sect` (`f80/f88/d350`, `flag3a0`, `sect_cap/count/ptr`,
+  `{start,end,type}`, `p358/p368`) без новых detour-ов; 12/12 Rust-тестов OK. SHA DLL
+  `8bd1f7a948c6c7b0d4ac0fab3854a7686304fb6c56e7f9bee078af47723bf9d9`. Слой v0.38.0 не тронут.
+  README пробы обновлён.
+- **Гейты:** stock_integrity PASS, chain_audit, sref_range_check (prefix identical),
+  prerun_verify v37 PASS (arity 16/16), `vicerpf mod check` 0 ошибок, `verify --deep` audio 7285 /
+  data 23075 и 0 проблем, check_owner_audio green, кодек round-trip True/True, 129 тестов OK,
+  SHA слоя `f084dfbb…130f` совпадает. `session.py prepare --closed --id 89` → READY,
+  `session.py check` STATUS OK. Протокол — `evidence/run39/PROTOCOL.md`.
+- **UNKNOWN:** источник чисел 19.8490 / 35.8034; точное место обрыва в read-path; роль
+  отсутствующих секций; прогон 39 ещё не conducted.
+
 ## Прогон 38 · наблюдение владельца (21.12.2026)
 
 - Владелец запустил v0.38.0: **с первой секунды ровно ~1 с слышен наш трек**, опознанный как

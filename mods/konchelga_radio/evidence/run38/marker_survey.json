@@ -1,0 +1,447 @@
+{
+  "schema": "awc-marker-survey/1",
+  "banks": {
+    "2_phones.awc": {
+      "bytes": 3658112,
+      "duration_ms": 213992.0,
+      "blocks": 7,
+      "data_off": 384,
+      "markers": 16
+    },
+    "good_4_u.awc": {
+      "bytes": 2908736,
+      "duration_ms": 169590.8,
+      "blocks": 6,
+      "data_off": 576,
+      "markers": 28
+    },
+    "got_your_money.awc": {
+      "bytes": 3856800,
+      "duration_ms": 225000.0,
+      "blocks": 8,
+      "data_off": 416,
+      "markers": 17
+    },
+    "oyster.awc": {
+      "bytes": 2972032,
+      "duration_ms": 173564.8,
+      "blocks": 6,
+      "data_off": 384,
+      "markers": 16
+    },
+    "budu_tvoim_pesikom.awc": {
+      "bytes": 4325680,
+      "duration_ms": 196340.6,
+      "blocks": 9,
+      "data_off": 304,
+      "markers": 10
+    },
+    "rayskiye_tsvety.awc": {
+      "bytes": 2879776,
+      "duration_ms": 138512.7,
+      "blocks": 6,
+      "data_off": 288,
+      "markers": 10
+    }
+  },
+  "marker_keys": {
+    "0xa6d93246": {
+      "banks_using": 6,
+      "total_occurrences": 6,
+      "median_spacing_ms": null,
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x44c12000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x45db2800"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x459e3800"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x45dc3800"
+          ]
+        },
+        "budu_tvoim_pesikom.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x447ac000"
+          ]
+        },
+        "rayskiye_tsvety.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x447ac000"
+          ]
+        }
+      }
+    },
+    "0xda8f5f53": {
+      "banks_using": 6,
+      "total_occurrences": 6,
+      "median_spacing_ms": null,
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            45.5
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            284.8
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            1000.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            492.8
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "budu_tvoim_pesikom.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "rayskiye_tsvety.awc": {
+          "count": 1,
+          "ms": [
+            0.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        }
+      }
+    },
+    "0xe89ae78c": {
+      "banks_using": 6,
+      "total_occurrences": 6,
+      "median_spacing_ms": null,
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            212994.9
+          ],
+          "values": [
+            "0x3f800000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            168953.8
+          ],
+          "values": [
+            "0x40000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            223988.1
+          ],
+          "values": [
+            "0x42800000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            172609.6
+          ],
+          "values": [
+            "0x40000000"
+          ]
+        },
+        "budu_tvoim_pesikom.awc": {
+          "count": 1,
+          "ms": [
+            195602.0
+          ],
+          "values": [
+            "0x40000000"
+          ]
+        },
+        "rayskiye_tsvety.awc": {
+          "count": 1,
+          "ms": [
+            137992.0
+          ],
+          "values": [
+            "0x40000000"
+          ]
+        }
+      }
+    },
+    "0x3a423fe8": {
+      "banks_using": 4,
+      "total_occurrences": 4,
+      "median_spacing_ms": null,
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            190370.8
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            151243.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            187303.3
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            130565.8
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        }
+      }
+    },
+    "0x08dba0f8": {
+      "banks_using": 4,
+      "total_occurrences": 4,
+      "median_spacing_ms": null,
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            211519.1
+          ],
+          "values": [
+            "0x71d8dcad"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            167869.5
+          ],
+          "values": [
+            "0x71d8dcad"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            222000.0
+          ],
+          "values": [
+            "0x71d8dcad"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            171733.7
+          ],
+          "values": [
+            "0x71d8dcad"
+          ]
+        }
+      }
+    },
+    "0x74e06fac": {
+      "banks_using": 4,
+      "total_occurrences": 4,
+      "median_spacing_ms": null,
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            158898.2
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            127382.9
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            131409.3
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            88522.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        }
+      }
+    },
+    "0x5d40b28d": {
+      "banks_using": 6,
+      "total_occurrences": 6,
+      "median_spacing_ms": null,
+      "per_bank": {
+        "2_phones.awc": {
+          "count": 1,
+          "ms": [
+            208567.5
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            168230.9
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "got_your_money.awc": {
+          "count": 1,
+          "ms": [
+            219500.0
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            172171.6
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "budu_tvoim_pesikom.awc": {
+          "count": 1,
+          "ms": [
+            195340.6
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "rayskiye_tsvety.awc": {
+          "count": 1,
+          "ms": [
+            137512.7
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        }
+      }
+    },
+    "0x0c801d6c": {
+      "banks_using": 2,
+      "total_occurrences": 2,
+      "median_spacing_ms": null,
+      "per_bank": {
+        "good_4_u.awc": {
+          "count": 1,
+          "ms": [
+            168592.4
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        },
+        "oyster.awc": {
+          "count": 1,
+          "ms": [
+            172609.6
+          ],
+          "values": [
+            "0x00000000"
+          ]
+        }
+      }
+    }
+  }
+}

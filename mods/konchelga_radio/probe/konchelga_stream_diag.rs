@@ -1380,6 +1380,37 @@ unsafe fn provider_ptr(base: usize, h: u64) -> Option<(usize, u32, u32, u32)> {
     Some((pbase + (slot as usize) * stride, id, slot, pool))
 }
 
+/// Session 89 (probe v0.27.0): read-only AWC read-path/section-table dump for one deck.
+/// No writes, no calls into the game. Fields and layout are taken from the static RE of
+/// 0x18718e0 (AWC marker parser) and 0x126f60 (state5_eval), see work/session89/readpath_re.md.
+unsafe fn log_deck_readpath(tag: &str, label: &str, deck: usize) {
+    let f80 = read_u64(deck + 0x80).map(f64::from_bits).unwrap_or(f64::NAN);
+    let f88 = read_u64(deck + 0x88).map(f64::from_bits).unwrap_or(f64::NAN);
+    let d350 = read_u64(deck + 0x350).map(f64::from_bits).unwrap_or(f64::NAN);
+    let flag3a0 = read_u32(deck + 0x3A0).unwrap_or(0);
+    let sect_cap = read_u32(deck + 0xA8).unwrap_or(0);
+    let sect_count = read_u32(deck + 0xAC).unwrap_or(0);
+    let sect_ptr = read_usize(deck + 0xB0).unwrap_or(0);
+    let p358 = read_u32(deck + 0x358).unwrap_or(0);
+    let p368 = read_u32(deck + 0x368).unwrap_or(0);
+    log_line(&format!(
+        "{tag} {label} readpath deck={deck:#x} f80={f80:.4} f88={f88:.4} d350={d350:.4} \
+         flag3a0={flag3a0} sect_cap={sect_cap} sect_count={sect_count} sect_ptr={sect_ptr:#x} \
+         p358={p358:#010x} p368={p368:#010x}"
+    ));
+    if sect_ptr != 0 && sect_count <= 64 && is_readable_region(sect_ptr) {
+        for i in 0..sect_count as usize {
+            let a = sect_ptr + i * 12;
+            let start = read_u32(a).unwrap_or(0);
+            let end = read_u32(a + 4).unwrap_or(0);
+            let kind = read_u32(a + 8).unwrap_or(0);
+            log_line(&format!(
+                "{tag} {label} readpath_sect[{i}] start={start} end={end:#010x} kind={kind:#010x}"
+            ));
+        }
+    }
+}
+
 /// Session 68: per-tick provider dump for the decks at station +0x020/+0x028 (read-only).
 unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
     let base = GAME_BASE.load(Ordering::SeqCst);
@@ -1418,6 +1449,7 @@ unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
             "{tag} {label} deck+0x{off:03X} deck={deck:#x} state={state} handle={handle:#06x} f94={f94} \
              st61c={st61c} id_sound={id_sound:#010x} p318={p318:#x} p340={p340:#018x} p348={p348:#018x}{extra}"
         ));
+        unsafe { log_deck_readpath(tag, label, deck) };
         if p318 != 0 {
             let mut cbuf = [0u8; 0x60];
             if unsafe { read_bytes(p318, &mut cbuf) } {
