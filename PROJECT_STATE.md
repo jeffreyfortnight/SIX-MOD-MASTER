@@ -1,8 +1,21 @@
 # Состояние проекта
 
-Обновлено: 2026-12-21 (сессия 93 закрыта: триггер доказан офлайн, но диагностический прогон 42 не подтвердил его вживую — наша entry не была выбрана; правка v0.41.0 не ставилась, логи запушены). Это живой снимок «сейчас»; история по сессиям — в
+Обновлено: 2026-12-21 (сессия 94: первый write-хук v0.6.0 — `f88=0` для нашей станции в
+`stream_setup`; все гейты зелёные, `prepare --closed --id 94` → READY, прогон 43 ждёт владельца).
+Это живой снимок «сейчас»; история по сессиям — в
 [CHANGELOG.md](CHANGELOG.md), стены и реестр опровергнутого — в
 [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md).
+
+**Сессия 94 (v0.6.0, прогон 43 READY):** в `detour8` (`stream_setup 0x11b0a90`) после возврата
+оригинала для `OUR_STATION` (`0xec536d31`) в `obj+0x88` (`f88`) пишется `0.0` (SEH, лог `f88_fix`);
+сток не затрагивается. Это первый write-хук; остальные 15 хуков read-only. Уточнение RE: `FUN_1415112e0`
+= `out00 + d350 − f88`, поэтому предикат `state5_eval` (`d350 − f88 < elapsed + f88`) при `f88=0`
+срабатывает только на EOF, как у эталона. Хуки v0.6.0 (`af71b115…90a518`), сборка `/W4 /WX` чистая;
+гейты все зелёные (arity 16/16, prerun v37 PASS, stock_integrity PASS, chain_audit PASS, sref PASS,
+mod check 0 ошибок, verify --deep 0 проблем, read-back слоя совпал, SYNC OK, кодек True/True,
+129 Python + 12 Rust). `session.py prepare --closed --id 94` (слой v0.40.0 + проба v0.28.0) → **READY**,
+`session.py check` STATUS OK; протокол — `evidence/run43/PROTOCOL.md`. Прогон 43: владелец сначала
+делает stock-smoke (Flash FM + 2 PHONES), затем POSHLAYA MOLLY до 3–4 запусков.
 
 **Сессия 91 (гигиена `work/`):** правило «`work/` не копится» введено в `README.md` (п. 7),
 `AI_CONTEXT.md` (п. 11) и [`docs/WORK_HYGIENE.md`](docs/WORK_HYGIENE.md). Инструмент
@@ -260,8 +273,9 @@ Ghidra 12.2 headless (JDK 25 установлен с разрешения вла
   хэш совпадает с `session90/session.json`), исходник
   `mods/konchelga_radio/probe/konchelga_stream_diag.rs`. Остальные DLL, PDB и test-exe удалены
   гигиеной. Хуки v0.5.5 — `mods/konchelga_radio/vise/`, рабочий `backup/` — в `work/session90`.
-- Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (v0.5.5), `konchelga_c208_hook.c`,
-  сборка `vise/build-runtime-hooks.cmd`.
+- Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.6.0**, SHA `af71b115…90a518`,
+  первый write-хук `f88_fix` для `0xec536d31`), `konchelga_c208_hook.c` (`68cb67ce…`), сборка
+  `vise/build-runtime-hooks.cmd`. Бэкап v0.5.5 — `work/session94/rollback/`.
 - Патченный `vicerpf`: `work/vicerpf-src/target/release/vicerpf.exe` (поддерживает `.patch.json` и
   сортировку TOC; исходник — `work/vicerpf-src`, патч — `mods/konchelga_radio/tools/patches/vicerpf-core-toc-sort.patch`).
 - Откат данных: `python mods/konchelga_radio/tools/session.py prepare --closed --staging <staging> [--no-hooks]`;
@@ -280,9 +294,14 @@ Ghidra 12.2 headless (JDK 25 установлен с разрешения вла
 
 ## Следующий шаг
 
-1. **Ждать новое ТЗ.** Прогон 42 проведён (1 запуск ~2 мин, только 2 PHONES), сессия 93 `CLOSED`,
-   логи и наблюдение в `evidence/run42/` запушены.
-2. Живое подтверждение триггера **не получено**; v0.41.0 не собиралась. Повторный диагностический
-   прогон или правка — только по отдельному ТЗ.
-3. Никакой правки слоя/метаданных без живого подтверждения; новые detour'ы без arity-proof и
-   stock-smoke не ставить. Гигиена `work/`: dry-run → `--apply`, `--keep work\session93`.
+1. **Прогон 43 (READY, `work/session94/session.json`).** Владелец запускает игру: сначала
+   stock-smoke (Flash FM ~1 мин + 2 PHONES), затем POSHLAYA MOLLY; если наша entry не выбралась
+   (играет только 2 PHONES) — закрыть и повторить, до 3–4 запусков. Критерий: `f88_fix` только
+   для `0xec536d31`, у нашей деки `f88=0.0000`, `state5_eval ret=0` десятки тиков, `kill(7)` на EOF
+   (~196 с); наш трек звучит до конца ротации.
+2. После закрытия игры: `session.py finish --closed --id 94`, разбор логов, `evidence/run43/`
+   (`ANALYSIS.md`, `report.json`, `scan.json`, `logs/`), обновить STATE/CHANGELOG, коммит и пуш.
+3. Если при `f88=0` и выбранной entry всё ещё ~1 с — гипотеза f88 неверна: успех не объявлять,
+   вернуть на разбор (что ещё отличает нашу деку от эталона в state=5).
+4. Новые detour'ы без arity-proof и stock-smoke не ставить. Гигиена `work/`: dry-run → `--apply`,
+   `--keep work\session94`.

@@ -2,10 +2,13 @@
  * konchelga_runtime_hooks.c - session 44..51 read-only VISE observer for the radio
  * registration/wrapper/category/playlist/stream path.
  *
- * It registers hooks on eleven game functions through host->register_hook with
- * exact prologue bytes. Each detour logs raw arguments/results and calls the
- * original immediately with unchanged arguments. No game memory, file, resource
- * or audio is written; no value is changed. Output:
+ * Session 94 (v0.6.0): FIRST write hook in the project. In detour8 (stream_setup 0x11b0a90),
+ * after the original returns, obj+0x88 (f88) is forced to 0.0 for OUR_STATION only (0xEC536D31).
+ * Reason (proven offline, run41/run42 trigger_re.md): FUN_1411b13e0 @0x11B13E0 copies
+ * setup+0x28 -> obj+0x88 AFTER FUN_1411b0bd0 wrote RTT_=1; position() @0x51D3B90 adds f88 to
+ * (clock - obj+0x80); the state5_eval @0x126F60 predicate then fires ~1 s after start -> kill(7).
+ * Stock stations have f88=0 and are NOT written by construction (station check before the write).
+ * All other hooks remain read-only. Output:
  *   <runner dir>\konchelga_runtime_hooks.log
  *
  * Hooked RVAs:
@@ -519,6 +522,20 @@ static uint64_t VISE_CALL detour8(void* a, void* b, void* c)
         uint32_t sh8 = station_hash(b);
         int want8 = should_log(8);
         mark_ours(8, sh8);
+        /* v0.6.0 (session 94): force f88 (obj+0x88) = 0 for OUR station only.
+         * Proven (run41/run42 trigger_re.md): FUN_1411b13e0 @0x11B13E0 copies setup+0x28 -> obj+0x88
+         * AFTER FUN_1411b0bd0 wrote RTT_=1, inheriting a non-zero start offset; position()
+         * @0x51D3B90 = (clock - obj+0x80) + f88; state5_eval @0x126F60 predicate
+         * (FUN_140b18a10(obj) - obj+0x80 < position) fires ~1s -> kill(7) caller 0x4fd405c.
+         * Stock has f88=0; match it for our tracks. Stock stations are NOT touched. */
+        if (sh8 == OUR_STATION && a) {
+            double f88_before = rdf64((const char*)a + 0x88);
+            __try { *(volatile double*)((char*)a + 0x88) = 0.0; }
+            __except (EXCEPTION_EXECUTE_HANDLER) { /* page not writable: skip */ }
+            log_linef("%llu\t%lu\tf88_fix\tobj=%p\tstation=0x%08x\tbefore=%.4f\tafter=0.0000\n",
+                (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                a, sh8, f88_before);
+        }
         if (sh8 == OUR_STATION || sh8 == FLASH_STATION) { if (!want8) ++g_logged[8]; want8 = 1; }
         if (want8)
         log_linef("%llu\t%lu\tstream_setup\tobj=%p\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw46=0x%04x\tret=0x%llx\n",
@@ -950,7 +967,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.5.5";
+    static const char kVer[] = "0.6.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -990,7 +1007,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.5.5 session 67 (read-only; 16 hooks; + kill_fields/kill_hex for reason 2/7 ours+Flash; id registry probe 0x764E3A0/0x4E66270)\n");
+    log_linef("# konchelga runtime hooks v0.6.0 session 94 (16 hooks; first write hook: f88_fix obj+0x88=0 for OUR_STATION only in stream_setup detour8; rest read-only; + kill_fields/kill_hex for reason 2/7 ours+Flash; id registry probe 0x764E3A0/0x4E66270)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

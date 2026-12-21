@@ -1,5 +1,32 @@
 # Changelog
 
+## Сессия 94 · первый write-хук: f88→0 для нашей станции, хуки v0.6.0, прогон 43 READY (21.12.2026)
+
+- **Ф1 (одна переменная — хуки):** в `mods/konchelga_radio/vise/konchelga_runtime_hooks.c`, в
+  `detour8` (`stream_setup 0x11b0a90`) после возврата оригинала и `mark_ours(8, sh8)` добавлен блок
+  `f88_fix`: для `OUR_STATION` (`0xec536d31`) в `obj+0x88` пишется `0.0` (SEH-защита, строка лога
+  `f88_fix … before=… after=0.0000`); сток не затрагивается by construction. Версия `0.5.5 → 0.6.0`.
+  Остальные 15 хуков read-only. Бэкап v0.5.5 — `work/session94/rollback/`.
+- **Уточнение RE (сессия 94):** `FUN_1415112e0` (внутри `FUN_140b18a10`) = `out00 + d350 − f88`
+  (дизассемблировано), поэтому предикат `state5_eval` сводится к `d350 − f88 < elapsed + f88`:
+  при `f88=137.3651` истинен сразу, при `f88=0` — только при `elapsed > d350` (настоящий EOF).
+  `FUN_1411b13e0` — vtable-метод деки; `f88` в логах меняется только на `stream_setup`.
+- **Сборка:** `build-runtime-hooks.cmd` (`/W4 /WX`) → 183 296 Б, SHA
+  `af71b1159ba8e56540a587e34a180a3763cf5d89cac3a546c00475266390a518`.
+- **Гейты (все зелёные):** `arity_check` 16/16 PASS (stream_setup declared=3); `prerun_verify`
+  v37 PASS; `stock_integrity` PASS; `chain_audit` PASS (обновлён `evidence/ours-chain.json`);
+  `sref_range_check` PASS; `check_bank_sync` SYNC OK (4 325 856 ↔ BankSizes); `vicerpf mod check`
+  0 ошибок; `verify --deep` audio 7285 / data 23075, 0 проблем; read-back из установленного
+  `audio.rpf` (AWC `0398e53e…`, BankSizes = staging, стоковый `good_4_u.awc` = сток `701f8d53…`);
+  кодек round-trip True/True; Python 129 OK (2 skip), Rust 12/12.
+- **READY:** `session.py prepare --closed --id 94 --staging work/session92/staging-v0.40.0
+  --probe work/probe/konchelga_probe_v0.28.0.dll` → `work/session94/session.json` READY; мод 0.40.0,
+  audio `4ba23743…01c4`, хуки `af71b115…` + `c208`, проба `6732a310…`; `session.py check` STATUS OK.
+  Слой v0.40.0/BankSizes/AWC/сток не менялись. Протокол — `evidence/run43/PROTOCOL.md`.
+- **Ждём:** владелец запускает игру (сначала stock-smoke Flash FM + 2 PHONES, затем POSHLAYA MOLLY;
+  до 3–4 запусков, если наша entry не выбирается). После закрытия — `session.py finish --closed
+  --id 94` и разбор.
+
 ## Прогон 42 · живое подтверждение не получено, логи запушены (21.12.2026)
 
 - Владелец: **1 запуск, чуть больше 2 мин**. С первой секунды играл 2 PHONES до ~1:50;
