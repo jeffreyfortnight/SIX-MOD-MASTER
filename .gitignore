@@ -79,3 +79,4 @@ desktop.ini
 # --- Session 89: raw run38/run39 logs, pushed by owner request ("push everything, including logs") ---
 !mods/konchelga_radio/evidence/run38/logs/**
 !mods/konchelga_radio/evidence/run39/logs/**
+!mods/konchelga_radio/evidence/run40/logs/**

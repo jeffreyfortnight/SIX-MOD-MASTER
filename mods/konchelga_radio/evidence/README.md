@@ -31,7 +31,7 @@
 | 37 | v0.37.0 + проба v0.26.1 + хуки v0.5.5 | **Наш трек впервые услышан ≈1 с в начале**; `keys[4990]=0x4309e344`, `leaf.bank=0x137e`, провайдер создаётся (5 сэмплов против 90 у 2 PHONES); дальше тишина → 2 PHONES → реклама (~3:40–6:00) → тишина. CONTAINER_TABLE_HAS_OURS, контроль жив, краша нет; обрыв звука разбирается отдельно | `run36/CODEC_RECOVERED.md`, `run37/ANALYSIS.md`, `run37/PROTOCOL.md`, `run37/report.json`, `run37/scan.json`, `build-v0370.json` |
 | 38 | v0.38.0 + проба v0.26.1 + хуки v0.5.5 | Проведён владельцем: наш трек («Буду твоим пёсиком») снова слышен ровно ~1 с; затем ~5 с тишины, 2 PHONES, реклама 3:40–4:00, тишина 4:00–5:00. Разбор логов: `f88=19.8490/35.8034` (RTT-правка не дала ≈0.001), позиция 36.24→75.96, `kill` не на EOF, 2 provider-тика против 89; **H1/H3 опровергнуты, H2 подтверждена** | `run37/AWC.json`, `run37/POSITION.*`, `build-v0380.json`, `run38/PROTOCOL.md`, `run38/RUN38_OBSERVATION.md`, `run38/POSITION38.*`, `run38/READPATH.md`, `run38/marker_survey*.json` |
 | 39 | v0.38.0 + проба v0.27.0 + хуки v0.5.5 | Проведён владельцем, **3 запуска**: ни в одном не слышно нашего трека; 3-й запуск — 2 PHONES с первой секунды ~35 с → диджейская перебивка → тишина. Разбор (сессия 90): наша дека `sect_count=0` (157 тиков), контроль `sect_count=10` (63 тика), `f88=0` — найдена главная причина | `run39/PROTOCOL.md`, `run39/RUN39_OBSERVATION.md`, `run39/SECT39.*`, `run39/logs/`, `run38/READPATH.md` |
-| 40 (READY) | v0.39.0 + проба v0.27.0 + хуки v0.5.5 | Сессия 90: одна переменная — секционные маркеры в обоих AWC; собрано 21 маркер на трек. Гейты зелёные, слой установлен; objective gate — `sect_count>0` у нашей деки. Ждём запуска владельцем | `run40/PROTOCOL.md`, `build-v0.39.0.json`, `budu_sections.json`, `rayskiye_sections.json`, `marker_survey.json`, `SECT39.json` |
+| 40 | v0.39.0 + проба v0.27.0 + хуки v0.5.5 | Проведён владельцем, **1 запуск**: наш трек снова ~1 с с первой секунды, затем ~5 с тишины, 2 PHONES, реклама 3:40–4:10; закрыл на ~4,5 мин. Секционные маркеры не убрали обрыв на слух; телеметрия не разбирается — ждём ТЗ | `run40/PROTOCOL.md`, `run40/RUN40_OBSERVATION.md`, `run40/logs/`, `build-v0.39.0.json`, `budu_sections.json`, `rayskiye_sections.json`, `marker_survey.json`, `SECT39.json` |
 
 ## Тематические разборы (офлайн-RE и аудит)
 
@@ -45,6 +45,7 @@
 | `run39/RUN39_OBSERVATION.md`, `run39/logs/`, `run38/logs/` | сырой отчёт владельца по прогону 39 и логи 39/38 (запушены по явной просьбе) |
 | `run39/SECT39.md`, `run39/SECT39.json` | сессия 90: подтверждение причины — `sect_count=0` у нашей деки против 10 у контроля |
 | `run40/PROTOCOL.md`, `build-v0.39.0.json`, `*_sections.json`, `marker_survey.json` | сессия 90: рецепт маркер→kind, сборка v0.39.0 и протокол прогона 40 |
+| `run40/RUN40_OBSERVATION.md`, `run40/logs/` | сырой отчёт владельца по прогону 40 и логи (1 запуск, 436 строк `readpath`; разбор — по отдельному ТЗ) |
 | `SESSION42_RESEARCH.md` | регистрация станций, категории, плейлисты (class-16/17) |
 | `SESSION50_STATIC_RE.md` | ветки тика `0x2199c0`, гейт class-208 |
 | `SESSION54_STATIC_NOTES.md`, `STATE_MACHINE_RE.md` | state-машина class-32 |
