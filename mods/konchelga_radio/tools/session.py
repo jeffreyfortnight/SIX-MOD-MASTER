@@ -252,7 +252,7 @@ def run_tests(tools_dir: Path) -> int:
 
 def prepare(vodka: Path, game: Path, vicerpf_exe: Path, session_id: int, staging: Path | None,
             probe_src: Path | None, hooks: bool, closed: bool, notes: str,
-            install=None) -> int:
+            install=None, prepacked: Path | None = None) -> int:
     if not closed:
         print("STOP: close the game first and pass --closed")
         return 2
@@ -271,12 +271,28 @@ def prepare(vodka: Path, game: Path, vicerpf_exe: Path, session_id: int, staging
         if not (staging / "vicerpf-mod.json").is_file():
             print(f"STOP: no vicerpf-mod.json in {staging}")
             return 2
-        cmd = [str(vicerpf_exe), "mod", "install", str(game), str(staging), "--mods", str(p["mods"]), "--layer", "vodka"]
-        r = install(cmd) if install else run(cmd)
-        install_out = r.stdout[-4000:]
-        if r.returncode != 0:
-            print("STOP: mod install failed\n" + install_out)
-            return 2
+        if prepacked is not None:
+            # Disk-full fallback: install archives that were already rebuilt by `vicerpf mod pack`.
+            # Overwrites in place (no second 28.5 GiB copy) and keeps loader/probe/hooks backups.
+            src = prepacked.resolve()
+            if not src.is_dir():
+                print(f"STOP: no prepacked folder: {src}")
+                return 2
+            dst = p["mods"] / "rpf"
+            for f in sorted(src.rglob("*")):
+                if not f.is_file():
+                    continue
+                target = dst / f.relative_to(src)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, target)
+            install_out = f"prepacked archives from {src}"
+        else:
+            cmd = [str(vicerpf_exe), "mod", "install", str(game), str(staging), "--mods", str(p["mods"]), "--layer", "vodka"]
+            r = install(cmd) if install else run(cmd)
+            install_out = r.stdout[-4000:]
+            if r.returncode != 0:
+                print("STOP: mod install failed\n" + install_out)
+                return 2
     loader_state = ensure_loader(vodka)
     probe_state = enable_probe(vodka, probe_src, backup_dir)
     hooks_state = enable_hooks(vodka, hooks, backup_dir)
@@ -339,6 +355,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("prepare")
     p.add_argument("--id", type=int, default=None, help="session number (default: next in work/)")
     p.add_argument("--staging", type=Path, help="mod staging folder with vicerpf-mod.json")
+    p.add_argument("--prepacked", type=Path, help="install already rebuilt archives from this folder instead of rebuilding (disk-full fallback)")
     p.add_argument("--probe", type=Path, help="probe DLL to activate (omit = keep probe disabled)")
     p.add_argument("--no-hooks", action="store_true", help="disable hooks instead of enabling them")
     p.add_argument("--closed", action="store_true", help="confirm the game is closed")
@@ -354,7 +371,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_tests(MOD / "tools")
     if a.cmd == "prepare":
         sid = a.id if a.id is not None else next_session_id(WORK)
-        return prepare(a.vodka, a.game, a.vicerpf, sid, a.staging, a.probe, not a.no_hooks, a.closed, a.notes)
+        return prepare(a.vodka, a.game, a.vicerpf, sid, a.staging, a.probe, not a.no_hooks, a.closed, a.notes,
+                       prepacked=a.prepacked)
     if a.cmd == "finish":
         sid = a.id
         if sid is None:

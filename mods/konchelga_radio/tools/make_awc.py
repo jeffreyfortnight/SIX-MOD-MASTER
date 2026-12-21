@@ -40,10 +40,13 @@ MK_TRACKID = 0xA6D93246  # joaat("trackid"), value = float title id (matches RTT
 MK_INTRO = 0xDA8F5F53    # joaat("intro")
 MK_OUTRO = 0x5D40B28D    # joaat("outro")
 MK_BEAT = 0xE89AE78C     # joaat("beat"), value = float (matches RTB_ entry second field)
-MK_DJ = 0x08DBA0F8       # joaat("dj"), value = RTDJ key hash (not written for our DJ-less tracks)
+MK_DJ = 0x08DBA0F8       # joaat("dj"), value = RTDJ key hash; section table ignores it (RE 0x1871d4c)
+MK_SECTION_A = 0x3A423FE8  # section kind 3 (RE 0x1871dc0)
+MK_SECTION_B = 0x74E06FAC  # section kind 2 (RE 0x1871d76)
 DJ_KEYS = (0x449687BA, 0x2CC6E05E, 0x7DCE9FA0, 0x71D8DCAD)
 MARKER_NAMES = {
     "trackid": MK_TRACKID, "intro": MK_INTRO, "outro": MK_OUTRO, "beat": MK_BEAT, "dj": MK_DJ,
+    "section_a": MK_SECTION_A, "section_b": MK_SECTION_B,
 }
 DEFAULT_TITLE_ID = 0x3EB  # unused in-range placeholder (stock ids are 0x3E9..0x3AFE)
 # Session 38: stock good_4_u cue grid (7 beat markers across the whole 169591 ms track), measured from
@@ -52,6 +55,24 @@ STOCK_GOOD_4_U_MS = 169591
 CUE_STOCK_MS = (1704, 24425, 53340, 76062, 116531, 128110, 168953)
 CUE_FLAGS = (0x20, 0x50, 0x20, 0x70, 0x10, 0x71, 0x2)
 OUTRO_LEAD_MS = 1000  # outro marker this far before the end (stock good_4_u: outro 1360 ms before the end)
+# Session 90: section markers from stock 2_phones.awc (213992 ms). Scaled positions reproduce the
+# contiguous section table {kind4 intro, kind3/kind2 alternating, kind5 outro, kind6 sentinel}
+# that the engine builds at RVA 0x18718e0 into deck+0xB0. 0x08dba0f8 is parsed but ignored;
+# it is kept to mirror the stock marker set. Values are copied byte-for-byte from the stock bank.
+STOCK_2PHONES_MS = 213992
+SECTION_STOCK = (
+    (MK_SECTION_A, 0x00000000, 1519.9),
+    (MK_DJ,        0x449687BA, 4121.3),
+    (MK_DJ,        0x2CC6E05E, 16766.1),
+    (MK_SECTION_B, 0x00000000, 32995.6),
+    (MK_SECTION_A, 0x00000000, 64471.9),
+    (MK_SECTION_B, 0x00000000, 95946.5),
+    (MK_SECTION_A, 0x00000000, 127424.2),
+    (MK_SECTION_B, 0x00000000, 158898.2),
+    (MK_SECTION_A, 0x00000000, 190370.8),
+    (MK_DJ,        0x7DCE9FA0, 197747.2),
+    (MK_DJ,        0x71D8DCAD, 211519.1),
+)
 
 
 def joaat(text: str) -> int:
@@ -213,8 +234,14 @@ def cue_grid(dur_ms: float) -> list[tuple[int, int]]:
     return [(int(round(dur_ms * stock_ms / STOCK_GOOD_4_U_MS)), flag) for stock_ms, flag in zip(CUE_STOCK_MS, CUE_FLAGS)]
 
 
+def section_markers(dur_ms: float) -> list[tuple[int, int, int]]:
+    """Session 90: stock 2_phones section markers scaled to dur_ms (positions in samples)."""
+    return [(key, value, int(round(dur_ms * stock_ms / STOCK_2PHONES_MS * 48)))
+            for key, value, stock_ms in SECTION_STOCK]
+
+
 def default_markers(samples: int, title_id: int = DEFAULT_TITLE_ID) -> list[tuple[int, int, int]]:
-    """Stock-shaped marker list: (key, value, sample position). Full scaled cue grid, no dj markers."""
+    """Stock-shaped marker list: (key, value, sample position). Full cue grid + section markers."""
     dur_ms = samples * 1000.0 / 48000.0
 
     def ms_to_pos(v: float) -> int:
@@ -226,6 +253,7 @@ def default_markers(samples: int, title_id: int = DEFAULT_TITLE_ID) -> list[tupl
     ]
     for cue_ms, flag in cue_grid(dur_ms):
         marks.append((MK_BEAT, f32_bits(float(flag)), ms_to_pos(cue_ms)))
+    marks += section_markers(dur_ms)
     marks.append((MK_OUTRO, f32_bits(0.0), ms_to_pos(dur_ms - OUTRO_LEAD_MS)))
     return validate_markers(marks, samples)
 

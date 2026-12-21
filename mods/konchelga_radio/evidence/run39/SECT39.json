@@ -1,0 +1,162 @@
+{
+  "schema": "run39-section-check/1",
+  "source": "mods/konchelga_radio/evidence/run39/logs/probe.log",
+  "our_deck": {
+    "selector": "d350==196.3410, non-INITIAL",
+    "rows": 157,
+    "sect_count_values": [
+      0
+    ],
+    "sect_ptr_values": [
+      "0x0"
+    ],
+    "f88_values": [
+      0.0
+    ]
+  },
+  "control_deck": {
+    "selector": "d350==213.9910 and sect_count>0, non-INITIAL",
+    "deck": "0x2930f83e0",
+    "rows": 63,
+    "sect_count_values": [
+      10
+    ],
+    "sect_cap_values": [
+      13
+    ]
+  },
+  "control_sections_sample": [
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 0,
+      "start_ms": 45,
+      "end_raw": "0x00000221",
+      "kind": 4
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 1,
+      "start_ms": 1519,
+      "end_raw": "0x000080e3",
+      "kind": 3
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 2,
+      "start_ms": 32995,
+      "end_raw": "0x0000fbd7",
+      "kind": 2
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 3,
+      "start_ms": 64471,
+      "end_raw": "0x000176ca",
+      "kind": 3
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 4,
+      "start_ms": 95946,
+      "end_raw": "0x0001f1c0",
+      "kind": 2
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 5,
+      "start_ms": 127424,
+      "end_raw": "0x00026cb2",
+      "kind": 3
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 6,
+      "start_ms": 158898,
+      "end_raw": "0x0002e7a2",
+      "kind": 2
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 7,
+      "start_ms": 190370,
+      "end_raw": "0x00032eb7",
+      "kind": 3
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 8,
+      "start_ms": 208567,
+      "end_raw": "0x000343e7",
+      "kind": 5
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 9,
+      "start_ms": 213991,
+      "end_raw": "0x000343e7",
+      "kind": 6
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 0,
+      "start_ms": 45,
+      "end_raw": "0x00000221",
+      "kind": 4
+    },
+    {
+      "tag": "PERIODIC",
+      "label": "ours",
+      "deck": "0x2930f83e0",
+      "d350": 213.991,
+      "sect_count": 10,
+      "i": 1,
+      "start_ms": 1519,
+      "end_raw": "0x000080e3",
+      "kind": 3
+    }
+  ]
+}

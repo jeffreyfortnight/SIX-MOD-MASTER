@@ -1,5 +1,32 @@
 # Changelog
 
+## Сессия 90 · причина найдена, v0.39.0 собран, прогон 40 READY (21.12.2026)
+
+- **Ф1:** по запушенным логам 39 локально подтверждено: наша дека `d350=196.3410`
+  (157 тиков) — `sect_count=0`, `sect_ptr=0x0`, `f88=0.0000`; контроль `d350=213.9910`
+  (63 тика) — `sect_count=10`, `sect_cap=13`. RE снял рецепт `0x18718e0`:
+  `0xda8f5f53`→kind4, `0x3a423fe8`→kind3, `0x74e06fac`→kind2, `0xc801d6c`→kind1,
+  `0x5d40b28d`→kind5, `0x08dba0f8` пропускается, `0xe89ae78c` → beat-массив;
+  `kind6` — sentinel на `d350`; `end[i]=start[i+1]`. 4 стоковых AWC извлечены в
+  `work/session90/stock_awc`, `awc_marker_survey.py` прогнан. Отчёты —
+  `run39/SECT39.{md,json}`, `run38/READPATH.md`, `work/session89/readpath_re.md`.
+- **Ф2 (одна переменная):** добавлен `tools/scale_section_markers.py` дословно из ТЗ,
+  сгенерированы `budu_sections.json` / `rayskiye_sections.json`. `tools/make_awc.py`
+  теперь пишет 11 секционных маркеров на трек (всего 21 вместо 10), позиции масштабированы
+  с `2_phones.awc` на 196341 / 138513 мс; значения и ключи как у стока. Кодек/контейнер/
+  имя/duration/RTT=1/sounds не тронуты. Обновлены SHA в `check_owner_audio.py` и размеры
+  в `test_radio77.py`; офлайн-гейты `parse_back`/`validate_markers`/`check_owner_audio` зелёные.
+- **Ф3:** `work/session90/staging-v0.39.0` — копия v0.38.0, заменены только два AWC
+  (и описание манифеста). Гейты: stock_integrity PASS, chain_audit, sref_range_check,
+  prerun_verify v37 PASS, vicerpf mod check 0 ошибок, verify --deep audio 7285 / data 23075
+  и 0 проблем, read-back стока без изменений, SHA слоя, кодек round-trip True/True,
+  129 Python-тестов и 12 Rust-тестов OK. `session.py prepare --closed --id 90` → READY,
+  `session.py check` STATUS OK. Обычный `mod install` упёрся в диск (11 МБ свободно),
+  поэтому добавлен флаг `--prepacked` и архивы установлены из уже собранного
+  `packed-v0.39.0`; устаревший `work/session88/packed-v0.38.0` удалён.
+- **UNKNOWN:** как поведёт себя v0.39.0 в игре — прогон 40 ещё не conducted; не доказано,
+  что добавления маркеров достаточно для полной ротации.
+
 ## Прогон 39 · наблюдение владельца, логи запушены (21.12.2026)
 
 - Владелец запускал игру **три раза**: ни в одном запуске не было слышно нашей музыки,

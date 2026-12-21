@@ -1,0 +1,40 @@
+{
+  "schema": "build-v0390/1",
+  "version": "0.39.0",
+  "one_variable": "section markers 0x3a423fe8/0x74e06fac/0x08dba0f8 scaled from stock 2_phones into both owner AWC files; codec/container/name/duration/RTT=1/sounds unchanged",
+  "source_stock": "work/session90/stock_awc/2_phones.awc",
+  "source_stock_sha": "83cdb4b9ec26d16bc67179d8d0e95ebfc0faf9ec677cb89afa31ef47f12f6c42",
+  "awc": {
+    "budu_tvoim_pesikom": {
+      "sha256": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481",
+      "bytes": 4325856,
+      "markers": 21,
+      "duration_ms": 196341
+    },
+    "rayskiye_tsvety": {
+      "sha256": "a6fec84eadd61935a76a9a0d9afd8a0acb713195d008e5c73dcacd7ad5b723cf",
+      "bytes": 2879952,
+      "markers": 21,
+      "duration_ms": 138513
+    }
+  },
+  "unchanged": {
+    "music_sha256": "80ec42d3d073beac6f7345afa4a4f320d815b99895abb305d021ea1526553856",
+    "sounds_sha256": "b084d5e34c2be95dd7351953030345d424d795a02b27064657de4c255e240471"
+  },
+  "installed_audio_sha256": "588cb96294a6fff7499a4601c27bbc7f7905ff1c0cbc13712460d2c75addb50b",
+  "gates": {
+    "stock_integrity": true,
+    "chain_audit": true,
+    "sref_range_check": true,
+    "prerun_verify_v37": true,
+    "vicerpf_mod_check": "0 errors",
+    "vicerpf_verify_deep": "audio 7285/data 23075, 0 problems",
+    "check_owner_audio": true,
+    "codec_roundtrip": true,
+    "python_tests": 129,
+    "rust_tests": 12,
+    "readback_stock": "unchanged"
+  },
+  "note": "prepare used --prepacked because the disk was full; archives were rebuilt by vicerpf mod pack before installation"
+}

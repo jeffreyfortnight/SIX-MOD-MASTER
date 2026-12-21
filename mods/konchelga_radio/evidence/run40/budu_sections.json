@@ -1,0 +1,87 @@
+{
+  "schema": "scale-section-markers/1",
+  "stock": "C:/unreal_project/SIX MOD MASTER/work/session90/stock_awc/2_phones.awc",
+  "stock_duration_ms": 213992.0,
+  "target_ms": 196341.0,
+  "ratio": 0.91752,
+  "section_markers": [
+    {
+      "key": "0x3a423fe8",
+      "value": "0x00000000",
+      "stock_ms": 1519.9,
+      "target_ms": 1394.5,
+      "target_pos_samples": 66936
+    },
+    {
+      "key": "0x08dba0f8",
+      "value": "0x449687ba",
+      "stock_ms": 4121.3,
+      "target_ms": 3781.4,
+      "target_pos_samples": 181505
+    },
+    {
+      "key": "0x08dba0f8",
+      "value": "0x2cc6e05e",
+      "stock_ms": 16766.1,
+      "target_ms": 15383.2,
+      "target_pos_samples": 738392
+    },
+    {
+      "key": "0x74e06fac",
+      "value": "0x00000000",
+      "stock_ms": 32995.6,
+      "target_ms": 30274.0,
+      "target_pos_samples": 1453153
+    },
+    {
+      "key": "0x3a423fe8",
+      "value": "0x00000000",
+      "stock_ms": 64471.9,
+      "target_ms": 59154.0,
+      "target_pos_samples": 2839391
+    },
+    {
+      "key": "0x74e06fac",
+      "value": "0x00000000",
+      "stock_ms": 95946.5,
+      "target_ms": 88032.4,
+      "target_pos_samples": 4225556
+    },
+    {
+      "key": "0x3a423fe8",
+      "value": "0x00000000",
+      "stock_ms": 127424.2,
+      "target_ms": 116913.8,
+      "target_pos_samples": 5611861
+    },
+    {
+      "key": "0x74e06fac",
+      "value": "0x00000000",
+      "stock_ms": 158898.2,
+      "target_ms": 145791.6,
+      "target_pos_samples": 6997996
+    },
+    {
+      "key": "0x3a423fe8",
+      "value": "0x00000000",
+      "stock_ms": 190370.8,
+      "target_ms": 174668.2,
+      "target_pos_samples": 8384074
+    },
+    {
+      "key": "0x08dba0f8",
+      "value": "0x7dce9fa0",
+      "stock_ms": 197747.2,
+      "target_ms": 181436.2,
+      "target_pos_samples": 8708937
+    },
+    {
+      "key": "0x08dba0f8",
+      "value": "0x71d8dcad",
+      "stock_ms": 211519.1,
+      "target_ms": 194072.1,
+      "target_pos_samples": 9315460
+    }
+  ],
+  "note": "template only; confirm marker->kind mapping and value semantics via RVA 0x18718e0"
+}
