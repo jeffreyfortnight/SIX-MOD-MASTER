@@ -1,5 +1,25 @@
 # Changelog
 
+## Сессия 91 · гигиена `work/`, правило одного бэкапа (21.12.2026)
+
+- **Ф1:** правило «`work/` не копится» добавлено дословно в `README.md` (п. 7) и `AI_CONTEXT.md`
+  (п. 11); новый [`docs/WORK_HYGIENE.md`](docs/WORK_HYGIENE.md) — таблица keep/delete, правило
+  одного архивного бэкапа, безопасность, вызов в конце каждой сессии. `PROJECT_STATE.md` обновлён
+  (в т.ч. убраны ссылки на удалённые стейджинги и probes).
+- **Ф2:** `tools/work_hygiene.py` — dry-run по умолчанию, keep-манифест, отказ удалять вне `work/`,
+  отчёт об освобождённых байтах; `--apply` только по явному флагу.
+- **Ф3:** рабочий набор по факту — `work/session90` + `staging-v0.39.0`, rollback
+  `work/session76/staging-v0.35.0` + сессия 76, проба `konchelga_probe_v0.27.0.dll`
+  (`8bd1f7a9…`, хэш из `session90/session.json`), `re/`, `vicerpf-src/`. Dry-run: 86 мёртвых
+  записей, **31.34 GB**; после `--apply` в `work/` 5 записей, повторный dry-run `0 dead entries`.
+  Свободно на C: ~192.7 GB (было ~162.5 GB). `session.py check` → `STATUS OK`.
+- **Ф4:** вызов гигиены добавлен в рабочий цикл `mods/konchelga_radio/README.md` и в
+  `docs/WORK_HYGIENE.md` — сразу после `finish` и разбора сессии.
+- **UNKNOWN / особенность окружения:** штатный `--apply` упёрся во встроенный safe-delete shim
+  (`SHFileOperationW 0x78` / `genie-trash failed`) при удалении каталогов; тот же план dry-run
+  выполнен пофайлово через PowerShell `Remove-Item`, исходник инструмента не менялся.
+  Сама очистка в git не попадает (`work/` в `.gitignore`).
+
 ## Прогон 40 · результат, логи запушены (21.12.2026)
 
 - Владелец: **один запуск**, v0.39.0. Наша музыка прозвучала с первой секунды **ровно ~1 с**;

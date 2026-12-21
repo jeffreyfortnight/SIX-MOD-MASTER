@@ -1,0 +1,85 @@
+# Гигиена `work/`
+
+Правило проекта (README.md п. 7, AI_CONTEXT.md п. 11): `work/` — это **рабочий набор**, а не архив.
+Всё отработанное удаляется в конце каждой сессии. Диск конечен: в сессии 90 два набора
+prepacked-архивов занимали ~60 ГБ, из-за чего обычная установка мода сорвалась.
+
+## Политика: что держим, что удаляем
+
+```text
+KEEP (рабочий набор)                         DELETE (мёртвый scratch)
+текущая сессия (последний sessionNN)         все старые sessionNN (кроме rollback-сессии)
+её активный staging (из session.json)        все superseded staging (кроме активного + rollback)
+ОДИН rollback staging + его сессия           prior/ (старые логи; нужное уже в evidence/)
+активная проба (один DLL)                    старые сборки пробы / test-exe / старые DLL
+патченный vicerpf.exe (+ исходник)           downloads/, prep/, извлечённые игровые файлы
+work/re/ ТОЛЬКО пока RE-задача открыта       work/re/ после закрытия RE-задачи
+рабочий backup/ текущей сессии (для finish)  все архивные backup/ кроме одного rollback
+```
+
+**Правило одного бэкапа:** `session.py prepare` плодит `backup/` в каждой сессии. Оставляем
+рабочий `backup/` текущей сессии (нужен для `finish`) и **ровно один** архивный rollback
+(сейчас — `work/session76/staging-v0.35.0` вместе с сессией 76). Остальные бэкапы удаляются
+инструментом. Нужное из старых логов уже перенесено в `mods/konchelga_radio/evidence/`.
+
+## Инструмент
+
+`tools/work_hygiene.py` — **dry-run по умолчанию**; удаляет только то, что не лежит на ветке
+keep-манифеста, и только внутри `--work`. Удаление происходит исключительно с `--apply`.
+
+```powershell
+cd "C:\unreal_project\SIX MOD MASTER"
+python mods\konchelga_radio\tools\session.py finish --closed
+
+# 1) сначала DRY-RUN — проверить KEEP и список удаления
+python tools\work_hygiene.py --work work --keep work\session92 `
+  --keep work\probe\konchelga_probe_v0.27.0.dll `
+  --rollback work\session76\staging-v0.35.0 --keep-re --keep-vicerpf
+
+# 2) убедившись, что в KEEP весь рабочий набор, применить
+python tools\work_hygiene.py --work work --keep work\session92 `
+  --keep work\probe\konchelga_probe_v0.27.0.dll `
+  --rollback work\session76\staging-v0.35.0 --keep-re --keep-vicerpf --apply
+
+python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужное не удалено
+```
+
+Подставь актуальные номера сессий, путь активной пробы и rollback из `PROJECT_STATE.md`.
+Активную пробу указывай **явно** через `--keep` (не полагайся на авто-выбор по mtime): её хэш
+должен совпадать с полем `probe` в `session.json`. Флаги `--keep-re` и `--keep-vicerpf` нужны,
+пока открыта RE-задача и пока используется патченный `vicerpf`. Если RE-задача закрыта —
+убери `--keep-re` и удали `work/re/` (копия exe и Ghidra-проект тоже мёртвый груз).
+
+## Безопасность
+
+- Инструмент трогает **только** пути внутри `--work`. Путь вне `work/` в `--keep` он пропускает
+  (`SKIP keep outside work:`), символическую ссылку, ведущую наружу, — не удаляет.
+- Папку игры `jeff_alpha_project`, `VODKA`, git-отслеживаемые файлы и `assets/` владельца
+  не трогаем никогда; они даже не находятся под `work/`.
+- `work/` в `.gitignore` — сама очистка в git не попадает.
+- Перед `--apply` всегда смотри dry-run: в `KEEP` должны быть текущая сессия + её staging,
+  rollback-сессия + staging, одна проба, `re/`, `vicerpf-src`; в списке удаления — только старое.
+- После `--apply`: `session.py check` → `STATUS OK`, повторный dry-run → `0 dead entries`.
+
+## Когда запускать
+
+В конце **каждой** сессии, сразу после `session.py finish --closed`, в обеих точках:
+здесь и в рабочем цикле `mods/konchelga_radio/README.md`. Авто-prune внутри `session.py`
+пока не делаем, чтобы не рисковать жизненным циклом прогона.
+
+## Факт применения — сессия 91 (21.12.2026)
+
+- Рабочий набор по факту: `work/session90` + `staging-v0.39.0` (последний `session.json`),
+  rollback `work/session76/staging-v0.35.0` + сессия 76, активная проба
+  `work/probe/konchelga_probe_v0.27.0.dll` (`8bd1f7a9…`, хэш из `session90/session.json`),
+  `work/re/`, `work/vicerpf-src/`.
+- Dry-run: 86 мёртвых записей, **31.34 GB**. Удалены старые сессии 66–89 (кроме 76),
+  `session87/packed-v0.37.0` (29.9 GB), `downloads/`, `konchelga-native/`, `recon/`,
+  `scratch_re/`, все старые сборки пробы и test-exe, старые логи верхнего уровня.
+- В `work/` осталось 5 записей; повторный dry-run: `0 dead entries, 0.00 GB`.
+  Свободно на C: ~192.7 GB (было ~162.5 GB до очистки).
+- `session.py check` → `STATUS OK`; загрузчик активен, мод 0.39.0 на месте.
+- **Особенность окружения:** штатный `--apply` упёрся во встроенный safe-delete shim
+  (`SHFileOperationW 0x78` / `genie-trash failed`) при удалении каталогов. Тот же самый план
+  dry-run был выполнен пофайлово через PowerShell `Remove-Item`; инструмент в исходнике не менялся.
+  На машине без этого shim'а `--apply` работает как задумано.

@@ -57,6 +57,12 @@ Facts about the game folder (verified by listing):
    entry on our station). A run where the control is silent is `INVALID (control failed)`.
 10. **Hook safety:** no per-station per-tick detours (`0x2199c0`, `0x4f22990` caused a 1 fps incident);
     hooks with >4 args need arity proof and a 2-minute stock smoke test; prefer read-only dumps over new detours.
+11. **work/ must not accumulate.** Keep only the working set: the current session + its active
+    staging, ONE rollback backup (staging + its session), the active probe, the patched vicerpf,
+    and an RE project only while its task is open. Prune everything else (superseded stagings,
+    old sessions, prior/, old backups, downloads, prep, extracted files) at the end of every
+    session via tools/work_hygiene.py (dry-run first, then --apply). Exactly one archival backup.
+    Never touch the game folder, VODKA, git-tracked files or owner assets/. See docs/WORK_HYGIENE.md.
 
 ## Current work: `mods/konchelga_radio` (POSHLAYA MOLLY, `0xEC536D31`)
 

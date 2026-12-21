@@ -4,6 +4,13 @@
 [CHANGELOG.md](CHANGELOG.md), стены и реестр опровергнутого — в
 [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md).
 
+**Сессия 91 (гигиена `work/`):** правило «`work/` не копится» введено в `README.md` (п. 7),
+`AI_CONTEXT.md` (п. 11) и [`docs/WORK_HYGIENE.md`](docs/WORK_HYGIENE.md). Инструмент
+`tools/work_hygiene.py` (dry-run → `--apply`) очистил `work/` до рабочего набора:
+`session90` + `staging-v0.39.0`,rollback `session76` + `staging-v0.35.0`, проба
+`konchelga_probe_v0.27.0.dll`, `re/`, `vicerpf-src/`. **Освобождено 31.34 GB** (86 записей);
+повторный dry-run — 0 мёртвых записей, `session.py check` → `STATUS OK`. Свободно на C: ~192.7 GB.
+
 ## Сейчас
 
 - **Цель:** заставить POSHLAYA MOLLY (`0xEC536D31`) играть наши два трека («Буду твоим пёсиком»,
@@ -209,17 +216,16 @@
 
 ## Артефакты и откат
 
-- Стейджинги: `work/session87/staging-v0.37.0` (v0.37.0, audio SHA `edef52d9…`, **активен, прогон 37 READY**),
-  `work/session76/staging-v0.35.0` (v0.35.0, SHA `6ebe15a9…`, запасной откат),
-  `work/session82/staging-v0.36.0` (v0.36.0, sounds SHA `3d47319b…`, **крашит старт — не использовать**),
-  `work/session70/staging-v0.33.0`;
-  `work/konchelga-native/staging-v0.29.0` (база v0.33.0), `staging-v0.28.0`, `staging-v0.30.0`, `staging-v0.5.0`.
-- Пробы: `work/probe/konchelga_probe_v0.26.1.dll` (v0.26.1, `2e944805…4026f`, **активна**), исходник
-  `mods/konchelga_radio/probe/konchelga_stream_diag.rs`; Rust-тесты 12/12, Python 126 OK; в
-  `VODKA\mods\konchelga_probe.dll` установлена v0.26.1 (хэш совпадает). Запас: v0.25.0 (`625bd9fa…ff93`),
-  v0.24.0 (`65afedb0…d283`), v0.23.0 (`8f265cea…d76bd`); v0.26.0 собрана, но не запускалась и заменена
-  на v0.26.1. Бэкапы: `work/session78/backup/` … `work/session84/backup/`,
-  `work/session84/session.v0260-superseded.json`.
+- Стейджинги (после гигиены сессии 91): `work/session90/staging-v0.39.0` (v0.39.0, audio SHA
+  `588cb962…`, последний собранный; прогон 40 проведён), `work/session76/staging-v0.35.0`
+  (v0.35.0, SHA `6ebe15a9…`, **единственный архивный rollback**). Старые стейджинги v0.33.0,
+  v0.36.0 (`3d47319b…`, крашил старт 6/6 — не использовать), v0.37.0, v0.38.0 и все
+  `konchelga-native/staging-*` удалены инструментом гигиены; при необходимости собираются
+  заново из `tools/build_v0*.py`.
+- Проба: `work/probe/konchelga_probe_v0.27.0.dll` (`8bd1f7a9…23bf9d9`, активна в прогонах 39–40;
+  хэш совпадает с `session90/session.json`), исходник
+  `mods/konchelga_radio/probe/konchelga_stream_diag.rs`. Остальные DLL, PDB и test-exe удалены
+  гигиеной. Хуки v0.5.5 — `mods/konchelga_radio/vise/`, рабочий `backup/` — в `work/session90`.
 - Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (v0.5.5), `konchelga_c208_hook.c`,
   сборка `vise/build-runtime-hooks.cmd`.
 - Патченный `vicerpf`: `work/vicerpf-src/target/release/vicerpf.exe` (поддерживает `.patch.json` и
@@ -244,5 +250,6 @@
    `CLOSED`, логи в `evidence/run40/logs/` запушены.
 2. Разбор `readpath_sect` (пересеклись ли секции после добавления маркеров), `f88/d350`,
    `prov_ok`, `kill` и причин повторного обрыва — только по отдельному ТЗ.
-3. Новые detour'ы и правка маркеров/AWC без отдельного ТЗ не ставить; возврат к v0.38.0 —
-   через `session.py prepare --closed --id 91 --staging work\session88\staging-v0.38.0 --no-hooks`.
+3. Новые detour'ы и правка маркеров/AWC без отдельного ТЗ не ставить; возврат к последнему
+   собранному — `session.py prepare --closed --staging work\session90\staging-v0.39.0 --no-hooks`
+   (v0.38.0 и его стейджинг удалены гигиеной сессии 91).

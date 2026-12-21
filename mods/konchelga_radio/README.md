@@ -100,12 +100,24 @@ python mods\konchelga_radio\tools\radio80.py work\session84\logs --out work\sess
   --sounds work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe `
   --banksizes work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\85428c98e5b4a8a6
 # отдельно скопировать C:\unreal_project\VODKA\logs\konchelga_names.bin в work\session84\
+# в конце сессии (после finish и разбора): гигиена work/ — сначала dry-run, затем --apply
+python tools\work_hygiene.py --work work --keep work\sessionNN `
+  --keep work\probe\konchelga_probe_v0.27.0.dll `
+  --rollback work\session76\staging-v0.35.0 --keep-re --keep-vicerpf
+python mods\konchelga_radio\tools\session.py check     # STATUS OK
 ```
 
 `session.py` сам: бэкапит активные бинарники в `work/sessionNN/backup/`, ставит стейджинг
 (`vicerpf mod install`), **включает загрузчик** (если он оказался `.disabled`), включает пробу и хуки,
 уносит старые логи в `prior/`, пишет `session.json`; `finish` — снимает диагностику (в `.disabled`),
 копирует логи в `work/sessionNN/logs/` и сверяет SHA слоя. Без `--closed` команды не выполняются.
+
+`session.py prepare` плодит `backup/` в каждой сессии: после `finish` оставляем рабочий `backup/`
+текущей сессии и **один** архивный rollback (`work/session76/staging-v0.35.0` + сессия 76);
+всё остальное в `work/` (старые сессии, superseded staging, `prior/`, старые DLL/test-exe,
+`downloads/`, `prep/`, извлечённые файлы) удаляется инструментом гигиены в конце каждой сессии.
+Подробности и таблица keep/delete — [`docs/WORK_HYGIENE.md`](../../docs/WORK_HYGIENE.md).
+Авто-prune внутри `session.py` пока не делаем, чтобы не рисковать жизненным циклом прогона.
 
 Сборка пробы и хуков:
 
