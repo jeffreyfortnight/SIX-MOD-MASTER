@@ -29,7 +29,7 @@
 | 35 (откат) | v0.35.0 + проба v0.25.0 + хуки v0.5.5 | **валиден по контролю, 1 запуск (~3 мин, 2 PHONES + перебивка)**: откат стартует; `ours=0xffffffff` (147 сэмплов, модель 0x137e), 2 PHONES `0xfdf` (116+31), ключ `0x4309e344` в карте `BankSizes` (`handle 0x1b310`); скан 12.886 ГиБ: `hits_sig=1, hits_new=2, hits_good4u=7, hits_2phones=7`; наш дек state 5 с пустым провайдером | `run35/ANALYSIS.md`, `run35/report.json`, `run35/scan.json`, `run35/CRASH.md` |
 | 36 | v0.35.0 + проба v0.26.1 + хуки v0.5.5 | **валиден по контролю, 1 запуск (~2 мин, 2 PHONES + перебивка на ~30 с)**: CONTROL OK; `2phones` 48 сэмплов `next_bank=0xfdf` (`state5_f94_2_prov1=44`), наша entry 0 — 48 сэмплов `next_bank=0xffffffff`, state 5, провайдер пуст; `archive_unchanged=true`. Проба дала `names: not_found`, но сессия 86 подтвердила `table1.decoded.bin` как сырую таблицу контейнеров (`slash` 4990/4990, padding 2) | `run36/ANALYSIS.md`, `run36/CODEC.md`, `run36/TABLE1.md`, `run36/report.json`, `run36/scan.json`, `run36/t1_report.json`, `run36/names_report.json`, `run36/codec_probe.json`, `run36/PROTOCOL.md` |
 | 37 | v0.37.0 + проба v0.26.1 + хуки v0.5.5 | **Наш трек впервые услышан ≈1 с в начале**; `keys[4990]=0x4309e344`, `leaf.bank=0x137e`, провайдер создаётся (5 сэмплов против 90 у 2 PHONES); дальше тишина → 2 PHONES → реклама (~3:40–6:00) → тишина. CONTAINER_TABLE_HAS_OURS, контроль жив, краша нет; обрыв звука разбирается отдельно | `run36/CODEC_RECOVERED.md`, `run37/ANALYSIS.md`, `run37/PROTOCOL.md`, `run37/report.json`, `run37/scan.json`, `build-v0370.json` |
-| 38 (READY) | v0.38.0 + проба v0.26.1 + хуки v0.5.5 | Сессия 88: AWC_OK, H1 унаследованного `f88=155.8955/101.5598 с` подтверждена (у 2 PHONES 0), H3 опровергнута; одна правка RTT_ value 0→1 → `f88≈0.001 с`; все гейты зелёные; ждём запуска владельцем | `run37/AWC.json`, `run37/POSITION.md`, `run37/POSITION.json`, `build-v0380.json`, `run38/PROTOCOL.md` |
+| 38 | v0.38.0 + проба v0.26.1 + хуки v0.5.5 | Проведён владельцем: наш трек («Буду твоим пёсиком») снова слышен ровно ~1 с с первой секунды; затем ~5 с тишины, 2 PHONES, реклама 3:40–4:00, тишина 4:00–5:00; догадка о нестандартной позиции не проверена. Сессия 88: AWC_OK, H1 подтверждена, H3 опровергнута; одна правка RTT_ value 0→1 → `f88≈0.001 с`; гейты зелёные | `run37/AWC.json`, `run37/POSITION.md`, `run37/POSITION.json`, `build-v0380.json`, `run38/PROTOCOL.md`, `run38/RUN38_OBSERVATION.md` |
 
 ## Тематические разборы (офлайн-RE и аудит)
 
@@ -37,6 +37,7 @@
 |---|---|
 | `run36/CODEC_RECOVERED.md` | сессия 87: XTEA-like кодек table1, ключ, RVA, round-trip SHA, сборка v0.37.0 |
 | `run37/AWC.json`, `run37/POSITION.md` | сессия 88: проверка AWC и потиковый таймлайн `f88`/position, вердикт H1/H2/H3 |
+| `run38/RUN38_OBSERVATION.md` | прогон 38: сырой отчёт владельца (наш трек ~1 с, отмечена догадка о позиции) |
 | `SESSION42_RESEARCH.md` | регистрация станций, категории, плейлисты (class-16/17) |
 | `SESSION50_STATIC_RE.md` | ветки тика `0x2199c0`, гейт class-208 |
 | `SESSION54_STATIC_NOTES.md`, `STATE_MACHINE_RE.md` | state-машина class-32 |
