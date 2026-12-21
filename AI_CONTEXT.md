@@ -75,14 +75,22 @@ audio engine. Full status in [`PROJECT_STATE.md`](PROJECT_STATE.md) and the mod'
 - Data facts (read in code/data): `sounds_common` schema 166 tail has relocation arrays; appended
   objects need their field offsets appended to those arrays (v0.33.0 did this for `sref`/`defA`/`defB`/`bank`);
   `BankSizes` (schema 26, obj `0xdb84788c`, 5957 rows `{key,size,loaded,header,group,flag}`) is loaded into
-  a runtime SwissTable-like map by `0x1D28790` (hash `mix32(key)`, 0x190-byte buckets, 512 buckets), lookup
-  `0x8EAD80` returns `header`. Its predicted slot handles (`0x1283`/`0x17f6`) do **not** match observed
-  `leaf.bank` (`0x9de`/`0xfdf`) — so where `leaf.bank` ids come from is still open.
-- **Next run (31, session 78, READY):** experiment v0.35.0 moves our AWC into the stock Flash FM pack and
-  sets container key `0x4309e344 = joaat("core.radiostation.flash_fm/budu_tvoim_pesikom")`; probe v0.22.0
-  dumps the `BankSizes` map (10 keys) and 10 stock/our `class-8 + leaf` windows; hooks v0.5.5 give
-  `track_select`/`state5_eval`/provider telemetry. Protocol:
-  [`mods/konchelga_radio/evidence/run31/PROTOCOL.md`](mods/konchelga_radio/evidence/run31/PROTOCOL.md).
+  a runtime SwissTable-like map by `0x1D28790` (8192 buckets, 0x190-byte buckets); lookup `0x8EAD80`
+  returns `header`.
+- **Run 34 (probe v0.25.0, 12 GiB memory scan) found the runtime container table:** a dense `keys[4990]`
+  array (id → container key, allocation `0x4e00` = 8 + 4990×4, head = `sig_first3`) plus a global
+  `(key → id)` hash map. Ids 0..4989 are the first 4990 distinct keys of `sounds_common`'s relocation list
+  `tail+4` in first-appearance order (`good4u=0x9de`, `2phones=0xfdf`); later ids belong to other audio
+  metadata resources (up to `0x116f0`+). Our key `0x4309e344` is the 4991st distinct `tail+4` key and is
+  **absent** (`keys[4990]=0`), which is exactly why relocation writes `0xffffffff`. 4990 is also the
+  `count` field of `sounds_common`'s pre-index table 1 (`[len=0x3d37c][count=0x137e][250744-byte blob]`),
+  which the authoring tool copies from stock unchanged → the loader's enumeration is bounded by that count
+  (H-TABLE1). Whether the blob (entropy 7.999, not parsed so far) is itself the lookup is not proven.
+- **Next run (35, session 82, READY):** experiment v0.36.0 changes exactly one u32: the pre-index table 1
+  `count` 4990 → 4991 (file offset 9588023); probe v0.25.0 and hooks v0.5.5 unchanged. Expected:
+  `scan_sig_tail` shows `keys[4990] == 0x4309e344`, windows show `ours next_bank = 0x137e`. Protocol:
+  [`mods/konchelga_radio/evidence/run35/PROTOCOL.md`](mods/konchelga_radio/evidence/run35/PROTOCOL.md);
+  run 34 analysis: [`mods/konchelga_radio/evidence/run34/ANALYSIS.md`](mods/konchelga_radio/evidence/run34/ANALYSIS.md).
 
 ## Tooling on the owner's machine
 
@@ -91,8 +99,10 @@ audio engine. Full status in [`PROJECT_STATE.md`](PROJECT_STATE.md) and the mod'
   sorting; stock v0.4.0 from `tools/fetch-tools.ps1` cannot install our mod). Useful:
   `mod list|install|check|verify|reads`, `ls -r -l`, `extract`, `cat`, `verify --deep`.
 - `mods/konchelga_radio/tools/session.py` — run lifecycle: `check`, `tests`, `prepare --closed`, `finish --closed`.
-- `mods/konchelga_radio/tools/radio78.py` — run 31 analysis (bank map, windows, provider verdict).
-- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (v0.22.0); built with
+- `mods/konchelga_radio/tools/radio78.py` — run 31+ analysis (bank map, windows, provider verdict, bank-id model);
+  `tools/radio80.py` — run 34 scan analysis (`keys[]` / pair map / rows / raw leaf classification).
+- `mods/konchelga_radio/tools/build_v0360.py` — builds the v0.36.0 staging (pre-index table 1 count 4990 → 4991).
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (v0.25.0); built with
   `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`.
 - `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks v0.5.5 (16 read-only hooks).
 

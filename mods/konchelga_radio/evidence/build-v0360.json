@@ -1,0 +1,19 @@
+{
+  "count_before": 4990,
+  "count_after": 4991,
+  "count_offset": 9588023,
+  "table1_offset": 9588019,
+  "table1_length": 250748,
+  "index_at": 9838771,
+  "sounds_sha256_before": "19feab6cba7fd643a72b76183f197dc49f1e30d92b6917ba9600c3a4677eaa7e",
+  "sounds_sha256_after": "3d47319b1369379de98ebc1f217ee67763accb502b2bb7c72a7b611b065cb1db",
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session76\\staging-v0.35.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session82\\staging-v0.36.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/eea904bacae41bbe",
+    "vicerpf-mod.json"
+  ],
+  "files": 22,
+  "readback": "PASS"
+}

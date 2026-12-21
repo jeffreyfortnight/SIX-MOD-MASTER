@@ -24,7 +24,8 @@
 | 31 | v0.35.0 + проба v0.22.0 + хуки v0.5.5 | **валиден по контролю, 2 запуска (8 и 12 мин)**: ключ `0x4309e344` есть в runtime-карте `BankSizes` (8192 корзины, handle `0x1b310`), но `leaf.bank=ffffffff` (603 окна); схема id вскрыта — `(store 0 << 20) \| первый номер ключа в tail+4` (9/9), наш ожидаемый id `4990=0x137e` не присвоен; entry 0 выбирается (103/107 во 2-м запуске), провайдер пуст; слышен только 2 PHONES + стоковые перебивки/реклама | `run31/ANALYSIS.md`, `run31/report.json`, `run31/PROTOCOL.md` |
 | 32 | v0.35.0 + проба v0.23.0 + хуки v0.5.5 | **валиден по контролю** (1 запуск ~1 мин, 2 PHONES): 10 сторанов реестра сняты; store 0 = реестр объектов schema 581 (112077 строк), 7 контейнерных ключей absent → D41; `BankSizes`-карта наш ключ видит, `leaf.bank=ffffffff` (59/59), модель 9/9; наш дек висит в state=1 | `run32/ANALYSIS.md`, `run32/report.json`, `run32/stores.json` |
 | 33 | v0.35.0 + проба v0.24.0 + хуки v0.5.5 | **валиден по контролю** (1 запуск ~2 мин, 2 PHONES + перебивка): скан 4.29 ГиБ (лимит), нашёл массив строк `BankSizes` в памяти (D42) и две копии `sounds_common`; `hits_sig=0`, `hits_new=0` — крупные регионы кучи пропущены (лимит региона 128 МиБ); модель 9/9, `ours=ffffffff` (77/77) | `run33/ANALYSIS.md`, `run33/report.json` |
-| 34 | v0.35.0 + проба v0.25.0 + хуки v0.5.5 | **подготовлен (READY, сессия 81)**: скан 12 ГиБ без лимита региона, лог `scan_skip`, `scan_sig_tail`; ждёт короткого запуска владельцем | `run34/PROTOCOL.md` |
+| 34 | v0.35.0 + проба v0.25.0 + хуки v0.5.5 | **валиден по контролю, 6 запусков (в разборе 1–3)**: в запуске 1 (отчёт владельца) наш дек state 5 с пустым провайдером ~116 с → `kill(7)` → перебивка → 2 PHONES с валидным провайдером 159.2→266 с; скан 12 ГиБ: **таблица контейнеров найдена** — `keys[4990]` (id → ключ) + глобальная карта `(key → id)`; наш ключ в неё не попал (`keys[4990]=0`, 4990 = `count` pre-index таблицы 1) → H-TABLE1 подтверждена как граница; D43/D44 | `run34/ANALYSIS.md`, `run34/report.json`, `run34/scan.json` |
+| 35 | v0.36.0 + проба v0.25.0 + хуки v0.5.5 | **подготовлен (READY, сессия 82)**: одна правка — `count` pre-index таблицы 1 `sounds_common` 4990 → 4991; ждёт короткого запуска владельцем | `run35/PROTOCOL.md` |
 
 ## Тематические разборы (офлайн-RE и аудит)
 
@@ -43,7 +44,7 @@
 
 ## JSON-артефакты сборок и аудитов
 
-- Сборки: `build-v0250.json` … `build-v0330.json`, `build-v0320-alias.json`, `census-v0330.json`.
+- Сборки: `build-v0250.json` … `build-v0330.json`, `build-v0320-alias.json`, `build-v0360.json`, `census-v0330.json`.
 - Цепочка/банки: `awc-audit.json`, `bank-chain-audit.json`, `bank-group-test.json`, `chain-audit-v0280.json`,
   `companions.json`, `ours-chain.json`, `stock-chain-9437.json`, `stock-chain-good4u.json`,
   `class17-wave-def-reverse.json`, `sref-range-check.json`, `hook-arity-callsites.json`,

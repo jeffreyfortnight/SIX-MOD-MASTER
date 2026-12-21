@@ -1,0 +1,2133 @@
+{
+  "launches": [
+    {
+      "bankmap": {
+        "table": {
+          "nbuckets": 8192,
+          "ptr": "0x12bd0c580"
+        },
+        "keys": {
+          "ours": {
+            "key": 3442739571,
+            "found": false,
+            "bucket": 7604,
+            "h2": 71,
+            "empty_seen": true,
+            "probes": 0
+          },
+          "new": {
+            "key": 1124721476,
+            "found": true,
+            "handle": 111376,
+            "bucket": 6961,
+            "slot": 0,
+            "probes": 0,
+            "size": 4325680,
+            "loaded": 4325680,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "good4u": {
+            "key": 2174668617,
+            "found": true,
+            "handle": 29313,
+            "bucket": 1832,
+            "slot": 1,
+            "probes": 0,
+            "size": 2908736,
+            "loaded": 2908736,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "2phones": {
+            "key": 2995414497,
+            "found": true,
+            "handle": 63472,
+            "bucket": 3967,
+            "slot": 0,
+            "probes": 0,
+            "size": 3658112,
+            "loaded": 3658112,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "f1901": {
+            "key": 2743612909,
+            "found": true,
+            "handle": 107345,
+            "bucket": 6709,
+            "slot": 1,
+            "probes": 0,
+            "size": 3267184,
+            "loaded": 3267184,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "candy": {
+            "key": 4038028011,
+            "found": true,
+            "handle": 85185,
+            "bucket": 5324,
+            "slot": 1,
+            "probes": 0,
+            "size": 3582416,
+            "loaded": 3582416,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "dvno": {
+            "key": 2143075708,
+            "found": true,
+            "handle": 126112,
+            "bucket": 7882,
+            "slot": 0,
+            "probes": 0,
+            "size": 3951040,
+            "loaded": 3951040,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "friends": {
+            "key": 2774242861,
+            "found": true,
+            "handle": 76400,
+            "bucket": 4775,
+            "slot": 0,
+            "probes": 0,
+            "size": 3158432,
+            "loaded": 3158432,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "heat": {
+            "key": 2595490884,
+            "found": true,
+            "handle": 21072,
+            "bucket": 1317,
+            "slot": 0,
+            "probes": 0,
+            "size": 3330432,
+            "loaded": 3330432,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "wild": {
+            "key": 2916301486,
+            "found": true,
+            "handle": 6432,
+            "bucket": 402,
+            "slot": 0,
+            "probes": 0,
+            "size": 2435488,
+            "loaded": 2435488,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          }
+        }
+      },
+      "windows": {
+        "ours": {
+          "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c01310613000c00ffffffff912b08d700000223b4120024b41200": {
+            "first": 80,
+            "count": 94,
+            "offset": "0x922e6f",
+            "duration_ms": 196341,
+            "sref": "0x00130631",
+            "next_bank": "0xffffffff",
+            "next_wave": "0xd7082b91",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15531
+          }
+        },
+        "good4u": {
+          "080b000102aaaaaaaaaaa8aaaa0000769602000c0130b712000c00de090000b96ba34f00000223b4120024b41200": {
+            "first": 81,
+            "count": 94,
+            "offset": "0x882c8f",
+            "duration_ms": 169590,
+            "sref": "0x0012b730",
+            "next_bank": "0x000009de",
+            "next_wave": "0x4fa36bb9",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15532
+          }
+        },
+        "2phones": {
+          "080b000102aaaaaaaaaaa8aaaa0000e74303000c0172bd12000c00df0f00004d600d0200000223b4120024b41200": {
+            "first": 82,
+            "count": 47,
+            "offset": "0x893f59",
+            "duration_ms": 213991,
+            "sref": "0x0012bd72",
+            "next_bank": "0x00000fdf",
+            "next_wave": "0x020d604d",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 7784
+          },
+          "080b000102aaaaaaaaaaa8aaaa0000e74303000c0172bd12000c00df0f00004d600d02ffff0223b4120024b41200": {
+            "first": 7953,
+            "count": 47,
+            "offset": "0x893f59",
+            "duration_ms": 213991,
+            "sref": "0x0012bd72",
+            "next_bank": "0x00000fdf",
+            "next_wave": "0x020d604d",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15533
+          }
+        },
+        "f1901": {
+          "080b000102aaaaaaaaaaa8aaaa000024e802000c0114b712000c00c20900008c21bbbd00000223b4120024b41200": {
+            "first": 83,
+            "count": 94,
+            "offset": "0x882787",
+            "duration_ms": 190500,
+            "sref": "0x0012b714",
+            "next_bank": "0x000009c2",
+            "next_wave": "0xbdbb218c",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15534
+          }
+        },
+        "candy": {
+          "080b000102aaaaaaaaaaa8aaaa0000ff3003000c011cb712000c00ca090000a0b4473c00000223b4120024b41200": {
+            "first": 84,
+            "count": 94,
+            "offset": "0x8828f7",
+            "duration_ms": 209151,
+            "sref": "0x0012b71c",
+            "next_bank": "0x000009ca",
+            "next_wave": "0x3c47b4a0",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15535
+          }
+        },
+        "dvno": {
+          "080b000102aaaaaaaaaaa8aaaa0000ba8403000c0124b712000c00d209000094f647bb00000223b4120024b41200": {
+            "first": 85,
+            "count": 94,
+            "offset": "0x882a67",
+            "duration_ms": 230586,
+            "sref": "0x0012b724",
+            "next_bank": "0x000009d2",
+            "next_wave": "0xbb47f694",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15536
+          }
+        },
+        "friends": {
+          "080b000102aaaaaaaaaaa8aaaa00000cd202000c012cb712000c00da090000c3b9e5dd00000223b4120024b41200": {
+            "first": 86,
+            "count": 94,
+            "offset": "0x882bd7",
+            "duration_ms": 184844,
+            "sref": "0x0012b72c",
+            "next_bank": "0x000009da",
+            "next_wave": "0xdde5b9c3",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15537
+          }
+        },
+        "heat": {
+          "080b000102aaaaaaaaaaa8aaaa00009cf702000c0134b712000c00e20900007874ebde00000223b4120024b41200": {
+            "first": 87,
+            "count": 94,
+            "offset": "0x882d47",
+            "duration_ms": 194460,
+            "sref": "0x0012b734",
+            "next_bank": "0x000009e2",
+            "next_wave": "0xdeeb7478",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15538
+          }
+        },
+        "lemon": {
+          "080b000102aaaaaaaaaaa8aaaa0000230104000c013cb712000c00ea0900000363777c00000223b4120024b41200": {
+            "first": 88,
+            "count": 94,
+            "offset": "0x882eb7",
+            "duration_ms": 262435,
+            "sref": "0x0012b73c",
+            "next_bank": "0x000009ea",
+            "next_wave": "0x7c776303",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15539
+          }
+        },
+        "wild": {
+          "080b000102aaaaaaaaaaa8aaaa0000312f02000c015bb712000c00090a0000f238218600000223b4120024b41200": {
+            "first": 89,
+            "count": 94,
+            "offset": "0x883449",
+            "duration_ms": 143153,
+            "sref": "0x0012b75b",
+            "next_bank": "0x00000a09",
+            "next_wave": "0x862138f2",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 15540
+          }
+        }
+      },
+      "cross_check": {
+        "good4u": {
+          "container": "0x819ecf49",
+          "observed_banks": [
+            "0x9de"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "map_found": true,
+          "map_handle": "0x7281",
+          "matches_handle": false,
+          "model_id": "0x9de",
+          "matches_model": true
+        },
+        "2phones": {
+          "container": "0xb28a65e1",
+          "observed_banks": [
+            "0xfdf"
+          ],
+          "variants": 2,
+          "samples": 94,
+          "map_found": true,
+          "map_handle": "0xf7f0",
+          "matches_handle": false,
+          "model_id": "0xfdf",
+          "matches_model": true
+        },
+        "f1901": {
+          "container": "0xa38835ed",
+          "observed_banks": [
+            "0x9c2"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "map_found": true,
+          "map_handle": "0x1a351",
+          "matches_handle": false,
+          "model_id": "0x9c2",
+          "matches_model": true
+        },
+        "candy": {
+          "container": "0xf0af6aeb",
+          "observed_banks": [
+            "0x9ca"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "map_found": true,
+          "map_handle": "0x14cc1",
+          "matches_handle": false,
+          "model_id": "0x9ca",
+          "matches_model": true
+        },
+        "dvno": {
+          "container": "0x7fbcbd7c",
+          "observed_banks": [
+            "0x9d2"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "map_found": true,
+          "map_handle": "0x1eca0",
+          "matches_handle": false,
+          "model_id": "0x9d2",
+          "matches_model": true
+        },
+        "friends": {
+          "container": "0xa55b962d",
+          "observed_banks": [
+            "0x9da"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "map_found": true,
+          "map_handle": "0x12a70",
+          "matches_handle": false,
+          "model_id": "0x9da",
+          "matches_model": true
+        },
+        "heat": {
+          "container": "0x9ab40c44",
+          "observed_banks": [
+            "0x9e2"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "map_found": true,
+          "map_handle": "0x5250",
+          "matches_handle": false,
+          "model_id": "0x9e2",
+          "matches_model": true
+        },
+        "lemon": {
+          "container": "0x1de754fb",
+          "observed_banks": [
+            "0x9ea"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "map_found": false,
+          "model_id": "0x9ea",
+          "matches_model": true
+        },
+        "wild": {
+          "container": "0xadd33aae",
+          "observed_banks": [
+            "0xa09"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "map_found": true,
+          "map_handle": "0x1920",
+          "matches_handle": false,
+          "model_id": "0xa09",
+          "matches_model": true
+        },
+        "ours": {
+          "observed_banks": [
+            "0xffffffff"
+          ],
+          "variants": 1,
+          "samples": 94,
+          "model_id": "0x137e",
+          "matches_model": false
+        }
+      },
+      "attempt": {
+        "status": "REVIEW_TRANSITIONS",
+        "row": "CUSTOM_ROW",
+        "disk": null,
+        "full": {
+          "ours": [
+            {
+              "first_P": 80,
+              "count": 94,
+              "duration_ms": 196341,
+              "sref": "0x00130631",
+              "next_bank": "0xffffffff",
+              "next_wave": "0xd7082b91",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 15531
+            }
+          ],
+          "good4u": [
+            {
+              "first_P": 81,
+              "count": 94,
+              "duration_ms": 169590,
+              "sref": "0x0012b730",
+              "next_bank": "0x000009de",
+              "next_wave": "0x4fa36bb9",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 15532
+            }
+          ],
+          "2phones": [
+            {
+              "first_P": 82,
+              "count": 47,
+              "duration_ms": 213991,
+              "sref": "0x0012bd72",
+              "next_bank": "0x00000fdf",
+              "next_wave": "0x020d604d",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 7784
+            },
+            {
+              "first_P": 7953,
+              "count": 47,
+              "duration_ms": 213991,
+              "sref": "0x0012bd72",
+              "next_bank": "0x00000fdf",
+              "next_wave": "0x020d604d",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 15533
+            }
+          ]
+        },
+        "rejected_P": [],
+        "candidates": [
+          {
+            "setup_H": 334,
+            "end": [
+              "kill",
+              2428
+            ],
+            "first_P": 352,
+            "last_P": 8116,
+            "matched": 47,
+            "slot020_state5": 47,
+            "joint_valid": 0,
+            "first_valid_P": null
+          }
+        ],
+        "all_slots": {
+          "0x217fa6 samples": 47,
+          "0x217b3a samples": 92,
+          "0x217b3a state5_f94_2_prov1": 45
+        },
+        "music_entries": {
+          "2": 2,
+          "1": 1
+        },
+        "warnings": [
+          "Samples are not selections or audible playback. next_* is adjacent, not necessarily referenced. Compare against exact staging. Separate clocks."
+        ],
+        "note": "Candidates by unique observed object + handle only. Independent clocks. Not audibility.",
+        "audibility": "OWNER_ONLY"
+      },
+      "status": "REVIEW_TRANSITIONS",
+      "ours_banks": [
+        "0xffffffff"
+      ],
+      "new_key_in_map": {
+        "key": 1124721476,
+        "found": true,
+        "handle": 111376,
+        "bucket": 6961,
+        "slot": 0,
+        "probes": 0,
+        "size": 4325680,
+        "loaded": 4325680,
+        "header": 771242887,
+        "group": 2048,
+        "flag": 2
+      },
+      "audibility": "OWNER_ONLY",
+      "launch": 1
+    },
+    {
+      "bankmap": {
+        "table": {
+          "nbuckets": 8192,
+          "ptr": "0x12bd27aa0"
+        },
+        "keys": {
+          "ours": {
+            "key": 3442739571,
+            "found": false,
+            "bucket": 7604,
+            "h2": 71,
+            "empty_seen": true,
+            "probes": 0
+          },
+          "new": {
+            "key": 1124721476,
+            "found": true,
+            "handle": 111376,
+            "bucket": 6961,
+            "slot": 0,
+            "probes": 0,
+            "size": 4325680,
+            "loaded": 4325680,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "good4u": {
+            "key": 2174668617,
+            "found": true,
+            "handle": 29313,
+            "bucket": 1832,
+            "slot": 1,
+            "probes": 0,
+            "size": 2908736,
+            "loaded": 2908736,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "2phones": {
+            "key": 2995414497,
+            "found": true,
+            "handle": 63472,
+            "bucket": 3967,
+            "slot": 0,
+            "probes": 0,
+            "size": 3658112,
+            "loaded": 3658112,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "f1901": {
+            "key": 2743612909,
+            "found": true,
+            "handle": 107345,
+            "bucket": 6709,
+            "slot": 1,
+            "probes": 0,
+            "size": 3267184,
+            "loaded": 3267184,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "candy": {
+            "key": 4038028011,
+            "found": true,
+            "handle": 85185,
+            "bucket": 5324,
+            "slot": 1,
+            "probes": 0,
+            "size": 3582416,
+            "loaded": 3582416,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "dvno": {
+            "key": 2143075708,
+            "found": true,
+            "handle": 126112,
+            "bucket": 7882,
+            "slot": 0,
+            "probes": 0,
+            "size": 3951040,
+            "loaded": 3951040,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "friends": {
+            "key": 2774242861,
+            "found": true,
+            "handle": 76400,
+            "bucket": 4775,
+            "slot": 0,
+            "probes": 0,
+            "size": 3158432,
+            "loaded": 3158432,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "heat": {
+            "key": 2595490884,
+            "found": true,
+            "handle": 21072,
+            "bucket": 1317,
+            "slot": 0,
+            "probes": 0,
+            "size": 3330432,
+            "loaded": 3330432,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "wild": {
+            "key": 2916301486,
+            "found": true,
+            "handle": 6432,
+            "bucket": 402,
+            "slot": 0,
+            "probes": 0,
+            "size": 2435488,
+            "loaded": 2435488,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          }
+        }
+      },
+      "windows": {
+        "ours": {
+          "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c01310613000c00ffffffff912b08d700000223b4120024b41200": {
+            "first": 80,
+            "count": 289,
+            "offset": "0x922e6f",
+            "duration_ms": 196341,
+            "sref": "0x00130631",
+            "next_bank": "0xffffffff",
+            "next_wave": "0xd7082b91",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24291
+          }
+        },
+        "good4u": {
+          "080b000102aaaaaaaaaaa8aaaa0000769602000c0130b712000c00de090000b96ba34f00000223b4120024b41200": {
+            "first": 81,
+            "count": 289,
+            "offset": "0x882c8f",
+            "duration_ms": 169590,
+            "sref": "0x0012b730",
+            "next_bank": "0x000009de",
+            "next_wave": "0x4fa36bb9",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24292
+          }
+        },
+        "2phones": {
+          "080b000102aaaaaaaaaaa8aaaa0000e74303000c0172bd12000c00df0f00004d600d0200000223b4120024b41200": {
+            "first": 82,
+            "count": 285,
+            "offset": "0x893f59",
+            "duration_ms": 213991,
+            "sref": "0x0012bd72",
+            "next_bank": "0x00000fdf",
+            "next_wave": "0x020d604d",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 23629
+          },
+          "080b000102aaaaaaaaaaa8aaaa0000e74303000c0172bd12000c00df0f00004d600d02ffff0223b4120024b41200": {
+            "first": 23796,
+            "count": 4,
+            "offset": "0x893f59",
+            "duration_ms": 213991,
+            "sref": "0x0012bd72",
+            "next_bank": "0x00000fdf",
+            "next_wave": "0x020d604d",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24293
+          }
+        },
+        "f1901": {
+          "080b000102aaaaaaaaaaa8aaaa000024e802000c0114b712000c00c20900008c21bbbd00000223b4120024b41200": {
+            "first": 83,
+            "count": 289,
+            "offset": "0x882787",
+            "duration_ms": 190500,
+            "sref": "0x0012b714",
+            "next_bank": "0x000009c2",
+            "next_wave": "0xbdbb218c",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24294
+          }
+        },
+        "candy": {
+          "080b000102aaaaaaaaaaa8aaaa0000ff3003000c011cb712000c00ca090000a0b4473c00000223b4120024b41200": {
+            "first": 84,
+            "count": 289,
+            "offset": "0x8828f7",
+            "duration_ms": 209151,
+            "sref": "0x0012b71c",
+            "next_bank": "0x000009ca",
+            "next_wave": "0x3c47b4a0",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24295
+          }
+        },
+        "dvno": {
+          "080b000102aaaaaaaaaaa8aaaa0000ba8403000c0124b712000c00d209000094f647bb00000223b4120024b41200": {
+            "first": 85,
+            "count": 289,
+            "offset": "0x882a67",
+            "duration_ms": 230586,
+            "sref": "0x0012b724",
+            "next_bank": "0x000009d2",
+            "next_wave": "0xbb47f694",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24296
+          }
+        },
+        "friends": {
+          "080b000102aaaaaaaaaaa8aaaa00000cd202000c012cb712000c00da090000c3b9e5dd00000223b4120024b41200": {
+            "first": 86,
+            "count": 289,
+            "offset": "0x882bd7",
+            "duration_ms": 184844,
+            "sref": "0x0012b72c",
+            "next_bank": "0x000009da",
+            "next_wave": "0xdde5b9c3",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24297
+          }
+        },
+        "heat": {
+          "080b000102aaaaaaaaaaa8aaaa00009cf702000c0134b712000c00e20900007874ebde00000223b4120024b41200": {
+            "first": 87,
+            "count": 266,
+            "offset": "0x882d47",
+            "duration_ms": 194460,
+            "sref": "0x0012b734",
+            "next_bank": "0x000009e2",
+            "next_wave": "0xdeeb7478",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 20530
+          },
+          "080b000102aaaaaaaaaaa8aaaa00009cf702000c0134b712000c00e20900007874ebdeffff0223b4120024b41200": {
+            "first": 20690,
+            "count": 23,
+            "offset": "0x882d47",
+            "duration_ms": 194460,
+            "sref": "0x0012b734",
+            "next_bank": "0x000009e2",
+            "next_wave": "0xdeeb7478",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24298
+          }
+        },
+        "lemon": {
+          "080b000102aaaaaaaaaaa8aaaa0000230104000c013cb712000c00ea0900000363777c00000223b4120024b41200": {
+            "first": 88,
+            "count": 289,
+            "offset": "0x882eb7",
+            "duration_ms": 262435,
+            "sref": "0x0012b73c",
+            "next_bank": "0x000009ea",
+            "next_wave": "0x7c776303",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24299
+          }
+        },
+        "wild": {
+          "080b000102aaaaaaaaaaa8aaaa0000312f02000c015bb712000c00090a0000f238218600000223b4120024b41200": {
+            "first": 89,
+            "count": 289,
+            "offset": "0x883449",
+            "duration_ms": 143153,
+            "sref": "0x0012b75b",
+            "next_bank": "0x00000a09",
+            "next_wave": "0x862138f2",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 24300
+          }
+        }
+      },
+      "cross_check": {
+        "good4u": {
+          "container": "0x819ecf49",
+          "observed_banks": [
+            "0x9de"
+          ],
+          "variants": 1,
+          "samples": 289,
+          "map_found": true,
+          "map_handle": "0x7281",
+          "matches_handle": false,
+          "model_id": "0x9de",
+          "matches_model": true
+        },
+        "2phones": {
+          "container": "0xb28a65e1",
+          "observed_banks": [
+            "0xfdf"
+          ],
+          "variants": 2,
+          "samples": 289,
+          "map_found": true,
+          "map_handle": "0xf7f0",
+          "matches_handle": false,
+          "model_id": "0xfdf",
+          "matches_model": true
+        },
+        "f1901": {
+          "container": "0xa38835ed",
+          "observed_banks": [
+            "0x9c2"
+          ],
+          "variants": 1,
+          "samples": 289,
+          "map_found": true,
+          "map_handle": "0x1a351",
+          "matches_handle": false,
+          "model_id": "0x9c2",
+          "matches_model": true
+        },
+        "candy": {
+          "container": "0xf0af6aeb",
+          "observed_banks": [
+            "0x9ca"
+          ],
+          "variants": 1,
+          "samples": 289,
+          "map_found": true,
+          "map_handle": "0x14cc1",
+          "matches_handle": false,
+          "model_id": "0x9ca",
+          "matches_model": true
+        },
+        "dvno": {
+          "container": "0x7fbcbd7c",
+          "observed_banks": [
+            "0x9d2"
+          ],
+          "variants": 1,
+          "samples": 289,
+          "map_found": true,
+          "map_handle": "0x1eca0",
+          "matches_handle": false,
+          "model_id": "0x9d2",
+          "matches_model": true
+        },
+        "friends": {
+          "container": "0xa55b962d",
+          "observed_banks": [
+            "0x9da"
+          ],
+          "variants": 1,
+          "samples": 289,
+          "map_found": true,
+          "map_handle": "0x12a70",
+          "matches_handle": false,
+          "model_id": "0x9da",
+          "matches_model": true
+        },
+        "heat": {
+          "container": "0x9ab40c44",
+          "observed_banks": [
+            "0x9e2"
+          ],
+          "variants": 2,
+          "samples": 289,
+          "map_found": true,
+          "map_handle": "0x5250",
+          "matches_handle": false,
+          "model_id": "0x9e2",
+          "matches_model": true
+        },
+        "lemon": {
+          "container": "0x1de754fb",
+          "observed_banks": [
+            "0x9ea"
+          ],
+          "variants": 1,
+          "samples": 289,
+          "map_found": false,
+          "model_id": "0x9ea",
+          "matches_model": true
+        },
+        "wild": {
+          "container": "0xadd33aae",
+          "observed_banks": [
+            "0xa09"
+          ],
+          "variants": 1,
+          "samples": 289,
+          "map_found": true,
+          "map_handle": "0x1920",
+          "matches_handle": false,
+          "model_id": "0xa09",
+          "matches_model": true
+        },
+        "ours": {
+          "observed_banks": [
+            "0xffffffff"
+          ],
+          "variants": 1,
+          "samples": 289,
+          "model_id": "0x137e",
+          "matches_model": false
+        }
+      },
+      "attempt": {
+        "status": "REVIEW_TRANSITIONS",
+        "row": "CUSTOM_ROW",
+        "disk": null,
+        "full": {
+          "ours": [
+            {
+              "first_P": 80,
+              "count": 289,
+              "duration_ms": 196341,
+              "sref": "0x00130631",
+              "next_bank": "0xffffffff",
+              "next_wave": "0xd7082b91",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 24291
+            }
+          ],
+          "good4u": [
+            {
+              "first_P": 81,
+              "count": 289,
+              "duration_ms": 169590,
+              "sref": "0x0012b730",
+              "next_bank": "0x000009de",
+              "next_wave": "0x4fa36bb9",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 24292
+            }
+          ],
+          "2phones": [
+            {
+              "first_P": 82,
+              "count": 285,
+              "duration_ms": 213991,
+              "sref": "0x0012bd72",
+              "next_bank": "0x00000fdf",
+              "next_wave": "0x020d604d",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 23629
+            },
+            {
+              "first_P": 23796,
+              "count": 4,
+              "duration_ms": 213991,
+              "sref": "0x0012bd72",
+              "next_bank": "0x00000fdf",
+              "next_wave": "0x020d604d",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 24293
+            }
+          ]
+        },
+        "rejected_P": [],
+        "candidates": [],
+        "all_slots": {
+          "0x217b3a samples": 36,
+          "0x217fa6 samples": 35,
+          "0x217b3a state5_f94_2_prov1": 2
+        },
+        "music_entries": {
+          "2": 3,
+          "1": 1
+        },
+        "warnings": [
+          "Samples are not selections or audible playback. next_* is adjacent, not necessarily referenced. Compare against exact staging. Separate clocks."
+        ],
+        "note": "Candidates by unique observed object + handle only. Independent clocks. Not audibility.",
+        "audibility": "OWNER_ONLY"
+      },
+      "status": "REVIEW_TRANSITIONS",
+      "ours_banks": [
+        "0xffffffff"
+      ],
+      "new_key_in_map": {
+        "key": 1124721476,
+        "found": true,
+        "handle": 111376,
+        "bucket": 6961,
+        "slot": 0,
+        "probes": 0,
+        "size": 4325680,
+        "loaded": 4325680,
+        "header": 771242887,
+        "group": 2048,
+        "flag": 2
+      },
+      "audibility": "OWNER_ONLY",
+      "launch": 2
+    },
+    {
+      "bankmap": {
+        "table": {
+          "nbuckets": 8192,
+          "ptr": "0x12bd15e10"
+        },
+        "keys": {
+          "ours": {
+            "key": 3442739571,
+            "found": false,
+            "bucket": 7604,
+            "h2": 71,
+            "empty_seen": true,
+            "probes": 0
+          },
+          "new": {
+            "key": 1124721476,
+            "found": true,
+            "handle": 111376,
+            "bucket": 6961,
+            "slot": 0,
+            "probes": 0,
+            "size": 4325680,
+            "loaded": 4325680,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "good4u": {
+            "key": 2174668617,
+            "found": true,
+            "handle": 29313,
+            "bucket": 1832,
+            "slot": 1,
+            "probes": 0,
+            "size": 2908736,
+            "loaded": 2908736,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "2phones": {
+            "key": 2995414497,
+            "found": true,
+            "handle": 63472,
+            "bucket": 3967,
+            "slot": 0,
+            "probes": 0,
+            "size": 3658112,
+            "loaded": 3658112,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "f1901": {
+            "key": 2743612909,
+            "found": true,
+            "handle": 107345,
+            "bucket": 6709,
+            "slot": 1,
+            "probes": 0,
+            "size": 3267184,
+            "loaded": 3267184,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "candy": {
+            "key": 4038028011,
+            "found": true,
+            "handle": 85185,
+            "bucket": 5324,
+            "slot": 1,
+            "probes": 0,
+            "size": 3582416,
+            "loaded": 3582416,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "dvno": {
+            "key": 2143075708,
+            "found": true,
+            "handle": 126112,
+            "bucket": 7882,
+            "slot": 0,
+            "probes": 0,
+            "size": 3951040,
+            "loaded": 3951040,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "friends": {
+            "key": 2774242861,
+            "found": true,
+            "handle": 76400,
+            "bucket": 4775,
+            "slot": 0,
+            "probes": 0,
+            "size": 3158432,
+            "loaded": 3158432,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "heat": {
+            "key": 2595490884,
+            "found": true,
+            "handle": 21072,
+            "bucket": 1317,
+            "slot": 0,
+            "probes": 0,
+            "size": 3330432,
+            "loaded": 3330432,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "wild": {
+            "key": 2916301486,
+            "found": true,
+            "handle": 6432,
+            "bucket": 402,
+            "slot": 0,
+            "probes": 0,
+            "size": 2435488,
+            "loaded": 2435488,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          }
+        }
+      },
+      "windows": {
+        "ours": {
+          "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c01310613000c00ffffffff912b08d700000223b4120024b41200": {
+            "first": 87,
+            "count": 52,
+            "offset": "0x922e6f",
+            "duration_ms": 196341,
+            "sref": "0x00130631",
+            "next_bank": "0xffffffff",
+            "next_wave": "0xd7082b91",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6549
+          }
+        },
+        "good4u": {
+          "080b000102aaaaaaaaaaa8aaaa0000769602000c0130b712000c00de090000b96ba34f00000223b4120024b41200": {
+            "first": 88,
+            "count": 52,
+            "offset": "0x882c8f",
+            "duration_ms": 169590,
+            "sref": "0x0012b730",
+            "next_bank": "0x000009de",
+            "next_wave": "0x4fa36bb9",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6550
+          }
+        },
+        "2phones": {
+          "080b000102aaaaaaaaaaa8aaaa0000e74303000c0172bd12000c00df0f00004d600d0200000223b4120024b41200": {
+            "first": 89,
+            "count": 52,
+            "offset": "0x893f59",
+            "duration_ms": 213991,
+            "sref": "0x0012bd72",
+            "next_bank": "0x00000fdf",
+            "next_wave": "0x020d604d",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6551
+          }
+        },
+        "f1901": {
+          "080b000102aaaaaaaaaaa8aaaa000024e802000c0114b712000c00c20900008c21bbbd00000223b4120024b41200": {
+            "first": 90,
+            "count": 52,
+            "offset": "0x882787",
+            "duration_ms": 190500,
+            "sref": "0x0012b714",
+            "next_bank": "0x000009c2",
+            "next_wave": "0xbdbb218c",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6552
+          }
+        },
+        "candy": {
+          "080b000102aaaaaaaaaaa8aaaa0000ff3003000c011cb712000c00ca090000a0b4473c00000223b4120024b41200": {
+            "first": 91,
+            "count": 52,
+            "offset": "0x8828f7",
+            "duration_ms": 209151,
+            "sref": "0x0012b71c",
+            "next_bank": "0x000009ca",
+            "next_wave": "0x3c47b4a0",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6553
+          }
+        },
+        "dvno": {
+          "080b000102aaaaaaaaaaa8aaaa0000ba8403000c0124b712000c00d209000094f647bb00000223b4120024b41200": {
+            "first": 92,
+            "count": 52,
+            "offset": "0x882a67",
+            "duration_ms": 230586,
+            "sref": "0x0012b724",
+            "next_bank": "0x000009d2",
+            "next_wave": "0xbb47f694",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6554
+          }
+        },
+        "friends": {
+          "080b000102aaaaaaaaaaa8aaaa00000cd202000c012cb712000c00da090000c3b9e5dd00000223b4120024b41200": {
+            "first": 93,
+            "count": 52,
+            "offset": "0x882bd7",
+            "duration_ms": 184844,
+            "sref": "0x0012b72c",
+            "next_bank": "0x000009da",
+            "next_wave": "0xdde5b9c3",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6555
+          }
+        },
+        "heat": {
+          "080b000102aaaaaaaaaaa8aaaa00009cf702000c0134b712000c00e20900007874ebde00000223b4120024b41200": {
+            "first": 94,
+            "count": 52,
+            "offset": "0x882d47",
+            "duration_ms": 194460,
+            "sref": "0x0012b734",
+            "next_bank": "0x000009e2",
+            "next_wave": "0xdeeb7478",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6556
+          }
+        },
+        "lemon": {
+          "080b000102aaaaaaaaaaa8aaaa0000230104000c013cb712000c00ea0900000363777c00000223b4120024b41200": {
+            "first": 95,
+            "count": 52,
+            "offset": "0x882eb7",
+            "duration_ms": 262435,
+            "sref": "0x0012b73c",
+            "next_bank": "0x000009ea",
+            "next_wave": "0x7c776303",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6557
+          }
+        },
+        "wild": {
+          "080b000102aaaaaaaaaaa8aaaa0000312f02000c015bb712000c00090a0000f238218600000223b4120024b41200": {
+            "first": 96,
+            "count": 52,
+            "offset": "0x883449",
+            "duration_ms": 143153,
+            "sref": "0x0012b75b",
+            "next_bank": "0x00000a09",
+            "next_wave": "0x862138f2",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 6558
+          }
+        }
+      },
+      "cross_check": {
+        "good4u": {
+          "container": "0x819ecf49",
+          "observed_banks": [
+            "0x9de"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": true,
+          "map_handle": "0x7281",
+          "matches_handle": false,
+          "model_id": "0x9de",
+          "matches_model": true
+        },
+        "2phones": {
+          "container": "0xb28a65e1",
+          "observed_banks": [
+            "0xfdf"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": true,
+          "map_handle": "0xf7f0",
+          "matches_handle": false,
+          "model_id": "0xfdf",
+          "matches_model": true
+        },
+        "f1901": {
+          "container": "0xa38835ed",
+          "observed_banks": [
+            "0x9c2"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": true,
+          "map_handle": "0x1a351",
+          "matches_handle": false,
+          "model_id": "0x9c2",
+          "matches_model": true
+        },
+        "candy": {
+          "container": "0xf0af6aeb",
+          "observed_banks": [
+            "0x9ca"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": true,
+          "map_handle": "0x14cc1",
+          "matches_handle": false,
+          "model_id": "0x9ca",
+          "matches_model": true
+        },
+        "dvno": {
+          "container": "0x7fbcbd7c",
+          "observed_banks": [
+            "0x9d2"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": true,
+          "map_handle": "0x1eca0",
+          "matches_handle": false,
+          "model_id": "0x9d2",
+          "matches_model": true
+        },
+        "friends": {
+          "container": "0xa55b962d",
+          "observed_banks": [
+            "0x9da"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": true,
+          "map_handle": "0x12a70",
+          "matches_handle": false,
+          "model_id": "0x9da",
+          "matches_model": true
+        },
+        "heat": {
+          "container": "0x9ab40c44",
+          "observed_banks": [
+            "0x9e2"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": true,
+          "map_handle": "0x5250",
+          "matches_handle": false,
+          "model_id": "0x9e2",
+          "matches_model": true
+        },
+        "lemon": {
+          "container": "0x1de754fb",
+          "observed_banks": [
+            "0x9ea"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": false,
+          "model_id": "0x9ea",
+          "matches_model": true
+        },
+        "wild": {
+          "container": "0xadd33aae",
+          "observed_banks": [
+            "0xa09"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "map_found": true,
+          "map_handle": "0x1920",
+          "matches_handle": false,
+          "model_id": "0xa09",
+          "matches_model": true
+        },
+        "ours": {
+          "observed_banks": [
+            "0xffffffff"
+          ],
+          "variants": 1,
+          "samples": 52,
+          "model_id": "0x137e",
+          "matches_model": false
+        }
+      },
+      "attempt": {
+        "status": "NOT_OBSERVED",
+        "row": "CUSTOM_ROW",
+        "disk": null,
+        "full": {
+          "ours": [
+            {
+              "first_P": 87,
+              "count": 52,
+              "duration_ms": 196341,
+              "sref": "0x00130631",
+              "next_bank": "0xffffffff",
+              "next_wave": "0xd7082b91",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 6549
+            }
+          ],
+          "good4u": [
+            {
+              "first_P": 88,
+              "count": 52,
+              "duration_ms": 169590,
+              "sref": "0x0012b730",
+              "next_bank": "0x000009de",
+              "next_wave": "0x4fa36bb9",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 6550
+            }
+          ],
+          "2phones": [
+            {
+              "first_P": 89,
+              "count": 52,
+              "duration_ms": 213991,
+              "sref": "0x0012bd72",
+              "next_bank": "0x00000fdf",
+              "next_wave": "0x020d604d",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 6551
+            }
+          ]
+        },
+        "rejected_P": [],
+        "candidates": [],
+        "all_slots": {
+          "0x217b3a samples": 31,
+          "0x217fa6 samples": 29
+        },
+        "music_entries": {
+          "2": 3,
+          "1": 1
+        },
+        "warnings": [
+          "Samples are not selections or audible playback. next_* is adjacent, not necessarily referenced. Compare against exact staging. Separate clocks."
+        ],
+        "note": "Candidates by unique observed object + handle only. Independent clocks. Not audibility.",
+        "audibility": "OWNER_ONLY"
+      },
+      "status": "NOT_OBSERVED",
+      "ours_banks": [
+        "0xffffffff"
+      ],
+      "new_key_in_map": {
+        "key": 1124721476,
+        "found": true,
+        "handle": 111376,
+        "bucket": 6961,
+        "slot": 0,
+        "probes": 0,
+        "size": 4325680,
+        "loaded": 4325680,
+        "header": 771242887,
+        "group": 2048,
+        "flag": 2
+      },
+      "audibility": "OWNER_ONLY",
+      "launch": 3
+    },
+    {
+      "bankmap": {
+        "table": null,
+        "keys": {}
+      },
+      "windows": {},
+      "cross_check": {
+        "good4u": {
+          "container": "0x819ecf49",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0x9de",
+          "matches_model": false
+        },
+        "2phones": {
+          "container": "0xb28a65e1",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0xfdf",
+          "matches_model": false
+        },
+        "f1901": {
+          "container": "0xa38835ed",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0x9c2",
+          "matches_model": false
+        },
+        "candy": {
+          "container": "0xf0af6aeb",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0x9ca",
+          "matches_model": false
+        },
+        "dvno": {
+          "container": "0x7fbcbd7c",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0x9d2",
+          "matches_model": false
+        },
+        "friends": {
+          "container": "0xa55b962d",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0x9da",
+          "matches_model": false
+        },
+        "heat": {
+          "container": "0x9ab40c44",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0x9e2",
+          "matches_model": false
+        },
+        "lemon": {
+          "container": "0x1de754fb",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0x9ea",
+          "matches_model": false
+        },
+        "wild": {
+          "container": "0xadd33aae",
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "map_found": false,
+          "model_id": "0xa09",
+          "matches_model": false
+        },
+        "ours": {
+          "observed_banks": [],
+          "variants": 0,
+          "samples": 0,
+          "model_id": "0x137e",
+          "matches_model": false
+        }
+      },
+      "attempt": null,
+      "status": "HOOKS_UNAVAILABLE: Expected one launch: INITIAL store2_ids:",
+      "ours_banks": [],
+      "new_key_in_map": null,
+      "audibility": "OWNER_ONLY",
+      "launch": 4
+    },
+    {
+      "bankmap": {
+        "table": {
+          "nbuckets": 8192,
+          "ptr": "0x12bce75d0"
+        },
+        "keys": {
+          "ours": {
+            "key": 3442739571,
+            "found": false,
+            "bucket": 7604,
+            "h2": 71,
+            "empty_seen": true,
+            "probes": 0
+          },
+          "new": {
+            "key": 1124721476,
+            "found": true,
+            "handle": 111376,
+            "bucket": 6961,
+            "slot": 0,
+            "probes": 0,
+            "size": 4325680,
+            "loaded": 4325680,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "good4u": {
+            "key": 2174668617,
+            "found": true,
+            "handle": 29313,
+            "bucket": 1832,
+            "slot": 1,
+            "probes": 0,
+            "size": 2908736,
+            "loaded": 2908736,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "2phones": {
+            "key": 2995414497,
+            "found": true,
+            "handle": 63472,
+            "bucket": 3967,
+            "slot": 0,
+            "probes": 0,
+            "size": 3658112,
+            "loaded": 3658112,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "f1901": {
+            "key": 2743612909,
+            "found": true,
+            "handle": 107345,
+            "bucket": 6709,
+            "slot": 1,
+            "probes": 0,
+            "size": 3267184,
+            "loaded": 3267184,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "candy": {
+            "key": 4038028011,
+            "found": true,
+            "handle": 85185,
+            "bucket": 5324,
+            "slot": 1,
+            "probes": 0,
+            "size": 3582416,
+            "loaded": 3582416,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "dvno": {
+            "key": 2143075708,
+            "found": true,
+            "handle": 126112,
+            "bucket": 7882,
+            "slot": 0,
+            "probes": 0,
+            "size": 3951040,
+            "loaded": 3951040,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "friends": {
+            "key": 2774242861,
+            "found": true,
+            "handle": 76400,
+            "bucket": 4775,
+            "slot": 0,
+            "probes": 0,
+            "size": 3158432,
+            "loaded": 3158432,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "heat": {
+            "key": 2595490884,
+            "found": true,
+            "handle": 21072,
+            "bucket": 1317,
+            "slot": 0,
+            "probes": 0,
+            "size": 3330432,
+            "loaded": 3330432,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          },
+          "wild": {
+            "key": 2916301486,
+            "found": true,
+            "handle": 6432,
+            "bucket": 402,
+            "slot": 0,
+            "probes": 0,
+            "size": 2435488,
+            "loaded": 2435488,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2
+          }
+        }
+      },
+      "windows": {
+        "ours": {
+          "080b000102aaaaaaaaaaa8aaaa0000f5fe02000c01310613000c00ffffffff912b08d700000223b4120024b41200": {
+            "first": 80,
+            "count": 2,
+            "offset": "0x922e6f",
+            "duration_ms": 196341,
+            "sref": "0x00130631",
+            "next_bank": "0xffffffff",
+            "next_wave": "0xd7082b91",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 228
+          }
+        },
+        "good4u": {
+          "080b000102aaaaaaaaaaa8aaaa0000769602000c0130b712000c00de090000b96ba34f00000223b4120024b41200": {
+            "first": 81,
+            "count": 2,
+            "offset": "0x882c8f",
+            "duration_ms": 169590,
+            "sref": "0x0012b730",
+            "next_bank": "0x000009de",
+            "next_wave": "0x4fa36bb9",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 229
+          }
+        },
+        "2phones": {
+          "080b000102aaaaaaaaaaa8aaaa0000e74303000c0172bd12000c00df0f00004d600d0200000223b4120024b41200": {
+            "first": 82,
+            "count": 2,
+            "offset": "0x893f59",
+            "duration_ms": 213991,
+            "sref": "0x0012bd72",
+            "next_bank": "0x00000fdf",
+            "next_wave": "0x020d604d",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 230
+          }
+        },
+        "f1901": {
+          "080b000102aaaaaaaaaaa8aaaa000024e802000c0114b712000c00c20900008c21bbbd00000223b4120024b41200": {
+            "first": 83,
+            "count": 2,
+            "offset": "0x882787",
+            "duration_ms": 190500,
+            "sref": "0x0012b714",
+            "next_bank": "0x000009c2",
+            "next_wave": "0xbdbb218c",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 231
+          }
+        },
+        "candy": {
+          "080b000102aaaaaaaaaaa8aaaa0000ff3003000c011cb712000c00ca090000a0b4473c00000223b4120024b41200": {
+            "first": 84,
+            "count": 2,
+            "offset": "0x8828f7",
+            "duration_ms": 209151,
+            "sref": "0x0012b71c",
+            "next_bank": "0x000009ca",
+            "next_wave": "0x3c47b4a0",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 232
+          }
+        },
+        "dvno": {
+          "080b000102aaaaaaaaaaa8aaaa0000ba8403000c0124b712000c00d209000094f647bb00000223b4120024b41200": {
+            "first": 85,
+            "count": 2,
+            "offset": "0x882a67",
+            "duration_ms": 230586,
+            "sref": "0x0012b724",
+            "next_bank": "0x000009d2",
+            "next_wave": "0xbb47f694",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 233
+          }
+        },
+        "friends": {
+          "080b000102aaaaaaaaaaa8aaaa00000cd202000c012cb712000c00da090000c3b9e5dd00000223b4120024b41200": {
+            "first": 86,
+            "count": 2,
+            "offset": "0x882bd7",
+            "duration_ms": 184844,
+            "sref": "0x0012b72c",
+            "next_bank": "0x000009da",
+            "next_wave": "0xdde5b9c3",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 234
+          }
+        },
+        "heat": {
+          "080b000102aaaaaaaaaaa8aaaa00009cf702000c0134b712000c00e20900007874ebde00000223b4120024b41200": {
+            "first": 87,
+            "count": 2,
+            "offset": "0x882d47",
+            "duration_ms": 194460,
+            "sref": "0x0012b734",
+            "next_bank": "0x000009e2",
+            "next_wave": "0xdeeb7478",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 235
+          }
+        },
+        "lemon": {
+          "080b000102aaaaaaaaaaa8aaaa0000230104000c013cb712000c00ea0900000363777c00000223b4120024b41200": {
+            "first": 88,
+            "count": 2,
+            "offset": "0x882eb7",
+            "duration_ms": 262435,
+            "sref": "0x0012b73c",
+            "next_bank": "0x000009ea",
+            "next_wave": "0x7c776303",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 236
+          }
+        },
+        "wild": {
+          "080b000102aaaaaaaaaaa8aaaa0000312f02000c015bb712000c00090a0000f238218600000223b4120024b41200": {
+            "first": 89,
+            "count": 2,
+            "offset": "0x883449",
+            "duration_ms": 143153,
+            "sref": "0x0012b75b",
+            "next_bank": "0x00000a09",
+            "next_wave": "0x862138f2",
+            "next_defA": "0x0012b423",
+            "next_defB": "0x0012b424",
+            "last": 237
+          }
+        }
+      },
+      "cross_check": {
+        "good4u": {
+          "container": "0x819ecf49",
+          "observed_banks": [
+            "0x9de"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": true,
+          "map_handle": "0x7281",
+          "matches_handle": false,
+          "model_id": "0x9de",
+          "matches_model": true
+        },
+        "2phones": {
+          "container": "0xb28a65e1",
+          "observed_banks": [
+            "0xfdf"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": true,
+          "map_handle": "0xf7f0",
+          "matches_handle": false,
+          "model_id": "0xfdf",
+          "matches_model": true
+        },
+        "f1901": {
+          "container": "0xa38835ed",
+          "observed_banks": [
+            "0x9c2"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": true,
+          "map_handle": "0x1a351",
+          "matches_handle": false,
+          "model_id": "0x9c2",
+          "matches_model": true
+        },
+        "candy": {
+          "container": "0xf0af6aeb",
+          "observed_banks": [
+            "0x9ca"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": true,
+          "map_handle": "0x14cc1",
+          "matches_handle": false,
+          "model_id": "0x9ca",
+          "matches_model": true
+        },
+        "dvno": {
+          "container": "0x7fbcbd7c",
+          "observed_banks": [
+            "0x9d2"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": true,
+          "map_handle": "0x1eca0",
+          "matches_handle": false,
+          "model_id": "0x9d2",
+          "matches_model": true
+        },
+        "friends": {
+          "container": "0xa55b962d",
+          "observed_banks": [
+            "0x9da"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": true,
+          "map_handle": "0x12a70",
+          "matches_handle": false,
+          "model_id": "0x9da",
+          "matches_model": true
+        },
+        "heat": {
+          "container": "0x9ab40c44",
+          "observed_banks": [
+            "0x9e2"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": true,
+          "map_handle": "0x5250",
+          "matches_handle": false,
+          "model_id": "0x9e2",
+          "matches_model": true
+        },
+        "lemon": {
+          "container": "0x1de754fb",
+          "observed_banks": [
+            "0x9ea"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": false,
+          "model_id": "0x9ea",
+          "matches_model": true
+        },
+        "wild": {
+          "container": "0xadd33aae",
+          "observed_banks": [
+            "0xa09"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "map_found": true,
+          "map_handle": "0x1920",
+          "matches_handle": false,
+          "model_id": "0xa09",
+          "matches_model": true
+        },
+        "ours": {
+          "observed_banks": [
+            "0xffffffff"
+          ],
+          "variants": 1,
+          "samples": 2,
+          "model_id": "0x137e",
+          "matches_model": false
+        }
+      },
+      "attempt": {
+        "status": "NOT_OBSERVED",
+        "row": "CUSTOM_ROW",
+        "disk": null,
+        "full": {
+          "ours": [
+            {
+              "first_P": 80,
+              "count": 2,
+              "duration_ms": 196341,
+              "sref": "0x00130631",
+              "next_bank": "0xffffffff",
+              "next_wave": "0xd7082b91",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 228
+            }
+          ],
+          "good4u": [
+            {
+              "first_P": 81,
+              "count": 2,
+              "duration_ms": 169590,
+              "sref": "0x0012b730",
+              "next_bank": "0x000009de",
+              "next_wave": "0x4fa36bb9",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 229
+            }
+          ],
+          "2phones": [
+            {
+              "first_P": 82,
+              "count": 2,
+              "duration_ms": 213991,
+              "sref": "0x0012bd72",
+              "next_bank": "0x00000fdf",
+              "next_wave": "0x020d604d",
+              "next_defA": "0x0012b423",
+              "next_defB": "0x0012b424",
+              "last_P": 230
+            }
+          ]
+        },
+        "rejected_P": [],
+        "candidates": [],
+        "all_slots": {},
+        "music_entries": {
+          "2": 3,
+          "1": 1
+        },
+        "warnings": [
+          "Samples are not selections or audible playback. next_* is adjacent, not necessarily referenced. Compare against exact staging. Separate clocks."
+        ],
+        "note": "Candidates by unique observed object + handle only. Independent clocks. Not audibility.",
+        "audibility": "OWNER_ONLY"
+      },
+      "status": "NOT_OBSERVED",
+      "ours_banks": [
+        "0xffffffff"
+      ],
+      "new_key_in_map": {
+        "key": 1124721476,
+        "found": true,
+        "handle": 111376,
+        "bucket": 6961,
+        "slot": 0,
+        "probes": 0,
+        "size": 4325680,
+        "loaded": 4325680,
+        "header": 771242887,
+        "group": 2048,
+        "flag": 2
+      },
+      "audibility": "OWNER_ONLY",
+      "launch": 5
+    }
+  ],
+  "count": 5,
+  "status": [
+    "REVIEW_TRANSITIONS",
+    "REVIEW_TRANSITIONS",
+    "NOT_OBSERVED",
+    "HOOKS_UNAVAILABLE: Expected one launch: INITIAL store2_ids:",
+    "NOT_OBSERVED"
+  ],
+  "bank_id_model": {
+    "distinct_keys": 4991,
+    "predicted": {
+      "good4u": 2526,
+      "2phones": 4063,
+      "f1901": 2498,
+      "candy": 2506,
+      "dvno": 2514,
+      "friends": 2522,
+      "heat": 2530,
+      "lemon": 2538,
+      "wild": 2569,
+      "new": 4990
+    }
+  }
+}
