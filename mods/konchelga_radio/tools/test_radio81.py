@@ -156,6 +156,37 @@ class TestRadio81(unittest.TestCase):
         self.assertEqual(len(r['wavevt']), 1)
         self.assertEqual(r['bitflip']['rows'], 0)
 
+    def test_run50_join_by_pointer_vtbl_disambiguates_reused_slot(self):
+        # Same pointer 0x10a82f6a0 appears as PARENT_VT (0x65f9580 -> class 0x9580) in leafwatch
+        # and as a different vtable (0x65f82f0 -> class 0x82f0) in state_set bit-branch events.
+        probe = [
+            '51207625\tleafwatch\tours\tdeck=0x2930f8320\tstate=5\tf94=2\tprov=0x3bb2\tslot=5\tpool=5'
+            '\trole=parent\tptr=0x10a82f6a0\tvtbl=0x65f9580(parent)\tf8=0x22',
+            '51207890\tleafwatch\tours\tdeck=0x2930f8320\tstate=5\tf94=2\tprov=0x3bb2\tslot=5\tpool=5'
+            '\trole=parent\tptr=0x10a82f6a0\tvtbl=0x65f9580(parent)\tf8=0x22',
+        ]
+        hooks = [
+            # Our parent dies via vtable+0x70 (0x4ddafd9), bit 0x10 clear.
+            '40000\t1\tstate_set\tprov=000000010A82F6A0\tvtbl=0x7a4a9580\tpool=5\tslot=5'
+            '\tstate=2->3\tcaller=0x4ddafd9\tpf8=0x22\tpf7=0x06',
+            # Bit-branch (0x4ddafc8, pf8=0xba) on same pointer but DIFFERENT vtbl class.
+            '20000\t1\tstate_set\tprov=000000010A82F6A0\tvtbl=0x7a4a82f0\tpool=5\tslot=5'
+            '\tstate=2->3\tcaller=0x4ddafc8\tpf8=0xba\tpf7=0xe6',
+        ]
+        self.assertEqual(radio81.norm_ptr('000000010A82F6A0'), '10a82f6a0')
+        self.assertEqual(radio81.vtbl_class('0x7a4a9580'), 0x9580)
+        self.assertEqual(radio81.vtbl_class('0x65f9580'), 0x9580)
+        j = radio81.join_by_pointer(probe, hooks)
+        self.assertEqual(len(j), 1)
+        p = j[0]
+        self.assertEqual(p['vtbl_class'], 0x9580)
+        self.assertEqual(p['state_to3_callers'], {'0x4ddafd9': 1})
+        self.assertEqual(p['bit_branch_same_ptr']['total'], 1)
+        self.assertEqual(p['bit_branch_same_ptr']['matching_vtbl_class'], 0)
+        self.assertEqual(p['bit_branch_same_ptr']['other_vtbl_class'], 1)
+        self.assertEqual(p['bit_branch_same_ptr']['other_vtbl_classes'], {'0x82f0': 1})
+        self.assertEqual(radio81.analyze(probe, hooks)['join_by_pointer'][0]['prov'], '0x3bb2')
+
     def test_state_set_and_missing_hooks(self):
         hook_lines = [
             '# hook 19 state_set rva=0x4de1600 status=ok(0)',

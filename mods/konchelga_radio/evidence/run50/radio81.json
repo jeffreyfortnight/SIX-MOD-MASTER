@@ -2079,6 +2079,461 @@
           ]
         }
       ],
+      "join_by_pointer": [
+        {
+          "ptr": "0x10a464a60",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x3473",
+          "deck": "0x2930f8420",
+          "slot": "23",
+          "pool": "5",
+          "t_first": 50140750,
+          "t_last": 50304625,
+          "rows": 628,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 232141
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 240187
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 240219
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 256219
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 256250
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 281422
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 281453
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 288516
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 288547
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 305500
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 305531
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 308469
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 308500
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 327234
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 327266
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 338687
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 338719
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 338734
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 357797
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 357828
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 370859
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 370891
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 376094
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 376125
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 376766
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 376797
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x22",
+              "state": "0->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 376953
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x22",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 376953
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 417141
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 419328
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 436969
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 436984
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 16,
+            "0x4dda828": 16
+          },
+          "bit_branch_same_ptr": {
+            "total": 3,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 3,
+            "other_vtbl_classes": {
+              "0x82f0": 3
+            }
+          }
+        },
+        {
+          "ptr": "0x10a462de0",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x27a5a",
+          "deck": "0x2931154c0",
+          "slot": "11",
+          "pool": "5",
+          "t_first": 50299109,
+          "t_last": 50512968,
+          "rows": 834,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "11",
+              "pool": "5",
+              "hooks_t": 163922
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "11",
+              "pool": "5",
+              "hooks_t": 163937
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x22",
+              "state": "0->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "11",
+              "pool": "5",
+              "hooks_t": 165453
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x22",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "11",
+              "pool": "5",
+              "hooks_t": 165469
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "11",
+              "pool": "5",
+              "hooks_t": 175422
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "11",
+              "pool": "5",
+              "hooks_t": 175453
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "11",
+              "pool": "5",
+              "hooks_t": 182547
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0xb6cc9580",
+              "vtbl_class": 38272,
+              "slot": "11",
+              "pool": "5",
+              "hooks_t": 182578
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 3,
+            "0x4dda828": 5
+          },
+          "bit_branch_same_ptr": {
+            "total": 14,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 14,
+            "other_vtbl_classes": {
+              "0x82f0": 13,
+              "0x7e20": 1
+            }
+          }
+        }
+      ],
       "hooks": {
         "status_lines": [
           "# hook 0 class14_walk rva=0x242ea80 status=ok(0)",
@@ -3659,6 +4114,227 @@
           ]
         }
       ],
+      "join_by_pointer": [
+        {
+          "ptr": "0x10a5c8740",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x386e",
+          "deck": "0x2930f8320",
+          "slot": "20",
+          "pool": "5",
+          "t_first": 50857875,
+          "t_last": 50996750,
+          "rows": 585,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 199234
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 242578
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 261250
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 261266
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 270578
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 270609
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 283109
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 283141
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 283156
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 283172
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 299766
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 299797
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 303141
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 303156
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 303172
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 321344
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 321375
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 8,
+            "0x4dda828": 9
+          },
+          "bit_branch_same_ptr": {
+            "total": 6,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 6,
+            "other_vtbl_classes": {
+              "0x82f0": 6
+            }
+          }
+        },
+        {
+          "ptr": "0x10a5c6600",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x211fa",
+          "deck": "0x293116d90",
+          "slot": "6",
+          "pool": "5",
+          "t_first": 50991953,
+          "t_last": 51122531,
+          "rows": 536,
+          "state_to3": [],
+          "state_to3_callers": {},
+          "bit_branch_same_ptr": {
+            "total": 7,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 7,
+            "other_vtbl_classes": {
+              "0x82f0": 4,
+              "0x7e20": 3
+            }
+          }
+        }
+      ],
       "hooks": {
         "status_lines": [
           "# hook 0 class14_walk rva=0x242ea80 status=ok(0)",
@@ -4760,6 +5436,379 @@
             "rva=0x21b9c40",
             "rva=0x5f40510"
           ]
+        }
+      ],
+      "join_by_pointer": [
+        {
+          "ptr": "0x10a82f6a0",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x3bb2",
+          "deck": "0x2930f8320",
+          "slot": "5",
+          "pool": "5",
+          "t_first": 51207625,
+          "t_last": 51432046,
+          "rows": 875,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "5",
+              "pool": "5",
+              "hooks_t": 73063
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "5",
+              "pool": "5",
+              "hooks_t": 287282
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "5",
+              "pool": "5",
+              "hooks_t": 297844
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "5",
+              "pool": "5",
+              "hooks_t": 297875
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "5",
+              "pool": "5",
+              "hooks_t": 324563
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "5",
+              "pool": "5",
+              "hooks_t": 324594
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 4,
+            "0x4dda828": 2
+          },
+          "bit_branch_same_ptr": {
+            "total": 10,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 10,
+            "other_vtbl_classes": {
+              "0x82f0": 10
+            }
+          }
+        },
+        {
+          "ptr": "0x10a8323c0",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x35648",
+          "deck": "0x293114c60",
+          "slot": "24",
+          "pool": "5",
+          "t_first": 51427218,
+          "t_last": 51529218,
+          "rows": 395,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 256953
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 256985
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 276922
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 281203
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 281235
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 314219
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 362407
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 384328
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 391875
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 391907
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 391922
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "24",
+              "pool": "5",
+              "hooks_t": 391938
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 7,
+            "0x4dda828": 5
+          },
+          "bit_branch_same_ptr": {
+            "total": 4,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 4,
+            "other_vtbl_classes": {
+              "0x82f0": 4
+            }
+          }
+        },
+        {
+          "ptr": "0x10a831a40",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x39c23",
+          "deck": "0x2930f8320",
+          "slot": "20",
+          "pool": "5",
+          "t_first": 51454250,
+          "t_last": 51520937,
+          "rows": 119,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 321266
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 356313
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 356344
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 376344
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 391016
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 391047
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 391063
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 391078
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "20",
+              "pool": "5",
+              "hooks_t": 393453
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 5,
+            "0x4dda828": 4
+          },
+          "bit_branch_same_ptr": {
+            "total": 4,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 4,
+            "other_vtbl_classes": {
+              "0x82f0": 2,
+              "0x7e20": 2
+            }
+          }
+        },
+        {
+          "ptr": "0x10a8323c0",
+          "vtbl": "0x65f9120(?)",
+          "vtbl_class": 37152,
+          "prov": "0x46579",
+          "deck": "0x293114c60",
+          "slot": "24",
+          "pool": "5",
+          "t_first": 51529218,
+          "t_last": 51529218,
+          "rows": 1,
+          "state_to3": [],
+          "state_to3_callers": {},
+          "bit_branch_same_ptr": {
+            "total": 4,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 4,
+            "other_vtbl_classes": {
+              "0x82f0": 4
+            }
+          }
         }
       ],
       "hooks": {

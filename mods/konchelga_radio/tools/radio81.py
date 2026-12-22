@@ -195,6 +195,95 @@ def parse_hook_status(lines):
     return [l for l in lines if l.startswith('# hook ') and 'status=' in l]
 
 
+def norm_ptr(s):
+    """Normalize a pointer string (hex with/without 0x, leading zeros) to lowercase hex digits."""
+    if not s:
+        return ''
+    s = s.lower()
+    if s.startswith('0x'):
+        s = s[2:]
+    return s.lstrip('0')
+
+
+def vtbl_class(s):
+    """Low 16 bits of a vtable RVA / (base_lo + RVA) — invariant to ASLR base_lo.
+
+    detour19 logs `vtbl` = low32 of *(u64*)provider = base_lo + RVA; leafwatch logs
+    `vtbl=0x65f9580(parent)` = RVA. Low 16 bits match for the same vtable across launches
+    (e.g. PARENT_VT 0x65f9580 -> 0x9580, seen as 0x7a4a9580 / 0xb6cc9580 in hooks.log).
+    """
+    try:
+        return int(s, 16) & 0xffff
+    except (ValueError, TypeError):
+        return None
+
+
+def join_by_pointer(probe_lines, hooks_lines):
+    """Join state_set <-> leafwatch by (provider pointer, vtable class), NOT by pool/slot.
+
+    Session 102 (run 50 errata check): pool slots are reused, so matching on pool/slot — or
+    even on pointer alone — mixes events from different objects that occupied the same address
+    at different times. Bind by (norm_ptr, vtbl_class) and report, for each ours parent pointer:
+      - its state_set 2->3 events (caller + pf8), i.e. how our frozen provider actually died;
+      - bit-branch (caller=0x4ddafc8) events on the SAME pointer but a DIFFERENT vtbl class
+        (these belong to another object that reused the address, not to our provider).
+    """
+    lw = parse_leafwatch(probe_lines)
+    parents = {}
+    for r in lw:
+        if r.get('label') != 'ours' or r.get('role') != 'parent':
+            continue
+        ptr = norm_ptr(r.get('ptr'))
+        vt = r.get('vtbl', '')
+        m = re.search(r'0x([0-9a-f]+)', vt)
+        vc = vtbl_class('0x' + m.group(1)) if m else None
+        if not ptr or vc is None:
+            continue
+        key = (ptr, vc)
+        if key not in parents:
+            parents[key] = {'ptr': '0x' + ptr, 'vtbl': vt, 'vtbl_class': vc,
+                            'prov': r.get('prov'), 'deck': r.get('deck'),
+                            'slot': r.get('slot'), 'pool': r.get('pool'),
+                            't_first': r['t_abs'], 't_last': r['t_abs'], 'rows': 0}
+        parents[key]['t_last'] = r['t_abs']
+        parents[key]['rows'] += 1
+    our_ptrs = {k[0] for k in parents}
+    our_classes = {k[1] for k in parents}
+    to3 = defaultdict(list)
+    bit_branch = defaultdict(list)
+    for line in hooks_lines or []:
+        if '\tstate_set\t' not in line or line.startswith('#'):
+            continue
+        d = kv_fields(line.split('\t')[3:])
+        ptr = norm_ptr(d.get('prov'))
+        vc = vtbl_class(d.get('vtbl'))
+        if ptr not in our_ptrs or vc is None:
+            continue
+        rec = {'caller': d.get('caller'), 'pf8': d.get('pf8'), 'state': d.get('state'),
+               'vtbl': d.get('vtbl'), 'vtbl_class': vc, 'slot': d.get('slot'), 'pool': d.get('pool'),
+               'hooks_t': int(line.split('\t')[0])}
+        if d.get('state', '').endswith('->3'):
+            to3[(ptr, vc)].append(rec)
+        if d.get('caller') == '0x4ddafc8' and rec['pf8'] and (int(rec['pf8'], 16) & 0x10):
+            bit_branch[ptr].append(rec)
+    out = []
+    for key, p in sorted(parents.items(), key=lambda x: x[1]['t_first']):
+        ptr = key[0]
+        p['state_to3'] = to3.get(key, [])
+        p['state_to3_callers'] = dict(Counter(e['caller'] for e in p['state_to3']))
+        # bit-branch events on same pointer, split by whether vtbl class matches ours
+        bb = bit_branch.get(ptr, [])
+        p['bit_branch_same_ptr'] = {
+            'total': len(bb),
+            'matching_vtbl_class': sum(1 for e in bb if e['vtbl_class'] in our_classes),
+            'other_vtbl_class': sum(1 for e in bb if e['vtbl_class'] not in our_classes),
+            'other_vtbl_classes': dict(Counter(hex(e['vtbl_class']) for e in bb
+                                              if e['vtbl_class'] not in our_classes)),
+        }
+        out.append(p)
+    return out
+
+
 def freeze_field(rows, field):
     """First row from which `field` stops changing to end of window (None if always moving)."""
     vals = [r.get(field, '') for r in rows]
@@ -381,6 +470,8 @@ def analyze(probe_lines, hooks_lines=None):
     wv = parse_wavevt(probe_lines)
     res['wavevt'] = [{'t_abs': w['t_abs'], 'label': w['label'], 'prov': w.get('prov'),
                       'ptr': w.get('ptr'), 'wave': w.get('wave'), 'vt': w['vt']} for w in wv]
+    if hooks_lines is not None:
+        res['join_by_pointer'] = join_by_pointer(probe_lines, hooks_lines)
     if hooks_lines is not None:
         res['hooks'] = {
             'status_lines': parse_hook_status(hooks_lines),
