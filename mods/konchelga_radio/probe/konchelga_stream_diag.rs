@@ -152,12 +152,14 @@ const BUNDLE_CHUNK: usize = 0x60;
 const PARENT_VT: u32 = 0x065F_9580;
 const LEAF_VT: u32 = 0x065F_7E20;
 const CONT_VT: u32 = 0x065F_9010;
-// ---- Session 99 (probe v0.32.0): lightweight leaf watch (read-only) ----
+// ---- Session 100 (probe v0.33.0): lightweight leaf watch + wave line (read-only) ----
 // A dedicated thread polls every 220 ms with absolute GetTickCount64 timestamps so the heavy
 // PERIODIC dumps (full bundle hex, container-table scans) cannot starve leaf dynamics in the
 // 1-2 s window after f94=2. Full bundle dumps in diag_thread are gated to new provider /
 // state or +0xFE change / at most once per 30 s.
-const PROBE_VERSION: &str = "0.32.0";
+// v0.33.0 adds one `wave` row per deck sample (fields from evidence/run49/RE/WAVE_FIELDS.md)
+// and decodes each `slot16` raw hex into s0..s3 dwords next to the raw value.
+const PROBE_VERSION: &str = "0.33.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -326,6 +328,21 @@ fn hex(bytes: &[u8]) -> String {
         out.push_str(&format!("{b:02x}"));
     }
     out
+}
+
+/// Pure inverse of `hex`; returns None on odd length or non-hex digits.
+fn hex_to_bytes(s: &str) -> Option<Vec<u8>> {
+    if s.len() % 2 != 0 {
+        return None;
+    }
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(s.len() / 2);
+    for pair in b.chunks_exact(2) {
+        let hi = (pair[0] as char).to_digit(16)?;
+        let lo = (pair[1] as char).to_digit(16)?;
+        out.push(((hi << 4) | lo) as u8);
+    }
+    Some(out)
 }
 
 /// Refuse to patch anything except the exact list whose 141 IDs were decoded offline
@@ -1631,6 +1648,54 @@ fn slot16_hex(base: usize, handle: u16) -> String {
     }
 }
 
+/// Session 100 (v0.33.0): pure decode of the raw slot16 hex into four little-endian dwords.
+/// `s1` is the position counter (samples), `s2.hi` the loop counter, `s3` carries
+/// sample rate (low u16), channels (bits 16..18) and the position-valid bit 19.
+/// Unknown / malformed values become `?`, never a fabricated number.
+fn decode_slot16_hex(raw: &str) -> [Option<u32>; 4] {
+    let mut out = [None; 4];
+    let bytes = match hex_to_bytes(raw) {
+        Some(b) if b.len() == 16 => b,
+        _ => return out,
+    };
+    for (i, d) in out.iter_mut().enumerate() {
+        let mut v = [0u8; 4];
+        v.copy_from_slice(&bytes[i * 4..i * 4 + 4]);
+        *d = Some(u32::from_le_bytes(v));
+    }
+    out
+}
+
+/// Pure formatter: `slot16` raw hex plus decoded `s0..s3` fields for a leafwatch row.
+fn slot16_fields(raw: String) -> Vec<(String, String)> {
+    let mut out = vec![("slot16".to_string(), raw.clone())];
+    for (i, d) in decode_slot16_hex(&raw).iter().enumerate() {
+        out.push((format!("s{i}"), d.map(|v| format!("{v:#010x}")).unwrap_or_else(|| "?".to_string())));
+    }
+    out
+}
+
+/// Session 100 (v0.33.0): pure formatter of wave fields for a leafwatch `wave` row.
+/// Field names are offsets; `?` means the safe read failed (no guessed values).
+fn wave_fields_txt(
+    wave: usize, wvtbl: Option<u64>, st840: Option<u8>, d0: Option<u64>,
+    dcnt: Option<u32>, dsmp: Option<u32>, dsr: Option<u16>, dch: Option<u8>, w120: Option<u32>,
+) -> Vec<(String, String)> {
+    let hx = |v: Option<u64>| v.map(|x| format!("{x:#x}")).unwrap_or_else(|| "?".to_string());
+    let dec = |v: Option<u32>| v.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string());
+    vec![
+        ("wave".to_string(), hx(Some(wave as u64))),
+        ("w+0x00".to_string(), hx(wvtbl)),
+        ("w+0x840".to_string(), st840.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string())),
+        ("w+0xd0".to_string(), hx(d0)),
+        ("d0+0x08".to_string(), dec(dcnt)),
+        ("d0+0x10".to_string(), dec(dsmp)),
+        ("d0+0x16".to_string(), dsr.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string())),
+        ("d0+0x19".to_string(), dch.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string())),
+        ("w+0x120".to_string(), dec(w120)),
+    ]
+}
+
 /// Session 99 (probe v0.32.0): context shared by all leafwatch rows of one deck sample.
 struct LeafWatchCtx {
     t_abs: u64,
@@ -2623,7 +2688,7 @@ unsafe fn leafwatch_leaf(base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, r
     for off in 0x23A..=0x23E {
         b23a.push_str(&format!("{:02x}", read_u8(cp + off).unwrap_or(0)));
     }
-    let fields = vec![
+    let mut fields = vec![
         ("vtbl".to_string(), format!("0x{cvt:x}({})", bundle_vt_name(cvt))),
         ("fe".to_string(), format!("0x{:02x}", read_u8(cp + 0xFE).unwrap_or(0))),
         ("d20".to_string(), format!("{:.4}", read_u64(cp + 0x20).map(f64::from_bits).unwrap_or(f64::NAN))),
@@ -2647,8 +2712,8 @@ unsafe fn leafwatch_leaf(base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, r
         ("h236".to_string(), format!("0x{:04x}", read_u16(cp + 0x236).unwrap_or(0))),
         ("b23a".to_string(), b23a),
         ("p118".to_string(), format!("{:#x}", read_u64(cp + 0x118).unwrap_or(0))),
-        ("slot16".to_string(), slot16_hex(base, h21c)),
     ];
+    fields.extend(slot16_fields(slot16_hex(base, h21c)));
     log_line(&format_leafwatch_line(ctx, role, cp, &fields));
 }
 
@@ -2663,7 +2728,7 @@ unsafe fn leafwatch_container(
     for (i, s) in b4.iter_mut().enumerate().take(cnt) {
         *s = read_u16(cp + 0xB4 + i * 2).unwrap_or(0xffff);
     }
-    let fields = vec![
+    let mut fields = vec![
         ("vtbl".to_string(), format!("0x{cvt:x}({})", bundle_vt_name(cvt))),
         ("fe".to_string(), format!("0x{:02x}", read_u8(cp + 0xFE).unwrap_or(0))),
         ("d20".to_string(), format!("{:.4}", read_u64(cp + 0x20).map(f64::from_bits).unwrap_or(f64::NAN))),
@@ -2675,8 +2740,8 @@ unsafe fn leafwatch_container(
         ("u128".to_string(), read_u32(cp + 0x128).unwrap_or(0).to_string()),
         ("h12e".to_string(), format!("0x{h12e:04x}")),
         ("b4".to_string(), leafwatch_ch_txt(&b4[..cnt])),
-        ("slot16".to_string(), slot16_hex(base, h12e)),
     ];
+    fields.extend(slot16_fields(slot16_hex(base, h12e)));
     log_line(&format_leafwatch_line(ctx, "cont", cp, &fields));
     for s in b4.iter().take(cnt) {
         let Some(lp) = bundle_slot_ptr(pbase, stride, *s) else {
@@ -2689,6 +2754,38 @@ unsafe fn leafwatch_container(
         let lvt = read_u64(lp).map(|v| v.wrapping_sub(base as u64) as u32).unwrap_or(0);
         unsafe { leafwatch_leaf(base, ctx, lp, lvt, "leaf") };
     }
+}
+
+/// Session 100 (v0.33.0): one `wave` row for the parent's wave handle (+0x7C).
+/// Fields are the read-only set from evidence/run49/RE/WAVE_FIELDS.md; failures are `?`.
+unsafe fn leafwatch_wave(base: usize, ctx: &LeafWatchCtx, pp: usize) {
+    let h = read_u16(pp + 0x7C).unwrap_or(0xffff);
+    let table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
+    let wave = wave_obj_ptr(table, h).unwrap_or(0);
+    if wave == 0 || !is_readable_region(wave) {
+        log_line(&format_leafwatch_line(ctx, "wave", 0, &[
+            ("wave_h".to_string(), format!("0x{h:04x}")),
+            ("note".to_string(), "none_or_unreadable".to_string()),
+        ]));
+        return;
+    }
+    let wvtbl = read_u64(wave);
+    let st840 = read_u8(wave + 0x840);
+    let d0 = read_usize(wave + 0xD0).unwrap_or(0);
+    let (dcnt, dsmp, dsr, dch) = if d0 != 0 && is_readable_region(d0) {
+        (
+            read_u32(d0 + 0x08),
+            read_u32(d0 + 0x10),
+            read_u16(d0 + 0x16),
+            read_u8(d0 + 0x19),
+        )
+    } else {
+        (None, None, None, None)
+    };
+    let w120 = read_u32(wave + 0x120);
+    let d0opt = if d0 != 0 { Some(d0 as u64) } else { None };
+    let fields = wave_fields_txt(wave, wvtbl, st840, d0opt, dcnt, dsmp, dsr, dch, w120);
+    log_line(&format_leafwatch_line(ctx, "wave", wave, &fields));
 }
 
 /// Session 99 (probe v0.32.0): one 220 ms sample for one deck. Decks with a live provider
@@ -2732,6 +2829,7 @@ unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize) {
         ("ch".to_string(), leafwatch_ch_txt(&ch[..count])),
     ];
     log_line(&format_leafwatch_line(&ctx, "parent", pp, &fields));
+    unsafe { leafwatch_wave(base, &ctx, pp) };
     let pools = read_usize(base + POOLS_RVA).unwrap_or(0);
     let stride = read_u32(base + POOL_STRIDE_RVA).unwrap_or(0) as usize;
     let pbase = if pools != 0 {
@@ -3026,7 +3124,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.32.0");
+        assert_eq!(PROBE_VERSION, "0.33.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -3041,6 +3139,44 @@ mod tests {
         assert_eq!(known_hash_label(0x1DA1_805C), Some("our wave 1 0x1DA1805C"));
         assert_eq!(known_hash_label(0x177C_8C51), Some("our wave 2 0x177C8C51"));
         assert_eq!(known_hash_label(0xDEAD_BEEF), None);
+    }
+
+    #[test]
+    fn slot16_decode_is_little_endian_and_marks_unknown() {
+        // run48 observation: b89b1f01 82664a00 58cb0000 80bb1a00
+        let raw = "b89b1f0182664a0058cb000080bb1a00";
+        assert_eq!(
+            decode_slot16_hex(raw),
+            [Some(0x011f_9bb8), Some(0x004a_6682), Some(0x0000_cb58), Some(0x001a_bb80)]
+        );
+        let f = slot16_fields(raw.to_string());
+        assert_eq!(f.len(), 5);
+        assert_eq!(f[0], ("slot16".to_string(), raw.to_string()));
+        assert_eq!(f[2], ("s1".to_string(), "0x004a6682".to_string()));
+        assert_eq!(f[4], ("s3".to_string(), "0x001abb80".to_string()));
+        assert_eq!(decode_slot16_hex("none"), [None; 4]);
+        assert_eq!(decode_slot16_hex("b89b1f01"), [None; 4]);
+        assert_eq!(slot16_fields("none".to_string())[1].1, "?");
+        assert_eq!(hex_to_bytes("00ff10"), Some(vec![0x00, 0xff, 0x10]));
+        assert_eq!(hex_to_bytes("abc"), None);
+        assert_eq!(hex_to_bytes("zz"), None);
+    }
+
+    #[test]
+    fn wave_fields_txt_uses_offsets_and_question_marks() {
+        let fields = wave_fields_txt(
+            0x1_2345_6800, Some(0x1400_0000_65f9_5b20), Some(1), Some(0x1_2345_7000),
+            Some(9), Some(18_848_640), Some(48_000), Some(2), Some(196_341),
+        );
+        assert_eq!(fields.len(), 9);
+        assert_eq!(fields[0].0, "wave");
+        assert_eq!(fields[1].0, "w+0x00");
+        assert_eq!(fields[2], ("w+0x840".to_string(), "1".to_string()));
+        assert_eq!(fields[5], ("d0+0x10".to_string(), "18848640".to_string()));
+        assert_eq!(fields[7], ("d0+0x19".to_string(), "2".to_string()));
+        let missing = wave_fields_txt(0x1000, None, None, None, None, None, None, None, None);
+        assert_eq!(missing[1].1, "?");
+        assert_eq!(missing[8].1, "?");
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # Konchelga Radio — read-only runtime probe
 
-Активная проба: `konchelga_stream_diag.rs` **v0.32.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
+Активная проба: `konchelga_stream_diag.rs` **v0.33.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
 Read-only: не пишет файлы игры/архивы/ресурсы/аудио, не содержит gameplay/playback-кода; в память
 игры не пишет, game-функции не вызывает.
 
@@ -80,19 +80,28 @@ Read-only: не пишет файлы игры/архивы/ресурсы/ау�
     Чтобы тяжёлые дампы не голодали leaf watch, полный `bundle`/`bundle_raw` в `diag_thread`
     гейтится (новый провайдер, смена `state/+0xFE`, не чаще раза в 30 с); `log_line` уже держит
     один файловый дескриптор под мьютексом с flush на каждую строку.
+  - **новое в v0.33.0 (сессия 100, прогон 49):** в том же leafwatch-потоке (220 мс, тот же
+    `log_line`/мьютекс) строка `role=wave` для wave-хендла родителя `parent+0x7C`:
+    `wave`, `w+0x00`, `w+0x840` (статус), `w+0xd0`, `d0+0x08/0x10/0x16/0x19` (count/samples/sr/ch),
+    `w+0x120`; неизвестное → `?` (поля из `evidence/run49/RE/WAVE_FIELDS.md`). В строках
+    `role=leaf`/`role=cont` рядом с raw-`slot16` добавлены декодированные `s0..s3` (4 dword,
+    little-endian; `s1` — счётчик позиции). `s4_gate` **не расширялся**: все поля из
+    `GATE2_FIELDS.md` уже логируются, флаг голосового слота не добавлен — индекс слота
+    однозначно из `slot16`-записи не выводится (прочитано в коде), new detour-ов нет.
 
 Сборка и тесты (локально, у владельца):
 ```powershell
 $Mod  = "C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio"
 $Work = "C:\unreal_project\SIX MOD MASTER\work\probe"
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o "$Work\konchelga_probe_v0.32.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
-rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0320.exe"
-& "$Work\probe_tests_v0320.exe"   # 18/18
+  -o "$Work\konchelga_probe_v0.33.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
+rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0330.exe"
+& "$Work\probe_tests_v0330.exe"   # 20/20
 ```
-DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --probe work\probe\konchelga_probe_v0.32.0.dll`
-(никогда в папку игры). SHA-256 v0.32.0: `7678a193053b81774d66b330b7601d3b104c4d9cbf03ac0683b88b085e02d4b1`
-(v0.31.0: `0cc02784…5719f`, v0.30.0: `6a47750a…ac642`, v0.29.0: `588e4d18…2e0d`, v0.27.0: `8bd1f7a9…b9d9`).
+DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --probe work\probe\konchelga_probe_v0.33.0.dll`
+(никогда в папку игры). SHA-256 v0.33.0: `a3ae031242911d09f39d09ee6e0b1da80844543c3dce27394b81999c444895e7`
+(v0.32.0: `7678a193…e02d4b1`, v0.31.0: `0cc02784…5719f`, v0.30.0: `6a47750a…ac642`,
+v0.29.0: `588e4d18…2e0d`, v0.27.0: `8bd1f7a9…b9d9`).
 
 Исторические пробы и runtime-register удалены как superseded и остаются в git-истории. Разбор логов —
 `tools/radio72.py`…`radio80.py`, `tools/deck_timeline.py`, `work/session96/phase0.py`; протокол текущего
