@@ -25,6 +25,7 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 [`evidence/run44/RE/`](evidence/run44/RE/), [`evidence/run45/ANALYSIS.md`](evidence/run45/ANALYSIS.md),
 [`evidence/run46/RE/BUNDLE_ANATOMY.md`](evidence/run46/RE/BUNDLE_ANATOMY.md),
 [`evidence/run46/PROTOCOL.md`](evidence/run46/PROTOCOL.md),
+[`evidence/run48/PROTOCOL.md`](evidence/run48/PROTOCOL.md),
 [`evidence/run47/ANALYSIS.md`](evidence/run47/ANALYSIS.md)
 и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md).
 
@@ -77,14 +78,15 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   плейлист, `stream_pick`, `stream_setup`, kill/eval/duration/position, `kill_fields`/`idreg`,
   `release_eval v2` (watch по id/pool/slot/prov_ptr), `state_wr` на `0x11B0BC0`,
   `bundle_dtor` на `FUN_140018350` — caller + до 12 code-кандидатов из стека, и **новый
-  `detour19 state_set`** на `FUN_144de1600` — old/new state + caller RVA; собран `1ad9caca…`,
-  в прогоне 47 **не устанавливался**, в VODKA активен v0.9.0),
+  `detour19 state_set`** на `FUN_144de1600` — old/new state + caller RVA; `1ad9caca…`,
+  **установлен в сессии 99 для прогона 48**),
   `konchelga_c208_hook.c` (class-208), `build-runtime-hooks.cmd`, `sdk/`.
-- `probe/` — `konchelga_stream_diag.rs` **v0.31.0** (read-only: станция/плейлист, дек/провайдер,
-  store1/store2, карта `BankSizes`, `s4_gate`/`state_trace`/`trigger`/`readpath`, **новое — дамп
-  бандла** `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw` (parent + листья + контейнер + wave);
-  окно 480 с, 2-секундные тики).
-- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run47` (отчёты, JSON,
+- `probe/` — `konchelga_stream_diag.rs` **v0.32.0** (read-only: станция/плейлист, дек/провайдер,
+  store1/store2, карта `BankSizes`, `s4_gate`/`state_trace`/`trigger`/`readpath`, дамп бандла
+  `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw` (гейтится), **новое — отдельный leaf-watch
+  поток 220 мс** с `t_abs`: `parent/cont/leaf` + `slot16` по `h21c`/`h12e`; окно 1200 с,
+  2-секундные PERIODIC-тики). `7678a193…`, 18/18 Rust-тестов.
+- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run48` (отчёты, JSON,
   протоколы, логи), `session77/`, тематические `SESSION*.md`, `build-v*.json`.
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `templates/` — шаблоны патчей (`global.zldbmt.json`, `radiostationmetadata.zmt.patch.json`,

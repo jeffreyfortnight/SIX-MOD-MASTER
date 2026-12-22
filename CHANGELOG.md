@@ -1,5 +1,30 @@
 # Changelog
 
+## Сессия 99 · прогон 48 READY (22.12.2026)
+
+- **По ТЗ владельца** (`Без названия.md`) установлена диагностика, единственная переменная —
+  инструментация, всё read-only; слой **v0.40.0**, сток и AWC не менялись, v0.41.0 не ставится.
+- **Хуки v0.10.0** (`1ad9caca7807432d544ef589780ed322fa7b70deb5b6e0d101e168658e793576`,
+  20/20 read-only, `detour19 state_set` на `FUN_144de1600`) установлены в `VODKA\plugins`;
+  старая v0.9.0 (`7ffdd1a8…abc0a94`) перенесена в `work/session99/rollback/`. c208 `68cb67ce…`
+  без изменений. Гейты перезапущены: arity 20/20 PASS (`0x4DE1600`: declared=2, 7 call-sites),
+  прологи 20/20 PASS (`work/session99/gates/`, копия — `evidence/run48/gates/`).
+- **Проба v0.32.0** (`7678a193053b81774d66b330b7601d3b104c4d9cbf03ac0683b88b085e02d4b1`,
+  18/18 Rust-тестов): отдельный leaf-watch поток каждые 220 мс с абсолютным `t_abs`, обход
+  `parent → cont → 2 листа` + `slot16` по `h21c`/`h12e` для дек с `p340 != 0` или `state ∈ {3,4,5}`;
+  полный bundle-дамп гейтится (новый провайдер / смена `state/+0xFE` / ≥30 с), `log_line` под
+  мьютексом с persistent handle — разрывы leafwatch ≤400 мс. Сигналы `s4_gate`/`state_trace`/
+  `bundle*`/store-пробы сохранены, форматы не ломаны.
+- **Гейты READY:** `session.py tests` без регрессий, `vicerpf mod check` 21 файл / 0 ошибок,
+  `session.py check` → `STATUS: OK`, audio SHA `4ba23743…01c4` = v0.40.0, `session.py prepare
+  --closed --id 99` → READY (`work/session99/session.json`).
+- **Документы:** `evidence/run48/{PROTOCOL.md,gates/}`, обновлены `PROJECT_STATE.md` (включая
+  устаревший раздел «Следующий шаг»), `README.md`, `docs/KONCHELGA_ROADMAP.md`, `AI_CONTEXT.md`,
+  оба README мода, `probe/README.md`, `evidence/README.md`.
+- **Дальше:** владелец проводит прогон 48 по `evidence/run48/PROTOCOL.md`; после закрытия —
+  `session.py finish --closed --id 99`, парсер `tools/radio81.py` и разбор (шаг 5 ТЗ). Цель —
+  автор `state 3`, динамика листьев в первые 1–2 с, A2-дека.
+
 ## Прогон 47 · разбор (сессия 98 прервана, 22.12.2026)
 
 - **Владелец (3 запуска):** зап.1 — POSHLAYA MOLLY с 1-й секунды 2 PHONES, ~2:30 диджейская
