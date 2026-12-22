@@ -1,5 +1,42 @@
 # Changelog
 
+## Сессия 100 · прогон 49 READY (22.12.2026, всё read-only)
+
+- **Шаг 0–1 (VISE):** владелец подтвердил, что вручную выключал VISE/прокси после прогона 47 и
+  сейчас включил обратно в лаунчере; `xinput1_4.dll` active, SHA `75fbb1ac…0b712d` = install
+  manifest. `grep -ri xinput tools/ mods/` — ни один инструмент/мод прокси не трогает; лаунчер
+  оставляет конфликтующие файлы (`README.md` VODKA), `session.py` ранее не знал прокси.
+  Патч `session.py`: `layout()` (`vise_proxy`, `vise_proxy_off`, `vise_log`), `ensure_vise()`
+  (active / restored-from-off / `FileNotFoundError`), `prepare()` вызывает его при включённых
+  хуках и пишет `vise`+SHA в `session.json`, `state()`/`check()` строки `vise: active=… off=…`
+  и **NOT READY**, если хуки активны, а прокси выключен, `log_paths()` добавил `vise.log`,
+  `finish()` прокси не трогает. +5 тестов (`test_session.py`), 134 OK / 4 skip.
+- **Шаг 2 (офлайн-RE, Ghidra 12.2):** 6 документов в `evidence/run49/RE/`: `SLOT16_LAYOUT.md`
+  (s0=samples, s1=position, s2.hi=loop count, s3=rate|channels|valid; sources of writes;
+  инкремент `s1` в `.text` не найден), `POSITION_PATH.md` (`+0x120` =
+  `s1*DAT_146159c28 / ((s3&0xffff)*((s3>>16)&7))` из `h12e`; `FUN_144F1E610` не участвует),
+  `STATE3_CALLSITES.md` (caller `0x4ddb0a2` steal / `0x4ddafc8` vtable+0x70 / `0x4ddafd9`
+  бит `+0x1F&0x10`; два хвостовых JMP), `GATE2_FIELDS.md` (полный список `4→5`, все поля
+  уже логируются, new fields не добавлены), `WAVE_FIELDS.md` (8 read-only полей wave),
+  `FREEZE_CENSUS.md` (run41–48, точная точка run48 56 993 мс; кластеризации нет).
+- **Шаг 3 (проба v0.33.0):** `a3ae031242911d09f39d09ee6e0b1da80844543c3dce27394b81999c444895e7`,
+  20/20 Rust-тестов. В том же 220-мс leafwatch-потоке новая строка `role=wave` с полями
+  `w+0x00/0x840/0xd0`, `d0+0x08/0x10/0x16/0x19`, `w+0x120` (неизвестное → `?`); в строках
+  `leaf/cont` рядом с raw `slot16` декод `s0..s3`; `s4_gate` не расширялся ( поля уже есть,
+  флаг голосового слота не доказан ) — новых detour-ов нет. Обновлены `probe/README.md`,
+  `mods/konchelga_radio/README.md`.
+- **Шаг 4–5 (READY):** arity 20/20 PASS (`0x4DE1600`: declared=2, 7 call-sites), `prerun_verify
+  --profile v37` PASS (20/20 + music), `session.py tests` 134 OK / 4 skip, `prepare --closed
+  --id 100` → READY, `session.py check` STATUS OK, `vise: active=True off=False`. В `plugins`
+  ровно один runtime-hooks `.asi` = v0.10.0, c208 на месте, слой v0.40.0 (`audio SHA
+  4ba23743…01c4`). Протокол `run49/PROTOCOL.md` с fail-fast проверкой логов после 1-го запуска.
+- **Реестр опровергнутого:** D48 («смерть провайдера только через 4 условия `FUN_140017050`»
+  не объясняет run48; 220-мс сэмплинг мог пропустить транзиенты) и D49 (H-BLOCK опровергнута
+  прогонами 46 и 48) добавлены в `docs/KONCHELGA_ROADMAP.md`.
+- **Дальше:** владелец делает запуск 1 → агент проверяет `vise.log`/`hooks.log`/`c208.log`
+  и 20/20 `ok(0)`, включая `# hook 19 state_set`; только после этого запуски 2–4, `finish`,
+  разбор и ответы на три цели ТЗ. v0.41.0 не ставится (D45).
+
 ## Прогон 48 · разбор (сессия 99 CLOSED, 4 запуска, 22.12.2026)
 
 - **Владелец (4 запуска, ~6 / 6 / 4 / 2 мин):** зап.1 — 2 PHONES с 1-й секунды, 1:45 диджеская
