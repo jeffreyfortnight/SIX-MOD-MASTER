@@ -152,6 +152,16 @@ const BUNDLE_CHUNK: usize = 0x60;
 const PARENT_VT: u32 = 0x065F_9580;
 const LEAF_VT: u32 = 0x065F_7E20;
 const CONT_VT: u32 = 0x065F_9010;
+// ---- Session 99 (probe v0.32.0): lightweight leaf watch (read-only) ----
+// A dedicated thread polls every 220 ms with absolute GetTickCount64 timestamps so the heavy
+// PERIODIC dumps (full bundle hex, container-table scans) cannot starve leaf dynamics in the
+// 1-2 s window after f94=2. Full bundle dumps in diag_thread are gated to new provider /
+// state or +0xFE change / at most once per 30 s.
+const PROBE_VERSION: &str = "0.32.0";
+const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
+const LEAFWATCH_INTERVAL_MS: u32 = 220;
+const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
+const BUNDLE_DUMP_MIN_MS: u64 = 30_000;
 // ---- Session 95 (probe v0.29.0): state-4 gate inputs (RE A2) + provider slot data (RE A3) ----
 // FUN_144da4590() = *(usize*)(base + VOICE_MGR_PTR_RVA) + VOICE_MGR_BASE_OFF (voice manager).
 // state 4 -> 5 gate (FUN_140127220): h = u16[deck+0x50];
@@ -285,6 +295,7 @@ unsafe extern "system" {
         lp_thread_id: *mut u32,
     ) -> *mut c_void;
     fn Sleep(dw_milliseconds: u32);
+    fn GetTickCount64() -> u64;
 }
 
 fn visible_wheel_flags(flags: u32) -> bool {
@@ -1592,6 +1603,101 @@ fn bundle_vt_name(vt: u32) -> &'static str {
     }
 }
 
+/// Session 99 (probe v0.32.0): 16-byte wave-slot record for handle `h21c` / `h12e` in the static
+/// table base+0x9AED9D8. 0xffff and out-of-range handles never resolve (RE FUN_144DCC4D0).
+fn slot16_ptr(base: usize, handle: u16) -> Option<usize> {
+    if base == 0 || handle == 0xffff || handle >= LEAFWATCH_MAX_HANDLE {
+        return None;
+    }
+    Some(base + SLOT16_TABLE_RVA + (handle as usize) * 16)
+}
+
+/// Read slot16 through the safe helpers; explicit `none` / `unreadable` on failure, never panic.
+fn slot16_hex(base: usize, handle: u16) -> String {
+    if handle == 0xffff {
+        return "none".to_string();
+    }
+    let Some(addr) = slot16_ptr(base, handle) else {
+        return "unreadable".to_string();
+    };
+    if !is_readable_region(addr) {
+        return "unreadable".to_string();
+    }
+    let mut sb = [0u8; 16];
+    if unsafe { read_bytes(addr, &mut sb) } {
+        hex(&sb)
+    } else {
+        "unreadable".to_string()
+    }
+}
+
+/// Session 99 (probe v0.32.0): context shared by all leafwatch rows of one deck sample.
+struct LeafWatchCtx {
+    t_abs: u64,
+    label: &'static str,
+    deck: usize,
+    state: u32,
+    f94: u32,
+    id_sound: u32,
+    prov: u32,
+    slot: u32,
+    pool: u32,
+}
+
+/// Pure tab-separated formatter for one leafwatch row. No game reads, no global state.
+fn format_leafwatch_line(ctx: &LeafWatchCtx, role: &str, ptr: usize, fields: &[(String, String)]) -> String {
+    let mut s = format!(
+        "{}\tleafwatch\t{}\tdeck={:#x}\tstate={}\tf94={}\tid_sound={:#010x}\tprov=0x{:x}\tslot={}\tpool={}\trole={}\tptr={:#x}",
+        ctx.t_abs, ctx.label, ctx.deck, ctx.state, ctx.f94, ctx.id_sound,
+        ctx.prov, ctx.slot, ctx.pool, role, ptr
+    );
+    for (k, v) in fields {
+        s.push('\t');
+        s.push_str(k);
+        s.push('=');
+        s.push_str(v);
+    }
+    s
+}
+
+/// Format the child-slot handle list (+0xB4[]) for parent/container rows.
+fn leafwatch_ch_txt(slots: &[u16]) -> String {
+    if slots.is_empty() {
+        return "-".to_string();
+    }
+    let mut out = String::new();
+    for (i, s) in slots.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        if *s == 0xffff {
+            out.push_str("none");
+        } else {
+            out.push_str(&format!("0x{s:02x}"));
+        }
+    }
+    out
+}
+
+/// Gate the heavy full bundle dump in diag_thread: only on a new provider, a state or +0xFE
+/// change, or at least 30 s since the last full dump of that (deck, provider id).
+static LAST_BUNDLE_DUMP: Mutex<Vec<(usize, u32, u64, u32, u8)>> = Mutex::new(Vec::new());
+
+fn should_full_bundle_dump(deck: usize, prov_id: u32, state: u32, fe: u8, t_abs: u64) -> bool {
+    let Ok(mut guard) = LAST_BUNDLE_DUMP.lock() else { return false };
+    if let Some(e) = guard.iter_mut().find(|e| e.0 == deck && e.1 == prov_id) {
+        if e.3 == state && e.4 == fe && t_abs.saturating_sub(e.2) < BUNDLE_DUMP_MIN_MS {
+            return false;
+        }
+        e.2 = t_abs;
+        e.3 = state;
+        e.4 = fe;
+    } else {
+        guard.push((deck, prov_id, t_abs, state, fe));
+    }
+    true
+}
+
 unsafe fn log_bundle_hex(tag: &str, label: &str, deck: usize, kind: &str, idx: usize, buf: &[u8]) {
     let mut off = 0usize;
     while off < buf.len() {
@@ -1774,7 +1880,13 @@ unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
                     // Session 97 (probe v0.31.0): the v0.30.0 prov_tick read the CONTAINER provider
                     // (type 8) whose +0x20/+0x30 only hold the start offset; the seek/remain/status
                     // fields of 0x4F1E610 live in the child providers. Dump the whole bundle.
-                    unsafe { log_provider_bundle(tag, label, deck, pp, id, slot, pool, state) };
+                    // Session 99 (probe v0.32.0): gate the heavy full hex dump so the dedicated
+                    // leafwatch thread keeps <=400 ms cadence (see should_full_bundle_dump).
+                    let fe = read_u8(pp + 0xFE).unwrap_or(0);
+                    let t_abs = unsafe { GetTickCount64() };
+                    if should_full_bundle_dump(deck, id, state, fe, t_abs) {
+                        unsafe { log_provider_bundle(tag, label, deck, pp, id, slot, pool, state) };
+                    }
                     format!(
                         " prov_ok=1 prov_ptr={pp:#x} prov_id={id:#x} slot={slot} pool={pool} prov40={}",
                         hex(&pbuf)
@@ -2504,6 +2616,173 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
     0
 }
 
+/// Session 99 (probe v0.32.0): emit one leafwatch row for a leaf provider (vtable 0x65F7E20).
+unsafe fn leafwatch_leaf(base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, role: &str) {
+    let h21c = read_u16(cp + 0x21C).unwrap_or(0xffff);
+    let mut b23a = String::new();
+    for off in 0x23A..=0x23E {
+        b23a.push_str(&format!("{:02x}", read_u8(cp + off).unwrap_or(0)));
+    }
+    let fields = vec![
+        ("vtbl".to_string(), format!("0x{cvt:x}({})", bundle_vt_name(cvt))),
+        ("fe".to_string(), format!("0x{:02x}", read_u8(cp + 0xFE).unwrap_or(0))),
+        ("d20".to_string(), format!("{:.4}", read_u64(cp + 0x20).map(f64::from_bits).unwrap_or(f64::NAN))),
+        ("d30".to_string(), format!("{:.4}", read_u64(cp + 0x30).map(f64::from_bits).unwrap_or(f64::NAN))),
+        ("r40".to_string(), read_u32(cp + 0x40).unwrap_or(0).to_string()),
+        ("f44".to_string(), format!("{:.4}", read_u32(cp + 0x44).map(f32::from_bits).unwrap_or(f32::NAN))),
+        ("r4c".to_string(), read_u32(cp + 0x4C).unwrap_or(0).to_string()),
+        ("u84".to_string(), read_u32(cp + 0x84).unwrap_or(0).to_string()),
+        ("u8c".to_string(), read_u32(cp + 0x8C).unwrap_or(0).to_string()),
+        ("u9e".to_string(), read_u16(cp + 0x9E).unwrap_or(0).to_string()),
+        ("f3".to_string(), format!("0x{:02x}", read_u8(cp + 0xF3).unwrap_or(0))),
+        ("f7".to_string(), format!("0x{:02x}", read_u8(cp + 0xF7).unwrap_or(0))),
+        ("f8".to_string(), format!("0x{:02x}", read_u8(cp + 0xF8).unwrap_or(0))),
+        ("f9".to_string(), format!("0x{:02x}", read_u8(cp + 0xF9).unwrap_or(0))),
+        ("f1f".to_string(), format!("0x{:02x}", read_u8(cp + 0x1F).unwrap_or(0))),
+        ("i1fc".to_string(), (read_u32(cp + 0x1FC).unwrap_or(0) as i32).to_string()),
+        ("h21c".to_string(), format!("0x{h21c:04x}")),
+        ("h22e".to_string(), format!("0x{:04x}", read_u16(cp + 0x22E).unwrap_or(0))),
+        ("h230".to_string(), format!("0x{:04x}", read_u16(cp + 0x230).unwrap_or(0))),
+        ("h234".to_string(), format!("0x{:04x}", read_u16(cp + 0x234).unwrap_or(0))),
+        ("h236".to_string(), format!("0x{:04x}", read_u16(cp + 0x236).unwrap_or(0))),
+        ("b23a".to_string(), b23a),
+        ("p118".to_string(), format!("{:#x}", read_u64(cp + 0x118).unwrap_or(0))),
+        ("slot16".to_string(), slot16_hex(base, h21c)),
+    ];
+    log_line(&format_leafwatch_line(ctx, role, cp, &fields));
+}
+
+/// Session 99 (probe v0.32.0): emit one leafwatch row for the nested container (vtable 0x65F9010)
+/// plus its two leaves (+0xB4[]), and the slot16 record selected by container +0x12E.
+unsafe fn leafwatch_container(
+    base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, pbase: usize, stride: usize,
+) {
+    let h12e = read_u16(cp + 0x12E).unwrap_or(0xffff);
+    let cnt = (read_u32(cp + 0x128).unwrap_or(0) as usize).min(16);
+    let mut b4 = [0xffffu16; 16];
+    for (i, s) in b4.iter_mut().enumerate().take(cnt) {
+        *s = read_u16(cp + 0xB4 + i * 2).unwrap_or(0xffff);
+    }
+    let fields = vec![
+        ("vtbl".to_string(), format!("0x{cvt:x}({})", bundle_vt_name(cvt))),
+        ("fe".to_string(), format!("0x{:02x}", read_u8(cp + 0xFE).unwrap_or(0))),
+        ("d20".to_string(), format!("{:.4}", read_u64(cp + 0x20).map(f64::from_bits).unwrap_or(f64::NAN))),
+        ("d30".to_string(), format!("{:.4}", read_u64(cp + 0x30).map(f64::from_bits).unwrap_or(f64::NAN))),
+        ("f7".to_string(), format!("0x{:02x}", read_u8(cp + 0xF7).unwrap_or(0))),
+        ("f8".to_string(), format!("0x{:02x}", read_u8(cp + 0xF8).unwrap_or(0))),
+        ("f9".to_string(), format!("0x{:02x}", read_u8(cp + 0xF9).unwrap_or(0))),
+        ("u120".to_string(), read_u32(cp + 0x120).unwrap_or(0).to_string()),
+        ("u128".to_string(), read_u32(cp + 0x128).unwrap_or(0).to_string()),
+        ("h12e".to_string(), format!("0x{h12e:04x}")),
+        ("b4".to_string(), leafwatch_ch_txt(&b4[..cnt])),
+        ("slot16".to_string(), slot16_hex(base, h12e)),
+    ];
+    log_line(&format_leafwatch_line(ctx, "cont", cp, &fields));
+    for s in b4.iter().take(cnt) {
+        let Some(lp) = bundle_slot_ptr(pbase, stride, *s) else {
+            log_line(&format_leafwatch_line(ctx, "leaf", 0, &[
+                ("slot".to_string(), format!("0x{:04x}", *s)),
+                ("note".to_string(), "empty".to_string()),
+            ]));
+            continue;
+        };
+        let lvt = read_u64(lp).map(|v| v.wrapping_sub(base as u64) as u32).unwrap_or(0);
+        unsafe { leafwatch_leaf(base, ctx, lp, lvt, "leaf") };
+    }
+}
+
+/// Session 99 (probe v0.32.0): one 220 ms sample for one deck. Decks with a live provider
+/// (p340 non-empty) or state in {3,4,5} are covered (the latter catches the frozen A2 deck).
+unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize) {
+    let state = read_u32(deck + 0x54).unwrap_or(0);
+    let f94 = read_u32(deck + 0x94).unwrap_or(0);
+    let p340 = read_u64(deck + 0x340).unwrap_or(0);
+    if p340 == 0 && !matches!(state, 3 | 4 | 5) {
+        return;
+    }
+    let p2f8 = read_usize(deck + 0x2F8).unwrap_or(0);
+    let id_sound = if p2f8 != 0 { read_u32(p2f8 + 0x0C).unwrap_or(0) } else { 0 };
+    let (prov_id, slot, pool, pp) = match unsafe { provider_ptr(base, p340) } {
+        Some((pp, id, slot, pool)) => (id, slot, pool, pp),
+        None => (0, 0, 0, 0),
+    };
+    let ctx = LeafWatchCtx {
+        t_abs: unsafe { GetTickCount64() },
+        label, deck, state, f94, id_sound, prov: prov_id, slot, pool,
+    };
+    if pp == 0 || !is_readable_region(pp) {
+        log_line(&format_leafwatch_line(&ctx, "none", pp, &[
+            ("note".to_string(), if p340 == 0 { "no_provider" } else { "unreadable_or_mismatch" }.to_string()),
+        ]));
+        return;
+    }
+    let pvt = read_u64(pp).map(|v| v.wrapping_sub(base as u64) as u32).unwrap_or(0);
+    let fe = read_u8(pp + 0xFE).unwrap_or(0);
+    let count = (read_u32(pp + 0x184).unwrap_or(0) as usize).min(16);
+    let mut ch = [0xffffu16; 16];
+    for (i, s) in ch.iter_mut().enumerate().take(count) {
+        *s = read_u16(pp + 0xB4 + i * 2).unwrap_or(0xffff);
+    }
+    let fields = vec![
+        ("vtbl".to_string(), format!("0x{pvt:x}({})", bundle_vt_name(pvt))),
+        ("fe".to_string(), format!("0x{fe:02x}")),
+        ("d170".to_string(), format!("{:.4}", read_u64(pp + 0x170).map(f64::from_bits).unwrap_or(f64::NAN))),
+        ("q1c0".to_string(), format!("{:#x}", read_u64(pp + 0x1C0).unwrap_or(0))),
+        ("u184".to_string(), read_u32(pp + 0x184).unwrap_or(0).to_string()),
+        ("ch".to_string(), leafwatch_ch_txt(&ch[..count])),
+    ];
+    log_line(&format_leafwatch_line(&ctx, "parent", pp, &fields));
+    let pools = read_usize(base + POOLS_RVA).unwrap_or(0);
+    let stride = read_u32(base + POOL_STRIDE_RVA).unwrap_or(0) as usize;
+    let pbase = if pools != 0 {
+        read_usize(pools + (pool as usize) * POOL_BYTES + 0x8AB8).unwrap_or(0)
+    } else {
+        0
+    };
+    for s in ch.iter().take(count) {
+        let Some(cp) = bundle_slot_ptr(pbase, stride, *s) else {
+            continue;
+        };
+        let cvt = read_u64(cp).map(|v| v.wrapping_sub(base as u64) as u32).unwrap_or(0);
+        if cvt == CONT_VT {
+            unsafe { leafwatch_container(base, &ctx, cp, cvt, pbase, stride) };
+        } else {
+            unsafe { leafwatch_leaf(base, &ctx, cp, cvt, "child") };
+        }
+    }
+}
+
+unsafe fn leafwatch_tick(mgr: usize) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    if base == 0 {
+        return;
+    }
+    for (label, wanted) in [("ours", STATION_HASH), ("control", CONTROL_HASH)] {
+        let st = find_station(mgr, wanted).unwrap_or(0);
+        if !is_readable_region(st) {
+            continue;
+        }
+        for off in [0x020usize, 0x028usize] {
+            let deck = read_usize(st + off).unwrap_or(0);
+            if is_readable_region(deck) {
+                unsafe { leafwatch_deck(base, label, deck) };
+            }
+        }
+    }
+}
+
+unsafe extern "system" fn leafwatch_thread(_param: *mut c_void) -> u32 {
+    let mgr = DIAG_MGR.load(Ordering::SeqCst);
+    log_line(&format!(
+        "leafwatch thread started mgr={mgr:#x} interval={}ms version={}",
+        LEAFWATCH_INTERVAL_MS, PROBE_VERSION
+    ));
+    loop {
+        unsafe { Sleep(LEAFWATCH_INTERVAL_MS) };
+        unsafe { leafwatch_tick(mgr) };
+    }
+}
+
 fn start_diag(mgr: usize) {
     if DIAG_STARTED.swap(true, Ordering::SeqCst) {
         return;
@@ -2519,8 +2798,18 @@ fn start_diag(mgr: usize) {
             std::ptr::null_mut(),
         )
     };
+    let lw = unsafe {
+        CreateThread(
+            std::ptr::null_mut(),
+            0,
+            leafwatch_thread,
+            std::ptr::null_mut(),
+            0,
+            std::ptr::null_mut(),
+        )
+    };
     log_line(&format!(
-        "diag start: mgr={mgr:#x} thread={handle:p} \
+        "diag start: mgr={mgr:#x} thread={handle:p} leafwatch={lw:p} \
          targets ours={STATION_HASH:#010x} control={CONTROL_HASH:#010x}"
     ));
 }
@@ -2579,7 +2868,8 @@ pub unsafe extern "system" fn DllMain(
             let _ = LOG_PATH.set(path);
         }
         log_line(&format!(
-            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} v=0.31.0 ===",
+            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} v={} ===",
+            PROBE_VERSION,
             unsafe { GetCurrentProcessId() },
             unsafe { GetCurrentThreadId() }
         ));
@@ -2736,6 +3026,10 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
+        assert_eq!(PROBE_VERSION, "0.32.0");
+        assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
+        assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
+        assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
         assert_eq!(
             known_hash_label(STATION_HASH),
             Some("our station 0xEC536D31")
@@ -2837,5 +3131,63 @@ mod tests {
         assert_ne!(snapshot_hash(&a), snapshot_hash(&b));
         assert_eq!(u64_at(&b, 0x360), 1);
         assert_eq!(u32_at(&b, 0x360), 1);
+    }
+
+    #[test]
+    fn slot16_ptr_rejects_sentinel_and_bounds() {
+        let base = 0x1400_0000usize;
+        assert_eq!(slot16_ptr(0, 0x31), None);
+        assert_eq!(slot16_ptr(base, 0xffff), None);
+        assert_eq!(slot16_ptr(base, 0x2000), None);
+        assert_eq!(slot16_ptr(base, 0x3000), None);
+        assert_eq!(slot16_ptr(base, 0), Some(base + SLOT16_TABLE_RVA));
+        assert_eq!(slot16_ptr(base, 0x31), Some(base + SLOT16_TABLE_RVA + 0x31 * 16));
+        assert_eq!(slot16_ptr(base, 0x1fff), Some(base + SLOT16_TABLE_RVA + 0x1fff * 16));
+    }
+
+    #[test]
+    fn leafwatch_line_formatter_is_tab_separated_and_pure() {
+        let ctx = LeafWatchCtx {
+            t_abs: 1735688123456, label: "ours", deck: 0x1166f0, state: 5, f94: 2,
+            id_sound: 0x217fa6, prov: 0x1e9c, slot: 53, pool: 5,
+        };
+        let line = format_leafwatch_line(&ctx, "leaf", 0x10a5c220, &[
+            ("vtbl".to_string(), "0x65f7e20(leaf)".to_string()),
+            ("fe".to_string(), "0x0a".to_string()),
+            ("slot16".to_string(), "00112233445566778899aabbccddeeff".to_string()),
+        ]);
+        assert_eq!(
+            line,
+            "1735688123456\tleafwatch\tours\tdeck=0x1166f0\tstate=5\tf94=2\tid_sound=0x00217fa6\
+             \tprov=0x1e9c\tslot=53\tpool=5\trole=leaf\tptr=0x10a5c220\
+             \tvtbl=0x65f7e20(leaf)\tfe=0x0a\tslot16=00112233445566778899aabbccddeeff"
+        );
+        assert!(!line.contains('\n'));
+        assert_eq!(line.split('\t').count(), 15);
+    }
+
+    #[test]
+    fn leafwatch_child_list_clamps_to_16_and_marks_empty() {
+        let slots = [0xffffu16, 0x003a, 0x0039];
+        assert_eq!(leafwatch_ch_txt(&slots), "none,0x3a,0x39");
+        assert_eq!(leafwatch_ch_txt(&[]), "-");
+        // The parent/container child count is clamped to 16 at the call site.
+        let raw_count = 40u32;
+        assert_eq!((raw_count as usize).min(16), 16);
+        assert_eq!(bundle_slot_ptr(0x1000, 0x8AD0, 0xffff), None);
+    }
+
+    #[test]
+    fn full_bundle_dump_gate_allows_new_provider_change_and_30s() {
+        LAST_BUNDLE_DUMP.lock().unwrap().clear();
+        assert!(should_full_bundle_dump(0x1000, 0x1e9c, 5, 0x0a, 100_000));
+        assert!(!should_full_bundle_dump(0x1000, 0x1e9c, 5, 0x0a, 110_000));
+        assert!(should_full_bundle_dump(0x1000, 0x1e9c, 5, 0x0b, 110_100)); // +0xFE change
+        assert!(!should_full_bundle_dump(0x1000, 0x1e9c, 5, 0x0b, 120_000));
+        assert!(should_full_bundle_dump(0x1000, 0x1e9c, 4, 0x0b, 120_100)); // state change
+        assert!(!should_full_bundle_dump(0x1000, 0x1e9c, 4, 0x0b, 140_000));
+        assert!(should_full_bundle_dump(0x1000, 0x1e9c, 4, 0x0b, 150_100)); // >=30 s
+        assert!(should_full_bundle_dump(0x1000, 0x23d5, 5, 0x0a, 151_000)); // new provider
+        assert!(should_full_bundle_dump(0x2000, 0x1e9c, 5, 0x0a, 151_000)); // new deck
     }
 }
