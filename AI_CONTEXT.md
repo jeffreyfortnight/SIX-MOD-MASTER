@@ -25,7 +25,7 @@ never ask for game files to be uploaded to the repo.
 | Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA **0.9.0-rc.1** (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
 | Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe` |
 | VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0; disabled ones in `.disabled` |
-| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Current instrumentation: hooks v0.10.0 (`state_set`) + probe v0.32.0 (`leafwatch`); analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 47); fresh logs live in `VODKA` until analysed |
+| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 48); fresh logs live in `VODKA` until analysed. Check `hooks.log` presence: in run 48 VISE did not load despite the .asi being installed |
 | Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, stagings, dumps |
 
 Facts about the game folder (verified by listing):
@@ -104,15 +104,19 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw`, replacing `prov_tick`), used in run 46.
   Protocol and decision table: [`mods/konchelga_radio/evidence/run46/PROTOCOL.md`](mods/konchelga_radio/evidence/run46/PROTOCOL.md).
   v0.41.0 is **not** installed: no `AWC_DEFECT.md`, no byte-level proof of a data defect (D45).
-- Run 48 (session 99 READY, 22.12.2026, awaiting owner runs): instrumentation installed, read-only,
-  layer v0.40.0 untouched. Hooks **v0.10.0** `1ad9caca…` (20/20, `detour19 state_set` on
-  `FUN_144de1600` — logs old/new state, caller RVA, pool/slot, vtbl/leaf fields); probe **v0.32.0**
-  `7678a193…` (18/18 tests) adds a separate **leaf watch** thread every 220 ms with absolute
-  `GetTickCount64` (`t_abs`), tab-separated rows for parent/container/2 leaves + `slot16` by
-  `h21c`/`h12e`, for decks with `p340 != 0` or `state ∈ {3,4,5}` (covers A2 state-4 deck). Heavy
-  full bundle dumps are gated (new provider / state or +0xFE change / ≥30 s) so leaf watch gaps
-  stay ≤400 ms; `log_line` is a persistent mutex-protected handle with flush. Protocol and decision
-  table: `mods/konchelga_radio/evidence/run48/PROTOCOL.md`; gates in `evidence/run48/gates/`.
+- Run 48 (session 99 CLOSED, 4 launches, 22.12.2026, analysis in `evidence/run48/ANALYSIS.md`):
+  probe **v0.32.0** `7678a193…` leafwatch worked 4/4 launches (38285 rows, max gap 266 ms,
+  0 gaps >400 ms). **Hooks v0.10.0 did NOT load** — VISE v0.8.0 never started
+  (`xinput1_4.dll.off`, `vise.log` stale, no `hooks.log`), so `detour19 state_set` never ran and
+  the author of `state 3` (target 1) is UNANSWERED. Target 2 (leaf dynamics, launch 2, our track
+  `0x2f76` / `q1c0=0x137e`, 16.44 s life): none of the 4 `FUN_140017050` zero-conditions fired
+  (`h21c=0x008b`, `slot16` valid and ticking, `slot16+8=0x58cb0000`, `r40/r4c/u84=0`), but
+  container `u120` froze at 56993 ms and the `slot16` counter stopped ~6.4 s after `f94=2`,
+  ~10 s before provider death; H-BLOCK refuted (22.29 s to next A3 boundary). Target 3 (A2,
+  launches 1/3/4): our deck `state=4`, `f94=2`, `u120=d20=d30=0` from birth, `4→5` never happens
+  while `h21c`/`slot16` are valid → promotion defect (second gate `FUN_1451cca70`), not a missing
+  voice slot. Parser `tools/radio81.py` (+5 tests). Next: restore VISE (`xinput1_4.dll`), verify
+  `# hook 19 state_set status=ok(0)`, run 49 for the state-3 author.
 - Run 47 (22.12.2026, 3 launches, **no diagnostics installed**; logs in `evidence/run47/logs/`,
   analysis in `evidence/run47/ANALYSIS.md`): session 98 was interrupted after preparing hooks v0.10.0
   (`detour19 state_set` on `FUN_144de1600`, `.asi` `1ad9caca…`, 20/20 arity + prologue PASS) but

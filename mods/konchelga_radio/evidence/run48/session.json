@@ -1,0 +1,62 @@
+{
+  "id": 99,
+  "state": "CLOSED",
+  "created": "2026-12-22T14:23:01+02:00",
+  "staging": null,
+  "version": "0.40.0",
+  "audio_sha256": "4ba237434535fd8667058be08e1ceef69d2f62acd37a3d73f439279014ea01c4",
+  "loader": {
+    "state": "restored-from-disabled",
+    "sha256": "0d09b392b65ce32cadcd727a5a9a7bc158ed28572deb2f0e100a0cea0310ea69"
+  },
+  "probe": "7678a193053b81774d66b330b7601d3b104c4d9cbf03ac0683b88b085e02d4b1",
+  "hooks": {
+    "konchelga_runtime_hooks.asi": "1ad9caca7807432d544ef589780ed322fa7b70deb5b6e0d101e168658e793576",
+    "konchelga_c208_hook.asi": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24"
+  },
+  "prior": {
+    "probe.log": "f8cd913e95aa59abdb06ccc7aef5509e09eaeb1a559c27d03ee27590a6b83e83",
+    "hooks.log": "0d499f313cb21c2bcbe61ee6d783106a03ab906cec874a3cffcd80151ed238e1",
+    "c208.log": "0cb1f4385a775238698e39c7fbb514954d6104d745129106f37d62111c61b418",
+    "vicerpf_mods.log": "9583cf8021097702ebe547d1dacc1279467be3a8a85fe288a74f3d514a87b2a9",
+    "launcher.log": "f6613a47b3b74920b223625d80901331c901d0cbff0d94c12b4c5436453d04a9"
+  },
+  "backup": [
+    {
+      "file": "vicerpf_mods.dll.disabled",
+      "from": "C:\\unreal_project\\VODKA\\mods\\vicerpf_mods.dll.disabled",
+      "sha256": "0d09b392b65ce32cadcd727a5a9a7bc158ed28572deb2f0e100a0cea0310ea69"
+    },
+    {
+      "file": "disabled_konchelga_probe.dll.disabled",
+      "from": "C:\\unreal_project\\VODKA\\mods\\konchelga_probe.dll.disabled",
+      "sha256": "0cc02784e397059c6a71adc0e7f85b9d4dc79810022ef47569fa0d7ce685719f"
+    },
+    {
+      "file": "konchelga_runtime_hooks.asi",
+      "from": "C:\\unreal_project\\VODKA\\plugins\\konchelga_runtime_hooks.asi",
+      "sha256": "1ad9caca7807432d544ef589780ed322fa7b70deb5b6e0d101e168658e793576"
+    },
+    {
+      "file": "disabled_konchelga_c208_hook.asi",
+      "from": "C:\\unreal_project\\VODKA\\plugins\\.disabled\\konchelga_c208_hook.asi",
+      "sha256": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24"
+    }
+  ],
+  "notes": "run48: hooks v0.10.0 state_set + probe v0.32.0 leafwatch; layer v0.40.0 unchanged",
+  "install_output_tail": null,
+  "closed": "2026-12-22T14:55:08+02:00",
+  "audio_sha256_after": "4ba237434535fd8667058be08e1ceef69d2f62acd37a3d73f439279014ea01c4",
+  "archive_unchanged": true,
+  "logs": {
+    "probe.log": "63122177d38a9068701c026bbd2b79387b4b361f3a96089c603dcd25c1b1b9d1",
+    "vicerpf_mods.log": "466cd57475a36d43c57405021bf3b23b7fb1a440143e740dbab08ab63caa182c",
+    "launcher.log": "f4570702730bb32c81f06988d108fef2127c81aee0fb832fd9413a13d0c7e501"
+  },
+  "diagnostics_active": {
+    "probe": false,
+    "hooks": []
+  },
+  "loader_active": true,
+  "notes_after": "run48 owner: L1 2 PHONES->1:45 DJ cut->silence, Flash FM 1min ok; L2 our track 5s->10s silence->2 PHONES @15s, ads 3:45-5:55; L3 2 PHONES->50-55s DJ cut->silence; L4 2 PHONES->1:00 DJ cut->silence. 4 launches, no crash."
+}
