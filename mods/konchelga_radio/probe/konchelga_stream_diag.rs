@@ -1563,6 +1563,44 @@ unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
             Some((pp, id, slot, pool)) if pp != 0 => {
                 let mut pbuf = [0u8; 0x40];
                 if unsafe { read_bytes(pp, &mut pbuf) } {
+                    // Session 96 (probe v0.30.0): provider-internal seek/remain/done fields.
+                    // Read in code: FUN_144f1e610 writes +0x20 (seek desc, seconds),
+                    // +0x28 (mode), +0x30 (remaining seconds), +0x40 (remaining ms),
+                    // +0x4c (duration ms), +0x84/+0x8c/+0x9e/+0xf3 (format/flags).
+                    let pools = read_usize(base + POOLS_RVA).unwrap_or(0);
+                    let stride = read_u32(base + POOL_STRIDE_RVA).unwrap_or(0) as usize;
+                    let pool_off = (pool as usize) * POOL_BYTES;
+                    let dbase = if pools != 0 { read_usize(pools + pool_off + 0x8AC0).unwrap_or(0) } else { 0 };
+                    let d = dbase + (slot as usize) * stride;
+                    let seek_s = read_u64(pp + 0x20).map(f64::from_bits).unwrap_or(f64::NAN);
+                    let mode = read_u32(pp + 0x28).unwrap_or(0);
+                    let remain_s = read_u64(pp + 0x30).map(f64::from_bits).unwrap_or(f64::NAN);
+                    let remain_ms = read_u32(pp + 0x40).unwrap_or(0);
+                    let dur_ms = read_u32(pp + 0x4C).unwrap_or(0);
+                    let p84 = read_u32(pp + 0x84).unwrap_or(0);
+                    let p8c = read_u16(pp + 0x8C).unwrap_or(0);
+                    let p9e = read_u16(pp + 0x9E).unwrap_or(0);
+                    let flags = read_u8(pp + 0xF3).unwrap_or(0);
+                    let d618 = if dbase != 0 { read_u32(d + 0x618).unwrap_or(0) } else { 0 };
+                    let d626 = if dbase != 0 { read_u16(d + 0x626).unwrap_or(0) } else { 0 };
+                    let d630 = if dbase != 0 { read_u16(d + 0x630).unwrap_or(0) } else { 0 };
+                    let d633 = if dbase != 0 { read_u8(d + 0x633).unwrap_or(0) } else { 0 };
+                    let d639 = if dbase != 0 { read_u8(d + 0x639).unwrap_or(0) } else { 0 };
+                    let d63a = if dbase != 0 { read_u8(d + 0x63A).unwrap_or(0) } else { 0 };
+                    let d63b = if dbase != 0 { read_u8(d + 0x63B).unwrap_or(0) } else { 0 };
+                    let d3d6 = if dbase != 0 { read_u8(d + 0x3D6).unwrap_or(0) } else { 0 };
+                    let d62a = if dbase != 0 { read_u8(d + 0x62A).unwrap_or(0) } else { 0 };
+                    log_line(&format!(
+                        "{tag} {label} prov_tick deck={deck:#x} label={label} state={state} \
+                         prov={{id=0x{id:x},slot=0x{slot:x},pool={pool}}} \
+                         d618=0x{d618:08x} d626={d626} d630={d630} d633=0x{d633:02x} \
+                         d639=0x{d639:02x} d63a=0x{d63a:02x} d63b=0x{d63b:02x} \
+                         d3d6=0x{d3d6:02x} d62a=0x{d62a:02x} \
+                         seek_s={seek_s:.4} mode={mode} remain_s={remain_s:.4} \
+                         remain_ms={remain_ms} dur_ms={dur_ms} p84={p84:#x} \
+                         p8c={p8c} p9e={p9e} flags=0x{flags:02x} head={}",
+                        hex(&pbuf)
+                    ));
                     format!(
                         " prov_ok=1 prov_ptr={pp:#x} prov_id={id:#x} slot={slot} pool={pool} prov40={}",
                         hex(&pbuf)
@@ -2367,7 +2405,7 @@ pub unsafe extern "system" fn DllMain(
             let _ = LOG_PATH.set(path);
         }
         log_line(&format!(
-            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} v=0.29.0 ===",
+            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} v=0.30.0 ===",
             unsafe { GetCurrentProcessId() },
             unsafe { GetCurrentThreadId() }
         ));

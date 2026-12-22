@@ -52,6 +52,9 @@ SIGNATURES = {
     # Hooks v0.5.4 hooked it as 1-arg (detour16 dropped the 4 stack args) -> global music silence in runs 22/23.
     # Hooks rolled back to v0.5.3 (16 hooks, no stream_ready). Keep the true arity here for any future hook.
     0x245BA80: ("stream_ready", 8),
+    # Session 95/96: provider pool-slot destructor and monotonic state writer (both read-only observers).
+    0x4DDE700: ("release_eval", 2),      # (provider, pool)
+    0x11B0BC0: ("state_wr", 2),          # (obj, state) - 9-byte body + 7 int3 padding
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242

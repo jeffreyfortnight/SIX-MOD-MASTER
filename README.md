@@ -10,7 +10,15 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
-**Своя музыка услышана, но только ~10 с.** По **прогону 44** (сессия 95 `CLOSED`, 3 запуска):
+**Прогон 45 READY — диагностика без правки данных.** Сессия 96 доразобрала прогон 44 офлайн:
+H-DURATION опровергнута (AWC ≈196.36 с против `d350=196.3410`), алгоритм движка предсказывает
+остаток 58.58 с для старта 137.7575 с, а провайдер прожил 22.16 с; обнулитель таблиц найден
+(`FUN_144dde700` из деструкторов), но caller для нашего слота остаётся недоказанным. Vtable+0x48
+резолвится в `FUN_144f22a30`, D47 («дека не может 4→5») опровергнута. Установлены хуки v0.8.0
+(`release_eval v2` + `state_wr`) и проба v0.30.0 (`prov_tick`); слой v0.40.0 и сток не тронуты,
+v0.41.0 **не ставится** без байт-доказательства. Протокол: `mods/konchelga_radio/evidence/run45/PROTOCOL.md`.
+
+**История — прогон 44** (сессия 95 `CLOSED`, 3 запуска): своя музыка услышана, но только ~10 с.
 владелец слышал наш трек «Буду твоим песиком» с первой секунды третьего запуска ~10 с, затем
 ~10 с тишины и 2 PHONES (~20 с); Flash FM и 2 PHONES — контроль в порядке, краша нет. Логи:
 провайдер нашего трека (`0x3756`, `d350=196.3410`, `f88=111.2081`, старт с позиции 137.7575)
@@ -25,8 +33,8 @@ RAGE 9 / RPF9).
 держит деку в `state=4` — первый гейт проходит (`g1=1`, `v/w/limit` одинаковы со стоком), подозрение
 на второй `FUN_1451cca70` после vtable+0x48 или на невызов диспетчера. Разбор:
 [`evidence/run44/ANALYSIS.md`](mods/konchelga_radio/evidence/run44/ANALYSIS.md), RE —
-`evidence/run44/RE/{DIFF41_43,RELEASE_BLOCK,STATE4_TO_5,PROVIDER_LIFECYCLE}.md`, протокол —
-`evidence/run44/PROTOCOL.md`. Слой v0.40.0 и сток не менялись; правка v0.41.0 не ставилась.
+`evidence/run44/RE/{DIFF41_43,RELEASE_BLOCK,STATE4_TO_5,PROVIDER_LIFECYCLE,RUN44_DEEP,AWC_FACTS,SEEK_EOF_PATH,RELEASE_INITIATOR,GATE2}.md`, протокол —
+`evidence/run44/PROTOCOL.md` / `evidence/run45/PROTOCOL.md`. Слой v0.40.0 и сток не менялись; правка v0.41.0 не ставилась.
 Состояние и следующий шаг — [`PROJECT_STATE.md`](PROJECT_STATE.md), история — [`CHANGELOG.md`](CHANGELOG.md).
 
 ## ROADMAP · POSHLAYA MOLLY
@@ -81,8 +89,8 @@ SIX MOD MASTER/
 │  ├─ README.md           список модов
 │  └─ konchelga_radio/    ★ мод «POSHLAYA MOLLY» (нативная радиостанция)
 │     ├─ tools/           генератор, сборки, гейты, session.py, тесты
-│     ├─ vise/            read-only хуки VISE (runtime hooks v0.5.5, c208)
-│     ├─ probe/           read-only проба (Rust, v0.22.0)
+│     ├─ vise/            read-only хуки VISE (runtime hooks v0.8.0, c208)
+│     ├─ probe/           read-only проба (Rust, v0.30.0)
 │     ├─ evidence/        отчёты, JSON, протоколы и логи прогонов
 │     ├─ assets/          ассеты владельца (AWC, opus/mp3, иконки)
 │     └─ templates/       шаблоны патчей

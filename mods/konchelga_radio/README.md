@@ -14,15 +14,16 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 | Планировщик, class-32 (type=1), class-208 (голос), state-машина, kill(7) | **Проверено запуском** (прогоны 13–24) |
 | Стоковый entry 1 «2 PHONES» звучит на нашей станции (в т.ч. мировой звук) | **Проверено запуском** (прогоны 24, 27–31, 34 зап. 1) |
 | Наша class-15 `0x29C9079D` и ext-строка 98214 (alias 0.32.0 → good_4_u) | **Проверено запуском** (прогон 27) |
-| **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Не звучит.** Прогоны 28–29, 31–35: state 5 (прогон 34 зап. 1 — ~116 с; прогон 35 — 147 сэмплов) или state 1, провайдер пуст (`prov_ok=0(empty)`), в памяти `leaf.bank=0xffffffff` (у стока `0x9de`/`0xfdf`) |
-| Причина отказа | `leaf.bank` не разрешается: наш ключ `0x4309e344` отсутствует в таблице контейнеров (`keys[4990]` + карта `key→id`, прогоны 34–35). Краш v0.36.0 (D45) вскрыл формат: таблица = `joaat(имя)` по списку имён pre-index таблицы 1 `sounds_common` (`[count][offsets][strings]`, в файле блок закодирован, кодек не найден); имени нашего контейнера в 4990 стоковых нет. Прогон 36 (сессия 84, READY) дампит декодированный блок имён из памяти в `VODKA\logs\konchelga_names.bin` |
-| Откат v0.35.0 после краша v0.36.0 | **Проверено запуском:** 1 запуск ~3 мин, контроль 2 PHONES с валидным провайдером; наш дек state 5 с пустым провайдером (прогон 35) |
+| **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Провайдер создаётся, полного звучания нет.** С v0.37.0 ключ `0x4309e344` в таблице контейнеров (`keys[4990]`), `leaf.bank=0x137e`; v0.39.0 — 10 секционных маркеров; v0.40.0 — BankSizes `size=loaded=4325856`. Прогон 44: наш трек слышен **~10 с**, затем тишина и фолбэк на 2 PHONES |
+| Причина обрыва (сессия 96, офлайн) | Провайдер `0x3756` (`d350=196.3410`, старт 137.7575 с) убит `kill(7)` на позиции 159.9175 — через 22.16 с, хотя по алгоритму `FUN_144f1e610` оставалось 58.58 с. **H-DURATION опровергнута** (поток 196.36 с), таблицу pool-слота обнуляет `FUN_144dde700` из деструкторов провайдеров; caller для нашего слота пока не пойман. `state=4` — не «невозможность 4→5» (D47 опровергнута), а недетерминированный гейт/диспетчер. Разбор — `evidence/run44/RE/` |
+| Откат v0.35.0 после краша v0.36.0 | **Проверено запуском:** 1 запуск ~3 мин, контроль 2 PHONES с валидным провайдером; наш дек state 5 с пустым провайдером (прогон 35). Краш v0.36.0 (D45) больше не воспроизводится |
 
 Подробности — [`evidence/run34/ANALYSIS.md`](evidence/run34/ANALYSIS.md),
 [`evidence/run35/ANALYSIS.md`](evidence/run35/ANALYSIS.md),
 [`evidence/run35/CRASH.md`](evidence/run35/CRASH.md),
-[`evidence/run36/PROTOCOL.md`](evidence/run36/PROTOCOL.md),
-[`evidence/run31/ANALYSIS.md`](evidence/run31/ANALYSIS.md) и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md).
+[`evidence/run44/ANALYSIS.md`](evidence/run44/ANALYSIS.md),
+[`evidence/run44/RE/`](evidence/run44/RE/), [`evidence/run45/PROTOCOL.md`](evidence/run45/PROTOCOL.md)
+и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md).
 
 ## Цепочка звука (что известно)
 
@@ -69,14 +70,14 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   `check_owner_audio.py`, `chain_audit.py`, `chain_diff.py`), анализ прогонов (`radio72.py`…`radio80.py`,
   `audit71.py`, `audit_run26.py`, `timeline70.py`, `control71.py`), `session.py` (жизненный цикл прогона),
   `patches/` (патч vicerpf), тесты `test_*.py`.
-- `vise/` — `konchelga_runtime_hooks.c` **v0.5.5** (16 read-only хуков: регистрация/категория/плейлист,
-  `stream_pick 0x245e150`, `stream_setup 0x11b0a90`, kill/eval/duration/position, `kill_fields`/`idreg`),
+- `vise/` — `konchelga_runtime_hooks.c` **v0.8.0** (18 read-only хуков: регистрация/категория/
+  плейлист, `stream_pick`, `stream_setup`, kill/eval/duration/position, `kill_fields`/`idreg`,
+  `release_eval v2` (watch по id/pool/slot/prov_ptr) и `state_wr` на `0x11B0BC0`),
   `konchelga_c208_hook.c` (class-208), `build-runtime-hooks.cmd`, `sdk/`.
-- `probe/` — `konchelga_stream_diag.rs` **v0.26.1** (read-only: станция/плейлист, дек/провайдер,
-  store1/store2, карта `BankSizes`, 10 окон `class-8 + leaf`, стор 0 реестра и поиск ключей, скан памяти
-  12 ГиБ; **в v0.26.1** — дамп декодированного блока имён pre-index таблицы 1 в `konchelga_names.bin`
-  на тиках 3–5; окно 1200 с).
-- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run36` (отчёты, JSON,
+- `probe/` — `konchelga_stream_diag.rs` **v0.30.0** (read-only: станция/плейлист, дек/провайдер,
+  store1/store2, карта `BankSizes`, `s4_gate`/`state_trace`/`trigger`/`readpath`, **новое — `prov_tick`**
+  с seek/remain/done и D-статусом pool-слота; окно 480 с, 2-секундные тики).
+- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run45` (отчёты, JSON,
   протоколы, логи), `session77/`, тематические `SESSION*.md`, `build-v*.json`.
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `templates/` — шаблоны патчей (`global.zldbmt.json`, `radiostationmetadata.zmt.patch.json`,
@@ -88,22 +89,20 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check
-python mods\konchelga_radio\tools\session.py tests          # 120 тестов (Python) + 12 (Rust, отдельно)
-# перед запуском (игра закрыта):
-python mods\konchelga_radio\tools\session.py prepare --closed --id 84 `
-  --staging work\session76\staging-v0.35.0 --probe work\probe\konchelga_probe_v0.26.1.dll
+python mods\konchelga_radio\tools\session.py tests          # 129 тестов (Python) + 13 (Rust, отдельно)
+# перед запуском (игра закрыта); хуки v0.8.0 копируются в VODKA\plugins вручную из work\build\hooks:
+python mods\konchelga_radio\tools\session.py prepare --closed --id 96 `
+  --staging work\session92\staging-v0.40.0 --probe work\probe\konchelga_probe_v0.30.0.dll
 # после закрытия игры:
-python mods\konchelga_radio\tools\session.py finish --closed
-python mods\konchelga_radio\tools\radio78.py work\session84\logs --out work\session84\report.json `
-  --sounds work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe
-python mods\konchelga_radio\tools\radio80.py work\session84\logs --out work\session84\scan.json `
-  --sounds work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe `
-  --banksizes work\session76\staging-v0.35.0\audio.rpf\core.metadata.rpf\85428c98e5b4a8a6
-# отдельно скопировать C:\unreal_project\VODKA\logs\konchelga_names.bin в work\session84\
+python mods\konchelga_radio\tools\session.py finish --closed --id 96
+python mods\konchelga_radio\tools\radio78.py work\session96\logs --out work\session96\report.json `
+  --sounds work\session92\staging-v0.40.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe
+python mods\konchelga_radio\tools\radio80.py work\session96\logs --out work\session96\scan.json `
+  --sounds work\session92\staging-v0.40.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe `
+  --banksizes work\session92\staging-v0.40.0\audio.rpf\core.metadata.rpf\85428c98e5b4a8a6
 # в конце сессии (после finish и разбора): гигиена work/ — сначала dry-run, затем --apply
-python tools\work_hygiene.py --work work --keep work\sessionNN `
-  --keep work\probe\konchelga_probe_v0.27.0.dll `
-  --rollback work\session76\staging-v0.35.0 --keep-re --keep-vicerpf
+python tools\work_hygiene.py --keep work\session96 --keep work\session95 --keep work\session94 `
+  --keep work\jdk --keep work\probe\konchelga_probe_v0.30.0.dll --keep-re --keep-vicerpf
 python mods\konchelga_radio\tools\session.py check     # STATUS OK
 ```
 
@@ -113,9 +112,10 @@ python mods\konchelga_radio\tools\session.py check     # STATUS OK
 копирует логи в `work/sessionNN/logs/` и сверяет SHA слоя. Без `--closed` команды не выполняются.
 
 `session.py prepare` плодит `backup/` в каждой сессии: после `finish` оставляем рабочий `backup/`
-текущей сессии и **один** архивный rollback (`work/session76/staging-v0.35.0` + сессия 76);
-всё остальное в `work/` (старые сессии, superseded staging, `prior/`, старые DLL/test-exe,
-`downloads/`, `prep/`, извлечённые файлы) удаляется инструментом гигиены в конце каждой сессии.
+текущей сессии и **один** архивный rollback (`work/session92/staging-v0.40.0` + бинарники
+`work/session96/rollback/`); всё остальное в `work/` (старые сессии, superseded staging, `prior/`,
+старые DLL/test-exe, `downloads/`, `prep/`, извлечённые файлы) удаляется инструментом гигиены
+в конце каждой сессии. V0.6.0/v0.5.5 в `work/session94-95/rollback/` не удаляем.
 Подробности и таблица keep/delete — [`docs/WORK_HYGIENE.md`](../../docs/WORK_HYGIENE.md).
 Авто-prune внутри `session.py` пока не делаем, чтобы не рисковать жизненным циклом прогона.
 
@@ -123,24 +123,28 @@ python mods\konchelga_radio\tools\session.py check     # STATUS OK
 
 ```powershell
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o work\probe\konchelga_probe_v0.26.1.dll mods\konchelga_radio\probe\konchelga_stream_diag.rs
-rustc --edition=2021 --test mods\konchelga_radio\probe\konchelga_stream_diag.rs -o work\probe\probe_tests_v0261.exe
-& work\probe\probe_tests_v0261.exe   # 12/12
+  -o work\probe\konchelga_probe_v0.30.0.dll mods\konchelga_radio\probe\konchelga_stream_diag.rs
+rustc --edition=2021 --test mods\konchelga_radio\probe\konchelga_stream_diag.rs -o work\probe\probe_tests_v0300.exe
+& work\probe\probe_tests_v0300.exe   # 13/13
 mods\konchelga_radio\vise\build-runtime-hooks.cmd
+copy work\build\hooks\konchelga_runtime_hooks.asi C:\unreal_project\VODKA\plugins\
 ```
 
 ## Установленные версии и откат
 
-- Текущая (прогон 36, сессия 84, `READY`): **v0.35.0** (`work/session76/staging-v0.35.0`, `audio.rpf`
-  SHA `6ebe15a9…`) + проба v0.26.1 (`6811950e…5295`) + хуки v0.5.5; `mod list` → `0.35.0`.
-  **v0.36.0** (`work/session82/staging-v0.36.0`) — `count` pre-index таблицы 1 4990 → 4991 без данных —
-  **крашит старт** (`0xC0000005` в `joaat`), не использовать (см. `evidence/run35/CRASH.md`).
-- До неё проверенная: v0.33.0 (`work/session70/staging-v0.33.0`, SHA `25c5d563…`).
-- Откат: `session.py prepare --closed --staging work\session76\staging-v0.35.0 --no-hooks`.
+- Текущая (прогон 45, сессия 96, `READY`): **v0.40.0** (`work/session92/staging-v0.40.0`, `audio.rpf`
+  SHA `4ba23743…`, AWC budu `0398e53e…`, BankSizes `41d70fc4…`) + проба **v0.30.0**
+  (`6a47750a…ac642`) + хуки **v0.8.0** (`12b1fe2b…db4cd0`) + c208 (`68cb67ce…`); `mod list` → `0.40.0`.
+  V0.41.0 **не ставится** (нет `AWC_DEFECT.md`, D45).
+- **v0.36.0** (`count` pre-index таблицы 1 4990 → 4991 без данных) — **крашит старт 6/6**
+  (`0xC0000005` в `joaat`), не использовать (`evidence/run35/CRASH.md`, D45).
+- Откат: `session.py prepare --closed --staging work\session92\staging-v0.40.0 --no-hooks`;
+  бинарники v0.7.0 — `work/session96/rollback/konchelga_runtime_hooks-v0.7.0.asi`,
+  v0.6.0/v0.5.5 — в `work/session95/rollback/`, `work/session94/rollback/`.
 - Снять мод полностью: `vicerpf.exe mod uninstall "Konchelga FM native demo" --mods "C:/unreal_project/VODKA/mods" --layer vodka`,
   плагины из `VODKA\plugins` убрать в `VODKA\plugins\.disabled`, пробу — в `.disabled`.
-- Резервы: `work/session82/backup/`, `work/session78/backup/`, `work/session73/backup/vicerpf_mods.dll.disabled`,
-  `work/session70/backup/konchelga_probe-v0.20.0-42a4dc5a.dll`.
+- Резервы: только `work/session96/backup/`, `work/session95/rollback/`, `work/session94/rollback/`
+  (остальные убраны гигиеной `work/`).
 
 ## Правила контента и прогонов
 

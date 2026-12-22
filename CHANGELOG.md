@@ -1,5 +1,30 @@
 # Changelog
 
+## Сессия 96 · RE seek/EOF + release initiator; хуки v0.8.0 watch-fix + prov_tick v0.30.0; прогон 45 READY (22.12.2026)
+
+- **Фаза 0 (офлайн, по логам run44):** `evidence/run44/RE/RUN44_DEEP.md` — 5247 `release_eval`,
+  но `watch=0` во всех; 7 релизов `pool=5` (caller `0x523AE80`/`0x4DE1400`/`0x4DDE6F0`), ни одного
+  с нашим `(slot=0x3c/0x4b/0x04/0x3d)`; сток promotes `4→5` за 4–6 с, часто до EOF активного трека.
+  `AWC_FACTS.md`: 196.36 с потока против `d350=196.3410` → **H-DURATION опровергнута**.
+- **Фаза A (Ghidra, игра не запускалась):** `SEEK_EOF_PATH.md` (`position() 0x51D3B90` →
+  `stream_ready 0x245BA80` → `FUN_144ead250` desc[0] → `FUN_144f1e610` остаток; для старта 137.7575 с
+  предсказано 58.58 с против 22.16 с факта); `RELEASE_INITIATOR.md` (`FUN_144dde700` — единственный
+  обнулитель таблиц, деструкторы `0x4DE13E0`/`0x523AE60`/`0x4DDE6D0`, reuse `FUN_1450c1550`);
+  `GATE2.md` (vtable `0x65F9B20`, `+0x48` = `FUN_144f22a30`, второй гейт — `FUN_1451cca70`).
+  **D47 добавлена** («дека не может 4→5» опровергнута), Q2 классифицирован как недетерминированный
+  гейт, не расписание. `AWC_DEFECT.md` **не создан** → v0.41.0 не ставится (D45).
+- **Фаза B (инструментация, 100% read-only):** хуки **v0.8.0** `12b1fe2b…db4cd0` — detour16 v2
+  (watch по id/pool/slot/prov_ptr, пополнение из detour8/12/13, все `pool=5` без троттлинга, D-статус
+  до orig), detour17 `state_wr` на `FUN_1411B0BC0` (9 байт + 7 int3, arity 2/2), detour18 не ставится
+  (generic setter). Проба **v0.30.0** `6a47750a…ac642` — `prov_tick` + старые `s4_gate`/`state_trace`.
+- **Гейты (все зелёные):** arity 18/18, `/W4 /WX` чисто, prerun v37 PASS, stock_integrity/chain_audit/
+  sref PASS, `mod check` 0 ошибок (3 warning), `verify --deep` audio 7285 / data 23075 записей 0 проблем,
+  read-back = staging (AWC `0398e53e…`, BankSizes `41d70fc4…`), SYNC OK, кодек True/True,
+  Python 129 OK (2 skip), Rust 13/13. `session.py prepare --closed --id 96` → **READY**, `check` STATUS OK.
+- **Документация:** `PROJECT_STATE.md`, `README.md` «Сейчас», `docs/KONCHELGA_ROADMAP.md` (D47 + стена),
+  `evidence/README.md` (run45) синхронизированы. Протокол и решающая таблица — `evidence/run45/PROTOCOL.md`.
+  Слой v0.40.0 и сток не менялись; ждём прогон 45.
+
 ## Прогон 44 · сессия 95 CLOSED: A1 подтверждён запуском, A2 сужен, наш трек ~10 с, логи запушены (22.12.2026)
 
 - Владелец: **3 запуска**, Flash FM в каждом — минута, полный порядок; в 1-м и 2-м POSHLAYA MOLLY —
