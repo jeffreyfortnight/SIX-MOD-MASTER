@@ -42,8 +42,9 @@ v0.41.0 **не ставится** без байт-доказательства. 
 - [x] Зарегистрировать станцию в радиоколесе, проверить штатный контроль 2 PHONES.
 - [x] Проследить попытку своей цепочки до state 5; доказать исправность class-15/ext-id (alias 0.32.0).
 - [x] Закрыть релокации хвоста `sounds_common` (v0.33.0): `sref`/`defA`/`defB` переписываются.
-- [ ] Установить, как runtime разрешает `leaf.bank` (контейнер) и почему наш ключ даёт `0xffffffff`.
-- [ ] Добиться валидного активного провайдера для «Буду твоим пёсиком» без изменения стока.
+- [x] Runtime разрешает `leaf.bank`: 4991-е имя контейнера (v0.37.0) + BankSizes (v0.40.0) дают
+  валидного провайдера; `0xffffffff` больше не наблюдается.
+- [ ] Добиться полного звучания «Буду твоим пёсиком»: прогон 45 (caller релиза + `prov_tick`).
 - [ ] Добавить второй трек («Райские цветы») в TL и проверить ротацию.
 - [ ] Перенести проверенную правку в генератор с тестами; две полные ротации, затухание/возврат, другие станции.
 - [ ] Собственные джинглы, реклама, нагрузка и выпуск только после слуховой приёмки.
@@ -102,7 +103,7 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (сейчас 94 OK)
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (129 OK, 2 skip) + Rust 13/13 отдельно
 python mods\konchelga_radio\tools\session.py prepare --closed --staging <staging> --probe <dll>   # перед запуском
 python mods\konchelga_radio\tools\session.py finish --closed                                      # после закрытия игры
 ```
