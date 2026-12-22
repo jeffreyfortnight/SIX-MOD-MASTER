@@ -132,7 +132,7 @@ copy work\build\hooks\konchelga_runtime_hooks.asi C:\unreal_project\VODKA\plugin
 
 ## Установленные версии и откат
 
-- Текущая (прогон 45, сессия 96, `READY`): **v0.40.0** (`work/session92/staging-v0.40.0`, `audio.rpf`
+- Текущая (прогон 45, сессия 96 `CLOSED`): **v0.40.0** (`work/session92/staging-v0.40.0`, `audio.rpf`
   SHA `4ba23743…`, AWC budu `0398e53e…`, BankSizes `41d70fc4…`) + проба **v0.30.0**
   (`6a47750a…ac642`) + хуки **v0.8.0** (`12b1fe2b…db4cd0`) + c208 (`68cb67ce…`); `mod list` → `0.40.0`.
   V0.41.0 **не ставится** (нет `AWC_DEFECT.md`, D45).
