@@ -63,6 +63,9 @@ def layout(vodka: Path) -> dict[str, Path]:
         "probe_log": vodka / "logs" / "konchelga-probe.log",
         "hooks_log": vodka / "konchelga_runtime_hooks.log",
         "c208_log": vodka / "konchelga_c208_hook.log",
+        "vise_proxy": vodka / "xinput1_4.dll",
+        "vise_proxy_off": vodka / "xinput1_4.dll.off",
+        "vise_log": vodka / "vise.log",
         "loader_log": vodka / "mods" / "vicerpf_mods.log",
         "launcher_log": vodka / "logs" / "launcher.log",
     }
@@ -74,6 +77,7 @@ def log_paths(vodka: Path) -> dict[str, Path]:
         "probe.log": p["probe_log"],
         "hooks.log": p["hooks_log"],
         "c208.log": p["c208_log"],
+        "vise.log": p["vise_log"],
         "vicerpf_mods.log": p["loader_log"],
         "launcher.log": p["launcher_log"],
     }
@@ -88,6 +92,9 @@ def state(vodka: Path) -> dict:
         "probe_disabled": p["probe_disabled"].is_file(),
         "hooks_active": [n for n in HOOKS if (p["plugins"] / n).is_file()],
         "hooks_disabled": [n for n in HOOKS if (p["disabled"] / n).is_file()],
+        "vise_active": p["vise_proxy"].is_file(),
+        "vise_off": p["vise_proxy_off"].is_file(),
+        "vise_sha256": sha256(p["vise_proxy"]) if p["vise_proxy"].is_file() else None,
         "archive": p["archive"].is_file(),
         "archive_sha256": sha256(p["archive"]) if p["archive"].is_file() else None,
     }
@@ -121,7 +128,8 @@ def backup_active(vodka: Path, dest: Path) -> list[dict]:
     """Copy active and disabled loader/diagnostic binaries into dest; returns a manifest."""
     p = layout(vodka)
     dest.mkdir(parents=True, exist_ok=True)
-    items = [p["loader"], p["loader_disabled"], p["probe"], p["probe_disabled"]]
+    items = [p["loader"], p["loader_disabled"], p["probe"], p["probe_disabled"],
+             p["vise_proxy"], p["vise_proxy_off"]]
     items += [p["plugins"] / n for n in HOOKS] + [p["disabled"] / n for n in HOOKS]
     manifest = []
     for src in items:
@@ -154,6 +162,27 @@ def ensure_loader(vodka: Path) -> str:
         p["loader_disabled"].rename(p["loader"])
         return "restored-from-disabled"
     raise FileNotFoundError(f"loader missing: {p['loader']} (and no .disabled copy)")
+
+
+def ensure_vise(vodka: Path) -> str:
+    """Make the VISE entry proxy (xinput1_4.dll) active before a hooked run.
+
+    In run 48 the proxy was left as xinput1_4.dll.off, so VISE never started and hook
+    v0.10.0 (detour19 state_set) was silently never loaded.  backup_active() has already
+    copied the binary into work/sessionNN/backup/.  Does not touch vise.ini or plugins.
+    """
+    p = layout(vodka)
+    if p["vise_proxy"].is_file():
+        if p["vise_proxy_off"].is_file():
+            p["vise_proxy_off"].unlink()
+        return "active"
+    if p["vise_proxy_off"].is_file():
+        p["vise_proxy_off"].rename(p["vise_proxy"])
+        return "restored-from-off"
+    raise FileNotFoundError(
+        f"VISE entry proxy missing: {p['vise_proxy']} (and no .off copy) — "
+        "reinstall VISE via the VODKA launcher before enabling hooks"
+    )
 
 
 def enable_probe(vodka: Path, probe_src: Path | None, backup_dir: Path) -> str | None:
@@ -231,10 +260,14 @@ def check(vodka: Path, game: Path, vicerpf_exe: Path) -> int:
     print(f"loader:  active={st['loader_active']} disabled={st['loader_disabled']}")
     print(f"probe:   active={st['probe_active']} disabled={st['probe_disabled']}")
     print(f"hooks:   active={st['hooks_active']} disabled={st['hooks_disabled']}")
+    print(f"vise:    active={st['vise_active']} off={st['vise_off']}")
     print(f"audio:   {st['archive_sha256'] or 'MISSING'}")
     ok = st["loader_active"] and st["archive"]
     if not ok:
         print("STATUS: NOT READY (loader or layer archive missing)")
+        return 1
+    if st["hooks_active"] and not st["vise_active"]:
+        print("STATUS: NOT READY (hooks active but VISE proxy disabled/missing — hooks will not load)")
         return 1
     print("STATUS: OK")
     return 0
@@ -294,6 +327,7 @@ def prepare(vodka: Path, game: Path, vicerpf_exe: Path, session_id: int, staging
                 print("STOP: mod install failed\n" + install_out)
                 return 2
     loader_state = ensure_loader(vodka)
+    vise_state = ensure_vise(vodka) if hooks else None
     probe_state = enable_probe(vodka, probe_src, backup_dir)
     hooks_state = enable_hooks(vodka, hooks, backup_dir)
     moved = move_logs(vodka, prior_dir)
@@ -305,12 +339,14 @@ def prepare(vodka: Path, game: Path, vicerpf_exe: Path, session_id: int, staging
         "version": mod_version(vicerpf_exe, vodka) if vicerpf_exe.is_file() else manifest.get("version"),
         "audio_sha256": st["archive_sha256"],
         "loader": {"state": loader_state, "sha256": sha256(p["loader"]) if p["loader"].is_file() else None},
+        "vise": {"state": vise_state, "active": st["vise_active"], "off": st["vise_off"],
+                 "sha256": st["vise_sha256"]},
         "probe": probe_state, "hooks": hooks_state,
         "prior": moved, "backup": backup, "notes": notes,
         "install_output_tail": install_out,
     }
     (folder / "session.json").write_text(json.dumps(session, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({k: session[k] for k in ("id", "state", "version", "audio_sha256", "loader", "probe", "hooks")},
+    print(json.dumps({k: session[k] for k in ("id", "state", "version", "audio_sha256", "loader", "vise", "probe", "hooks")},
                      indent=2, ensure_ascii=False))
     print(f"READY: {folder}. Owner may launch the game now; after closing run: session.py finish --closed")
     return 0

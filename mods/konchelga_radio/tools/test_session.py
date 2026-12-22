@@ -30,6 +30,8 @@ def make_tree(base: Path, loader_disabled: bool = True):
     (vodka / "mods" / "konchelga_probe.dll.disabled").write_bytes(b"old-probe")
     (vodka / "logs" / "konchelga-probe.log").write_text("old probe log", encoding="utf-8")
     (vodka / "konchelga_runtime_hooks.log").write_text("old hooks log", encoding="utf-8")
+    (vodka / "xinput1_4.dll.off").write_bytes(b"vise-proxy")
+    (vodka / "vise.log").write_text("old vise log", encoding="utf-8")
     (vodka / "mods" / "vicerpf_mods.log").write_text("old loader log", encoding="utf-8")
     probe_src = base / "new_probe.dll"
     probe_src.write_bytes(b"new-probe-v022")
@@ -157,6 +159,47 @@ class SessionTests(unittest.TestCase):
         (self.work / "session78").mkdir()
         (self.work / "other").mkdir()
         self.assertEqual(session.next_session_id(self.work), 79)
+
+    def test_ensure_vise_active_and_restored_from_off(self):
+        self.assertEqual(session.ensure_vise(self.vodka), "restored-from-off")
+        self.assertTrue((self.vodka / "xinput1_4.dll").is_file())
+        self.assertFalse((self.vodka / "xinput1_4.dll.off").exists())
+        self.assertEqual((self.vodka / "xinput1_4.dll").read_bytes(), b"vise-proxy")
+        self.assertEqual(session.ensure_vise(self.vodka), "active")
+
+    def test_ensure_vise_missing_raises(self):
+        (self.vodka / "xinput1_4.dll.off").unlink()
+        with self.assertRaises(FileNotFoundError):
+            session.ensure_vise(self.vodka)
+
+    def test_check_not_ready_when_hooks_active_but_vise_off(self):
+        # Exactly the run 48 failure mode: hooks active, proxy renamed to .off -> NOT READY.
+        session.ensure_loader(self.vodka)
+        session.enable_hooks(self.vodka, True, self.work / "backup")
+        with mock.patch.object(session, "mod_list", return_value="1  Konchelga FM native demo  0.40.0"):
+            self.assertEqual(session.check(self.vodka, self.game, Path("missing-vicerpf")), 1)
+        session.ensure_vise(self.vodka)
+        with mock.patch.object(session, "mod_list", return_value="1  Konchelga FM native demo  0.40.0"):
+            self.assertEqual(session.check(self.vodka, self.game, Path("missing-vicerpf")), 0)
+
+    def test_prepare_restores_vise_and_records_sha_and_moves_vise_log(self):
+        with mock.patch.object(session, "mod_version", return_value="0.40.0"):
+            rc = session.prepare(self.vodka, self.game, Path("v"), 81, None, self.probe, True, True, "vise guard")
+        self.assertEqual(rc, 0)
+        data = json.loads((self.work / "session81" / "session.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["vise"]["state"], "restored-from-off")
+        self.assertTrue(data["vise"]["active"])
+        self.assertFalse(data["vise"]["off"])
+        self.assertEqual(data["vise"]["sha256"], session.sha256(self.vodka / "xinput1_4.dll"))
+        self.assertTrue((self.work / "session81" / "prior" / "vise.log").is_file())
+        self.assertTrue((self.work / "session81" / "backup" / "xinput1_4.dll.off").is_file())
+        # finish collects fresh vise.log and leaves the proxy active
+        (self.vodka / "vise.log").write_text("fresh vise log", encoding="utf-8")
+        self.assertEqual(session.finish(self.vodka, 81, True, "ok"), 0)
+        self.assertTrue((self.work / "session81" / "logs" / "vise.log").is_file())
+        self.assertEqual((self.work / "session81" / "logs" / "vise.log").read_text(encoding="utf-8"), "fresh vise log")
+        self.assertTrue((self.vodka / "xinput1_4.dll").is_file())
+        self.assertFalse((self.vodka / "xinput1_4.dll.off").exists())
 
 
 if __name__ == "__main__":
