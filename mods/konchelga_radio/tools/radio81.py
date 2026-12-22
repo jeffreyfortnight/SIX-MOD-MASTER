@@ -22,13 +22,16 @@ TWO_PHONES_Q1C0_KEY = 0x0fdf
 MAX_CADENCE_GAP_MS = 400
 # The four FUN_140017050 leaf-return-0 conditions (read in code, RELEASE_CHAIN.md §3).
 LEAF_ZERO_CONDITIONS = ('h21c=0xffff', 'slot16=unreadable', 'slot16+8=-1', 'slot_flag=0')
-# Session 100 (run 49): caller -> branch, from evidence/run49/RE/STATE3_CALLSITES.md + disassembly
-# of the observed callers (0x4dda828 -> FUN_140017720 via FUN_144dda430; 0x4de26c6 and
-# 0x20d7de9 -> FUN_144de2690 via vtable+0x78; 0x4ddafbb -> FUN_140017720 via vtable+0x78).
+# Session 101 (run 50) ERRATA: caller -> branch, corrected after disassembly of FUN_144ddab50.
+# Run 49 had 0x4ddafd9/0x4ddafc8 swapped by one call-site; the stop bit is provider+0xF8 & 0x10
+# (NOT +0x1F; Ghidra printed param_1 + 0x1f for longlong* = +0xF8), writer FUN_144de2a30.
+# See evidence/run50/RE/BIT1F_WRITERS.md and evidence/run50/PROTOCOL.md §1.
+# Other callers: 0x4dda828 -> FUN_140017720 via FUN_144dda430; 0x4de26c6 / 0x20d7de9 ->
+# FUN_144de2690 via vtable+0x78; 0x4ddafbb -> FUN_140017720 via vtable+0x78.
 STATE3_BRANCH = {
     '0x4ddb0a2': 'steal-check FUN_1425a8640',
-    '0x4ddafc8': 'vtable+0x70 == 0',
-    '0x4ddafd9': 'bit +0x1F & 0x10',
+    '0x4ddafc8': 'bit +0xF8 & 0x10 (no live child / timeout 0xea61)',
+    '0x4ddafd9': 'vtable+0x70 == 0 (normal tick said done)',
     '0x4dda828': 'FUN_144dda430 -> FUN_140017720 (tick case 3)',
     '0x4ddafbb': 'vtable+0x78 -> FUN_140017720',
     '0x4de26c6': 'FUN_144de2690 via FUN_144de26e0',
@@ -218,6 +221,60 @@ def wave_summary(rows):
     return out
 
 
+def parse_bitflip(lines):
+    """Parse v0.34.0 `bitflip` rows: flag-transition events with stop-bit / position context.
+
+    Emitted once per tick where f7/f8/f9/f1f changed for an observed provider role
+    (parent/cont/leaf). `bit10` is the stop-bit (+0xF8 & 0x10) 0->1/1->0 transition;
+    `t48` (provider+0x48 wait timestamp) and `nowtbl` are the wait timer inputs.
+    """
+    out = []
+    for line in lines:
+        parts = line.split('\t')
+        if len(parts) < 5 or parts[1] != 'bitflip':
+            continue
+        d = kv_fields(parts[3:])
+        d['t_abs'] = int(parts[0])
+        d['label'] = parts[2]
+        out.append(d)
+    return out
+
+
+def bitflip_summary(rows):
+    """Aggregate bitflip rows: counts, stop-bit transitions, t48/nowtbl evidence."""
+    if not rows:
+        return {'rows': 0, 'bit10_0to1': 0, 'bit10_1to0': 0, 't48_nonzero': 0,
+                'notes': 'no bitflip rows (probe < v0.34.0?)'}
+    up = sum(1 for r in rows if r.get('bit10') == '0->1')
+    down = sum(1 for r in rows if r.get('bit10') == '1->0')
+    t48_nz = sum(1 for r in rows if r.get('t48') not in (None, '0x00000000', '0'))
+    return {
+        'rows': len(rows),
+        'ours': sum(1 for r in rows if r.get('label') == 'ours'),
+        'control': sum(1 for r in rows if r.get('label') == 'control'),
+        'bit10_0to1': up, 'bit10_1to0': down,
+        't48_nonzero': t48_nz,
+        'f8_transitions': dict(Counter(r.get('f8', '?') for r in rows)),
+        'expired_1': sum(1 for r in rows if r.get('expired') == '1'),
+        'by_role': dict(Counter(r.get('role', '?') for r in rows)),
+    }
+
+
+def parse_wavevt(lines):
+    """Parse one-shot v0.34.0 `role=wavevt` rows (wave-object vtable RVA dump)."""
+    out = []
+    for line in lines:
+        parts = line.split('\t')
+        if len(parts) < 6 or parts[1] != 'leafwatch' or 'role=wavevt' not in line:
+            continue
+        d = kv_fields(parts[3:])
+        d['t_abs'] = int(parts[0])
+        d['label'] = parts[2]
+        d['vt'] = [d.get(f'vt{i}') for i in range(8)]
+        out.append(d)
+    return out
+
+
 def parse_s4_gate(lines):
     """Parse `s4_gate` lines: gate inputs for decks stuck in state 4 (A2)."""
     out = []
@@ -318,6 +375,12 @@ def analyze(probe_lines, hooks_lines=None):
         'stock_promoted': [g for g in gates if g['state'] == '5->5'][:3],
         'gate_total': len(gates),
     }
+    bf = parse_bitflip(probe_lines)
+    res['bitflip'] = bitflip_summary(bf)
+    res['bitflip_events'] = bf
+    wv = parse_wavevt(probe_lines)
+    res['wavevt'] = [{'t_abs': w['t_abs'], 'label': w['label'], 'prov': w.get('prov'),
+                      'ptr': w.get('ptr'), 'wave': w.get('wave'), 'vt': w['vt']} for w in wv]
     if hooks_lines is not None:
         res['hooks'] = {
             'status_lines': parse_hook_status(hooks_lines),
@@ -347,7 +410,7 @@ def main():
         d['launch'] = i + 1
         launches.append(d)
     out = {
-        'schema': 'run48-radio81/1',
+        'schema': 'run50-radio81/2',
         'launches': len(launches),
         'by_launch': launches,
         'hooks_loaded': any(x['hooks_loaded'] for x in launches),

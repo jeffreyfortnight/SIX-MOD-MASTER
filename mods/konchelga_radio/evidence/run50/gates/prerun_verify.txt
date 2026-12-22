@@ -1,0 +1,3 @@
+usage: prerun_verify.py [-h] --exe EXE --hooks HOOKS --music MUSIC
+                        [--report REPORT] [--profile {v28,v29,v30,v31,v37}]
+prerun_verify.py: error: the following arguments are required: --exe, --hooks, --music

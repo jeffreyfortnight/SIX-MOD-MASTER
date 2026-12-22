@@ -108,9 +108,53 @@ class TestRadio81(unittest.TestCase):
         tl = radio81.timeline(radio81.parse_leafwatch(rows), hooks, '0x2c35', 1000, 3000)
         self.assertEqual([e['event'] for e in tl],
                          ['f94=2', 'slot16.s1 freeze', 'u120 freeze', 'state_set ->3', 'bundle_dtor', 'kill'])
-        self.assertIn('bit +0x1F', tl[3]['detail'])
+        # Session 101 errata: 0x4ddafd9 = vtable+0x70 == 0 (stop bit is +0xF8 & 0x10).
+        self.assertIn('vtable+0x70 == 0', tl[3]['detail'])
         self.assertEqual(tl[1]['t_abs'], 1250)
-        self.assertEqual(radio81.STATE3_BRANCH['0x4ddafc8'], 'vtable+0x70 == 0')
+        self.assertEqual(radio81.STATE3_BRANCH['0x4ddafc8'], 'bit +0xF8 & 0x10 (no live child / timeout 0xea61)')
+        self.assertEqual(radio81.STATE3_BRANCH['0x4ddafd9'], 'vtable+0x70 == 0 (normal tick said done)')
+
+    def test_run50_bitflip_parser_and_summary(self):
+        lines = [
+            '50239750\tbitflip\tcontrol\tdeck=0x2930f4cd0\tprov=0x1aec8\tslot=12\tpool=5\trole=parent'
+            '\tptr=0x10a463040\tf8=0x20->0x22\tf7=0x02->0x06\tf9=0x6a->0xea\tf1f=0x00->0x00'
+            '\tbit10=0->0\ts1=?\tu120=?\tt48=0x00000000\tnowtbl=160394\twait_elapsed=?\texpired=0',
+            '51238250\tbitflip\tours\tdeck=0x2930f8320\tprov=0x91e2\tslot=20\tpool=5\trole=cont'
+            '\tptr=0x10a82f440\tf8=0x00->0x22\tf7=0x02->0x02\tf9=0x6a->0xea\tf1f=0x00->0x00'
+            '\tbit10=0->1\ts1=8155318\tu120=84945\tt48=0x0001a2b0\tnowtbl=87680\twait_elapsed=420\texpired=1',
+        ]
+        bf = radio81.parse_bitflip(lines)
+        self.assertEqual(len(bf), 2)
+        self.assertEqual(bf[0]['t_abs'], 50239750)
+        self.assertEqual(bf[1]['label'], 'ours')
+        self.assertEqual(bf[1]['bit10'], '0->1')
+        s = radio81.bitflip_summary(bf)
+        self.assertEqual(s['rows'], 2)
+        self.assertEqual(s['ours'], 1)
+        self.assertEqual(s['control'], 1)
+        self.assertEqual(s['bit10_0to1'], 1)
+        self.assertEqual(s['bit10_1to0'], 0)
+        self.assertEqual(s['t48_nonzero'], 1)
+        self.assertEqual(s['expired_1'], 1)
+        self.assertEqual(radio81.bitflip_summary([])['rows'], 0)
+
+    def test_run50_wavevt_parser(self):
+        lines = [
+            '51207625\tleafwatch\tours\tdeck=0x2930f8320\tstate=5\tf94=2\tid_sound=0x00217fa6'
+            '\tprov=0x3bb2\tslot=5\tpool=5\trole=wavevt\tptr=0x7ffd7a4a45a0\twave=0x10be1a810'
+            '\tvt0=rva=0x43a63e0\tvt1=rva=0x2eac50\tvt2=rva=0x4f6f700\tvt3=rva=0x110730'
+            '\tvt4=rva=0x4380\tvt5=rva=0x4380\tvt6=rva=0x21b9c40\tvt7=rva=0x5f40510',
+            '51207625\tleafwatch\tours\tdeck=0x2930f8320\tstate=5\tf94=2\tprov=0x3bb2'
+            '\trole=parent\tptr=0x10a82f6a0',
+        ]
+        wv = radio81.parse_wavevt(lines)
+        self.assertEqual(len(wv), 1)
+        self.assertEqual(wv[0]['label'], 'ours')
+        self.assertEqual(wv[0]['vt'][0], 'rva=0x43a63e0')
+        self.assertEqual(wv[0]['vt'][7], 'rva=0x5f40510')
+        r = radio81.analyze(lines, None)
+        self.assertEqual(len(r['wavevt']), 1)
+        self.assertEqual(r['bitflip']['rows'], 0)
 
     def test_state_set_and_missing_hooks(self):
         hook_lines = [

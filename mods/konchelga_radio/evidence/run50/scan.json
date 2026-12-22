@@ -1,0 +1,854 @@
+{
+  "launches": [
+    {
+      "started": true,
+      "summary": {
+        "scanned_bytes": 12888866816,
+        "regions": 5860,
+        "skipped_committed_bytes": 1860001792,
+        "skipped_committed_regions": 6,
+        "hits_sig": 1,
+        "hits_new": 4,
+        "hits_good4u": 6,
+        "hits_2phones": 7
+      },
+      "skips": [
+        {
+          "base": "0x180000000",
+          "size": "0x1000",
+          "state": "0x1000",
+          "protect": "0x2",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180001000",
+          "size": "0x14b000",
+          "state": "0x1000",
+          "protect": "0x20",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x18014c000",
+          "size": "0x46000",
+          "state": "0x1000",
+          "protect": "0x2",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180192000",
+          "size": "0x2000",
+          "state": "0x1000",
+          "protect": "0x8",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180194000",
+          "size": "0x4000",
+          "state": "0x1000",
+          "protect": "0x4",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180198000",
+          "size": "0x14000",
+          "state": "0x1000",
+          "protect": "0x8",
+          "type": "0x1000000"
+        }
+      ],
+      "structures": {
+        "keys_array_head": [
+          {
+            "key": 4259498388,
+            "keys": [
+              4259498388,
+              1683757373,
+              232359741
+            ],
+            "alloc_self": 183392448,
+            "alloc_size": 19968,
+            "at": "0x10aee58d0",
+            "name": "sig_first3",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "keys_array": [
+          {
+            "index": 4990,
+            "key": 1124721476,
+            "prev": 217964241,
+            "next": 0,
+            "at": "0x10aeea6c8",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "index": 2526,
+            "key": 2174668617,
+            "prev": 2824912014,
+            "next": 2664869325,
+            "at": "0x10aee8048",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "index": 4063,
+            "key": 2995414497,
+            "prev": 2942934329,
+            "next": 1998975270,
+            "at": "0x10aee984c",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "rows_array": [
+          {
+            "group": 2151561516,
+            "kind": 1,
+            "key": 1124721476,
+            "size": 4325856,
+            "loaded": 4325856,
+            "flags": 2048,
+            "prev_key": 577392632,
+            "prev_group": 2151561516,
+            "prev_kind": 1,
+            "next_key": 2091359375,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108ecaf3c",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "group": 771242887,
+            "kind": 2,
+            "key": 2174668617,
+            "size": 2908736,
+            "loaded": 2908736,
+            "flags": 2048,
+            "prev_key": 2824912014,
+            "prev_group": 771242887,
+            "prev_kind": 2,
+            "next_key": 2664869325,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108eb3e6c",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "group": 771242887,
+            "kind": 2,
+            "key": 2995414497,
+            "size": 3658112,
+            "loaded": 3658112,
+            "flags": 2048,
+            "prev_key": 3099070810,
+            "prev_group": 771242887,
+            "prev_kind": 2,
+            "next_key": 2509131359,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108ebd3dc",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "map_bucket": [
+          {
+            "key": 2174668617,
+            "size": 2908736,
+            "loaded": 2908736,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 1984422566,
+            "at": "0x12bdae598",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 1124721476,
+            "size": 4325856,
+            "loaded": 4325856,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 898420232,
+            "at": "0x12bfa3390",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2995414497,
+            "size": 3658112,
+            "loaded": 3658112,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 2932923791,
+            "at": "0x12be7ed70",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "pair_map": [
+          {
+            "key": 2174668617,
+            "id": 2526,
+            "next_key": 1984422566,
+            "next_id": 3361,
+            "next_is_pair": true,
+            "at": "0x12c9f2018",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 1124721476,
+            "id": 4990,
+            "next_key": 898420232,
+            "next_id": 6420,
+            "next_is_pair": true,
+            "at": "0x12caa6520",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2995414497,
+            "id": 4063,
+            "next_key": 2932923791,
+            "next_id": 7828,
+            "next_is_pair": true,
+            "at": "0x12ca3d100",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "raw_leaf": [],
+        "collision": [
+          {
+            "key": 2174668617,
+            "at": "0x1251b433675",
+            "name": "key_good4u",
+            "region": "0x12514fd0000+0x80000000"
+          },
+          {
+            "key": 2995414497,
+            "at": "0x1255c787f96",
+            "name": "key_2phones",
+            "region": "0x12514fd0000+0x80000000"
+          }
+        ],
+        "stale_ctx": []
+      },
+      "sig_tail": {
+        "keys_4986_4989": [
+          862791178,
+          4244157501,
+          2070215604,
+          217964241
+        ],
+        "key_4990": 1124721476,
+        "key_4991": 0,
+        "next_alloc_self": 183412432,
+        "next_alloc_size": 240,
+        "next_alloc_prev": 19984,
+        "next_alloc_flags": 67174400,
+        "type_ptr": 140727666068960
+      },
+      "ours_hits": [
+        "keys_array",
+        "map_bucket",
+        "pair_map",
+        "rows_array"
+      ],
+      "ours_in_container_table": true,
+      "verdict": "CONTAINER_TABLE_HAS_OURS",
+      "launch": 1,
+      "attach": "=== konchelga probe attach pid=0.34.0 tid=6760 hinst=0x7ffe516e0000 v=10748 ==="
+    },
+    {
+      "started": true,
+      "summary": {
+        "scanned_bytes": 12886228992,
+        "regions": 5185,
+        "skipped_committed_bytes": 1789571072,
+        "skipped_committed_regions": 6,
+        "hits_sig": 1,
+        "hits_new": 4,
+        "hits_good4u": 7,
+        "hits_2phones": 6
+      },
+      "skips": [
+        {
+          "base": "0x180000000",
+          "size": "0x1000",
+          "state": "0x1000",
+          "protect": "0x2",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180001000",
+          "size": "0x14b000",
+          "state": "0x1000",
+          "protect": "0x20",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x18014c000",
+          "size": "0x46000",
+          "state": "0x1000",
+          "protect": "0x2",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180192000",
+          "size": "0x2000",
+          "state": "0x1000",
+          "protect": "0x8",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180194000",
+          "size": "0x4000",
+          "state": "0x1000",
+          "protect": "0x4",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180198000",
+          "size": "0x14000",
+          "state": "0x1000",
+          "protect": "0x8",
+          "type": "0x1000000"
+        }
+      ],
+      "structures": {
+        "keys_array_head": [
+          {
+            "key": 4259498388,
+            "keys": [
+              4259498388,
+              1683757373,
+              232359741
+            ],
+            "alloc_self": 170222160,
+            "alloc_size": 19968,
+            "at": "0x10a256260",
+            "name": "sig_first3",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "keys_array": [
+          {
+            "index": 4990,
+            "key": 1124721476,
+            "prev": 217964241,
+            "next": 0,
+            "at": "0x10a25b058",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "index": 2526,
+            "key": 2174668617,
+            "prev": 2824912014,
+            "next": 2664869325,
+            "at": "0x10a2589d8",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "index": 4063,
+            "key": 2995414497,
+            "prev": 2942934329,
+            "next": 1998975270,
+            "at": "0x10a25a1dc",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "rows_array": [
+          {
+            "group": 2151561516,
+            "kind": 1,
+            "key": 1124721476,
+            "size": 4325856,
+            "loaded": 4325856,
+            "flags": 2048,
+            "prev_key": 577392632,
+            "prev_group": 2151561516,
+            "prev_kind": 1,
+            "next_key": 2091359375,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108eda68c",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "group": 771242887,
+            "kind": 2,
+            "key": 2174668617,
+            "size": 2908736,
+            "loaded": 2908736,
+            "flags": 2048,
+            "prev_key": 2824912014,
+            "prev_group": 771242887,
+            "prev_kind": 2,
+            "next_key": 2664869325,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108ec35bc",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "group": 771242887,
+            "kind": 2,
+            "key": 2995414497,
+            "size": 3658112,
+            "loaded": 3658112,
+            "flags": 2048,
+            "prev_key": 3099070810,
+            "prev_group": 771242887,
+            "prev_kind": 2,
+            "next_key": 2509131359,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108eccb2c",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "map_bucket": [
+          {
+            "key": 2174668617,
+            "size": 2908736,
+            "loaded": 2908736,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 1984422566,
+            "at": "0x12bd8e488",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 1124721476,
+            "size": 4325856,
+            "loaded": 4325856,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 898420232,
+            "at": "0x12bf83280",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2995414497,
+            "size": 3658112,
+            "loaded": 3658112,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 2932923791,
+            "at": "0x12be5ec60",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "pair_map": [
+          {
+            "key": 1124721476,
+            "id": 4990,
+            "next_key": 898420232,
+            "next_id": 6420,
+            "next_is_pair": true,
+            "at": "0x12cabc660",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2174668617,
+            "id": 2526,
+            "next_key": 1984422566,
+            "next_id": 3361,
+            "next_is_pair": true,
+            "at": "0x12ca08158",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2995414497,
+            "id": 4063,
+            "next_key": 2932923791,
+            "next_id": 7828,
+            "next_is_pair": true,
+            "at": "0x12ca53240",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "raw_leaf": [],
+        "collision": [
+          {
+            "key": 2174668617,
+            "at": "0x25408123675",
+            "name": "key_good4u",
+            "region": "0x25401cc0000+0x80000000"
+          },
+          {
+            "key": 2995414497,
+            "at": "0x25449477f96",
+            "name": "key_2phones",
+            "region": "0x25401cc0000+0x80000000"
+          }
+        ],
+        "stale_ctx": [
+          {
+            "pattern": "0x819ecf49",
+            "reread": 3223404416,
+            "at": "0x2529b352cb2",
+            "name": "key_good4u",
+            "region": "0x2529b270000+0x5e0000"
+          }
+        ]
+      },
+      "sig_tail": {
+        "keys_4986_4989": [
+          862791178,
+          4244157501,
+          2070215604,
+          217964241
+        ],
+        "key_4990": 1124721476,
+        "key_4991": 0,
+        "next_alloc_self": 170242144,
+        "next_alloc_size": 240,
+        "next_alloc_prev": 19984,
+        "next_alloc_flags": 67174400,
+        "type_ptr": 140726650916320
+      },
+      "ours_hits": [
+        "keys_array",
+        "map_bucket",
+        "pair_map",
+        "rows_array"
+      ],
+      "ours_in_container_table": true,
+      "verdict": "CONTAINER_TABLE_HAS_OURS",
+      "launch": 2,
+      "attach": "=== konchelga probe attach pid=0.34.0 tid=16344 hinst=0x7ffe51460000 v=20384 ==="
+    },
+    {
+      "started": true,
+      "summary": {
+        "scanned_bytes": 12885303296,
+        "regions": 5243,
+        "skipped_committed_bytes": 1872093184,
+        "skipped_committed_regions": 6,
+        "hits_sig": 1,
+        "hits_new": 4,
+        "hits_good4u": 7,
+        "hits_2phones": 8
+      },
+      "skips": [
+        {
+          "base": "0x180000000",
+          "size": "0x1000",
+          "state": "0x1000",
+          "protect": "0x2",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180001000",
+          "size": "0x14b000",
+          "state": "0x1000",
+          "protect": "0x20",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x18014c000",
+          "size": "0x46000",
+          "state": "0x1000",
+          "protect": "0x2",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180192000",
+          "size": "0x2000",
+          "state": "0x1000",
+          "protect": "0x8",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180194000",
+          "size": "0x4000",
+          "state": "0x1000",
+          "protect": "0x4",
+          "type": "0x1000000"
+        },
+        {
+          "base": "0x180198000",
+          "size": "0x14000",
+          "state": "0x1000",
+          "protect": "0x8",
+          "type": "0x1000000"
+        }
+      ],
+      "structures": {
+        "keys_array_head": [
+          {
+            "key": 4259498388,
+            "keys": [
+              4259498388,
+              1683757373,
+              232359741
+            ],
+            "alloc_self": 172556272,
+            "alloc_size": 19985,
+            "at": "0x10a490000",
+            "name": "sig_first3",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "keys_array": [
+          {
+            "index": 4990,
+            "key": 1124721476,
+            "prev": 217964241,
+            "next": 0,
+            "at": "0x10a494df8",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "index": 2526,
+            "key": 2174668617,
+            "prev": 2824912014,
+            "next": 2664869325,
+            "at": "0x10a492778",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "index": 4063,
+            "key": 2995414497,
+            "prev": 2942934329,
+            "next": 1998975270,
+            "at": "0x10a493f7c",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "rows_array": [
+          {
+            "group": 2151561516,
+            "kind": 1,
+            "key": 1124721476,
+            "size": 4325856,
+            "loaded": 4325856,
+            "flags": 2048,
+            "prev_key": 577392632,
+            "prev_group": 2151561516,
+            "prev_kind": 1,
+            "next_key": 2091359375,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108edef8c",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "group": 771242887,
+            "kind": 2,
+            "key": 2174668617,
+            "size": 2908736,
+            "loaded": 2908736,
+            "flags": 2048,
+            "prev_key": 2824912014,
+            "prev_group": 771242887,
+            "prev_kind": 2,
+            "next_key": 2664869325,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108ec7ebc",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "group": 771242887,
+            "kind": 2,
+            "key": 2995414497,
+            "size": 3658112,
+            "loaded": 3658112,
+            "flags": 2048,
+            "prev_key": 3099070810,
+            "prev_group": 771242887,
+            "prev_kind": 2,
+            "next_key": 2509131359,
+            "next_group": 771242887,
+            "next_kind": 2,
+            "at": "0x108ed142c",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "map_bucket": [
+          {
+            "key": 2174668617,
+            "size": 2908736,
+            "loaded": 2908736,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 1984422566,
+            "at": "0x12bdacf48",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 1124721476,
+            "size": 4325856,
+            "loaded": 4325856,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 898420232,
+            "at": "0x12bfa1d40",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2995414497,
+            "size": 3658112,
+            "loaded": 3658112,
+            "header": 771242887,
+            "group": 2048,
+            "flag": 2,
+            "next_key": 2932923791,
+            "at": "0x12be7d720",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "pair_map": [
+          {
+            "key": 2174668617,
+            "id": 2526,
+            "next_key": 1,
+            "next_id": 2162688,
+            "next_is_pair": false,
+            "at": "0x10a4b5ee8",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2995414497,
+            "id": 4063,
+            "next_key": 2932923791,
+            "next_id": 7828,
+            "next_is_pair": true,
+            "at": "0x12c7cd158",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 1124721476,
+            "id": 4990,
+            "next_key": 898420232,
+            "next_id": 6420,
+            "next_is_pair": true,
+            "at": "0x12cadb120",
+            "name": "key_new",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2174668617,
+            "id": 2526,
+            "next_key": 1984422566,
+            "next_id": 3361,
+            "next_is_pair": true,
+            "at": "0x12ca26c18",
+            "name": "key_good4u",
+            "region": "0x100200000+0x49400000"
+          },
+          {
+            "key": 2995414497,
+            "id": 4063,
+            "next_key": 2932923791,
+            "next_id": 7828,
+            "next_is_pair": true,
+            "at": "0x12ca71d00",
+            "name": "key_2phones",
+            "region": "0x100200000+0x49400000"
+          }
+        ],
+        "raw_leaf": [],
+        "collision": [
+          {
+            "key": 2174668617,
+            "at": "0x1f5518d3675",
+            "name": "key_good4u",
+            "region": "0x1f54b470000+0x80000000"
+          },
+          {
+            "key": 2995414497,
+            "at": "0x1f592c27f96",
+            "name": "key_2phones",
+            "region": "0x1f54b470000+0x80000000"
+          }
+        ],
+        "stale_ctx": [
+          {
+            "pattern": "0x819ecf49",
+            "reread": 0,
+            "at": "0x1f120ed6604",
+            "name": "key_good4u",
+            "region": "0x1f11e000000+0x33d0000"
+          },
+          {
+            "pattern": "0xb28a65e1",
+            "reread": 0,
+            "at": "0x1f120edfb74",
+            "name": "key_2phones",
+            "region": "0x1f11e000000+0x33d0000"
+          }
+        ]
+      },
+      "sig_tail": {
+        "keys_4986_4989": [
+          862791178,
+          4244157501,
+          2070215604,
+          217964241
+        ],
+        "key_4990": 1124721476,
+        "key_4991": 0,
+        "next_alloc_self": 172576256,
+        "next_alloc_size": 12768,
+        "next_alloc_prev": 19984,
+        "next_alloc_flags": 67174400,
+        "type_ptr": 1512001064464
+      },
+      "ours_hits": [
+        "keys_array",
+        "map_bucket",
+        "pair_map",
+        "rows_array"
+      ],
+      "ours_in_container_table": true,
+      "verdict": "CONTAINER_TABLE_HAS_OURS",
+      "launch": 3,
+      "attach": "=== konchelga probe attach pid=0.34.0 tid=10712 hinst=0x7ffe51460000 v=25948 ==="
+    }
+  ],
+  "count": 3,
+  "verdict": [
+    "CONTAINER_TABLE_HAS_OURS",
+    "CONTAINER_TABLE_HAS_OURS",
+    "CONTAINER_TABLE_HAS_OURS"
+  ]
+}
