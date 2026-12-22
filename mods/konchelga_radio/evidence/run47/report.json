@@ -1,0 +1,50 @@
+{
+  "schema": "run47-report/1",
+  "date": "2026-12-22",
+  "session": 98,
+  "version": "0.40.0",
+  "instrumentation": {
+    "installed": false,
+    "note": "session 98 prepared hooks v0.10.0 source + built asi, but did not install them or run session.py prepare; probe v0.32.0 not written; run 47 was bare layer v0.40.0",
+    "hooks_prepared_but_not_installed": "v0.10.0 1ad9caca7807432d544ef589780ed322fa7b70deb5b6e0d101e168658e793576",
+    "hooks_installed_in_vodka_disabled": "v0.9.0 7ffdd1a8a6240c6a1890cd8c0dd0c3a36e22e529f29558452530f4fccabc0a94",
+    "probe_prepared": false
+  },
+  "owner": {
+    "launches": 3,
+    "launch1": "POSHLAYA MOLLY: 2 PHONES с 1-й секунды; ~2:30 диджейская перебивка -> тишина; 3:00 FLASH FM ~1 мин (сток в порядке); 4:00 возврат на нашу станцию -> тишина; 5:00 закрыл.",
+    "launch2": "POSHLAYA MOLLY: 2 PHONES с 1-й секунды; ~1:35 диджейская перебивка -> полная тишина; слушал до 4:00, закрыл.",
+    "launch3": "POSHLAYA MOLLY: наш трек с 1-й секунды ~10-15 с, короткая тишина, затем 2 PHONES; без таймингов (отвлекли).",
+    "control": "Flash FM и 2 PHONES в порядке; крашей нет",
+    "excluded": "после первых трёх запусков мод отключён и играл дальше — по указанию владельца в разбор не включено"
+  },
+  "validity": {
+    "control_ok": true,
+    "launches": 3,
+    "diagnostics_active": false,
+    "vise_plugins_loaded": 0,
+    "loader_active": true,
+    "archive_unchanged": true,
+    "target_questions_answerable": false
+  },
+  "objective": {
+    "launcher_runs": {
+      "count": 3,
+      "utc": ["2026-12-22T07:59:48.394940Z", "2026-12-22T08:20:01.993287Z", "2026-12-22T08:26:22.289056Z"],
+      "source_lines_in_vodka_launcher_log": [4730, 6010, 6742],
+      "end_line": 11125,
+      "vicerpf_mods_loaded_per_run": 3,
+      "crashes": 0,
+      "crash_word_notes": "4 RTSSHooks64 warnings only"
+    },
+    "hooks_events": null,
+    "probe_events": null
+  },
+  "conclusions": [
+    "прогон валиден как слуховое наблюдение (3 запуска, контроль жив, крашей нет)",
+    "прогон невалиден для Q1/Q2/H-BLOCK: инструментация не была установлена",
+    "зап.1-2 повторяют рецидив A2 (2 PHONES -> перебивка -> тишина, наша entry не промотирована)",
+    "зап.3 ~10-15 с ближе к run44 (~10 с), чем к run46 (ровно ~1 с)"
+  ],
+  "next": "установить хуки v0.10.0, дописать пробу v0.32.0 leaf watch, session.py prepare -> diagnostic run 48 по новому ТЗ"
+}

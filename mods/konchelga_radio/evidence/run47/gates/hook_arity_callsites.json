@@ -1,0 +1,1525 @@
+{
+  "schema": "arity-callsites/1",
+  "session": 67,
+  "exe": "C:\\unreal_project\\SIX MOD MASTER\\work\\re\\game_scarlett_master.exe",
+  "image_base": "0x140000000",
+  "functions": [
+    {
+      "rva": "0x242ea80",
+      "call_sites": 1,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 200,
+        "instructions": 141,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x1dff1eb",
+          "func": "0x1dff060",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "class14_walk",
+      "idx": 0
+    },
+    {
+      "rva": "0x14d88e0",
+      "call_sites": 2,
+      "callee": {
+        "est_args_by_callee": 6,
+        "est_args_lower_bound": 6,
+        "frame_max_bytes": 104,
+        "instructions": 61,
+        "evidence": [
+          {
+            "at": "0x14d8966",
+            "rel": "0x30",
+            "arg": 6,
+            "insn": "mov cl, byte ptr [rsp + 0x98]"
+          },
+          {
+            "at": "0x14d896d",
+            "rel": "0x28",
+            "arg": 5,
+            "insn": "mov dl, byte ptr [rsp + 0x90]"
+          }
+        ]
+      },
+      "est_args_by_callee": 6,
+      "call_sites_with_stack_stores": 2,
+      "call_site_stack_upper_max": 6,
+      "call_site_slot_sets": {
+        "0x20,0x28": 2
+      },
+      "sites": [
+        {
+          "call_rva": "0x242ec1a",
+          "func": "0x242ea80",
+          "regs": [],
+          "stack_slots": [
+            "0x20",
+            "0x28"
+          ],
+          "call_site_stack_upper": 6
+        },
+        {
+          "call_rva": "0x242edfb",
+          "func": "0x242ecb0",
+          "regs": [],
+          "stack_slots": [
+            "0x20",
+            "0x28"
+          ],
+          "call_site_stack_upper": 6
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 6,
+      "gate_ok": true,
+      "gate_note": "тело функции читает входящий стековый аргумент #6 → аргументов >= 6; detour объявляет 6",
+      "name": "wrapper_register_tl",
+      "idx": 1
+    },
+    {
+      "rva": "0x14d8ab0",
+      "call_sites": 2,
+      "callee": {
+        "est_args_by_callee": 6,
+        "est_args_lower_bound": 6,
+        "frame_max_bytes": 104,
+        "instructions": 101,
+        "evidence": [
+          {
+            "at": "0x14d8b50",
+            "rel": "0x30",
+            "arg": 6,
+            "insn": "mov dl, byte ptr [rsp + 0x98]"
+          },
+          {
+            "at": "0x14d8b57",
+            "rel": "0x28",
+            "arg": 5,
+            "insn": "mov r8b, byte ptr [rsp + 0x90]"
+          }
+        ]
+      },
+      "est_args_by_callee": 6,
+      "call_sites_with_stack_stores": 2,
+      "call_site_stack_upper_max": 6,
+      "call_site_slot_sets": {
+        "0x20,0x28": 2
+      },
+      "sites": [
+        {
+          "call_rva": "0x133abc7",
+          "func": "0x133a950",
+          "regs": [
+            "r8",
+            "r9"
+          ],
+          "stack_slots": [
+            "0x20",
+            "0x28"
+          ],
+          "call_site_stack_upper": 6
+        },
+        {
+          "call_rva": "0x14d8988",
+          "func": "0x14d88e0",
+          "regs": [],
+          "stack_slots": [
+            "0x20",
+            "0x28"
+          ],
+          "call_site_stack_upper": 6
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 6,
+      "gate_ok": true,
+      "gate_note": "тело функции читает входящий стековый аргумент #6 → аргументов >= 6; detour объявляет 6",
+      "name": "wrapper_add_item",
+      "idx": 2
+    },
+    {
+      "rva": "0x1cb250",
+      "call_sites": 1,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 120,
+        "instructions": 135,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x245dedf",
+          "func": "0x245ddb0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 1,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 1 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "category_select",
+      "idx": 3
+    },
+    {
+      "rva": "0x1cb460",
+      "call_sites": 4,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 104,
+        "instructions": 85,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 4
+      },
+      "sites": [
+        {
+          "call_rva": "0x1cb3b9",
+          "func": "0x1cb250",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x12df54c",
+          "func": "0x12df480",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x149dc86",
+          "func": "0x149dbd0",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1f74447",
+          "func": "0x1f743c0",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 3,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 3 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "program_select",
+      "idx": 4
+    },
+    {
+      "rva": "0x245f090",
+      "call_sites": 0,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 72,
+        "instructions": 35,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {},
+      "sites": [],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "wrapper_enum",
+      "idx": 5
+    },
+    {
+      "rva": "0x1d29560",
+      "call_sites": 3,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 136,
+        "instructions": 214,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 1,
+      "call_site_stack_upper_max": 7,
+      "call_site_slot_sets": {
+        "(нет)": 2,
+        "0x20,0x30": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x1d292ad",
+          "func": "0x1d29250",
+          "regs": [
+            "rcx",
+            "rdx"
+          ],
+          "stack_slots": [
+            "0x20",
+            "0x30"
+          ],
+          "call_site_stack_upper": 7
+        },
+        {
+          "call_rva": "0x2433f23",
+          "func": "0x2433f00",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x245f0cc",
+          "func": "0x245f090",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка 7 (может быть локальными переменными)",
+      "name": "tracklist_enum",
+      "idx": 6
+    },
+    {
+      "rva": "0x245e150",
+      "call_sites": 9,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 72,
+        "instructions": 87,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 2,
+      "call_site_stack_upper_max": 15,
+      "call_site_slot_sets": {
+        "(нет)": 7,
+        "0x68": 1,
+        "0x30,0x68,0x70": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x219a62",
+          "func": "0x2199c0",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [
+            "0x68"
+          ],
+          "call_site_stack_upper": 14
+        },
+        {
+          "call_rva": "0x219abf",
+          "func": "0x2199c0",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x219b23",
+          "func": "0x2199c0",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x219b65",
+          "func": "0x2199c0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x8084b9",
+          "func": "0x808300",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x246060d",
+          "func": "0x2460540",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x2460d65",
+          "func": "0x2460c80",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [
+            "0x30",
+            "0x68",
+            "0x70"
+          ],
+          "call_site_stack_upper": 15
+        },
+        {
+          "call_rva": "0x2461ef6",
+          "func": "0x2461e60",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x2461f17",
+          "func": "0x2461e60",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка 15 (может быть локальными переменными)",
+      "name": "stream_pick",
+      "idx": 7
+    },
+    {
+      "rva": "0x11b0a90",
+      "call_sites": 1,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 56,
+        "instructions": 22,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x245e182",
+          "func": "0x245e150",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 3,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 3 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "stream_setup",
+      "idx": 8
+    },
+    {
+      "rva": "0x1cb9c0",
+      "call_sites": 1,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 72,
+        "instructions": 39,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x1cb70d",
+          "func": "0x1cb630",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "category_avail",
+      "idx": 9
+    },
+    {
+      "rva": "0x1cb630",
+      "call_sites": 1,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 824,
+        "instructions": 175,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x1cb48e",
+          "func": "0x1cb460",
+          "regs": [
+            "r8",
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 3,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 3 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "weighted_list",
+      "idx": 10
+    },
+    {
+      "rva": "0x1140970",
+      "call_sites": 1,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 136,
+        "instructions": 135,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x245ebf9",
+          "func": "0x245e880",
+          "regs": [
+            "r9"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 4,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 4 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "track_select",
+      "idx": 11
+    },
+    {
+      "rva": "0x127320",
+      "call_sites": 4,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 56,
+        "instructions": 34,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 4
+      },
+      "sites": [
+        {
+          "call_rva": "0x127757",
+          "func": "0x1276e0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x3649d6",
+          "func": "0x364940",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xc40ee8",
+          "func": "0xc40e40",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd40e3",
+          "func": "0x4fd4020",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "kill",
+      "idx": 12
+    },
+    {
+      "rva": "0x126f60",
+      "call_sites": 1,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 88,
+        "instructions": 166,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x4fd416e",
+          "func": "0x4fd4150",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 1,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 1 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "state5_eval",
+      "idx": 13
+    },
+    {
+      "rva": "0x4fc4550",
+      "call_sites": 15,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 56,
+        "instructions": 13,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 15
+      },
+      "sites": [
+        {
+          "call_rva": "0x127033",
+          "func": "0x126f60",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1168bec",
+          "func": "0x1168be0",
+          "regs": [
+            "rcx",
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1168c8c",
+          "func": "0x1168c80",
+          "regs": [
+            "rcx",
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x245e3b7",
+          "func": "0x245e350",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x24601f8",
+          "func": "0x2460180",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x2460b53",
+          "func": "0x2460b30",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4c08fa1",
+          "func": "0x4c08f70",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd429c",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4300",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd433f",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4398",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4416",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4474",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd44b6",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4512",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 1,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 1 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "duration",
+      "idx": 14
+    },
+    {
+      "rva": "0x51d3b90",
+      "call_sites": 20,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 72,
+        "instructions": 44,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 1,
+      "call_site_stack_upper_max": 11,
+      "call_site_slot_sets": {
+        "(нет)": 19,
+        "0x20,0x30,0x40,0x50": 1
+      },
+      "sites": [
+        {
+          "call_rva": "0x127027",
+          "func": "0x126f60",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x127131",
+          "func": "0x126f60",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x53c0d0",
+          "func": "0x53c0b0",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x869bf6",
+          "func": "0x869ba0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xb188b1",
+          "func": "0xb18890",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [
+            "0x20",
+            "0x30",
+            "0x40",
+            "0x50"
+          ],
+          "call_site_stack_upper": 11
+        },
+        {
+          "call_rva": "0x1168ab1",
+          "func": "0x1168a50",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1168c06",
+          "func": "0x1168be0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1168ca6",
+          "func": "0x1168c80",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x245badb",
+          "func": "0x245ba80",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x246020e",
+          "func": "0x2460180",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x2460b6d",
+          "func": "0x2460b30",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4c08eb1",
+          "func": "0x4c08e80",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4290",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd42f4",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4333",
+          "func": "0x4fd41b0",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd438c",
+          "func": "0x4fd41b0",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd440a",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4468",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd44aa",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd4506",
+          "func": "0x4fd41b0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 1,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 1 арг. безопасен; call-site верхняя оценка 11 (может быть локальными переменными)",
+      "name": "position",
+      "idx": 15
+    },
+    {
+      "rva": "0x4dde700",
+      "call_sites": 59,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 88,
+        "instructions": 41,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 59
+      },
+      "sites": [
+        {
+          "call_rva": "0x1765b",
+          "func": "0x175e0",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1769f",
+          "func": "0x175e0",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1785b",
+          "func": "0x17840",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x17968",
+          "func": "0x17870",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x179a1",
+          "func": "0x17870",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x17b3b",
+          "func": "0x17b20",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1836b",
+          "func": "0x18350",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x536f2b",
+          "func": "0x536f10",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x6b00db",
+          "func": "0x6b00c0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x6b01d0",
+          "func": "0x6b00f0",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x7e0a3b",
+          "func": "0x7e0a20",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x7f4f9b",
+          "func": "0x7f4f80",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x87eaeb",
+          "func": "0x87ead0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x87ec2c",
+          "func": "0x87ebe0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x9eaa3b",
+          "func": "0x9eaa20",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xbb50bb",
+          "func": "0xbb50a0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xbc01db",
+          "func": "0xbc01c0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xc8b79b",
+          "func": "0xc8b780",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xc9141b",
+          "func": "0xc91400",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xd69f8b",
+          "func": "0xd69f70",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xe9ec8b",
+          "func": "0xe9ec70",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xf1520b",
+          "func": "0xf151f0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xfa41bb",
+          "func": "0xfa41a0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x10d5a9b",
+          "func": "0x10d5a80",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x115a55b",
+          "func": "0x115a540",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x11a08ab",
+          "func": "0x11a0890",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x120201b",
+          "func": "0x1202000",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1346fbb",
+          "func": "0x1346fa0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x13470b0",
+          "func": "0x1346fd0",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x135cffb",
+          "func": "0x135cfe0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x13e216b",
+          "func": "0x13e2150",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x141da0b",
+          "func": "0x141d9f0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x14be91b",
+          "func": "0x14be900",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x14ec42b",
+          "func": "0x14ec410",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x16503fb",
+          "func": "0x16503e0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1655c9b",
+          "func": "0x1655c80",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x165cd3b",
+          "func": "0x165cd20",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x180c50b",
+          "func": "0x180c4f0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x18e046b",
+          "func": "0x18e0450",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x193c2ab",
+          "func": "0x193c290",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x19bedcb",
+          "func": "0x19bedb0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x1ad07fb",
+          "func": "0x1ad07e0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x20d27d0",
+          "func": "0x20d26c0",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x25a29fb",
+          "func": "0x25a29e0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x43cbe5b",
+          "func": "0x43cbe40",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x43ceb8b",
+          "func": "0x43ceb70",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x43d0c2b",
+          "func": "0x43d0c10",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x43d1cfb",
+          "func": "0x43d1ce0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 11,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "release_eval",
+      "idx": 16
+    },
+    {
+      "rva": "0x11b0bc0",
+      "call_sites": 8,
+      "callee": {
+        "est_args_by_callee": null,
+        "error": "RVA не найдена в .pdata",
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 8
+      },
+      "sites": [
+        {
+          "call_rva": "0x1272d3",
+          "func": "0x127220",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x127336",
+          "func": "0x127320",
+          "regs": [
+            "rcx",
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x127703",
+          "func": "0x1276e0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x127724",
+          "func": "0x1276e0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x364979",
+          "func": "0x364940",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0xc40ec0",
+          "func": "0xc40e40",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x11b0b40",
+          "func": "0x11b0b30",
+          "regs": [
+            "rcx",
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4fd408c",
+          "func": "0x4fd4020",
+          "regs": [
+            "rcx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "state_wr",
+      "idx": 17
+    },
+    {
+      "rva": "0x18350",
+      "call_sites": 0,
+      "callee": {
+        "est_args_by_callee": null,
+        "est_args_lower_bound": 4,
+        "frame_max_bytes": 56,
+        "instructions": 16,
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {},
+      "sites": [],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "bundle_dtor",
+      "idx": 18
+    },
+    {
+      "rva": "0x4de1600",
+      "call_sites": 7,
+      "callee": {
+        "est_args_by_callee": null,
+        "error": "RVA не найдена в .pdata",
+        "evidence": []
+      },
+      "est_args_by_callee": null,
+      "call_sites_with_stack_stores": 0,
+      "call_site_stack_upper_max": null,
+      "call_site_slot_sets": {
+        "(нет)": 7
+      },
+      "sites": [
+        {
+          "call_rva": "0x4ddaad8",
+          "func": "0x4dda430",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4ddafc3",
+          "func": "0x4ddab50",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4ddafd4",
+          "func": "0x4ddab50",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4ddb09d",
+          "func": "0x4ddab50",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4de1534",
+          "func": "0x4de14c0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4de1562",
+          "func": "0x4de14c0",
+          "regs": [
+            "rdx"
+          ],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        },
+        {
+          "call_rva": "0x4f1e33c",
+          "func": "0x4f1e2c0",
+          "regs": [],
+          "stack_slots": [],
+          "call_site_stack_upper": null
+        }
+      ],
+      "sites_truncated": 0,
+      "declared_args": 2,
+      "gate_ok": true,
+      "gate_note": "стековых аргументов в теле функции нет (<= 4 аргументов, регистры) → detour с 2 арг. безопасен; call-site верхняя оценка None (может быть локальными переменными)",
+      "name": "state_set",
+      "idx": 19
+    }
+  ],
+  "gate_ok": true
+}

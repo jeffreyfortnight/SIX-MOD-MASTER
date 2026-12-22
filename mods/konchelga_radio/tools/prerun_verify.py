@@ -57,6 +57,8 @@ SIGNATURES = {
     0x11B0BC0: ("state_wr", 2),          # (obj, state) - 9-byte body + 7 int3 padding
     # Session 97: music bundle parent provider deleting destructor (read-only observer: caller + stack).
     0x18350:   ("bundle_dtor", 2),       # (provider, delete_flag)
+    # Session 98: provider state setter (read-only observer: old/new state + caller RVA).
+    0x4DE1600: ("state_set", 2),         # (provider, state)
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242

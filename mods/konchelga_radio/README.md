@@ -14,7 +14,7 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 | Планировщик, class-32 (type=1), class-208 (голос), state-машина, kill(7) | **Проверено запуском** (прогоны 13–24) |
 | Стоковый entry 1 «2 PHONES» звучит на нашей станции (в т.ч. мировой звук) | **Проверено запуском** (прогоны 24, 27–31, 34 зап. 1) |
 | Наша class-15 `0x29C9079D` и ext-строка 98214 (alias 0.32.0 → good_4_u) | **Проверено запуском** (прогон 27) |
-| **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Провайдер создаётся, полного звучания нет.** С v0.37.0 ключ `0x4309e344` в таблице контейнеров (`keys[4990]`), `leaf.bank=0x137e`; v0.39.0 — 10 секционных маркеров; v0.40.0 — BankSizes `size=loaded=4325856`. Прогон 44: наш трек слышен **~10 с**, затем тишина и фолбэк на 2 PHONES |
+| **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Провайдер создаётся, полного звучания нет.** С v0.37.0 ключ `0x4309e344` в таблице контейнеров (`keys[4990]`), `leaf.bank=0x137e`; v0.39.0 — 10 секционных маркеров; v0.40.0 — BankSizes `size=loaded=4325856`. Прогон 44: наш трек слышен **~10 с**, затем тишина и фолбэк на 2 PHONES; прогон 47 зап.3: **~10–15 с** → тишина → 2 PHONES (без диагностики) |
 | Причина обрыва (сессия 97, прогон 46 разобран) | Инициатор релиза найден: `FUN_14042e750 → FUN_144dda430` → хвостовой `jmp` в `(*vtable+0x50)(p,1)` при `(p+0xFE & 3)==3` (state 3 ставят `FUN_144ddab50`/`FUN_144de2690`); цепочка «листья → контейнер → родитель» — в один тик. Наш провайдер удаляется **не по EOF** (85.56 / 111.47 из 196.341 с), 2 PHONES и Flash FM — по EOF; звук пропадает раньше смерти (~1 с против 10.5/12.3 с). **H-BLOCK численно не подтверждается.** В зап.1 дека нашего трека застряла в `state=4` (рецидив A2). Разбор — `evidence/run46/ANALYSIS.md`, `evidence/run46/RE/{BUNDLE_ANATOMY,RELEASE_CHAIN}.md` |
 | Откат v0.35.0 после краша v0.36.0 | **Проверено запуском:** 1 запуск ~3 мин, контроль 2 PHONES с валидным провайдером; наш дек state 5 с пустым провайдером (прогон 35). Краш v0.36.0 (D45) больше не воспроизводится |
 
@@ -24,7 +24,8 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 [`evidence/run44/ANALYSIS.md`](evidence/run44/ANALYSIS.md),
 [`evidence/run44/RE/`](evidence/run44/RE/), [`evidence/run45/ANALYSIS.md`](evidence/run45/ANALYSIS.md),
 [`evidence/run46/RE/BUNDLE_ANATOMY.md`](evidence/run46/RE/BUNDLE_ANATOMY.md),
-[`evidence/run46/PROTOCOL.md`](evidence/run46/PROTOCOL.md)
+[`evidence/run46/PROTOCOL.md`](evidence/run46/PROTOCOL.md),
+[`evidence/run47/ANALYSIS.md`](evidence/run47/ANALYSIS.md)
 и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md).
 
 ## Цепочка звука (что известно)
@@ -72,16 +73,18 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   `check_owner_audio.py`, `chain_audit.py`, `chain_diff.py`), анализ прогонов (`radio72.py`…`radio80.py`,
   `audit71.py`, `audit_run26.py`, `timeline70.py`, `control71.py`), `session.py` (жизненный цикл прогона),
   `patches/` (патч vicerpf), тесты `test_*.py`.
-- `vise/` — `konchelga_runtime_hooks.c` **v0.9.0** (19 read-only хуков: регистрация/категория/
+- `vise/` — `konchelga_runtime_hooks.c` **v0.10.0** (20 read-only хуков: регистрация/категория/
   плейлист, `stream_pick`, `stream_setup`, kill/eval/duration/position, `kill_fields`/`idreg`,
-  `release_eval v2` (watch по id/pool/slot/prov_ptr), `state_wr` на `0x11B0BC0` и **новый
-  `bundle_dtor`** на `FUN_140018350` — caller + до 12 code-кандидатов из стека),
+  `release_eval v2` (watch по id/pool/slot/prov_ptr), `state_wr` на `0x11B0BC0`,
+  `bundle_dtor` на `FUN_140018350` — caller + до 12 code-кандидатов из стека, и **новый
+  `detour19 state_set`** на `FUN_144de1600` — old/new state + caller RVA; собран `1ad9caca…`,
+  в прогоне 47 **не устанавливался**, в VODKA активен v0.9.0),
   `konchelga_c208_hook.c` (class-208), `build-runtime-hooks.cmd`, `sdk/`.
 - `probe/` — `konchelga_stream_diag.rs` **v0.31.0** (read-only: станция/плейлист, дек/провайдер,
   store1/store2, карта `BankSizes`, `s4_gate`/`state_trace`/`trigger`/`readpath`, **новое — дамп
   бандла** `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw` (parent + листья + контейнер + wave);
   окно 480 с, 2-секундные тики).
-- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run46` (отчёты, JSON,
+- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run47` (отчёты, JSON,
   протоколы, логи), `session77/`, тематические `SESSION*.md`, `build-v*.json`.
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/*.png`).
 - `templates/` — шаблоны патчей (`global.zldbmt.json`, `radiostationmetadata.zmt.patch.json`,

@@ -25,7 +25,7 @@ never ask for game files to be uploaded to the repo.
 | Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA **0.9.0-rc.1** (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
 | Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe` |
 | VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0; disabled ones in `.disabled` |
-| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Run 44 logs are committed in `mods/konchelga_radio/evidence/run44/logs/`; run 45 logs go to `work/session96/logs/` until analysed |
+| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 47); fresh logs live in `VODKA` until analysed |
 | Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, stagings, dumps |
 
 Facts about the game folder (verified by listing):
@@ -104,6 +104,15 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw`, replacing `prov_tick`), used in run 46.
   Protocol and decision table: [`mods/konchelga_radio/evidence/run46/PROTOCOL.md`](mods/konchelga_radio/evidence/run46/PROTOCOL.md).
   v0.41.0 is **not** installed: no `AWC_DEFECT.md`, no byte-level proof of a data defect (D45).
+- Run 47 (22.12.2026, 3 launches, **no diagnostics installed**; logs in `evidence/run47/logs/`,
+  analysis in `evidence/run47/ANALYSIS.md`): session 98 was interrupted after preparing hooks v0.10.0
+  (`detour19 state_set` on `FUN_144de1600`, `.asi` `1ad9caca…`, 20/20 arity + prologue PASS) but
+  **never installed them or ran `session.py prepare`**; probe v0.32.0 was not written. So the run
+  was bare layer v0.40.0 (`vise.log` → `loaded=0`) and gives **no** objective data for Q1/Q2/H-BLOCK.
+  Owner: launches 1–2 2 PHONES from 1st s → DJ cut ~2:30/~1:35 → silence (A2 recurrence); launch 3
+  our track **~10–15 s** → short silence → 2 PHONES. Control alive, no crashes. Post-launch play
+  sessions (mod disabled) excluded per owner. Next: install v0.10.0 + write probe v0.32.0 →
+  diagnostic run 48 per new owner spec.
 - Run 46 (session 97 CLOSED, 3 launches, logs in `evidence/run46/logs/`, analysis in
   `evidence/run46/ANALYSIS.md`, RE in `evidence/run46/RE/RELEASE_CHAIN.md`): owner heard our track for
   **~1 s** (launches 2–3), then ~9–12 s silence, then 2 PHONES; launch 1: 2 PHONES to its natural end
@@ -159,7 +168,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 ## What we want from an external AI
 
 - From run 46 logs (done, `evidence/run46/ANALYSIS.md`): the release initiator is `FUN_14042e750 →
-  FUN_144dda430` (state 3). Open question for run 47: why the leaves return 0 / get state 3 at
+  FUN_144dda430` (state 3). Open question for run 48 (run 47 had no diagnostics): why the leaves return 0 / get state 3 at
   10.5–12.3 s while the sound stops after ~1 s (is the silence outside the leaves?), and why the
   deck of our track is not promoted 4→5 after a natural EOF (launch 1). The next instrumentation
   (state-setter hook + fast leaf dump) is described in `evidence/run46/ANALYSIS.md` §6.
