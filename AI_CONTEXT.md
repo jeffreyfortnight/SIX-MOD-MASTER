@@ -104,6 +104,22 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw`, replacing `prov_tick`), used in run 46.
   Protocol and decision table: [`mods/konchelga_radio/evidence/run46/PROTOCOL.md`](mods/konchelga_radio/evidence/run46/PROTOCOL.md).
   v0.41.0 is **not** installed: no `AWC_DEFECT.md`, no byte-level proof of a data defect (D45).
+- Run 51 READY (session 102, 23.12.2026, protocol in `evidence/run51/PROTOCOL.md`): layer v0.40.0
+  unchanged; hooks v0.10.0 `1ad9caca…` unchanged (arity 20/20, prerun v37 PASS); probe **v0.35.0**
+  `dedd6fe7…2594` (26/26 Rust tests) adds ungated `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`,
+  `d60..d62` on every leafwatch row; `ring` (3b) NOT added because `VOICE_CHAIN.md` proved the
+  deck -> voice -> decoder+0x100 chain is not derivable read-only. `session.py check` → OK
+  (`vise: active=True`). Step 1 resolved the run50 discrepancy: joining `state_set` ↔
+  `leafwatch` by `(pointer, vtbl class)` (low16 of vtbl, ASLR-invariant) shows all our parents
+  (`0x9580`) die only via `0x4ddafd9`/`0x4dda828` (`vtable+0x70==0`), while all `0x4ddafc8
+  pf8=0xba` belong to foreign vtbl (`0x82f0`/`0x7e20`); the stop bit never rose on ours.
+  Offline RE (`evidence/run51/RE/`): `S1_WRITER.md` disproves `FUN_144e38600 [ptr+4]` (writes
+  only `s2.hi`; writer of `s1` still unidentified); `PUMP_STOP.md` (pump `0x4e641f0` return-0
+  conditions, ring `decoder+0x100`, H-DECODE remains a working hypothesis);
+  `VOICE_CHAIN.md` (voice `0x7fc70` / vtable `0x65F4F10`, decoder `0x65F4730`, chain to voice
+  not established); `A2_R1.md` (per-deck dispatcher `0x4fd4020`, stations iterate
+  `*(st+0x18)[0..count-1]`, R1 refined to R1′ = our state=4 deck not in station deck array).
+  `radio81.py` schema `run51-radio81/3`, +`join_by_pointer` + v0.35.0 fields (144 OK / 4 skip).
 - Run 50 CLOSED (session 101, 3 launches, 23.12.2026, analysis in `evidence/run50/ANALYSIS.md`):
   layer v0.40.0 unchanged (`archive_unchanged=true`); hooks v0.10.0 `1ad9caca…` (**60/60
   `ok(0)`**) + probe **v0.34.0** `f366eba9…` (`bitflip`, `t48/nowtbl`, `wavevt`; cadence max

@@ -151,11 +151,21 @@ def provider_windows(rows, label):
         h21c_bad = sum(1 for r in leaves if r.get('h21c') == '0xffff')
         slot16_bad = sum(1 for r in leaves if r.get('slot16') in ('none', 'unreadable'))
         slot16_m8 = sum(1 for r in leaves if slot16_plus8_is_minus1(r.get('slot16')))
+        # v0.35.0: ungated pf8/p7f and A2 R1 station/deck discriminator fields.
+        pf8_vals = sorted({r.get('pf8', '?') for r in rs if 'pf8' in r})
+        p7f_vals = sorted({r.get('p7f', '?') for r in rs if 'p7f' in r})
         out.append({
             'prov': prov,
             'deck': parents[0].get('deck') if parents else None,
             'slot': parents[0].get('slot') if parents else None,
             'pool': parents[0].get('pool') if parents else None,
+            'prov_ptr': parents[0].get('prov_ptr') if parents else None,
+            'pf8': pf8_vals, 'p7f': p7f_vals,
+            'st20': parents[0].get('st20') if parents else None,
+            'st28': parents[0].get('st28') if parents else None,
+            'd60': parents[0].get('d60') if parents else None,
+            'd61': parents[0].get('d61') if parents else None,
+            'd62': parents[0].get('d62') if parents else None,
             'q1c0_key': key,
             'track': 'ours' if key == OUR_Q1C0_KEY else ('2phones' if key == TWO_PHONES_Q1C0_KEY else 'other'),
             't_first': rs[0]['t_abs'], 't_last': rs[-1]['t_abs'],
@@ -501,7 +511,7 @@ def main():
         d['launch'] = i + 1
         launches.append(d)
     out = {
-        'schema': 'run50-radio81/2',
+        'schema': 'run51-radio81/3',
         'launches': len(launches),
         'by_launch': launches,
         'hooks_loaded': any(x['hooks_loaded'] for x in launches),

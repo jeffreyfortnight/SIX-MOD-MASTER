@@ -164,7 +164,12 @@ const CONT_VT: u32 = 0x065F_9010;
 // f7/f8/f9/f1f of a watched provider changes (old -> new, s1, u120, wait timestamp +0x48 and
 // the timer-table value from DAT_14aa31a7c), plus `t48`/`nowtbl` on parent/cont/leaf rows and
 // a one-time `wavevt` dump of the wave object's vtable qwords.
-const PROBE_VERSION: &str = "0.34.0";
+// v0.35.0 (session 102): ungated `pf8`/`p7f` (+0xF8/+0x7F) and `prov_ptr` (parent pointer) on
+// every leafwatch row so state_set <-> leafwatch joins bind by (pointer, vtbl), not reused slot;
+// plus A2 R1 fields `st20`/`st28` (station deck pointers) and `deck+0x60..0x62` on parent rows.
+// `ring` (3b) is NOT added: VOICE_CHAIN.md proved the deck -> voice -> decoder+0x100 chain is
+// not derivable read-only from static RE.
+const PROBE_VERSION: &str = "0.35.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -1814,6 +1819,7 @@ fn wave_fields_txt(
 }
 
 /// Session 99 (probe v0.32.0): context shared by all leafwatch rows of one deck sample.
+/// v0.35.0 adds `prov_ptr` (parent pointer) and A2 R1 station/deck fields for join-by-pointer.
 struct LeafWatchCtx {
     t_abs: u64,
     label: &'static str,
@@ -1824,14 +1830,21 @@ struct LeafWatchCtx {
     prov: u32,
     slot: u32,
     pool: u32,
+    prov_ptr: usize,
+    st20: usize,
+    st28: usize,
+    d60: u8,
+    d61: u8,
+    d62: u8,
 }
 
 /// Pure tab-separated formatter for one leafwatch row. No game reads, no global state.
 fn format_leafwatch_line(ctx: &LeafWatchCtx, role: &str, ptr: usize, fields: &[(String, String)]) -> String {
     let mut s = format!(
-        "{}\tleafwatch\t{}\tdeck={:#x}\tstate={}\tf94={}\tid_sound={:#010x}\tprov=0x{:x}\tslot={}\tpool={}\trole={}\tptr={:#x}",
+        "{}\tleafwatch\t{}\tdeck={:#x}\tstate={}\tf94={}\tid_sound={:#010x}\tprov=0x{:x}\tslot={}\tpool={}\trole={}\tptr={:#x}\tprov_ptr={:#x}\tst20={:#x}\tst28={:#x}\td60=0x{:02x}\td61=0x{:02x}\td62=0x{:02x}",
         ctx.t_abs, ctx.label, ctx.deck, ctx.state, ctx.f94, ctx.id_sound,
-        ctx.prov, ctx.slot, ctx.pool, role, ptr
+        ctx.prov, ctx.slot, ctx.pool, role, ptr, ctx.prov_ptr, ctx.st20, ctx.st28,
+        ctx.d60, ctx.d61, ctx.d62
     );
     for (k, v) in fields {
         s.push('\t');
@@ -2798,6 +2811,15 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
     0
 }
 
+/// Session 102 (v0.35.0): ungated per-tick `pf8` (+0xF8, stop/wait byte) and `p7f` (+0x7F,
+/// timer-table index) for one provider object — logged every tick, not only on change.
+unsafe fn ungated_pf8_p7f(cp: usize) -> Vec<(String, String)> {
+    vec![
+        ("pf8".to_string(), format!("0x{:02x}", read_u8(cp + 0xF8).unwrap_or(0))),
+        ("p7f".to_string(), format!("0x{:02x}", read_u8(cp + 0x7F).unwrap_or(0))),
+    ]
+}
+
 /// Session 101: flag snapshot of a provider object (f7/f8/f9/f1f).
 unsafe fn flag_snap(cp: usize) -> FlagSnap {
     FlagSnap {
@@ -2865,6 +2887,7 @@ unsafe fn leafwatch_leaf(base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, r
         ("p118".to_string(), format!("{:#x}", read_u64(cp + 0x118).unwrap_or(0))),
     ];
     fields.extend(slot16_fields(slot16_hex(base, h21c)));
+    fields.extend(unsafe { ungated_pf8_p7f(cp) });
     log_line(&format_leafwatch_line(ctx, role, cp, &fields));
     let snap = unsafe { flag_snap(cp) };
     if let Some((old, new)) = note_flags(ctx.deck, 3, cp, snap) {
@@ -2903,6 +2926,7 @@ unsafe fn leafwatch_container(
         ("b4".to_string(), leafwatch_ch_txt(&b4[..cnt])),
     ];
     fields.extend(slot16_fields(slot16_hex(base, h12e)));
+    fields.extend(unsafe { ungated_pf8_p7f(cp) });
     log_line(&format_leafwatch_line(ctx, "cont", cp, &fields));
     let snap = unsafe { flag_snap(cp) };
     if let Some((old, new)) = note_flags(ctx.deck, 2, cp, snap) {
@@ -2973,7 +2997,7 @@ unsafe fn leafwatch_wave(base: usize, ctx: &LeafWatchCtx, pp: usize) {
 
 /// Session 99 (probe v0.32.0): one 220 ms sample for one deck. Decks with a live provider
 /// (p340 non-empty) or state in {3,4,5} are covered (the latter catches the frozen A2 deck).
-unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize) {
+unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize, st: usize) {
     let state = read_u32(deck + 0x54).unwrap_or(0);
     let f94 = read_u32(deck + 0x94).unwrap_or(0);
     let p340 = read_u64(deck + 0x340).unwrap_or(0);
@@ -2986,9 +3010,17 @@ unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize) {
         Some((pp, id, slot, pool)) => (id, slot, pool, pp),
         None => (0, 0, 0, 0),
     };
+    // Session 102 (v0.35.0, A2_R1.md): station deck pointers +0x20/+0x28 and deck flags
+    // +0x60/+0x61/+0x62 checked by the state dispatcher FUN_144fd4020.
+    let st20 = read_usize(st + 0x20).unwrap_or(0);
+    let st28 = read_usize(st + 0x28).unwrap_or(0);
+    let d60 = read_u8(deck + 0x60).unwrap_or(0);
+    let d61 = read_u8(deck + 0x61).unwrap_or(0);
+    let d62 = read_u8(deck + 0x62).unwrap_or(0);
     let ctx = LeafWatchCtx {
         t_abs: unsafe { GetTickCount64() },
         label, deck, state, f94, id_sound, prov: prov_id, slot, pool,
+        prov_ptr: pp, st20, st28, d60, d61, d62,
     };
     if pp == 0 || !is_readable_region(pp) {
         log_line(&format_leafwatch_line(&ctx, "none", pp, &[
@@ -3004,7 +3036,7 @@ unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize) {
         *s = read_u16(pp + 0xB4 + i * 2).unwrap_or(0xffff);
     }
     let (t48, nowtbl) = unsafe { wait_timer_fields(base, pp) };
-    let fields = vec![
+    let mut fields = vec![
         ("vtbl".to_string(), format!("0x{pvt:x}({})", bundle_vt_name(pvt))),
         ("fe".to_string(), format!("0x{fe:02x}")),
         ("d170".to_string(), format!("{:.4}", read_u64(pp + 0x170).map(f64::from_bits).unwrap_or(f64::NAN))),
@@ -3018,6 +3050,7 @@ unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize) {
         ("t48".to_string(), format!("0x{t48:08x}")),
         ("nowtbl".to_string(), nowtbl.map(|v| format!("0x{v:08x}")).unwrap_or_else(|| "?".to_string())),
     ];
+    fields.extend(unsafe { ungated_pf8_p7f(pp) });
     log_line(&format_leafwatch_line(&ctx, "parent", pp, &fields));
     let snap = unsafe { flag_snap(pp) };
     if let Some((old, new)) = note_flags(deck, 1, pp, snap) {
@@ -3057,7 +3090,7 @@ unsafe fn leafwatch_tick(mgr: usize) {
         for off in [0x020usize, 0x028usize] {
             let deck = read_usize(st + off).unwrap_or(0);
             if is_readable_region(deck) {
-                unsafe { leafwatch_deck(base, label, deck) };
+                unsafe { leafwatch_deck(base, label, deck, st) };
             }
         }
     }
@@ -3318,7 +3351,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.34.0");
+        assert_eq!(PROBE_VERSION, "0.35.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -3480,20 +3513,39 @@ mod tests {
         let ctx = LeafWatchCtx {
             t_abs: 1735688123456, label: "ours", deck: 0x1166f0, state: 5, f94: 2,
             id_sound: 0x217fa6, prov: 0x1e9c, slot: 53, pool: 5,
+            prov_ptr: 0x10a5c100, st20: 0x1166f0, st28: 0x1167f0,
+            d60: 0x00, d61: 0x01, d62: 0x00,
         };
         let line = format_leafwatch_line(&ctx, "leaf", 0x10a5c220, &[
             ("vtbl".to_string(), "0x65f7e20(leaf)".to_string()),
             ("fe".to_string(), "0x0a".to_string()),
             ("slot16".to_string(), "00112233445566778899aabbccddeeff".to_string()),
+            ("pf8".to_string(), "0x22".to_string()),
+            ("p7f".to_string(), "0x0a".to_string()),
         ]);
         assert_eq!(
             line,
             "1735688123456\tleafwatch\tours\tdeck=0x1166f0\tstate=5\tf94=2\tid_sound=0x00217fa6\
-             \tprov=0x1e9c\tslot=53\tpool=5\trole=leaf\tptr=0x10a5c220\
-             \tvtbl=0x65f7e20(leaf)\tfe=0x0a\tslot16=00112233445566778899aabbccddeeff"
+             \tprov=0x1e9c\tslot=53\tpool=5\trole=leaf\tptr=0x10a5c220\tprov_ptr=0x10a5c100\
+             \tst20=0x1166f0\tst28=0x1167f0\td60=0x00\td61=0x01\td62=0x00\
+             \tvtbl=0x65f7e20(leaf)\tfe=0x0a\tslot16=00112233445566778899aabbccddeeff\
+             \tpf8=0x22\tp7f=0x0a"
         );
         assert!(!line.contains('\n'));
-        assert_eq!(line.split('\t').count(), 15);
+        assert_eq!(line.split('\t').count(), 23);
+    }
+
+    #[test]
+    fn v0350_ungated_pf8_p7f_and_version() {
+        assert_eq!(PROBE_VERSION, "0.35.0");
+        // pf8 = byte +0xF8 (stop/wait bit 0x10), p7f = byte +0x7F (timer index);
+        // both are logged on every leafwatch row, gated only by readability.
+        let snap = FlagSnap { f7: 0x02, f8: 0x32, f9: 0xea, f1f: 0x00 };
+        assert!(snap.bit10()); // 0x32 & 0x10
+        assert_eq!(format!("0x{:02x}", snap.f8), "0x32");
+        assert_eq!(unsafe { ungated_pf8_p7f(0) }.len(), 2); // safe default 0x00 on unreadable
+        assert_eq!(unsafe { ungated_pf8_p7f(0) }[0].0, "pf8");
+        assert_eq!(unsafe { ungated_pf8_p7f(0) }[1].0, "p7f");
     }
 
     #[test]

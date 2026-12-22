@@ -187,6 +187,27 @@ class TestRadio81(unittest.TestCase):
         self.assertEqual(p['bit_branch_same_ptr']['other_vtbl_classes'], {'0x82f0': 1})
         self.assertEqual(radio81.analyze(probe, hooks)['join_by_pointer'][0]['prov'], '0x3bb2')
 
+    def test_run51_ungated_pf8_p7f_and_a2_r1_fields(self):
+        lines = [
+            '51207625\tleafwatch\tours\tdeck=0x2930f8320\tstate=4\tf94=2\tprov=0x3bb2\tslot=5\tpool=5'
+            '\trole=parent\tptr=0x10a82f6a0\tprov_ptr=0x10a82f6a0\tst20=0x2930f8320\tst28=0x293114c60'
+            '\td60=0x00\td61=0x01\td62=0x00\tpf8=0x22\tp7f=0x0a',
+            '51207890\tleafwatch\tours\tdeck=0x2930f8320\tstate=4\tf94=2\tprov=0x3bb2\tslot=5\tpool=5'
+            '\trole=parent\tptr=0x10a82f6a0\tprov_ptr=0x10a82f6a0\tst20=0x2930f8320\tst28=0x293114c60'
+            '\td60=0x00\td61=0x01\td62=0x00\tpf8=0x32\tp7f=0x0a',
+        ]
+        w = radio81.provider_windows(radio81.parse_leafwatch(lines), 'ours')[0]
+        self.assertEqual(w['prov_ptr'], '0x10a82f6a0')
+        self.assertEqual(w['pf8'], ['0x22', '0x32'])
+        self.assertEqual(w['p7f'], ['0x0a'])
+        self.assertEqual(w['st20'], '0x2930f8320')
+        self.assertEqual(w['st28'], '0x293114c60')
+        self.assertEqual((w['d60'], w['d61'], w['d62']), ('0x00', '0x01', '0x00'))
+        # Old logs (run50) have no such fields -> empty lists / None, never fabricated.
+        old = radio81.provider_windows(radio81.parse_leafwatch([lw(1000, 'parent')]), 'ours')[0]
+        self.assertEqual(old['pf8'], [])
+        self.assertIsNone(old['st20'])
+
     def test_state_set_and_missing_hooks(self):
         hook_lines = [
             '# hook 19 state_set rva=0x4de1600 status=ok(0)',

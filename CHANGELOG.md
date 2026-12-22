@@ -1,5 +1,30 @@
 # Changelog
 
+## Сессия 102 · run 51 READY (23.12.2026)
+
+- **Шаг 1 (run50 errata, по логам):** расхождение `f8=0x22` против `pf8=0xba` + `caller=0x4ddafc8`
+  разрешено — артефакт join-а по переиспользованному `pool/slot`. `radio81.py` +`join_by_pointer`
+  по `(указатель, класс vtbl)` (младшие 16 бит vtbl инвариантны к ASLR): у всех наших parent
+  (`0x9580`) `state 2→3` только `0x4ddafd9`/`0x4dda828`, все `0x4ddafc8 pf8=0xba` — чужой vtbl
+  (`0x82f0`/`0x7e20`). Бит `0x10` на нашем провайдере не поднимался. +1 тест (**144 OK / 4 skip**),
+  errata в `evidence/run50/ANALYSIS.md`.
+- **Шаг 2 (офлайн-RE, `evidence/run51/RE/`):**
+  - `S1_WRITER.md`: гипотеза `[ptr+4]` в `FUN_144e38600` **опровергнута** (пишет только `s2.hi`);
+    9 сайтов таблицы, после init `+4` никто не пишет → писатель `s1` «не идентифицирован».
+  - `PUMP_STOP.md`: помпа `0x4e641f0`, условия возврата 0 (gate `vtable+0xb8`, space-гейт,
+    cache-miss), кольцо `decoder+0x100`; H-DECODE — рабочая гипотеза.
+  - `VOICE_CHAIN.md`: `0x7fc70` = голос (vtable `0x65F4F10`), `[voice+0x60]` = декодер
+    `0x65F4730`; цепочка deck→voice **не установлена** → `ring` (3b) не добавлен.
+  - `A2_R1.md`: `FUN_144fd4020` per-deck; `FUN_140219b80` итерирует `*(st+0x18)[0..count-1]`
+    (`st+0x20`/`st+0x28` = элементы), R1 уточнена до R1′.
+- **Проба v0.35.0** `dedd6fe74ef1f699e9f680c5cc0b089d661f2c87a42fbd67de5b6fe27a0e2594`
+  (26/26 Rust-тестов, +2): негейтованные `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`, `d60..d62`
+  в каждой строке leafwatch; `ring` не добавлен (причина в `VOICE_CHAIN.md`). `radio81.py`
+  schema `run51-radio81/3` под новые поля (+1 тест, 144 OK / 4 skip).
+- **READY:** arity 20/20 PASS, prerun v37 PASS, `session.py prepare --closed --id 102`,
+  `check` → STATUS OK (`vise: active=True`, audio `4ba23743…`), хуки v0.10.0 без изменений.
+- **Документы:** `evidence/run51/{PROTOCOL.md,RE/*.md}`, ROADMAP D53, D54, errata run50.
+
 ## Сессия 101 · run 50 CLOSED (3 запуска, 23.12.2026)
 
 - **Владелец (слух, проверено запуском):** зап.1 — 2 PHONES с 1-й сек, перебивка 2:40 → тишина,
