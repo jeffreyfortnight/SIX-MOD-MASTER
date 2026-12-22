@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run 48 analysis (session 99): leafwatch dynamics, state_set author, A2 deck, cadence.
+"""Run 48/49 analysis: leafwatch dynamics, state_set author, A2 deck, cadence, timeline.
 
 Offline only. Reads probe.log (and hooks.log if present) from one or more launches, splits by
 attach markers, and reconstructs per-launch timelines without ever inferring audibility. Hook
@@ -22,6 +22,21 @@ TWO_PHONES_Q1C0_KEY = 0x0fdf
 MAX_CADENCE_GAP_MS = 400
 # The four FUN_140017050 leaf-return-0 conditions (read in code, RELEASE_CHAIN.md §3).
 LEAF_ZERO_CONDITIONS = ('h21c=0xffff', 'slot16=unreadable', 'slot16+8=-1', 'slot_flag=0')
+# Session 100 (run 49): caller -> branch, from evidence/run49/RE/STATE3_CALLSITES.md + disassembly
+# of the observed callers (0x4dda828 -> FUN_140017720 via FUN_144dda430; 0x4de26c6 and
+# 0x20d7de9 -> FUN_144de2690 via vtable+0x78; 0x4ddafbb -> FUN_140017720 via vtable+0x78).
+STATE3_BRANCH = {
+    '0x4ddb0a2': 'steal-check FUN_1425a8640',
+    '0x4ddafc8': 'vtable+0x70 == 0',
+    '0x4ddafd9': 'bit +0x1F & 0x10',
+    '0x4dda828': 'FUN_144dda430 -> FUN_140017720 (tick case 3)',
+    '0x4ddafbb': 'vtable+0x78 -> FUN_140017720',
+    '0x4de26c6': 'FUN_144de2690 via FUN_144de26e0',
+    '0x20d7de9': 'parent vtable+0x78 -> FUN_144de2690',
+    '0x4de26d8': 'tail jmp FUN_144de2690 (caller unknown)',
+    '0x17739': 'tail jmp FUN_140017720 (caller unknown)',
+}
+WAVE_FIELDS = ('w+0x00', 'w+0x840', 'w+0xd0', 'd0+0x08', 'd0+0x10', 'd0+0x16', 'd0+0x19', 'w+0x120')
 
 
 def split_by_marker(lines, marker):
@@ -135,6 +150,9 @@ def provider_windows(rows, label):
         slot16_m8 = sum(1 for r in leaves if slot16_plus8_is_minus1(r.get('slot16')))
         out.append({
             'prov': prov,
+            'deck': parents[0].get('deck') if parents else None,
+            'slot': parents[0].get('slot') if parents else None,
+            'pool': parents[0].get('pool') if parents else None,
             'q1c0_key': key,
             'track': 'ours' if key == OUR_Q1C0_KEY else ('2phones' if key == TWO_PHONES_Q1C0_KEY else 'other'),
             't_first': rs[0]['t_abs'], 't_last': rs[-1]['t_abs'],
@@ -174,6 +192,101 @@ def parse_hook_status(lines):
     return [l for l in lines if l.startswith('# hook ') and 'status=' in l]
 
 
+def freeze_field(rows, field):
+    """First row from which `field` stops changing to end of window (None if always moving)."""
+    vals = [r.get(field, '') for r in rows]
+    if len(vals) < 3:
+        return None
+    last = vals[-1]
+    for i in range(len(vals) - 2, -1, -1):
+        if vals[i] != last:
+            fp = i + 1
+            return {'at_ms': rows[fp]['t_abs'] - rows[0]['t_abs'], 'value': last,
+                    'rows_after': len(rows) - fp} if fp < len(rows) - 1 else None
+    return None
+
+
+def wave_summary(rows):
+    """Distinct read-only wave-field values for one provider window (v0.33.0 rows)."""
+    waves = [r for r in rows if r.get('role') == 'wave']
+    if not waves:
+        return {'rows': 0, 'note': 'no wave rows (probe < v0.33.0?)'}
+    out = {'rows': len(waves), 'distinct': {}}
+    for f in WAVE_FIELDS:
+        vals = sorted({r.get(f, '?') for r in waves})
+        out['distinct'][f] = vals if len(vals) <= 3 else vals[:3] + [f'+{len(vals)-3} more']
+    return out
+
+
+def parse_s4_gate(lines):
+    """Parse `s4_gate` lines: gate inputs for decks stuck in state 4 (A2)."""
+    out = []
+    for line in lines:
+        if ' s4_gate ' not in line:
+            continue
+        d = kv_fields(line.split())
+        out.append({
+            'deck': d.get('deck'), 'state': d.get('state'), 'handle': d.get('handle'),
+            'f94': d.get('f94'), 'st61c': d.get('st61c'), 'prov': d.get('prov'),
+            'gate_limit': d.get('gate_limit'), 'gate_v': d.get('gate_v'),
+            'gate_w': d.get('gate_w'), 'gate_b': d.get('gate_b'), 'g1': d.get('g1'),
+            'g2': d.get('g2'), 'p340': d.get('p340'),
+        })
+    return out
+
+
+def timeline(rows, hooks_lines, prov, t_first, t_last, caller_branch=None, slot=None, pool=None):
+    """Event timeline for one target provider window: f94 -> freeze -> state_set -> dtor -> kill.
+
+    Hook logs use the provider *pointer* while leafwatch uses the pool-slot id, so hook events
+    are matched by (pool, slot) when supplied; never by a guessed pointer.
+    """
+    caller_branch = caller_branch or STATE3_BRANCH
+    events = []
+    for r in rows:
+        if r.get('prov') != prov:
+            continue
+        if r.get('role') == 'parent' and r.get('f94') == '2':
+            events.append((r['t_abs'], 'f94=2', f"state={r.get('state')}"))
+            break
+    cont = [r for r in rows if r.get('prov') == prov and r.get('role') == 'cont']
+    for field, name in (('u120', 'u120 freeze'), ('s1', 'slot16.s1 freeze'), ('w+0x840', 'wave status freeze')):
+        fp = freeze_field(cont, field)
+        if fp:
+            events.append((cont[0]['t_abs'] + fp['at_ms'], name, str(fp['value'])))
+    if hooks_lines:
+        # hooks.log t = GetTickCount64() - g_t0 (relative to each launch), probe t = absolute
+        # GetTickCount64(). Align by first numeric line of each launch, never guess a delta.
+        hook_ts = [int(l.split('\t')[0]) for l in hooks_lines
+                   if l.split('\t') and l.split('\t')[0].isdigit()]
+        h_first = min(hook_ts) if hook_ts else 0
+        p_first = min(r['t_abs'] for r in rows) if rows else 0
+        for line in hooks_lines:
+            parts = line.split('\t')
+            if len(parts) < 4 or not parts[0].isdigit():
+                continue
+            t = p_first + (int(parts[0]) - h_first)
+            if not (t_first <= t <= t_last):
+                continue
+            if '\tstate_set\t' in line:
+                d = kv_fields(parts[3:])
+                same_slot = (slot is None or d.get('slot') == slot) and (pool is None or d.get('pool') == pool)
+                if same_slot and d.get('state', '').endswith('->3'):
+                    c = d.get('caller', '?')
+                    events.append((t, 'state_set ->3',
+                                   f"caller={c} {caller_branch.get(c, 'unmapped')} slot={d.get('slot')}"))
+            elif '\tbundle_dtor\t' in line:
+                d = kv_fields(parts[3:])
+                if (slot is None or d.get('slot') == slot) and (pool is None or d.get('pool') == pool):
+                    events.append((t, 'bundle_dtor', d.get('caller', '?')))
+            elif '\tkill\t' in line:
+                d = kv_fields(parts[3:])
+                if slot is None or d.get('slot') == slot:
+                    events.append((t, 'kill', d.get('reason', d.get('new_state', ''))))
+    events.sort(key=lambda x: (x[0], x[1]))
+    return [{'t_abs': t, 'event': e, 'detail': det} for t, e, det in events]
+
+
 def analyze(probe_lines, hooks_lines=None):
     """Analyze one launch (probe + optional hooks); returns a compact report dict."""
     rows = parse_leafwatch(probe_lines)
@@ -184,6 +297,26 @@ def analyze(probe_lines, hooks_lines=None):
         'cadence_ok': cad['gaps_over_400'] == 0,
         'ours': provider_windows(rows, 'ours'),
         'control': provider_windows(rows, 'control'),
+    }
+    # Session 100 (v0.33.0): s1/wave freeze + ordered timeline for our target windows.
+    for w in res['ours']:
+        if w['track'] != 'ours':
+            continue
+        wrs = [r for r in rows if r.get('prov') == w['prov']]
+        cont = [r for r in wrs if r.get('role') == 'cont']
+        w['cont_s1_first'] = cont[0].get('s1') if cont else None
+        w['cont_s1_last'] = cont[-1].get('s1') if cont else None
+        w['cont_s1_freeze'] = freeze_field(cont, 's1')
+        w['wave'] = wave_summary(wrs)
+        w['timeline'] = timeline(rows, hooks_lines, w['prov'], w['t_first'], w['t_last'],
+                                 slot=w.get('slot'), pool=w.get('pool'))
+    # A2: decks in state 4 with our duration (196.3410) vs stock promoted decks.
+    gates = parse_s4_gate(probe_lines)
+    our_decks = {w.get('deck') for w in res['ours'] if w['track'] == 'ours'}
+    res['a2'] = {
+        'our_stuck': [g for g in gates if g['state'] == '4->4' and g.get('deck') in our_decks],
+        'stock_promoted': [g for g in gates if g['state'] == '5->5'][:3],
+        'gate_total': len(gates),
     }
     if hooks_lines is not None:
         res['hooks'] = {

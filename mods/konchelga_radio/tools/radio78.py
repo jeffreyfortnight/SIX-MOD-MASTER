@@ -36,7 +36,7 @@ BKEY = re.compile(
     r'probes=(\d+) size=(\d+) loaded=(\d+) header=(\d+) group=(0x[0-9a-f]+) flag=(\d+)'
     r'|notfound bucket=(\d+) h2=(0x[0-9a-f]+) empty_seen=(\w+) probes=(\d+))')
 PROBE_LAUNCH = '=== konchelga probe attach'
-HOOKS_LAUNCH = '# konchelga runtime hooks v0.5.5'
+HOOKS_LAUNCH = '# konchelga runtime hooks v'  # version-agnostic (v0.10.0 in run47+; run49 again)
 
 
 def intern_ids(keys):

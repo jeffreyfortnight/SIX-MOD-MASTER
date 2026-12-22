@@ -16,7 +16,7 @@
 | Проба | `konchelga_probe.dll` **v0.33.0** `a3ae031242911d09f39d09ee6e0b1da80844543c3dce27394b81999c444895e7` (20/20 Rust-тестов; leafwatch 220 мс + `wave` + `slot16 s0..s3`) |
 | VISE | прокси `xinput1_4.dll` **active** (SHA `75fbb1ace…0b712d` = install manifest), `vise` restored+guarded в `session.py` |
 | Загрузчик | `vicerpf_mods.dll` активен `0d09b392…`, 21 файл, `mod list` 0.40.0 |
-| Откат | `work/session99/rollback/konchelga_runtime_hooks-v0.9.0.asi` (`7ffdd1a8…abc0a94`); v0.32.0 пробы — в `work/probe/konchelga_probe_v0.32.0.dll` |
+| Откат | `work/session100/rollback/konchelga_runtime_hooks-v0.9.0.asi` (`7ffdd1a8…abc0a94`); probe v0.32.0 (`7678a193…`) удалён гигиеной, остаётся в git-истории |
 
 **Гейты READY:** arity **20/20 PASS** (`0x4DE1600`: declared=2, 7 call-sites, пролог
 `0f b6 81 fe 00 00 00 41 89 c0 41 83 e0 03 41 39`), `prerun_verify --profile v37` **PASS**

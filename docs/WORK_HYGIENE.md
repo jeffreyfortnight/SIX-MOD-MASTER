@@ -111,3 +111,13 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
   21 файл + манифест, SHA AWC/BankSizes совпали с записью в `session.json`. Gate-входы
   (`table1.decoded.bin`, `konchelga-native/`) удалены намеренно; при нужде восстанавливаются
   из стоковой игры и декодированием `sounds_common`.
+
+## Факт применения — сессия 100 (22.12.2026)
+
+- Рабочий набор: `work/session100` (CLOSED + gate-отчёты + `rollback/konchelga_runtime_hooks-v0.9.0.asi`),
+  `work/session92/staging-v0.40.0` (единственный rollback-стейджинг), активная проба
+  `work/probe/konchelga_probe_v0.33.0.dll` (`a3ae0312…44895e7`), `work/jdk`, `work/re/`
+  (RE-задача открыта), `work/vicerpf-src/`.
+- Dry-run → `--apply`: **7 мёртвых записей, 0.07 GB** (session99, v0.32.0 пробы, .exp/.lib/.pdb/test-exe).
+  В этой сессии `--apply` отработал чисто без safe-delete shim; повторный dry-run →
+  **0 dead entries, 0.00 GB**, `session.py check` → STATUS OK (`vise: active`).

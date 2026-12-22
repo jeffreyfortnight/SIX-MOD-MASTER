@@ -104,6 +104,25 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw`, replacing `prov_tick`), used in run 46.
   Protocol and decision table: [`mods/konchelga_radio/evidence/run46/PROTOCOL.md`](mods/konchelga_radio/evidence/run46/PROTOCOL.md).
   v0.41.0 is **not** installed: no `AWC_DEFECT.md`, no byte-level proof of a data defect (D45).
+- Run 49 (session 100 CLOSED, 4 launches, 22.12.2026, analysis in `evidence/run49/ANALYSIS.md`):
+  VISE restored (owner had disabled `xinput1_4.dll` manually after run 47); `session.py` now
+  guards it (`ensure_vise`, `check` → NOT READY when hooks active but proxy off). Hooks v0.10.0
+  `1ad9caca…` **actually loaded**: 80/80 `# hook … status=ok(0)` across 4 launches including
+  `# hook 19 state_set`; probe v0.33.0 `a3ae0312…` (20/20 Rust tests) logged 30154 leafwatch
+  rows + 3987 `wave` rows, cadence max 266 ms / 0 gaps >400 ms. Launch 2 (our track ~1 s →
+  10 s silence → 2 PHONES): `s1` (position counter in slot16 record `h12e`) froze at
+  `0x006cd2e2` and `u120` at 74290 ms **250 ms after `f94=2`**, 42 samples to end of window;
+  `s1*1000/(48000*2)=74282 ms` matches. None of the 4 `FUN_140017050` zero-conditions fired;
+  wave fields stayed valid/constant (`d0+0x10=18848696` → 196341 ms). **Target 1 ANSWERED:**
+  first `state_set 2→3` for our provider `0x2c35` (pool 5 slot 27) has `caller=0x4ddafd9`
+  = bit `+0x1F & 0x10` in `FUN_144ddab50`, then `bundle_dtor caller=0x42e96a`, `kill(7)`
+  ~6 s later; steal-check did NOT dominate. Target 2 localised to counter feed into slot16
+  (writer of `s1` not found in `.text`; H-DECODE at wave-config level not confirmed).
+  Target 3 (A2, launches 1/3/4): `state=4`, `u120=d20=d30=0`, `s4_gate g1=1 v=w=limit=0`,
+  `state_wr` shows only `3→4` for those handles while another deck of the same station promotes;
+  no new read-only distinguishing field found. `radio78.py` honestly reports
+  `HOOKS_UNAVAILABLE` (inner `radio73.py` requires v0.5.5 / one launch); analysis uses the
+  extended `radio81.py` (`+2` tests, 140 OK / 4 skip). v0.41.0 still not installed (D45).
 - Run 48 (session 99 CLOSED, 4 launches, 22.12.2026, analysis in `evidence/run48/ANALYSIS.md`):
   probe **v0.32.0** `7678a193…` leafwatch worked 4/4 launches (38285 rows, max gap 266 ms,
   0 gaps >400 ms). **Hooks v0.10.0 did NOT load** — VISE v0.8.0 never started

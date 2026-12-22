@@ -74,6 +74,44 @@ class TestRadio81(unittest.TestCase):
         self.assertEqual(w['leaf_conditions']['slot16_bad'], 0)
         self.assertEqual(w['leaf_conditions']['slot16_plus8_minus1'], 0)
 
+    def test_run49_s1_freeze_and_wave_summary(self):
+        conts = [
+            {'t_abs': 1000, 's1': '0x006c8ae2', 'u120': '74093'},
+            {'t_abs': 1250, 's1': '0x006cd2e2', 'u120': '74290'},
+            {'t_abs': 1500, 's1': '0x006cd2e2', 'u120': '74290'},
+            {'t_abs': 1750, 's1': '0x006cd2e2', 'u120': '74290'},
+        ]
+        fp = radio81.freeze_field(conts, 's1')
+        self.assertEqual(fp['at_ms'], 250)
+        self.assertEqual(fp['value'], '0x006cd2e2')
+        self.assertEqual(fp['rows_after'], 3)
+        waves = [{'role': 'wave', **{f: '1' for f in radio81.WAVE_FIELDS}}]
+        s = radio81.wave_summary(waves)
+        self.assertEqual(s['rows'], 1)
+        self.assertEqual(s['distinct']['w+0x840'], ['1'])
+        self.assertEqual(radio81.wave_summary([])['note'], 'no wave rows (probe < v0.33.0?)')
+
+    def test_run49_timeline_orders_events_and_maps_caller(self):
+        rows = [
+            lw(1000, 'parent', prov='0x2c35', f94='2', q1c0='0x137e'),
+            lw(1000, 'cont', prov='0x2c35', s1='0x006c8ae2', u120='74093'),
+            lw(1250, 'cont', prov='0x2c35', s1='0x006cd2e2', u120='74290'),
+            lw(1500, 'cont', prov='0x2c35', s1='0x006cd2e2', u120='74290'),
+            lw(1750, 'cont', prov='0x2c35', s1='0x006cd2e2', u120='74290'),
+        ]
+        hooks = [
+            '2000\t1\tstats\tfoo=1',
+            '3300\t1\tstate_set\tprov=0x2c35\tpool=5\tslot=27\tstate=2->3\tcaller=0x4ddafd9',
+            '3600\t1\tbundle_dtor\tobj=0x1\tflag=1\tpool=5\tslot=27\tcaller=0x42e96a',
+            '3700\t1\tkill\treason=7',
+        ]
+        tl = radio81.timeline(radio81.parse_leafwatch(rows), hooks, '0x2c35', 1000, 3000)
+        self.assertEqual([e['event'] for e in tl],
+                         ['f94=2', 'slot16.s1 freeze', 'u120 freeze', 'state_set ->3', 'bundle_dtor', 'kill'])
+        self.assertIn('bit +0x1F', tl[3]['detail'])
+        self.assertEqual(tl[1]['t_abs'], 1250)
+        self.assertEqual(radio81.STATE3_BRANCH['0x4ddafc8'], 'vtable+0x70 == 0')
+
     def test_state_set_and_missing_hooks(self):
         hook_lines = [
             '# hook 19 state_set rva=0x4de1600 status=ok(0)',
