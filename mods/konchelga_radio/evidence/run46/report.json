@@ -1,0 +1,215 @@
+{
+  "schema": "run46-report/1",
+  "session": 97,
+  "version": "0.40.0",
+  "instrumentation": {
+    "hooks": "v0.9.0 7ffdd1a8a6240c6a1890cd8c0dd0c3a36e22e529f29558452530f4fccabc0a94",
+    "probe": "v0.31.0 0cc02784e397059c6a71adc0e7f85b9d4dc79810022ef47569fa0d7ce685719f"
+  },
+  "owner": {
+    "launches": 3,
+    "launch1": "POSHLAYA MOLLY: 2 PHONES с 1-й секунды; 2:15 диджейская перебивка -> тишина; 4:00 Flash FM ~1 мин; сток в порядке.",
+    "launch2": "POSHLAYA MOLLY: наш трек ровно 1 с с 1-й секунды, тишина до ~10 с, затем 2 PHONES; реклама 3:35-6:05; закрыл на 7:00.",
+    "launch3": "POSHLAYA MOLLY: наш трек ровно 1 с, тишина, ~с 10 с 2 PHONES; реклама 3:40-4:00; закрыл на 5:00.",
+    "control": "Flash FM и 2 PHONES в порядке во всех запусках; крашей нет"
+  },
+  "validity": {
+    "launches": 3,
+    "hooks_ok_per_launch": [
+      19,
+      19,
+      19
+    ],
+    "hooks_total_per_launch": [
+      19,
+      19,
+      19
+    ],
+    "archive_unchanged": true,
+    "diagnostics_disabled": true,
+    "loader_active": true
+  },
+  "objective": {
+    "bundle_dtor": {
+      "count": 334,
+      "by_launch": {
+        "1": 152,
+        "2": 117,
+        "3": 65
+      },
+      "callers_all": {
+        "0x42e96a": 331,
+        "0x4de133f": 3
+      },
+      "caller_0x42e96a_by_launch": {
+        "1": 151,
+        "2": 116,
+        "3": 64
+      },
+      "stack_nonempty": 78,
+      "stack_candidates": {
+        "0x4de6819": 66,
+        "0x16c2d7c": 5,
+        "0x42e99d": 4,
+        "0x4e52b09": 3
+      },
+      "meaning": "0x42e96a = return addr of call FUN_144dda430 in FUN_14042e750 (voice pool walk); FUN_144dda430 tail-jumps to (*vtable+0x50)(provider,1) when (provider+0xFE & 3)==3"
+    },
+    "release_eval": {
+      "count": 9407,
+      "by_launch": {
+        "1": 3786,
+        "2": 3150,
+        "3": 2471
+      },
+      "watch1": {
+        "1": 1863,
+        "2": 975,
+        "3": 893
+      },
+      "caller_0x18370": {
+        "1": 149,
+        "2": 115,
+        "3": 64
+      }
+    },
+    "state_wr_ours": {
+      "by_launch": {
+        "1": 17,
+        "2": 72,
+        "3": 36
+      },
+      "transitions_4_to_5": {
+        "1": 3,
+        "2": 14,
+        "3": 7
+      },
+      "transitions_5_to_6": {
+        "1": 2,
+        "2": 13,
+        "3": 6
+      }
+    },
+    "our_track_providers": [
+      {
+        "launch": 2,
+        "id": "0x1e9c",
+        "pool": 5,
+        "slot": 53,
+        "created_ms": 63265,
+        "ready_ms": 63375,
+        "released_ms": 73765,
+        "deck_killed_ms": 73797,
+        "start_position_s": 75.2324,
+        "position_at_release_s": 85.56,
+        "duration_s": 196.341,
+        "lived_s": 10.5,
+        "heard_s": 1.0,
+        "release_caller": "0x42e96a",
+        "dtor_stack": "",
+        "next": "2 PHONES (0x2d3f) from 73.84 s to EOF 288.031 s"
+      },
+      {
+        "launch": 3,
+        "id": "0x23d5",
+        "pool": 5,
+        "slot": 60,
+        "created_ms": 63047,
+        "ready_ms": 63157,
+        "released_ms": 75329,
+        "deck_killed_ms": 75360,
+        "start_position_s": 99.1668,
+        "position_at_release_s": 111.47,
+        "duration_s": 196.341,
+        "lived_s": 12.28,
+        "heard_s": 1.0,
+        "release_caller": "0x42e96a",
+        "dtor_stack": "",
+        "release_group": {
+          "leaf_slot_58": "0x4de1400",
+          "leaf_slot_57": "0x4de1400",
+          "cont_slot_59": "0x4dde800",
+          "parent_slot_60": "0x18370"
+        },
+        "next": "2 PHONES (0x3cfa) from 75.41 s to EOF 289.579 s"
+      }
+    ],
+    "launch1": {
+      "twophones": {
+        "id": "0x2e3c",
+        "pool": 5,
+        "slot": 56,
+        "created_ms": 68609,
+        "ready_ms": 68703,
+        "released_ms": 209000,
+        "deck_killed_ms": 209015,
+        "last_position_s": 214.0239,
+        "duration_s": 213.991,
+        "eof": true,
+        "release_caller": "0x42e96a"
+      },
+      "our_track_deck": {
+        "deck": "0x2931166F0",
+        "provider_id": "0x25534",
+        "pool": 5,
+        "slot": 70,
+        "state4_entered_ms": 203906,
+        "promoted_4_to_5": false,
+        "probe_s4_gate_samples": 83,
+        "frozen": {
+          "d20": 0.0,
+          "d30": 0.0,
+          "p170": 0.0,
+          "p120": 0
+        },
+        "gate": {
+          "g1": 1,
+          "v": 0,
+          "w": 0,
+          "limit": 0
+        },
+        "released": false
+      },
+      "aux_deck_153F80": {
+        "4_to_5_ms": 207750,
+        "killed_ms": 211906,
+        "provider": null
+      }
+    },
+    "probe": {
+      "bundle_headers": {
+        "1": 137,
+        "2": 175,
+        "3": 103
+      },
+      "our_bundle_tick4_L3": {
+        "t": "65.16 s",
+        "parent_p170": 101.273,
+        "parent_fe": "0x0a",
+        "parent_f7": "0x06",
+        "parent_fc": "0x0f",
+        "cont_d20": 99.1668,
+        "cont_d30": 99.1668,
+        "cont_r40": 0,
+        "cont_f44": 1.0,
+        "cont_r4c": 0,
+        "cont_u84": 0,
+        "cont_u8c": 0,
+        "cont_u9e": 0,
+        "cont_f3": "0x00",
+        "cont_f7": "0x02",
+        "cont_f8": "0x22",
+        "cont_f9": "0xea",
+        "cont_fe": "0x0a",
+        "cont_b4": [
+          "0x3a",
+          "0x39"
+        ],
+        "cont_120": "0x18b99",
+        "cont_128": 2,
+        "cont_12e": "0xc3"
+      },
+      "tick_period_s": "2.6-10.7 (heavy dump) -> 1 sample during provider life in L2/L3"
+    }
+  }
+}

@@ -132,6 +132,26 @@ const STORES_RVA: usize = 0x0764_E3A0;
 const POOLS_RVA: usize = 0x0AB7_3AA0;
 const POOL_STRIDE_RVA: usize = 0x0AB7_3A88;
 const POOL_BYTES: usize = 0x8AD0;
+// ---- Session 97 (probe v0.31.0): music provider bundle internals (read-only) ----
+// RE: evidence/run46/RE/BUNDLE_ANATOMY.md. The deck handle at deck+0x340 resolves to the CONTAINER
+// provider (factory type 8, vtable RVA 0x65F9580, ctor 0x20D8050): +0x184 u32 child count (<=16),
+// +0xB4 u16[16] child pool-5 slot handles, +0x7C u16 wave handle -> *(u64*)(base+0xA9246E8) +
+// (i16)handle*0x868 (resolver 0x5181E40/0x5181DF0). Children are type 0x11 leaves (vtable 0x65F7E20,
+// ctor 0x50C1630, 0x240 B; wave-slot handle at +0x21C -> static 16-byte table at base+0x9AED9D8,
+// resolver 0x4DCC4D0) and type 0x0C containers (vtable 0x65F9010, ctor 0x520FFD0, 0x138 B).
+// The seek/remain/status fields of 0x4F1E610 live in the LEAVES, not in the container that the
+// v0.30.0 prov_tick read (that is why they looked constant: the container only holds the start
+// offset at +0x20/+0x30).
+const WAVE_TABLE_RVA: usize = 0x0A92_46E8;
+const WAVE_STRIDE: usize = 0x868;
+const WAVE_DUMP: usize = 0x100;
+const WAVE_SLOT_TABLE_RVA: usize = 0x09AE_D9D8;
+const PARENT_DUMP: usize = 0x1D0;
+const CHILD_DUMP: usize = 0x240;
+const BUNDLE_CHUNK: usize = 0x60;
+const PARENT_VT: u32 = 0x065F_9580;
+const LEAF_VT: u32 = 0x065F_7E20;
+const CONT_VT: u32 = 0x065F_9010;
 // ---- Session 95 (probe v0.29.0): state-4 gate inputs (RE A2) + provider slot data (RE A3) ----
 // FUN_144da4590() = *(usize*)(base + VOICE_MGR_PTR_RVA) + VOICE_MGR_BASE_OFF (voice manager).
 // state 4 -> 5 gate (FUN_140127220): h = u16[deck+0x50];
@@ -1542,6 +1562,194 @@ unsafe fn log_deck_state_watch(
     }
 }
 
+/// Session 97: child provider pointer from a u16 pool-slot handle (0xffff = empty slot).
+fn bundle_slot_ptr(pbase: usize, stride: usize, slot: u16) -> Option<usize> {
+    if pbase == 0 || stride == 0 || slot == 0xffff {
+        return None;
+    }
+    Some(pbase + (slot as usize) * stride)
+}
+
+/// Session 97: wave object pointer from a u16 wave handle (table base + (i16)handle*0x868).
+/// 0xffff / negative handles resolve to NULL in FUN_145181e40.
+fn wave_obj_ptr(wave_table: usize, handle: u16) -> Option<usize> {
+    let idx = handle as i16;
+    if wave_table == 0 || idx < 0 {
+        return None;
+    }
+    Some(wave_table + (idx as usize) * WAVE_STRIDE)
+}
+
+fn bundle_vt_name(vt: u32) -> &'static str {
+    if vt == LEAF_VT {
+        "leaf"
+    } else if vt == CONT_VT {
+        "cont"
+    } else if vt == PARENT_VT {
+        "parent"
+    } else {
+        "?"
+    }
+}
+
+unsafe fn log_bundle_hex(tag: &str, label: &str, deck: usize, kind: &str, idx: usize, buf: &[u8]) {
+    let mut off = 0usize;
+    while off < buf.len() {
+        let end = (off + BUNDLE_CHUNK).min(buf.len());
+        log_line(&format!(
+            "{tag} {label} bundle_raw deck={deck:#x} kind={kind} idx={idx} +0x{off:03x}: {}",
+            hex(&buf[off..end])
+        ));
+        off = end;
+    }
+}
+
+/// Session 97 (probe v0.31.0): read-only dump of one provider bundle (parent container + its child
+/// providers + the wave object referenced by parent+0x7C). Every tick, for each deck that has a
+/// live provider. No game calls, no writes.
+unsafe fn log_provider_bundle(
+    tag: &str, label: &str, deck: usize, pp: usize, id: u32, slot: u32, pool: u32, state: u32,
+) {
+    let base = GAME_BASE.load(Ordering::SeqCst);
+    let vt = read_u64(pp).map(|v| v.wrapping_sub(base as u64) as u32).unwrap_or(0);
+    let mut pbuf = vec![0u8; PARENT_DUMP];
+    if !unsafe { read_bytes(pp, &mut pbuf) } {
+        log_line(&format!(
+            "{tag} {label} bundle deck={deck:#x} parent={pp:#x} unreadable"
+        ));
+        return;
+    }
+    let count = (read_u32(pp + 0x184).unwrap_or(0) as usize).min(16);
+    let wave_h = read_u16(pp + 0x7C).unwrap_or(0xffff);
+    let pools = read_usize(base + POOLS_RVA).unwrap_or(0);
+    let stride = read_u32(base + POOL_STRIDE_RVA).unwrap_or(0) as usize;
+    let pbase = if pools != 0 {
+        read_usize(pools + (pool as usize) * POOL_BYTES + 0x8AB8).unwrap_or(0)
+    } else {
+        0
+    };
+    let wave_table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
+    let wave = wave_obj_ptr(wave_table, wave_h).unwrap_or(0);
+    let mut ch_txt = String::new();
+    let mut slots = [0xffffu16; 16];
+    for (i, s) in slots.iter_mut().enumerate().take(count) {
+        *s = read_u16(pp + 0xB4 + i * 2).unwrap_or(0xffff);
+        if i > 0 {
+            ch_txt.push(',');
+        }
+        if *s == 0xffff {
+            ch_txt.push_str("none");
+        } else {
+            ch_txt.push_str(&format!("0x{s:02x}"));
+        }
+    }
+    log_line(&format!(
+        "{tag} {label} bundle deck={deck:#x} state={state} prov={{id=0x{id:x},slot=0x{slot:x},pool={pool}}} \
+         parent={pp:#x} vtbl=0x{vt:x}({}) count={count} ch=[{ch_txt}] wave_h=0x{wave_h:04x} wave={wave:#x} \
+         wave_tbl={wave_table:#x} p188={} p1c0={:#x} p1c4={:#x} p1c6={} p1c7={} p1c8={} p1c9={} p1ca={}",
+        bundle_vt_name(vt),
+        read_u32(pp + 0x188).unwrap_or(0),
+        read_u32(pp + 0x1C0).unwrap_or(0),
+        read_u16(pp + 0x1C4).unwrap_or(0),
+        read_u8(pp + 0x1C6).unwrap_or(0),
+        read_u8(pp + 0x1C7).unwrap_or(0),
+        read_u8(pp + 0x1C8).unwrap_or(0),
+        read_u8(pp + 0x1C9).unwrap_or(0),
+        read_u8(pp + 0x1CA).unwrap_or(0),
+    ));
+    unsafe { log_bundle_hex(tag, label, deck, "parent", 0, &pbuf) };
+    for (i, s) in slots.iter().enumerate().take(count) {
+        let Some(cp) = bundle_slot_ptr(pbase, stride, *s) else {
+            log_line(&format!(
+                "{tag} {label} bundle_child deck={deck:#x} n={i} slot=0x{:02x} empty",
+                *s
+            ));
+            continue;
+        };
+        let cvt = read_u64(cp).map(|v| v.wrapping_sub(base as u64) as u32).unwrap_or(0);
+        let mut cbuf = vec![0u8; CHILD_DUMP];
+        if !unsafe { read_bytes(cp, &mut cbuf) } {
+            log_line(&format!(
+                "{tag} {label} bundle_child deck={deck:#x} n={i} slot=0x{:02x} ptr={cp:#x} unreadable",
+                *s
+            ));
+            continue;
+        }
+        let h21c = read_u16(cp + 0x21C).unwrap_or(0xffff);
+        let mut slot16 = String::from("-");
+        if h21c != 0xffff {
+            let mut sb = [0u8; 16];
+            let sa = base + WAVE_SLOT_TABLE_RVA + (h21c as usize) * 16;
+            if unsafe { read_bytes(sa, &mut sb) } {
+                slot16 = hex(&sb);
+            }
+        }
+        let d20 = read_u64(cp + 0x20).map(f64::from_bits).unwrap_or(f64::NAN);
+        let u28 = read_u32(cp + 0x28).unwrap_or(0);
+        let f2c = read_u32(cp + 0x2C).map(f32::from_bits).unwrap_or(f32::NAN);
+        let d30 = read_u64(cp + 0x30).map(f64::from_bits).unwrap_or(f64::NAN);
+        let r40 = read_u32(cp + 0x40).unwrap_or(0);
+        let f44 = read_u32(cp + 0x44).map(f32::from_bits).unwrap_or(f32::NAN);
+        let r4c = read_u32(cp + 0x4C).unwrap_or(0);
+        log_line(&format!(
+            "{tag} {label} bundle_child deck={deck:#x} n={i} slot=0x{:02x} ptr={cp:#x} \
+             vtbl=0x{cvt:x}({}) h21c=0x{h21c:04x} slot16={slot16} i1fc={} u234=0x{:04x} u236=0x{:04x} \
+             b23a=0x{:02x} b23b=0x{:02x} b23c=0x{:02x} b23d=0x{:02x} b23e=0x{:02x} \
+             d20={d20:.4} u28={u28} f2c={f2c:.4} d30={d30:.4} r40={r40} f44={f44:.4} r4c={r4c} \
+             u84={} u8c={} u9e={} f3=0x{:02x} f7=0x{:02x} f8=0x{:02x} f9=0x{:02x} fe=0x{:02x}",
+            *s,
+            bundle_vt_name(cvt),
+            read_u32(cp + 0x1FC).unwrap_or(0) as i32,
+            read_u16(cp + 0x234).unwrap_or(0),
+            read_u16(cp + 0x236).unwrap_or(0),
+            read_u8(cp + 0x23A).unwrap_or(0),
+            read_u8(cp + 0x23B).unwrap_or(0),
+            read_u8(cp + 0x23C).unwrap_or(0),
+            read_u8(cp + 0x23D).unwrap_or(0),
+            read_u8(cp + 0x23E).unwrap_or(0),
+            read_u32(cp + 0x84).unwrap_or(0),
+            read_u16(cp + 0x8C).unwrap_or(0),
+            read_u16(cp + 0x9E).unwrap_or(0),
+            read_u8(cp + 0xF3).unwrap_or(0),
+            read_u8(cp + 0xF7).unwrap_or(0),
+            read_u8(cp + 0xF8).unwrap_or(0),
+            read_u8(cp + 0xF9).unwrap_or(0),
+            read_u8(cp + 0xFE).unwrap_or(0),
+        ));
+        unsafe { log_bundle_hex(tag, label, deck, "child", i, &cbuf) };
+    }
+    if wave != 0 {
+        let mut wbuf = vec![0u8; WAVE_DUMP];
+        if unsafe { read_bytes(wave, &mut wbuf) } {
+            let d0 = read_usize(wave + 0xD0).unwrap_or(0);
+            let w10 = read_u32(wave + 0x10).unwrap_or(0);
+            let w18 = read_u32(wave + 0x18).unwrap_or(0);
+            let w20 = read_u32(wave + 0x20).unwrap_or(0);
+            let wb4 = read_u16(wave + 0xB4).unwrap_or(0);
+            let w120 = read_u32(wave + 0x120).unwrap_or(0);
+            let w134 = read_u16(wave + 0x134).unwrap_or(0);
+            log_line(&format!(
+                "{tag} {label} bundle_wave deck={deck:#x} h=0x{wave_h:04x} ptr={wave:#x} d0={d0:#x} \
+                 w10={w10:#x} w18={w18:#x} w20={w20:#x} wb4=0x{wb4:04x} w120={w120:#x} w134=0x{w134:04x}"
+            ));
+            unsafe { log_bundle_hex(tag, label, deck, "wave", 0, &wbuf) };
+            if d0 != 0 {
+                let mut dbuf = [0u8; 0x40];
+                if unsafe { read_bytes(d0, &mut dbuf) } {
+                    log_line(&format!(
+                        "{tag} {label} bundle_wave_d0 deck={deck:#x} ptr={d0:#x}: {}",
+                        hex(&dbuf)
+                    ));
+                }
+            }
+        } else {
+            log_line(&format!(
+                "{tag} {label} bundle_wave deck={deck:#x} h=0x{wave_h:04x} ptr={wave:#x} unreadable"
+            ));
+        }
+    }
+}
+
 /// Session 68: per-tick provider dump for the decks at station +0x020/+0x028 (read-only).
 unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
     let base = GAME_BASE.load(Ordering::SeqCst);
@@ -1563,44 +1771,10 @@ unsafe fn log_deck_providers(tag: &str, label: &str, station: &[u8]) {
             Some((pp, id, slot, pool)) if pp != 0 => {
                 let mut pbuf = [0u8; 0x40];
                 if unsafe { read_bytes(pp, &mut pbuf) } {
-                    // Session 96 (probe v0.30.0): provider-internal seek/remain/done fields.
-                    // Read in code: FUN_144f1e610 writes +0x20 (seek desc, seconds),
-                    // +0x28 (mode), +0x30 (remaining seconds), +0x40 (remaining ms),
-                    // +0x4c (duration ms), +0x84/+0x8c/+0x9e/+0xf3 (format/flags).
-                    let pools = read_usize(base + POOLS_RVA).unwrap_or(0);
-                    let stride = read_u32(base + POOL_STRIDE_RVA).unwrap_or(0) as usize;
-                    let pool_off = (pool as usize) * POOL_BYTES;
-                    let dbase = if pools != 0 { read_usize(pools + pool_off + 0x8AC0).unwrap_or(0) } else { 0 };
-                    let d = dbase + (slot as usize) * stride;
-                    let seek_s = read_u64(pp + 0x20).map(f64::from_bits).unwrap_or(f64::NAN);
-                    let mode = read_u32(pp + 0x28).unwrap_or(0);
-                    let remain_s = read_u64(pp + 0x30).map(f64::from_bits).unwrap_or(f64::NAN);
-                    let remain_ms = read_u32(pp + 0x40).unwrap_or(0);
-                    let dur_ms = read_u32(pp + 0x4C).unwrap_or(0);
-                    let p84 = read_u32(pp + 0x84).unwrap_or(0);
-                    let p8c = read_u16(pp + 0x8C).unwrap_or(0);
-                    let p9e = read_u16(pp + 0x9E).unwrap_or(0);
-                    let flags = read_u8(pp + 0xF3).unwrap_or(0);
-                    let d618 = if dbase != 0 { read_u32(d + 0x618).unwrap_or(0) } else { 0 };
-                    let d626 = if dbase != 0 { read_u16(d + 0x626).unwrap_or(0) } else { 0 };
-                    let d630 = if dbase != 0 { read_u16(d + 0x630).unwrap_or(0) } else { 0 };
-                    let d633 = if dbase != 0 { read_u8(d + 0x633).unwrap_or(0) } else { 0 };
-                    let d639 = if dbase != 0 { read_u8(d + 0x639).unwrap_or(0) } else { 0 };
-                    let d63a = if dbase != 0 { read_u8(d + 0x63A).unwrap_or(0) } else { 0 };
-                    let d63b = if dbase != 0 { read_u8(d + 0x63B).unwrap_or(0) } else { 0 };
-                    let d3d6 = if dbase != 0 { read_u8(d + 0x3D6).unwrap_or(0) } else { 0 };
-                    let d62a = if dbase != 0 { read_u8(d + 0x62A).unwrap_or(0) } else { 0 };
-                    log_line(&format!(
-                        "{tag} {label} prov_tick deck={deck:#x} label={label} state={state} \
-                         prov={{id=0x{id:x},slot=0x{slot:x},pool={pool}}} \
-                         d618=0x{d618:08x} d626={d626} d630={d630} d633=0x{d633:02x} \
-                         d639=0x{d639:02x} d63a=0x{d63a:02x} d63b=0x{d63b:02x} \
-                         d3d6=0x{d3d6:02x} d62a=0x{d62a:02x} \
-                         seek_s={seek_s:.4} mode={mode} remain_s={remain_s:.4} \
-                         remain_ms={remain_ms} dur_ms={dur_ms} p84={p84:#x} \
-                         p8c={p8c} p9e={p9e} flags=0x{flags:02x} head={}",
-                        hex(&pbuf)
-                    ));
+                    // Session 97 (probe v0.31.0): the v0.30.0 prov_tick read the CONTAINER provider
+                    // (type 8) whose +0x20/+0x30 only hold the start offset; the seek/remain/status
+                    // fields of 0x4F1E610 live in the child providers. Dump the whole bundle.
+                    unsafe { log_provider_bundle(tag, label, deck, pp, id, slot, pool, state) };
                     format!(
                         " prov_ok=1 prov_ptr={pp:#x} prov_id={id:#x} slot={slot} pool={pool} prov40={}",
                         hex(&pbuf)
@@ -2405,7 +2579,7 @@ pub unsafe extern "system" fn DllMain(
             let _ = LOG_PATH.set(path);
         }
         log_line(&format!(
-            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} v=0.30.0 ===",
+            "=== konchelga probe attach pid={} tid={} hinst={hinst:p} v=0.31.0 ===",
             unsafe { GetCurrentProcessId() },
             unsafe { GetCurrentThreadId() }
         ));
@@ -2452,6 +2626,28 @@ mod tests {
         // id set but slot 0x7FF -> None; pool 0xF -> None
         assert_eq!(decode_provider_handle(0x0005_07FF_0000_0001), None);
         assert_eq!(decode_provider_handle(0x000F_0001_0000_0001), None);
+    }
+
+    #[test]
+    fn bundle_helpers_decode_slots_and_wave_handles() {
+        // Session 97: child slot handle -> pool base + slot*stride; 0xffff = empty slot.
+        assert_eq!(bundle_slot_ptr(0x1000, 0x8AD0, 0x33), Some(0x1000 + 0x33 * 0x8AD0));
+        assert_eq!(bundle_slot_ptr(0x1000, 0x8AD0, 0xffff), None);
+        assert_eq!(bundle_slot_ptr(0, 0x8AD0, 1), None);
+        // Wave handle: signed u16 index into the 0x868-stride table (FUN_145181e40).
+        assert_eq!(wave_obj_ptr(0x2000_0000, 0), Some(0x2000_0000));
+        assert_eq!(wave_obj_ptr(0x2000_0000, 3), Some(0x2000_0000 + 3 * 0x868));
+        assert_eq!(wave_obj_ptr(0x2000_0000, 0xffff), None);
+        assert_eq!(wave_obj_ptr(0x2000_0000, 0x8000), None);
+        assert_eq!(wave_obj_ptr(0, 1), None);
+        // Vtable classification (RE: parent 0x65F9580, leaf 0x65F7E20, container 0x65F9010).
+        assert_eq!(bundle_vt_name(0x065F_9580), "parent");
+        assert_eq!(bundle_vt_name(0x065F_7E20), "leaf");
+        assert_eq!(bundle_vt_name(0x065F_9010), "cont");
+        assert_eq!(bundle_vt_name(0x1234), "?");
+        // Dump windows must cover the RE'd structure sizes.
+        assert_eq!(WAVE_STRIDE, 0x868);
+        assert!(PARENT_DUMP >= 0x1CB && CHILD_DUMP >= 0x23F);
     }
 
     #[test]

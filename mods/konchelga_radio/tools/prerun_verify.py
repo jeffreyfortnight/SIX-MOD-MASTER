@@ -55,6 +55,8 @@ SIGNATURES = {
     # Session 95/96: provider pool-slot destructor and monotonic state writer (both read-only observers).
     0x4DDE700: ("release_eval", 2),      # (provider, pool)
     0x11B0BC0: ("state_wr", 2),          # (obj, state) - 9-byte body + 7 int3 padding
+    # Session 97: music bundle parent provider deleting destructor (read-only observer: caller + stack).
+    0x18350:   ("bundle_dtor", 2),       # (provider, delete_flag)
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242

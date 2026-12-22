@@ -10,15 +10,26 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
-**Прогон 45 проведён (сессия 96 CLOSED), caller релиза доказан.** В 3-м запуске владелец слышал
-наш трек ~5 с, затем ~10 с тишины и 2 PHONES; в 1–2-м — только 2 PHONES. Контроль (Flash FM / 2 PHONES)
-в порядке, краша нет. Объективно: провайдер `0x2bb8` (`pool=5`, `slot=0x33`) создан 65 453 мс,
+**Прогон 46 проведён и разобран (сессия 97 CLOSED), слой v0.40.0 не менялся.** Владелец: в
+зап.2–3 наш трек слышен **ровно ~1 с** с первой секунды, затем тишина ~9–12 с и 2 PHONES; в зап.1
+2 PHONES доиграл до перебивки на 2:15, после чего станция ушла в тишину (наш трек не зазвучал);
+сток в порядке, крашей нет. **Инициатор релиза найден:** `bundle_dtor` (334 события) в 331/334
+случаях вызван из `FUN_14042e750` → `FUN_144dda430` (хвостовой `jmp` в `(*vtable+0x50)(p,1)`) при
+`(provider+0xFE & 3)==3` (state «done», ставит `FUN_144ddab50`/`FUN_144de2690`). Наш провайдер
+удаляется **не по EOF** (85.56 / 111.47 из 196.341 с; 10.5 / 12.3 с жизни), а 2 PHONES и Flash FM
+доходят до EOF; звук пропадает **раньше** смерти провайдера, контейнер в 65.16 с выглядит
+«играющим». **H-BLOCK численно не подтверждается** (21.9/23.2 с против ~1 с). В зап.1 наш трек
+после EOF 2 PHONES не промотирован `4→5` (state 4, бандл заморожен) — рецидив A2. Разбор:
+`mods/konchelga_radio/evidence/run46/ANALYSIS.md`, `RE/RELEASE_CHAIN.md`, `report.json`.
+Хуки v0.9.0 (19 read-only) + проба v0.31.0. v0.41.0 **не ставится** без байт-доказательства дефекта.
+
+**Прогон 45 (сессия 96 CLOSED), caller релиза доказан.** В 3-м запуске владелец слышал наш трек
+~5 с, затем ~10 с тишины и 2 PHONES; в 1–2-м — только 2 PHONES. Контроль (Flash FM / 2 PHONES) в
+порядке, краша нет. Объективно: провайдер `0x2bb8` (`pool=5`, `slot=0x33`) создан 65 453 мс,
 последний `position()` 83 891 мс = 133.1698 с (остаток ~63.17 с), но `release_eval v2` за 15 мс до
 `kill(7)` зафиксировал **`caller=0x18370`** — деструктор `FUN_140018350` → `FUN_144dde700`.
-Q2 закрыт: `state_wr` записал 43 перехода `4→5`, все из гейта `FUN_140127220`. Точный триггер
-деструктора (EOF/error vs смена станции) неизвестен: `prov_tick` не прочитал реальные поля остатка.
-Слой v0.40.0 и сток не тронуты, v0.41.0 **не ставится** без байт-доказательства дефекта.
-Разбор: `mods/konchelga_radio/evidence/run45/{RUN45_OBSERVATION.md,ANALYSIS.md}`.
+Q2 закрыт: `state_wr` записал 43 перехода `4→5`, все из гейта `FUN_140127220`. Разбор:
+`mods/konchelga_radio/evidence/run45/{RUN45_OBSERVATION.md,ANALYSIS.md}`.
 
 **История — прогон 44** (сессия 95 `CLOSED`, 3 запуска): своя музыка услышана, но только ~10 с.
 владелец слышал наш трек «Буду твоим песиком» с первой секунды третьего запуска ~10 с, затем
@@ -93,8 +104,8 @@ SIX MOD MASTER/
 │  ├─ README.md           список модов
 │  └─ konchelga_radio/    ★ мод «POSHLAYA MOLLY» (нативная радиостанция)
 │     ├─ tools/           генератор, сборки, гейты, session.py, тесты
-│     ├─ vise/            read-only хуки VISE (runtime hooks v0.8.0, c208)
-│     ├─ probe/           read-only проба (Rust, v0.30.0)
+│     ├─ vise/            read-only хуки VISE (runtime hooks v0.9.0, c208)
+│     ├─ probe/           read-only проба (Rust, v0.31.0)
 │     ├─ evidence/        отчёты, JSON, протоколы и логи прогонов
 │     ├─ assets/          ассеты владельца (AWC, opus/mp3, иконки)
 │     └─ templates/       шаблоны патчей
@@ -106,7 +117,7 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (129 OK, 2 skip) + Rust 13/13 отдельно
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (129 OK, 4 skip) + Rust 14/14 отдельно
 python mods\konchelga_radio\tools\session.py prepare --closed --staging <staging> --probe <dll>   # перед запуском
 python mods\konchelga_radio\tools\session.py finish --closed                                      # после закрытия игры
 ```

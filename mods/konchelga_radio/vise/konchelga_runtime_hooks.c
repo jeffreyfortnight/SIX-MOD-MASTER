@@ -18,6 +18,15 @@
  *     hook window checked on the exe copy: body 9 bytes + 7 x int3 padding before 0x11B0BD0;
  *   - detour18/seek_desc is NOT installed: FUN_144ead250 is a generic setter with many callers
  *     (B3 rule: generic -> no hook). The start offset is read in detour8/probe instead.
+ * Session 97 (v0.9.0), still 100% read-only:
+ *   - detour18 (bundle_dtor) observes FUN_140018350 (0x18350, the deleting destructor of the
+ *     music "bundle" parent provider, type 8, vtable 0x65F9580, 2 args: rcx=provider,
+ *     edx=delete_flag). It logs the caller RVA and up to 12 code-pointer candidates from the
+ *     caller's stack, so the release initiator (whoever calls (*vtable+0x50)(parent,1) and
+ *     ends up in FUN_144dde700 via 0x18370) can be identified offline. First 6 bytes
+ *     56 57 48 83 EC 28 are plain push/push/sub (no RIP-relative, no call) for the VISE
+ *     trampoline; the rel32 call at +0x0B is outside the moved prologue.
+ *   - detour16/17/13 unchanged from v0.8.0. detour18/seek_desc still NOT installed.
  * Output:
  *   <runner dir>\konchelga_runtime_hooks.log
  *
@@ -52,7 +61,7 @@
 #include <intrin.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 18u
+#define HOOK_COUNT 19u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -90,6 +99,9 @@ static const uint8_t kExp16[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x53,0x48,0x83,
 /* Session 96: state writer FUN_1411b0bc0(obj, state) = 9 bytes + 7 int3 padding; verified on the
  * RE copy of the exe (0x11B0BC0..0x11B0BCF); the next function starts at 0x11B0BD0. */
 static const uint8_t kExp17[16] = {0x39,0x51,0x54,0x7F,0x03,0x89,0x51,0x54,0xC3,0xCC,0xCC,0xCC,0xCC,0xCC,0xCC,0xCC};
+/* Session 97: music bundle parent provider deleting destructor FUN_140018350(provider, flag)
+ * (0x18350, 42 bytes; moved prologue = 56 57 48 83 EC 28 = push rsi; push rdi; sub rsp,0x28). */
+static const uint8_t kExp18[16] = {0x56,0x57,0x48,0x83,0xEC,0x28,0x89,0xD7,0x48,0x89,0xCE,0xE8,0x20,0x00,0x00,0x00};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
@@ -98,7 +110,7 @@ static const uint64_t kRva[HOOK_COUNT] = {
     0x1CB9C0ull, 0x1CB630ull,
     0x1140970ull,
     0x127320ull, 0x126F60ull, 0x4FC4550ull, 0x51D3B90ull,
-    0x4DDE700ull, 0x11B0BC0ull
+    0x4DDE700ull, 0x11B0BC0ull, 0x018350ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
@@ -107,13 +119,13 @@ static const char* kName[HOOK_COUNT] = {
     "category_avail", "weighted_list",
     "track_select",
     "kill", "state5_eval", "duration", "position",
-    "release_eval", "state_wr"
+    "release_eval", "state_wr", "bundle_dtor"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
     kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
     kExp7, kExp8, kExp9, kExp10, kExp11,
     kExp12, kExp13, kExp14, kExp15,
-    kExp16, kExp17
+    kExp16, kExp17, kExp18
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -1304,12 +1316,59 @@ static double VISE_CALL detour15(void* a)
     return r;
 }
 
+/* 0x018350(provider, delete_flag): deleting destructor of the music bundle parent provider
+ * (type 8, vtable 0x65F9580). Session 97 (v0.9.0) read-only observer: logs the direct caller
+ * RVA (_ReturnAddress) and up to 12 code-pointer candidates found in the caller's stack frame
+ * (sp[1..28], values inside .text) so the release initiator can be resolved offline. The
+ * original runs first; the caller's stack frame is untouched by the callee. */
+static uint64_t VISE_CALL detour18(void* a, void* b)
+{
+    fn2_t orig = (fn2_t)g_orig[18];
+    uint64_t r = orig(a, b);
+    uint64_t* sp = (uint64_t*)_AddressOfReturnAddress();
+    uint32_t flag = (uint32_t)(uintptr_t)b;
+    uint32_t pool = 0, slot = 0xFFFFFFFFu;
+    char cand[12 * 20];
+    uint32_t ncand = 0, i;
+    uint64_t self = (uint64_t)(uintptr_t)a;
+    ++g_calls[18];
+    cand[0] = 0;
+    safe_read(&pool, (const char*)a + 0x7E, 1);
+    {
+        void* pools = NULL; void* pbase = NULL; uint32_t stride = 0;
+        if (rdptr((const void*)(g_base + 0xAB73AA0ull), &pools) && pools) {
+            rd32((const void*)(g_base + 0xAB73A88ull), &stride);
+            if (stride && rdptr((const char*)pools + (size_t)(pool & 0xFu) * 0x8AD0u + 0x8AB8u, &pbase) &&
+                pbase && self >= (uint64_t)(uintptr_t)pbase) {
+                slot = (uint32_t)((self - (uint64_t)(uintptr_t)pbase) / (uint64_t)stride);
+            }
+        }
+    }
+    for (i = 1u; i <= 28u && ncand < 12u; ++i) {
+        uint64_t v = 0;
+        if (!safe_read(&v, sp + i, 8)) break;
+        if (v >= g_base + 0x1000ull && v < g_base + 0x5F41000ull) {
+            int n = _snprintf(cand + (size_t)ncand * 20u, 20u, "%s0x%llx",
+                              ncand ? "," : "", (unsigned long long)(v - g_base));
+            if (n <= 0) break;
+            ++ncand;
+        }
+    }
+    ++g_logged[18];
+    log_linef("%llu\t%lu\tbundle_dtor\tobj=%p\tflag=%u\tpool=%u\tslot=%u\tcaller=0x%llx\tstack=%s\n",
+              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+              a, (unsigned)flag, (unsigned)pool, (unsigned)slot,
+              (unsigned long long)((uint64_t)(uintptr_t)_ReturnAddress() - g_base), cand);
+    maybe_stats();
+    return r;
+}
+
 static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
     (void*)&detour4, (void*)&detour5, (void*)&detour6,
     (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10, (void*)&detour11,
     (void*)&detour12, (void*)&detour13, (void*)&detour14, (void*)&detour15,
-    (void*)&detour16, (void*)&detour17
+    (void*)&detour16, (void*)&detour17, (void*)&detour18
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -1323,7 +1382,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.8.0";
+    static const char kVer[] = "0.9.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -1363,7 +1422,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.8.0 session 96 (18 hooks; ALL read-only, f88 write reverted (D46); detour13 state5_delta; detour16 release_eval v2 watch by {id,pool,slot,prov_ptr}, all pool=5 unthrottled; detour17 state_wr on FUN_1411b0bc0 9-byte writer; seek_desc NOT hooked (generic setter); kill_fields/kill_hex; id registry probe 0x764E3A0/0x4E66270)\n");
+    log_linef("# konchelga runtime hooks v0.9.0 session 97 (19 hooks; ALL read-only; new detour18 bundle_dtor on FUN_140018350 parent-provider deleting destructor: caller+stack code candidates; detour16 release_eval v2 watch by {id,pool,slot,prov_ptr}, all pool=5 unthrottled; detour17 state_wr on FUN_1411b0bc0 9-byte writer; detour13 state5_delta; seek_desc NOT hooked (generic setter); kill_fields/kill_hex; id registry probe 0x764E3A0/0x4E66270)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);

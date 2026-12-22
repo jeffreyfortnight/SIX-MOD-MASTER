@@ -79,15 +79,56 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   2 PHONES. Provider `0x3756` (`d350=196.3410`, start position 137.7575) was killed at position 159.9175
   (22.16 s of life) because the pool-slot table was already zero; `kill(7)` is a getter result, not a
   trigger. Flash FM and 2 PHONES controls were valid; no crash.
-- Session 96 (offline RE + instrumentation, run 45 READY): `H-DURATION` disproved (AWC stream 196.36 s),
+- Session 96 (offline RE + instrumentation, run 45 done): `H-DURATION` disproved (AWC stream 196.36 s),
   the engine's seek/EOF algorithm predicts 58.58 s remaining from offset 137.7575 s; `FUN_144dde700`
-  (destructor, vtable+0x50) is the only observed pool-slot nullifier; the caller for our slot is still
-  unknown. `vtable+0x48` resolves to `FUN_144f22a30`, D47 («deck cannot go 4→5») is disproved.
-  See `mods/konchelga_radio/evidence/run44/RE/{RUN44_DEEP,AWC_FACTS,SEEK_EOF_PATH,RELEASE_INITIATOR,GATE2}.md`.
-- Current instrumentation: hooks **v0.8.0** (18 read-only hooks; `release_eval v2` + `state_wr`) and
-  probe **v0.30.0** (`prov_tick`), installed for run 45; protocol and decision table in
-  [`mods/konchelga_radio/evidence/run45/PROTOCOL.md`](mods/konchelga_radio/evidence/run45/PROTOCOL.md).
+  (destructor, vtable+0x50) is the only observed pool-slot nullifier. Run 45 closed Q1 by caller:
+  `release_eval v2` at 84 016 ms logged `caller=0x18370` (`FUN_140018350` → `FUN_140018380` →
+  `FUN_144dde700`) for our provider `0x2bb8` (`pool=5, slot=0x33`), 15 ms before `kill(7)`; the
+  destructor trigger is still unknown, and `prov_tick` v0.30.0 returned constants. Q2 closed
+  (43/43 `4→5` with `caller=0x1272d8`; D47 disproved).
+  See `mods/konchelga_radio/evidence/run44/RE/{RUN44_DEEP,AWC_FACTS,SEEK_EOF_PATH,RELEASE_INITIATOR,GATE2}.md`
+  and `evidence/run45/{ANALYSIS.md,PROTOCOL.md}`.
+- Session 97 (offline RE + run 46 READY, read-only): **bundle anatomy** (`evidence/run46/RE/BUNDLE_ANATOMY.md`):
+  the deck handle `deck+0x340` resolves to the **container** provider (factory `0x45F6E0` type 8,
+  vtable `0x65F9580`, ctor `0x20D8050`, alloc `0x1D0`, deleting dtor `0x18350` → body `0x18380`) with
+  up to 16 child providers (`+0x184` count, `+0xB4[16]` pool-5 slots) and a wave handle at `+0x7C`
+  (table `*(u64*)(base+0xA9246E8)`, stride `0x868`). Our run-45 group = parent `slot 51` + 2 leaves
+  (type `0x11`, vtable `0x65F7E20`, ctor `0x50C1630`, `0x240` B, `+0x21C` → 16-byte table at
+  `base+0x9AED9D8`) + 1 container (type `0x0C`, vtable `0x65F9010`, ctor `0x520FFD0`, `0x138` B).
+  `prov_tick` v0.30.0 read the container (its `+0x20/+0x30` are the start offset `114.7325`), while the
+  `FUN_144F1E610` remain/status fields live in the leaves. **H-BLOCK (hypothesis):** audible stop matches
+  the next A3 block boundary (run41 4.3 s vs heard ~1 s; run44 9.02 s vs ~10 s; run45 7.61 s vs
+  "just over 5 s"); bundle death follows ~11–13 s later.
+- Current instrumentation: hooks **v0.9.0** (19 read-only hooks; `bundle_dtor` on `FUN_140018350`:
+  caller + up to 12 code pointers from the caller's stack) and probe **v0.31.0** (bundle dump:
+  `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw`, replacing `prov_tick`), used in run 46.
+  Protocol and decision table: [`mods/konchelga_radio/evidence/run46/PROTOCOL.md`](mods/konchelga_radio/evidence/run46/PROTOCOL.md).
   v0.41.0 is **not** installed: no `AWC_DEFECT.md`, no byte-level proof of a data defect (D45).
+- Run 46 (session 97 CLOSED, 3 launches, logs in `evidence/run46/logs/`, analysis in
+  `evidence/run46/ANALYSIS.md`, RE in `evidence/run46/RE/RELEASE_CHAIN.md`): owner heard our track for
+  **~1 s** (launches 2–3), then ~9–12 s silence, then 2 PHONES; launch 1: 2 PHONES to its natural end
+  at 2:15, then silence (our track never promoted). **Release initiator proven:** `bundle_dtor` 334
+  events, caller `0x42e96a` 331/334 = return address of `call FUN_144dda430` in `FUN_14042e750`
+  (voice pool walk); `FUN_144dda430` tail-jumps (`jmp rax` @0x4dda72b) to `(*vtable+0x50)(p,1)` when
+  `(p+0xFE & 3)==3` and (`p+0xD4==0xffff` or `dbase_pool[0x63A+d4*stride] >= 0`). State 3 is set by
+  `FUN_144de1600(p,3)` from `FUN_144ddab50` (voice tick: `vtable+0x70` returned 0 / steal-check /
+  bit `0x1F&0x10`) and `FUN_144de2690`. Chain: leaf `+0x70 = FUN_140017050` returns 0 (h21c==-1,
+  voice-slot alloc fails, `slot16+8==-1`, slot flag 0) → container `+0x70 = FUN_145595a30`
+  (`done==count` → 0) → parent `+0x70 = FUN_145181c40` (OR) → parent state 3 → deleted next pool tick.
+  Our provider: L2 `0x1e9c` created 63265/ready 63375/released 73765 (position 85.56 of 196.341,
+  10.50 s); L3 `0x23d5` created 63047/ready 63157/released 75329 (position 111.47, 12.28 s) — **not
+  EOF**; 2 PHONES and Flash FM reach EOF and are killed normally. The audible stop (~64.3 s) happens
+  **earlier** than provider death; at 65.16 s the probe still sees a "playing" bundle (position
+  advancing, state 2, same fields as Flash FM); leaves are not dumped by the probe and the full-dump
+  tick took 2.6–10.7 s (1 sample per provider life). **H-BLOCK is numerically not supported**
+  (21.9/23.2 s to the next A3 boundary vs ~1 s heard). Launch 1: after the 2 PHONES EOF the deck of
+  our track (`1166F0`, provider `0x25534`) entered `state=4` and was **not promoted 4→5** — 83
+  `s4_gate` samples: state 4, provider alive, `f94=2`, `g1=1`, `v/w/limit=0`, bundle frozen
+  (`d20=d30=0`, `+0x170=0`) — recurrence of A2 (run 44).
+- Next (session 98, run 47): hooks v0.10.0 add `detour19` on `FUN_144de1600` (0x4de1600, 2 args,
+  10-byte prologue) logging provider/pool/slot, old/new state and caller RVA; probe v0.32.0 adds a
+  light high-rate "leaf watch" (200–250 ms, absolute `GetTickCount64`): parent, container, both leaves
+  from container `+0xB4`, `slot16` via `h21c`, and the `+0x12E` record.
 - Rules: native audio engine only; never write into the game folder; stock stations untouched; one
   behaviour variable per run; read-only hooks (no per-station per-tick detours); caller/arity proof for
   every new hook; keep «verified by running» separate from «read in code» and «hypothesis».
@@ -103,23 +144,28 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `tools/radio80.py` — run 34+ scan analysis (`keys[]` / pair map / rows / raw leaf classification).
 - `mods/konchelga_radio/tools/build_v0360.py` — builds the v0.36.0 staging (pre-index table 1 count 4990 → 4991);
   **crashes the game at startup 6/6 (D45) — do not install.**
-- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.30.0**, 13/13 tests):
-  `s4_gate`, `state_trace`, `trigger`, `readpath`, `prov_tick`. Built with
-  `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`.
-- `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks **v0.8.0** (18 read-only hooks,
-  `/W4 /WX`; `release_eval v2`, `state_wr`).
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.31.0**, 14/14 tests):
+  `bundle` dump (`bundle`, `bundle_child`, `bundle_wave`, `bundle_raw`), plus `s4_gate`, `state_trace`,
+  `trigger`, `readpath`. Built with `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`.
+- `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks **v0.9.0** (19 read-only hooks,
+  `/W4 /WX`; new `bundle_dtor`; `release_eval v2`, `state_wr`).
 - RE tooling: Ghidra 12.2 headless (`C:\Users\ItcyP\Tools\mcp\ghidra_12.2_PUBLIC`), project
   `work/re/ghidra_projects/game87`, read-only copy `work/re/game_scarlett_master.exe`, JDK 25 in
-  `work/jdk/jdk-25.0.5.1+2`. Session 96 scripts/outputs are in `work/session96/re/`.
-  Knowledge: `f88` is the provider's start offset; `FUN_144f1e610` computes the remaining time;
-  `FUN_144dde700` nulls the pool-slot tables; `vtable+0x48` = `FUN_144f22a30`.
+  `work/jdk/jdk-25.0.5.1+2`. Session 96/97 scripts/outputs are in `work/session96/re/` and
+  `work/session97/re/`. Knowledge: `f88` is the provider's start offset; `FUN_144f1e610` computes the
+  remaining time (leaf providers); `FUN_144dde700` nulls the pool-slot tables; `vtable+0x48` =
+  `FUN_144f22a30`; the music provider is a parent container (type 8) owning leaf/container children.
 
 ## What we want from an external AI
 
-- From run 45 logs: identify the caller of `FUN_144dde700` for our `(pool=5, slot=0x3c)` provider and
-  decide whether the early silence is EOF/decode error (`prov_tick`) or an external destructor.
-- Classify the second `FUN_1451cca70` gate / `FUN_144f22a30` step after `vtable+0x48` using `state_wr`;
-  do not hook hot `0x127220` / `0x4FD4020` (D6).
+- From run 46 logs (done, `evidence/run46/ANALYSIS.md`): the release initiator is `FUN_14042e750 →
+  FUN_144dda430` (state 3). Open question for run 47: why the leaves return 0 / get state 3 at
+  10.5–12.3 s while the sound stops after ~1 s (is the silence outside the leaves?), and why the
+  deck of our track is not promoted 4→5 after a natural EOF (launch 1). The next instrumentation
+  (state-setter hook + fast leaf dump) is described in `evidence/run46/ANALYSIS.md` §6.
+- If H-BLOCK is supported, read the AWC block-transition code (reader behind `0x4A7AD0` / the wave
+  object) before proposing any data change; `AWC_DEFECT.md` requires code + bytes + predicted lifetime.
+- Do not hook hot `0x127220` / `0x4FD4020` (D6); stock stations stay untouched.
 - Prior art review is in [`docs/RADIO_PRIOR_ART.md`](docs/RADIO_PRIOR_ART.md); no data-level new-station
   project was found publicly.
 - Concrete artefacts: docs, log analysis, code patches and test plans — placed into the repo structure

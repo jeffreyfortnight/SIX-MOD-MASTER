@@ -1,0 +1,45 @@
+{
+  "schema": "run46-scan/1",
+  "logs": {
+    "hooks.log": 34839,
+    "probe.log": 100118,
+    "launches": 3
+  },
+  "per_launch": {
+    "1": {
+      "events": 10318,
+      "bundle_dtor": 152,
+      "release_eval": 3786,
+      "kills_ours": 2,
+      "our_provider_events": [
+        "2 PHONES 0x2e3c 68609-209000 (EOF 214.02/213.991)",
+        "our track 0x25534 state4 203906..end, never 4->5"
+      ]
+    },
+    "2": {
+      "events": 13514,
+      "bundle_dtor": 117,
+      "release_eval": 3150,
+      "kills_ours": 16,
+      "our_provider_events": [
+        "our track 0x1e9c 63265-73765 pos 75.23->85.56 (10.50 s)",
+        "2 PHONES 0x2d3f 74000-288031 (EOF)"
+      ]
+    },
+    "3": {
+      "events": 10938,
+      "bundle_dtor": 65,
+      "release_eval": 2471,
+      "kills_ours": 8,
+      "our_provider_events": [
+        "our track 0x23d5 63047-75329 pos 99.17->111.47 (12.28 s)",
+        "2 PHONES 0x3cfa 75532-289579 (EOF)"
+      ]
+    }
+  },
+  "hook_status_ok": [
+    19,
+    19,
+    19
+  ]
+}
