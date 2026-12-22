@@ -1,5 +1,33 @@
 # Changelog
 
+## Сессия 101 · run 50 READY (23.12.2026)
+
+- **Офлайн-RE (игра не запускалась):**
+  - Стоп-бит провайдера — **`+0xF8 & 0x10`**, не `+0x1F` (декомпилятор: `param_1 + 0x1f` на
+    `longlong*` = `+0xF8`; дизассемблер `test byte [rsi+0xf8], 0x10`). `evidence/run50/RE/BIT1F_WRITERS.md`.
+  - Единственный писатель — `FUN_144de2a30` (`p[+0x48] = DAT_14aa31a7c[(p[+0x7F]&0x1F)*0x20]`,
+    `p[+0xF8] |= 0x10`), условие: `f7&0x40` + `FUN_144de1120()==0` + `(f9&8)==0` в `FUN_144ddab50`
+    после `vtable+0xb0`; бит = маркер ожидания с таймаутом `0xea61` (60 001 мс) и требованием
+    живого ребёнка (`FUN_144de2290`). Хук не ставился (RIP-relative во 2-й инструкции пролога).
+  - Исправлена таблица caller `state_set`: `0x4ddafd9` = `vtable+0x70==0`, `0x4ddafc8` = ветка
+    бита/таймаут. В run49 у target `0x2c35` был `0x4ddafd9` при `pf8=0x3a` → стоп от `vtable+0x70`.
+    Статистика run49: `0x4ddafd9` — 420 933, `0x4ddafc8` — 20 151 (из 2→3).
+  - `SLOT16_WRITER.md`: все 9 обращений к таблице slot16; писателя `s1` в `.text` нет; кандидат —
+    методы wave-объекта (vtable RVA `0x60645A0`, зашифрованный/упакованный регион `.rdata`, энтропия 7.12).
+  - `DECODER_CONTRACT.md`: факты kunaiss v2.0.1 (GPL-3.0, только факты): voice start `0x7FC70`,
+    декодер `0x65F4730`, pump `0x4E641F0`, ring `decoder+0x100`, ring write `0x4E64F00`, конец голоса
+    по `voice+0xAC == total`; wave-таблица `0xA9246E8`/`0x868` совпадает с нашей; PR #12 JaredWogan.
+  - `GATE2_PLAN.md`: путь `4→5`, логический разбор (R1–R4), план read-only подтверждения A2 без hot-хуков.
+- **Проба v0.34.0** `f366eba942f809b1437d20f6e376fd22574935c04f7edc73318e70857e887fb0` (25/25
+  Rust-тестов, +5 новых): строки `bitflip` (изменение f7/f8/f9/f1f у parent/cont/leaf: old→new,
+  `bit10`, `s1`, `u120`, `t48`, `nowtbl`, `wait_elapsed`, `expired`), поля `t48/nowtbl` в
+  parent/cont/leaf, разовый `wavevt` (8 qword vtable wave).
+- **READY:** `session.py prepare --closed --id 101 --probe …v0.34.0.dll` (слой не переустанавливался),
+  `check` → STATUS OK (`vise: active=True`), arity 20/20 PASS, prerun v37 PASS (20/20), тесты 140 OK / 4 skip.
+- **Документы:** `RADIO_PRIOR_ART.md` (строка kunaiss), `TOOLS.md` (openRAGE как read-only инспектор),
+  `OPENRAGE_CHECK.md` (запрос владельцу), `PROTOCOL.md` (сценарий, fail-fast, решающая таблица),
+  KONCHELGA_ROADMAP D50 (исправление трактовки бита/caller), errata в run49.
+
 ## Прогон 49 · разбор (сессия 100 CLOSED, 4 запуска, 22.12.2026)
 
 - **Владелец (4 запуска):** зап.1 — 2 PHONES с 1-й секунды, перебивка 0:55 → тишина,

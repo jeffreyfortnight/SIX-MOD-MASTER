@@ -38,7 +38,7 @@
 |---|---|---|
 | **vicerpf** `convert`/`mod` | AWC → Ogg Opus (PCM → WAV); замена аудио-потоков; добавление нового звука в pack | Музыкальные потоки (радио-песни, стемы) принимают `.opus`; замена WAV → Opus 48 кГц; новый звук `new_<name>.<ext>` только в streamed-паках; новый звук заиграет, только если метаданные звука его называют |
 | **gta6-explorer** `radio`/`awc`/`music` | Экспорт радиостанций и плейлистов (M3U8, CUE, главы), каталог песен/станций, просмотр audio-config и TRACKID | `python3 -m gta6x radio --list`; `--config-links` привязывает записи конфига к банкам; «station membership» официально не подтверждён |
-| **OpenRAGE** | AWC: воспроизведение, экспорт Ogg Opus, замена из WAV | Модуль `or-media` — AGPL-3.0-only |
+| **OpenRAGE** | AWC: воспроизведение, экспорт Ogg Opus, замена из WAV; **read-only инспектор/плеер RPF9** — независимая проверка AWC/metadata | Модуль `or-media` — AGPL-3.0-only. Запрошен у владельца как независимая проверка нашего банка (контейнерный ключ `0x4309E344`, wave `0xD7082B91`, хост-пак `core.radiostation.flash_fm`) и объектов `sounds_common` (`eea904bacae41bbe`) / `BankSizes` (`85428c98e5b4a8a6`): проиграть банк целиком (~196 с), экспортировать XML, сравнить со стоком. Статус — `mods/konchelga_radio/evidence/run50/OPENRAGE_CHECK.md`; игровые данные в git не коммитить |
 
 ## 3. Рантаймы (слои Xbox → Windows) и лаунчеры
 

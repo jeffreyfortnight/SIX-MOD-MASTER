@@ -104,6 +104,21 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw`, replacing `prov_tick`), used in run 46.
   Protocol and decision table: [`mods/konchelga_radio/evidence/run46/PROTOCOL.md`](mods/konchelga_radio/evidence/run46/PROTOCOL.md).
   v0.41.0 is **not** installed: no `AWC_DEFECT.md`, no byte-level proof of a data defect (D45).
+- Run 50 READY (session 101, 23.12.2026, no launches yet): layer v0.40.0 unchanged; hooks v0.10.0
+  `1ad9caca…` + probe **v0.34.0** `f366eba9…` (25/25 Rust tests: `bitflip`, `t48/nowtbl`, `wavevt`).
+  Offline RE corrections: the stop bit is **`provider+0xF8 & 0x10`** (decompiler printed
+  `param_1 + 0x1f` on a `longlong*` = +0xF8; disasm `test byte [rsi+0xf8],0x10`); its only writer is
+  `FUN_144de2a30` (`p[+0x48]=DAT_14aa31a7c[(p[+0x7F]&0x1F)*0x20]; p[+0xF8]|=0x10`) called when
+  `f7&0x40` (release) and `FUN_144de1120()==0` and `(f9&8)==0`; the bit is a wait marker (60 001 ms
+  timeout + live child via `FUN_144de2290`), not an external stop. Caller table fixed:
+  `state_set caller=0x4ddafd9` = `vtable+0x70 == 0`; `0x4ddafc8` = bit/timeout branch. Run 49 target
+  had `0x4ddafd9` with `pf8=0x3a` → stopped by `vtable+0x70`, not by the bit. Writer of `s1` is not
+  in `.text` (all 9 slot16 table accesses enumerated); candidate = wave-object methods (vtable RVA
+  `0x60645A0` in an encrypted/packed `.rdata` region, entropy 7.12) → probe logs `wavevt`. kunaiss
+  decoder contract (GPL-3.0, facts only): voice start `0x7FC70`, decoder `0x65F4730`, pump
+  `0x4E641F0`, ring `decoder+0x100`, ring write `0x4E64F00`, voice ends at `voice+0xAC == total`.
+  A2: `GATE2_PLAN.md` (R1 = deck not ticked by dispatcher, read-only plan). Docs: `evidence/run50/`.
+  v0.41.0 still not installed (D45).
 - Run 49 (session 100 CLOSED, 4 launches, 22.12.2026, analysis in `evidence/run49/ANALYSIS.md`):
   VISE restored (owner had disabled `xinput1_4.dll` manually after run 47); `session.py` now
   guards it (`ensure_vise`, `check` → NOT READY when hooks active but proxy off). Hooks v0.10.0

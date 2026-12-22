@@ -1,5 +1,11 @@
 # STATE3_CALLSITES — таблица caller `state_set` → ветка (сессия 100, офлайн-RE)
 
+> **ERRATA (сессия 101, run 50):** в таблице §2 перепутаны два call-site: `caller=0x4ddafd9` — это
+> **`vtable+0x70 == 0`** (`je` с `0x4ddacea`), а ветка бита `+0xF8 & 0x10` — это **`0x4ddafc8`**
+> (`0x4ddafb2`). Сам бит — в `+0xF8`, не в `+0x1F` (декомпилятор: `param_1 + 0x1f` на `longlong*`).
+> Подробно — `../run50/RE/BIT1F_WRITERS.md`. Ниже — исходный текст run49 без изменений.
+
+
 Источники: Ghidra 12.2 headless `work/session100/re/decomp.txt`, дизассемблер
 `work/session100/re/state3_sites.txt` (длины CALL, хвостовые JMP), хук v0.10.0
 `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (`detour19`: `caller = _ReturnAddress() - g_base`).

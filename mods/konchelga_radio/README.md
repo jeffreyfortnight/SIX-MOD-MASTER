@@ -30,6 +30,8 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 [`evidence/run49/ANALYSIS.md`](evidence/run49/ANALYSIS.md),
 [`evidence/run49/PROTOCOL.md`](evidence/run49/PROTOCOL.md),
 [`evidence/run49/RE/`](evidence/run49/RE/),
+[`evidence/run50/PROTOCOL.md`](evidence/run50/PROTOCOL.md),
+[`evidence/run50/RE/`](evidence/run50/RE/),
 [`evidence/run47/ANALYSIS.md`](evidence/run47/ANALYSIS.md)
 и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md).
 

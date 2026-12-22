@@ -159,10 +159,21 @@ const CONT_VT: u32 = 0x065F_9010;
 // state or +0xFE change / at most once per 30 s.
 // v0.33.0 adds one `wave` row per deck sample (fields from evidence/run49/RE/WAVE_FIELDS.md)
 // and decodes each `slot16` raw hex into s0..s3 dwords next to the raw value.
-const PROBE_VERSION: &str = "0.33.0";
+// v0.34.0 (session 101): the stop bit is [provider+0xF8] & 0x10 (not +0x1F: the decompiler
+// prints `*(byte*)(param_1 + 0x1f)` on a longlong* = +0xF8). Adds a `bitflip` row whenever
+// f7/f8/f9/f1f of a watched provider changes (old -> new, s1, u120, wait timestamp +0x48 and
+// the timer-table value from DAT_14aa31a7c), plus `t48`/`nowtbl` on parent/cont/leaf rows and
+// a one-time `wavevt` dump of the wave object's vtable qwords.
+const PROBE_VERSION: &str = "0.34.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
+// ---- Session 101 (probe v0.34.0): stop-bit / wait-timer constants (read-only RE) ----
+// FUN_144de2a30: p+0x48 = DAT_14aa31a7c[(p[+0x7f] & 0x1f) << 5]; p[+0xF8] |= 0x10.
+// FUN_144ddab50 keeps ticking while (now_table - p[+0x48]) < 0xEA61 (60001 ms).
+const WAIT_TIMER_TABLE_RVA: usize = 0x0AA3_1A7C;
+const WAIT_TIMEOUT_MS: u32 = 0xEA61;
+const BITF_STOP: u8 = 0x10; // stop/wait bit inside provider byte +0xF8
 const BUNDLE_DUMP_MIN_MS: u64 = 30_000;
 // ---- Session 95 (probe v0.29.0): state-4 gate inputs (RE A2) + provider slot data (RE A3) ----
 // FUN_144da4590() = *(usize*)(base + VOICE_MGR_PTR_RVA) + VOICE_MGR_BASE_OFF (voice manager).
@@ -1675,6 +1686,112 @@ fn slot16_fields(raw: String) -> Vec<(String, String)> {
     out
 }
 
+// ---- Session 101 (probe v0.34.0): bitflip watch + wait timer (pure helpers + tiny state) ----
+
+/// Four provider flag bytes that the voice tick reads. `f8 & 0x10` is the stop/wait bit
+/// (test byte [rsi+0xf8],0x10 at 0x4ddac6e / 0x4ddaf4f); `f7 & 0x40` is the release flag
+/// that leads to FUN_144de2a30 setting the bit; `f9 & 8` is the immediate-stop flag.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct FlagSnap {
+    f7: u8,
+    f8: u8,
+    f9: u8,
+    f1f: u8,
+}
+
+impl FlagSnap {
+    fn bit10(&self) -> bool {
+        self.f8 & BITF_STOP != 0
+    }
+}
+
+fn flags_changed(old: FlagSnap, new: FlagSnap) -> bool {
+    old != new
+}
+
+/// FUN_144ddab50: with f8 & 0x10 set the tick continues only while a child slot is in state 2
+/// and (p[+0x48] == 0 || (now_table - p[+0x48]) < 0xEA61). Returns None when p[+0x48] == 0
+/// (no timer), otherwise the unsigned 32-bit elapsed value the game compares.
+fn wait_elapsed_ms(now_table: Option<u32>, t48: u32) -> Option<u32> {
+    if t48 == 0 {
+        return None;
+    }
+    now_table.map(|n| n.wrapping_sub(t48))
+}
+
+/// True when the game's timeout test `elapsed < 0xEA61` fails (elapsed >= 60001 ms).
+fn wait_timed_out(now_table: Option<u32>, t48: u32) -> bool {
+    match wait_elapsed_ms(now_table, t48) {
+        Some(d) => d >= WAIT_TIMEOUT_MS,
+        None => false,
+    }
+}
+
+/// Pure formatter for one `bitflip` row. Unknown values are printed as `?`, never guessed.
+fn format_bitflip_line(
+    t_abs: u64, label: &str, deck: usize, role: &str, ptr: usize, prov: u32, slot: u32, pool: u32,
+    old: FlagSnap, new: FlagSnap, s1: Option<u32>, u120: Option<u32>, t48: u32, now_table: Option<u32>,
+) -> String {
+    let opt = |v: Option<u32>| v.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string());
+    let elapsed = wait_elapsed_ms(now_table, t48).map(|d| d.to_string()).unwrap_or_else(|| "?".to_string());
+    format!(
+        "{t_abs}\tbitflip\t{label}\tdeck={deck:#x}\tprov=0x{prov:x}\tslot={slot}\tpool={pool}\trole={role}\tptr={ptr:#x}\
+         \tf8=0x{:02x}->0x{:02x}\tf7=0x{:02x}->0x{:02x}\tf9=0x{:02x}->0x{:02x}\tf1f=0x{:02x}->0x{:02x}\
+         \tbit10={}->{}\ts1={}\tu120={}\tt48=0x{t48:08x}\tnowtbl={}\twait_elapsed={}\texpired={}",
+        old.f8, new.f8, old.f7, new.f7, old.f9, new.f9, old.f1f, new.f1f,
+        if old.bit10() { 1 } else { 0 }, if new.bit10() { 1 } else { 0 },
+        opt(s1), opt(u120), opt(now_table), elapsed, if wait_timed_out(now_table, t48) { 1 } else { 0 },
+    )
+}
+
+/// Last flag snapshot per (deck, role, ptr). Emits a bitflip only when the snapshot changes;
+/// the first sighting of a provider just seeds the table.
+static LAST_FLAGS: Mutex<Vec<(usize, u8, usize, FlagSnap)>> = Mutex::new(Vec::new());
+
+fn note_flags(deck: usize, role: u8, ptr: usize, snap: FlagSnap) -> Option<(FlagSnap, FlagSnap)> {
+    let mut g = match LAST_FLAGS.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    if let Some(e) = g.iter_mut().find(|e| e.0 == deck && e.1 == role && e.2 == ptr) {
+        if e.3 == snap {
+            return None;
+        }
+        let old = e.3;
+        e.3 = snap;
+        return Some((old, snap));
+    }
+    if g.len() >= 512 {
+        g.remove(0);
+    }
+    g.push((deck, role, ptr, snap));
+    None
+}
+
+/// One-time dump of the wave object's vtable qwords (first 8). Returns None if already logged.
+static WAVE_VT_SEEN: Mutex<Vec<usize>> = Mutex::new(Vec::new());
+
+fn note_wave_vt(wvtbl: usize) -> bool {
+    let mut g = match WAVE_VT_SEEN.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    if wvtbl == 0 || g.contains(&wvtbl) {
+        return false;
+    }
+    if g.len() >= 64 {
+        g.remove(0);
+    }
+    g.push(wvtbl);
+    true
+}
+
+/// Session 101: `s1` (dword 1) of the slot16 record for a handle, through the safe helpers.
+fn slot16_s1(base: usize, handle: u16) -> Option<u32> {
+    let raw = slot16_hex(base, handle);
+    decode_slot16_hex(&raw)[1]
+}
+
 /// Session 100 (v0.33.0): pure formatter of wave fields for a leafwatch `wave` row.
 /// Field names are offsets; `?` means the safe read failed (no guessed values).
 fn wave_fields_txt(
@@ -2681,9 +2798,41 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
     0
 }
 
+/// Session 101: flag snapshot of a provider object (f7/f8/f9/f1f).
+unsafe fn flag_snap(cp: usize) -> FlagSnap {
+    FlagSnap {
+        f7: read_u8(cp + 0xF7).unwrap_or(0),
+        f8: read_u8(cp + 0xF8).unwrap_or(0),
+        f9: read_u8(cp + 0xF9).unwrap_or(0),
+        f1f: read_u8(cp + 0x1F).unwrap_or(0),
+    }
+}
+
+/// Session 101: p+0x48 (wait start timestamp) and the timer-table "now" value indexed by
+/// (p[+0x7f] & 0x1f) << 5 from DAT_14aa31a7c (same index as FUN_144de2a30 / FUN_144ddab50).
+unsafe fn wait_timer_fields(base: usize, cp: usize) -> (u32, Option<u32>) {
+    let t48 = read_u32(cp + 0x48).unwrap_or(0);
+    let idx = (read_u8(cp + 0x7F).unwrap_or(0) & 0x1f) as usize;
+    let now = read_u32(base + WAIT_TIMER_TABLE_RVA + idx * 0x20);
+    (t48, now)
+}
+
+/// Session 101: emit a `bitflip` row when f7/f8/f9/f1f of (deck, role, ptr) changed.
+unsafe fn emit_bitflip(
+    base: usize, ctx: &LeafWatchCtx, role: &str, ptr: usize,
+    old: FlagSnap, new: FlagSnap, s1: Option<u32>, u120: Option<u32>,
+) {
+    let (t48, now) = unsafe { wait_timer_fields(base, ptr) };
+    log_line(&format_bitflip_line(
+        ctx.t_abs, ctx.label, ctx.deck, role, ptr, ctx.prov, ctx.slot, ctx.pool,
+        old, new, s1, u120, t48, now,
+    ));
+}
+
 /// Session 99 (probe v0.32.0): emit one leafwatch row for a leaf provider (vtable 0x65F7E20).
 unsafe fn leafwatch_leaf(base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, role: &str) {
     let h21c = read_u16(cp + 0x21C).unwrap_or(0xffff);
+    let (t48, nowtbl) = unsafe { wait_timer_fields(base, cp) };
     let mut b23a = String::new();
     for off in 0x23A..=0x23E {
         b23a.push_str(&format!("{:02x}", read_u8(cp + off).unwrap_or(0)));
@@ -2704,6 +2853,8 @@ unsafe fn leafwatch_leaf(base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, r
         ("f8".to_string(), format!("0x{:02x}", read_u8(cp + 0xF8).unwrap_or(0))),
         ("f9".to_string(), format!("0x{:02x}", read_u8(cp + 0xF9).unwrap_or(0))),
         ("f1f".to_string(), format!("0x{:02x}", read_u8(cp + 0x1F).unwrap_or(0))),
+        ("t48".to_string(), format!("0x{t48:08x}")),
+        ("nowtbl".to_string(), nowtbl.map(|v| format!("0x{v:08x}")).unwrap_or_else(|| "?".to_string())),
         ("i1fc".to_string(), (read_u32(cp + 0x1FC).unwrap_or(0) as i32).to_string()),
         ("h21c".to_string(), format!("0x{h21c:04x}")),
         ("h22e".to_string(), format!("0x{:04x}", read_u16(cp + 0x22E).unwrap_or(0))),
@@ -2715,6 +2866,11 @@ unsafe fn leafwatch_leaf(base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, r
     ];
     fields.extend(slot16_fields(slot16_hex(base, h21c)));
     log_line(&format_leafwatch_line(ctx, role, cp, &fields));
+    let snap = unsafe { flag_snap(cp) };
+    if let Some((old, new)) = note_flags(ctx.deck, 3, cp, snap) {
+        let s1 = slot16_s1(base, h21c);
+        unsafe { emit_bitflip(base, ctx, role, cp, old, new, s1, None) };
+    }
 }
 
 /// Session 99 (probe v0.32.0): emit one leafwatch row for the nested container (vtable 0x65F9010)
@@ -2723,11 +2879,13 @@ unsafe fn leafwatch_container(
     base: usize, ctx: &LeafWatchCtx, cp: usize, cvt: u32, pbase: usize, stride: usize,
 ) {
     let h12e = read_u16(cp + 0x12E).unwrap_or(0xffff);
+    let (t48, nowtbl) = unsafe { wait_timer_fields(base, cp) };
     let cnt = (read_u32(cp + 0x128).unwrap_or(0) as usize).min(16);
     let mut b4 = [0xffffu16; 16];
     for (i, s) in b4.iter_mut().enumerate().take(cnt) {
         *s = read_u16(cp + 0xB4 + i * 2).unwrap_or(0xffff);
     }
+    let u120 = read_u32(cp + 0x120).unwrap_or(0);
     let mut fields = vec![
         ("vtbl".to_string(), format!("0x{cvt:x}({})", bundle_vt_name(cvt))),
         ("fe".to_string(), format!("0x{:02x}", read_u8(cp + 0xFE).unwrap_or(0))),
@@ -2736,13 +2894,21 @@ unsafe fn leafwatch_container(
         ("f7".to_string(), format!("0x{:02x}", read_u8(cp + 0xF7).unwrap_or(0))),
         ("f8".to_string(), format!("0x{:02x}", read_u8(cp + 0xF8).unwrap_or(0))),
         ("f9".to_string(), format!("0x{:02x}", read_u8(cp + 0xF9).unwrap_or(0))),
-        ("u120".to_string(), read_u32(cp + 0x120).unwrap_or(0).to_string()),
+        ("f1f".to_string(), format!("0x{:02x}", read_u8(cp + 0x1F).unwrap_or(0))),
+        ("t48".to_string(), format!("0x{t48:08x}")),
+        ("nowtbl".to_string(), nowtbl.map(|v| format!("0x{v:08x}")).unwrap_or_else(|| "?".to_string())),
+        ("u120".to_string(), u120.to_string()),
         ("u128".to_string(), read_u32(cp + 0x128).unwrap_or(0).to_string()),
         ("h12e".to_string(), format!("0x{h12e:04x}")),
         ("b4".to_string(), leafwatch_ch_txt(&b4[..cnt])),
     ];
     fields.extend(slot16_fields(slot16_hex(base, h12e)));
     log_line(&format_leafwatch_line(ctx, "cont", cp, &fields));
+    let snap = unsafe { flag_snap(cp) };
+    if let Some((old, new)) = note_flags(ctx.deck, 2, cp, snap) {
+        let s1 = slot16_s1(base, h12e);
+        unsafe { emit_bitflip(base, ctx, "cont", cp, old, new, s1, Some(u120)) };
+    }
     for s in b4.iter().take(cnt) {
         let Some(lp) = bundle_slot_ptr(pbase, stride, *s) else {
             log_line(&format_leafwatch_line(ctx, "leaf", 0, &[
@@ -2758,6 +2924,7 @@ unsafe fn leafwatch_container(
 
 /// Session 100 (v0.33.0): one `wave` row for the parent's wave handle (+0x7C).
 /// Fields are the read-only set from evidence/run49/RE/WAVE_FIELDS.md; failures are `?`.
+/// Session 101: also dumps the wave vtable qwords once per distinct vtable pointer (`wavevt`).
 unsafe fn leafwatch_wave(base: usize, ctx: &LeafWatchCtx, pp: usize) {
     let h = read_u16(pp + 0x7C).unwrap_or(0xffff);
     let table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
@@ -2786,6 +2953,22 @@ unsafe fn leafwatch_wave(base: usize, ctx: &LeafWatchCtx, pp: usize) {
     let d0opt = if d0 != 0 { Some(d0 as u64) } else { None };
     let fields = wave_fields_txt(wave, wvtbl, st840, d0opt, dcnt, dsmp, dsr, dch, w120);
     log_line(&format_leafwatch_line(ctx, "wave", wave, &fields));
+    if let Some(vt) = wvtbl {
+        let vt_addr = vt as usize;
+        if is_readable_region(vt_addr) && note_wave_vt(vt_addr) {
+            let mut vf = vec![("wave".to_string(), format!("{wave:#x}"))];
+            for i in 0..8usize {
+                let v = read_u64(vt_addr + i * 8);
+                let txt = match v {
+                    Some(q) if q >= base as u64 && q < base as u64 + 0x1000_0000 => format!("rva=0x{:x}", q - base as u64),
+                    Some(q) => format!("0x{q:x}"),
+                    None => "?".to_string(),
+                };
+                vf.push((format!("vt{i}"), txt));
+            }
+            log_line(&format_leafwatch_line(ctx, "wavevt", vt_addr, &vf));
+        }
+    }
 }
 
 /// Session 99 (probe v0.32.0): one 220 ms sample for one deck. Decks with a live provider
@@ -2820,6 +3003,7 @@ unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize) {
     for (i, s) in ch.iter_mut().enumerate().take(count) {
         *s = read_u16(pp + 0xB4 + i * 2).unwrap_or(0xffff);
     }
+    let (t48, nowtbl) = unsafe { wait_timer_fields(base, pp) };
     let fields = vec![
         ("vtbl".to_string(), format!("0x{pvt:x}({})", bundle_vt_name(pvt))),
         ("fe".to_string(), format!("0x{fe:02x}")),
@@ -2827,8 +3011,18 @@ unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize) {
         ("q1c0".to_string(), format!("{:#x}", read_u64(pp + 0x1C0).unwrap_or(0))),
         ("u184".to_string(), read_u32(pp + 0x184).unwrap_or(0).to_string()),
         ("ch".to_string(), leafwatch_ch_txt(&ch[..count])),
+        ("f7".to_string(), format!("0x{:02x}", read_u8(pp + 0xF7).unwrap_or(0))),
+        ("f8".to_string(), format!("0x{:02x}", read_u8(pp + 0xF8).unwrap_or(0))),
+        ("f9".to_string(), format!("0x{:02x}", read_u8(pp + 0xF9).unwrap_or(0))),
+        ("f1f".to_string(), format!("0x{:02x}", read_u8(pp + 0x1F).unwrap_or(0))),
+        ("t48".to_string(), format!("0x{t48:08x}")),
+        ("nowtbl".to_string(), nowtbl.map(|v| format!("0x{v:08x}")).unwrap_or_else(|| "?".to_string())),
     ];
     log_line(&format_leafwatch_line(&ctx, "parent", pp, &fields));
+    let snap = unsafe { flag_snap(pp) };
+    if let Some((old, new)) = note_flags(deck, 1, pp, snap) {
+        unsafe { emit_bitflip(base, &ctx, "parent", pp, old, new, None, None) };
+    }
     unsafe { leafwatch_wave(base, &ctx, pp) };
     let pools = read_usize(base + POOLS_RVA).unwrap_or(0);
     let stride = read_u32(base + POOL_STRIDE_RVA).unwrap_or(0) as usize;
@@ -3124,7 +3318,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.33.0");
+        assert_eq!(PROBE_VERSION, "0.34.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -3325,5 +3519,82 @@ mod tests {
         assert!(should_full_bundle_dump(0x1000, 0x1e9c, 4, 0x0b, 150_100)); // >=30 s
         assert!(should_full_bundle_dump(0x1000, 0x23d5, 5, 0x0a, 151_000)); // new provider
         assert!(should_full_bundle_dump(0x2000, 0x1e9c, 5, 0x0a, 151_000)); // new deck
+    }
+
+    #[test]
+    fn bit10_flag_detects_only_bit_0x10() {
+        let a = FlagSnap { f7: 0x02, f8: 0x22, f9: 0xea, f1f: 0x00 };
+        let b = FlagSnap { f8: 0x32, ..a };
+        assert!(!a.bit10());
+        assert!(b.bit10());
+        assert!(flags_changed(a, b));
+        assert!(!flags_changed(a, a));
+        // 0x3a has bit 0x10; 0x18 also has bit 0x10; 0x02 does not.
+        assert!(FlagSnap { f8: 0x3a, ..a }.bit10());
+        assert!(FlagSnap { f8: 0x18, ..a }.bit10());
+        assert!(!FlagSnap { f8: 0x02, ..a }.bit10());
+        assert_eq!(BITF_STOP, 0x10);
+    }
+
+    #[test]
+    fn wait_timer_math_matches_fun_144ddab50() {
+        // p[+0x48] == 0: no timer (the game's `param_1[9] == 0` short-circuit).
+        assert_eq!(wait_elapsed_ms(Some(1_000), 0), None);
+        assert!(!wait_timed_out(Some(1_000), 0));
+        // elapsed < 0xEA61 (60001 ms) keeps the tick alive; >= stops.
+        assert_eq!(wait_elapsed_ms(Some(1_000 + 0xEA60), 1_000), Some(0xEA60));
+        assert!(!wait_timed_out(Some(1_000 + 0xEA60), 1_000));
+        assert!(wait_timed_out(Some(1_000 + 0xEA61), 1_000));
+        // unsigned 32-bit wrap is exactly what the game's `sub ecx, eax; cmp ecx, 0xea61; jb` sees.
+        assert_eq!(wait_elapsed_ms(Some(0x10), 0xFFFF_FFF0), Some(0x20));
+        assert!(!wait_timed_out(Some(0x10), 0xFFFF_FFF0));
+        assert!(!wait_timed_out(None, 1_000));
+        assert_eq!(WAIT_TIMER_TABLE_RVA, 0x0AA3_1A7C);
+        assert_eq!(WAIT_TIMEOUT_MS, 60_001);
+    }
+
+    #[test]
+    fn bitflip_line_formats_old_new_and_unknown() {
+        let old = FlagSnap { f7: 0x02, f8: 0x22, f9: 0xea, f1f: 0x00 };
+        let new = FlagSnap { f7: 0x42, f8: 0x32, f9: 0xea, f1f: 0x00 };
+        let line = format_bitflip_line(
+            1735688123456, "ours", 0x2930f83a0, "leaf", 0x10a488d00, 0x2c35, 27, 5,
+            old, new, Some(0x6c8ae2), Some(74290), 0x0000_0100, Some(0x0000_0100 + 0xEA60),
+        );
+        assert!(line.starts_with("1735688123456\tbitflip\tours\tdeck=0x2930f83a0\tprov=0x2c35\tslot=27\tpool=5\trole=leaf\tptr=0x10a488d00\t"));
+        assert!(line.contains("\tf8=0x22->0x32\tf7=0x02->0x42\tf9=0xea->0xea\tf1f=0x00->0x00\t"));
+        assert!(line.contains("\tbit10=0->1\t"));
+        assert!(line.contains("\ts1=7113442\tu120=74290\t"));
+        assert!(line.contains("\tt48=0x00000100\tnowtbl=60256\twait_elapsed=60000\texpired=0"));
+        assert!(!line.contains('\n'));
+        // Unknown values stay `?`, never fabricated.
+        let line2 = format_bitflip_line(1, "control", 0x10, "parent", 0x20, 0x1, 2, 5, old, new, None, None, 0, None);
+        assert!(line2.contains("\ts1=?\tu120=?\tt48=0x00000000\tnowtbl=?\twait_elapsed=?\texpired=0"));
+    }
+
+    #[test]
+    fn note_flags_emits_only_on_change() {
+        LAST_FLAGS.lock().unwrap().clear();
+        let a = FlagSnap { f7: 0x02, f8: 0x00, f9: 0xea, f1f: 0x00 };
+        let b = FlagSnap { f8: 0x10, ..a };
+        assert_eq!(note_flags(0x7777, 3, 0x8888, a), None); // first sighting seeds only
+        assert_eq!(note_flags(0x7777, 3, 0x8888, a), None);
+        assert_eq!(note_flags(0x7777, 3, 0x8888, b), Some((a, b)));
+        assert_eq!(note_flags(0x7777, 3, 0x8888, b), None);
+        // Different role or pointer is tracked separately.
+        assert_eq!(note_flags(0x7777, 2, 0x8888, b), None);
+        assert_eq!(note_flags(0x7777, 3, 0x9999, a), None);
+        assert_eq!(note_flags(0x7777, 3, 0x9999, b), Some((a, b)));
+        LAST_FLAGS.lock().unwrap().clear();
+    }
+
+    #[test]
+    fn note_wave_vt_dedupes_and_rejects_zero() {
+        WAVE_VT_SEEN.lock().unwrap().clear();
+        assert!(!note_wave_vt(0));
+        assert!(note_wave_vt(0x7ffd_7a4a_45a0));
+        assert!(!note_wave_vt(0x7ffd_7a4a_45a0));
+        assert!(note_wave_vt(0x7ffd_7a4a_46a0));
+        WAVE_VT_SEEN.lock().unwrap().clear();
     }
 }
