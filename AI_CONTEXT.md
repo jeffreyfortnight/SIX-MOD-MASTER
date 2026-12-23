@@ -42,7 +42,9 @@ Facts about the game folder (verified by listing):
 
 1. **Never write into the game folder.** Read from it, copy what you need into `work/`.
 2. **Never commit game files** (`.rpf`, extracted models/textures/audio, executables, keys). Only our own
-   code, docs and our own assets go to git.
+   code, docs and our own assets go to git. Exception: the owner's audio assets under
+   `mods/konchelga_radio/assets/` (AWC/opus/mp3, icons) are tracked on purpose — the mod's `.gitignore`
+   explicitly re-includes `assets/**` (`!assets/`, `!assets/**`); any other `*.awc` stays ignored.
 3. **Work assets are committed temporarily**; once integrated they are removed.
 4. **No invented facts.** Keep "verified by running" and "read in code / data" clearly apart. If something
    is unknown, write "unknown" and what would verify it. This is the owner's #1 rule.
