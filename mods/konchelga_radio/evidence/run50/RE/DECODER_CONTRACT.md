@@ -84,3 +84,21 @@ RVA с атрибуцией). Файлы: `src/real_station.cpp`, `src/game_audi
   сводится к: валидный wave + непустой ring + не доходить до `total` (или чтобы движок сам
   перезапускал трек, как стоковые станции).
 - Атрибуция: факты/RVA из `kunaiss/GTA-6-Custom-Radio-Station` v2.0.1 (GPL-3.0), код не копировался.
+
+## 6. Дополнение сессии 104 (полный разбор их кода, см. `../../run52/RE/KUNAISS_CONTRACT.md`)
+
+- **Точка захвата `voice`:** хук `voice start` `0x7FC70` (`vtable 0x65F4F10[0]`), после оригинала
+  `rcx=voice`: `[voice+0x60]=decoder`, `[voice+0x114]=flags` (бит 27 = streamed), `[voice+0x68]=sid`
+  (u16 id слота wave-таблицы). Пролог (наш exe, совпадает с их `kChecks`):
+  `56 57 55 53 48 83 EC 68 8B 81 14 01 00 00 0F BA E0 19 0F 83 ...` — 12+ байт без RIP-relative.
+- **Их `kCacheGetRva = 0x11CA840`** (ключ `block<<32 | song`) — это их «block cache get»; наш exe:
+  `0x11CA840` = `41 57 41 56 56 57 53 48 83 EC 30 48 B8 ...` (совпадает с их `kChecks`).
+- **VODKA (JaredWogan, PR #12, коммит `f742595`, release 1.4.0):** их game-sound путь писал звук в
+  буфер сразу после `XApuEnqueueCommand`, а VODKA (форк larp) декодирует Opus на worker-потоках
+  (`LARP_AUDIO_ASYNC`, по умолчанию с 0.4.7) → звучал сток. Фикс — замена на `XApuDequeueResult`.
+  Наш нативный путь идёт через настоящий декодер (не game-sound), но факт «на VODKA декод идёт на
+  потоках движка» важен для интерпретации `s1`/`ring`.
+- **Откат позиции у них:** `u32[voice+0xAC]` при `ac + 96000*20 >= total` → `ac -= (total/2 /
+  0x2CA600)*0x2CA600`; `total = hs[4]` из `slot+0xD0`. Их pump возвращает 0 всегда; `space =
+  (cap - fill - 0x400) & ~3`; подушка 0.3 с, пол 0.05 с; музыкальное кольцо 8 с, читатель стартует
+  на 0.45 с позади, движок держит ~0.7 с впереди.
