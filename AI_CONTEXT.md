@@ -2,7 +2,7 @@
 
 Brief for an external AI (reviewer, researcher or contributor) who gets this repository without the
 owner's machine. Read this file first, then the top of [`PROJECT_STATE.md`](PROJECT_STATE.md)
-("Сейчас"), [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md) (full picture after run 55),
+("Сейчас"), [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md) (full picture after run 56),
 the top of [`docs/KONCHELGA_ROADMAP.md`](docs/KONCHELGA_ROADMAP.md) (walls + D-registry) and
 [`mods/konchelga_radio/evidence/README.md`](mods/konchelga_radio/evidence/README.md) (evidence index).
 The repository is the single source of truth; the agent's own memory (`MEMORY.md`) is only a short

@@ -1,5 +1,26 @@
 # Changelog
 
+## Сессия 110 · разбор прогона 56 (CLOSED, v0.42.0; 23.12.2026)
+
+- **Прогон 56 CLOSED** (2 запуска): «Буду твоим пёсиком» звучит полностью, 0 `vta8_len`
+  (`stop_pass` 3256) — Opus CBR 256k/640 Б гейт проходит; A2: 60 окон `r1_before=2` закрыты `2→1`;
+  4/5 немузыкальных категорий `ret=0`. **Но:** news `0xf2e0deb8` остался `ret=1`, в L1
+  `weighted_list` 70× `[music, news]`, в 92156 news выбран и шёл 196 с (`track 0x10DA0C734`,
+  `d350=73.566`); rayskiye выбирается (`track_select entries=2`, `d350=138.5130`) и крутится 138.5 с,
+  но без провайдера (`p340` low32=0, `0x137f` — 0 вхождений), после конца setup rayskiye →
+  `kill reason=2 handle=0xffff` и откат на budu; названия в UI нет; громкость не измерена.
+- **D70 (news):** пары class-16 v0.42.0 вели на строку 10361 = стоковый wrapper `0x27E7EF58`
+  (class 23, 156 Б, 18 категорий: music→10948, advert→`0xe8110925`, news `0x22a6`→`0x0799eae9`, …);
+  нужен свой wrapper class 23 только с музыкой (`178→10948`) + новая ext-строка.
+- **D71 (rayskiye):** в пересобранном `VODKA/mods/rpf/audio.rpf` нет вложенного архива
+  `sfx/core.radiostation.konchelga_fm.rpf` (`vicerpf ls` → «is not in audio.rpf»), в стоке его тоже
+  нет; упаковщик добавляет файлы только в существующие вложенные архивы (budu в flash_fm →
+  hash-имя `6effc19377dcb13d`, 169→170; bankmap `0x4309e344` `size=loaded=6754800`). Нужно перенести
+  AWC rayskiye в существующий архив, обновить table1/leaf `0x70AF47E1`/`BankSizes`.
+- **Документы:** `evidence/run56/ANALYSIS.md`; `evidence/README.md` (строка 56 CLOSED + артефакт);
+  `docs/KONCHELGA_ROADMAP.md` (D70, D71, v0.43.0 в чек-листе); `docs/RADIO_FULL_PICTURE.md` §11;
+  `PROJECT_STATE.md`, этот CHANGELOG.
+
 ## Сессия 110 · v0.42.0: своя программа эфира + второй трек + Opus CBR 256k; прогон 56 READY (23.12.2026, игра не запускалась)
 
 - **Решение владельца:** убрать стоковые перебивки/рекламу и добавить второй трек; качество — как у
