@@ -10,24 +10,22 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
-**Повтор run 52 (сессия 105, 23.12.2026) VALID: H-DECODE подтверждён, A2-a.** Первый прогон 52 (сессия 104,
-3 запуска) — **INVALID (инструментальный отказ, D59/D60)**: два бага пробы v0.36.0 обнулили
-`ring`-строки и `g1`/`gate_*` (разбор — [`run52/ANALYSIS.md`](mods/konchelga_radio/evidence/run52/ANALYSIS.md));
-хуки/bridge отработали штатно (21/21 `ok(0)`, 36546 `voice_start`, Flash FM в порядке, без крашей).
-Базовый слой **v0.40.0** (`4ba23743…01c4`), установлен **dbg-TL1**
-(`c7d21510…5d19`: у нашей станции в TL только наш трек; сток не тронут), хуки **v0.11.0** (21 read-only,
-`detour20 voice_start` + бридж `Local\KonchelgaVoiceBridge.v1`), проба **v0.37.0** `c86cba8c…e8c9c`
-(27/27 Rust-тестов, D59/D60 исправлены, `voice`/`ring` + A2-дискриминаторы, приоритет `song=4990`),
-Python-тесты 146 OK / 4 skip.
+**Run 53 READY (сессия 106, 23.12.2026; игра не запускалась).** Повтор run 52 (сессия 105,
+3 запуска) **VALID: H-DECODE подтверждён, A2-a** (`run52/ANALYSIS.md` §5); первый прогон 52
+(сессия 104) **INVALID (D59/D60)**. Сессия 106 вскрыла корни офлайн-RE: кэш — per-wave
+`*(u64*)(wave+0xC8)`, писатель `v` — `FUN_140035c50`; data-кроссчек подтвердил валидность
+данных (`run53/RE/{A1_LOAD,A2_ISSUER,DATA_XCHECK}.md`). Базовый слой **v0.40.0** (`4ba23743…01c4`),
+**dbg-TL1** (`c7d21510…5d19`), хуки **v0.11.0** (21 read-only), проба **v0.38.0** `f942d444…466e24`
+(**28/28** Rust: `cache`/`decseek`/`handle` + всё v0.37.0), Python-тесты **147 OK / 4 skip**.
 **Слух: цепочка данных работает, но полного звучания нет** — наш трек слышен 1–15 с, затем тишина.
 **Итог RE:** данные валидны (openRAGE v0.9.0: наши AWC декодированы целиком, метаданные
 согласованы → дефекта данных нет, v0.41.0 не ставится, D45); **A1** — найден hookable
 `voice_start FUN_14007fc70` (`voice+0x60` = декодер, кольцо `decoder+0x100`), мост до `ring` измеряется
 в повторе run52: **H-DECODE подтверждён** (`fill→0`/`write=0`/`free=cap` у нас при `fill>0` у контроля, space-гейт исключён → A1_CACHE);
 **A2** — `vtbl+0x48 = FUN_14080ea80` (D56), с валидным `gate_mgr` подтверждена **A2-a** (`g1=0` на входе,
-`gate_v=0x7fffffff`, `gate_r2=-1`). Разбор — `run52/ANALYSIS.md` §5; протокол и таблица
-вердикта — [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md); PLAN B — только
-документ [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md). Живой снимок — [`PROJECT_STATE.md`](PROJECT_STATE.md);
+`gate_v=0x7fffffff`, `gate_r2=-1`). Протокол run53 и решающая таблица —
+[`run53/PROTOCOL.md`](mods/konchelga_radio/evidence/run53/PROTOCOL.md); PLAN B отложен до
+прогона 100 ([`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)). Живой снимок — [`PROJECT_STATE.md`](PROJECT_STATE.md);
 история — [`CHANGELOG.md`](CHANGELOG.md).
 
 ## ROADMAP · POSHLAYA MOLLY
@@ -91,7 +89,7 @@ SIX MOD MASTER/
 │  └─ konchelga_radio/    ★ мод «POSHLAYA MOLLY» (нативная радиостанция)
 │     ├─ tools/           генератор, сборки, гейты, session.py, тесты
 │     ├─ vise/            read-only хуки VISE (runtime hooks v0.11.0, c208)
-│     ├─ probe/           read-only проба (Rust, v0.37.0)
+│     ├─ probe/           read-only проба (Rust, v0.38.0)
 │     ├─ evidence/        отчёты, JSON, протоколы и логи прогонов
 │     ├─ assets/          ассеты владельца (AWC, opus/mp3, иконки)
 │     └─ templates/       шаблоны патчей
@@ -103,9 +101,9 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 146 OK / 4 skip; Rust 27/27 отдельно
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 147 OK / 4 skip; Rust 28/28 отдельно
 python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> --staging work\session92\staging-v0.40.0
-python mods\konchelga_radio\tools\session.py finish --closed --id 104
+python mods\konchelga_radio\tools\session.py finish --closed --id <NN>
 ```
 
 Подробности — [`mods/konchelga_radio/README.md`](mods/konchelga_radio/README.md).

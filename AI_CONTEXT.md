@@ -90,13 +90,16 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `dec_vt_ok` checked abs low24 (ASLR base `0x7ffd73eb0000` → `ring`-rows 0, D59) and
   `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage` + extra deref (`gate_mgr=0`/`g1=0`, D60; all
   `g1`/`gate_*` in runs 44–52 invalid). See `evidence/run52/ANALYSIS.md`.
-- Instrumentation for the **run 52 repeat (session 105, READY)**: hooks **v0.11.0**
+- Instrumentation for **run 53 (session 106, READY)**: hooks **v0.11.0**
   (`7b539c81…`, 21 read-only, new `detour20 voice_start FUN_14007fc70` + shared-memory bridge
-  `Local\KonchelgaVoiceBridge.v1`), probe **v0.37.0** (`c86cba8c…e8c9c`, **27/27** Rust tests;
-  D59/D60 fixed, `voice`/`ring` rows + A2 discriminators `gate_r1/r2/ep`, `b`/refcounts/deck fields,
-  `RING_MAX_WATCH=16` with `song=4990` priority), c208 `68cb67ce…`, loader active.
-  Parser `tools/radio81.py` (schema `run52-radio81/4`); Python tests **146 OK / 4 skip**.
-  Protocol and decision table: `evidence/run52/PROTOCOL.md`; RE notes: `evidence/run52/RE/*.md`;
+  `Local\KonchelgaVoiceBridge.v1`), probe **v0.38.0** (`f942d444…466e24`, **28/28** Rust tests;
+  adds read-only `cache`/`decseek`/`handle` discriminators on top of v0.37.0 `voice`/`ring`/`gate`),
+  c208 `68cb67ce…`, loader active.
+  Parser `tools/radio81.py` (schema `run53-radio81/5`); Python tests **147 OK / 4 skip**.
+  Session 106 RE (root causes): `evidence/run53/RE/{A1_LOAD,A2_ISSUER,DATA_XCHECK}.md` — cache is
+  per-wave `*(u64*)(wave+0xC8)` (entry 0xB0, `key=block<<32|song`, `state 0/1/4/5`, `refcount +0x8C`);
+  sole `v` writer (`mgr+0x608+h*8`) is `FUN_140035c50` (`0x35C50`), alloc `FUN_140c40d40`, free
+  `FUN_14006ff90`; AWC A3/0x48 + packlist match stock (no byte defect, D58). Protocol/decision table:/n  `evidence/run53/PROTOCOL.md`;
   bridge design: `evidence/run52/VOICE_BRIDGE_DESIGN.md`; staging recipe: `evidence/run52/DBG_TL1.md`.
   Option B (decoder replacement) is a document only: [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md) —
   owner's decision, not implemented.
@@ -138,15 +141,15 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `mod list|install|check|verify|reads`, `ls -r -l`, `extract`, `cat`, `verify --deep`.
 - `mods/konchelga_radio/tools/session.py` — run lifecycle: `check`, `tests`, `prepare --closed`, `finish --closed`.
 - `mods/konchelga_radio/tools/radio81.py` — main run analysis (leafwatch / wave / state_set / bitflip /
-  `voice` / `ring` / A2 discriminators / `join_by_pointer`, schema `run52-radio81/4`,
-  146 OK / 4 skip with the rest of the suite);
+  `voice` / `ring` / A2 discriminators / `join_by_pointer`, schema `run53-radio81/5`,
+  147 OK / 4 skip with the rest of the suite);
   `radio80.py` — memory-scan analysis (`keys[]` / pair map / rows / raw leaf classification);
   `radio78.py` — legacy report: its inner `radio73.py` expects hooks v0.5.5 / one launch and honestly
   prints `HOOKS_UNAVAILABLE` (known debt, not fixed in the cleanup session).
 - Build chain: `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (make_awc +
   scale_section_markers) → build_v0400`; generator `native_author.py`, `author_track_meta.py`.
   `build_v0360.py` (pre-index table 1 count 4990 → 4991) **crashes the game at startup 6/6 (D45) — do not install.**
-- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.37.0**, 27/27 tests):
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.38.0**, 28/28 tests):
   leaf-watch 220 ms (`parent`/`cont`/`leaf`), `wave`, `slot16` (`s0..s3`), `bitflip`, `wavevt`,
   ungated `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`, `d60..d62`, plus `s4_gate`/`state_trace` with
   `gate_r1/r2/ep`, `trigger`, `readpath`, and new `voice`/`ring` rows fed from the shared bridge.
@@ -164,7 +167,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current open questions (state after session 105 CLOSED, run 52 repeat VALID; see `PROJECT_STATE.md` and
+Current open questions (state after session 106, run 53 READY; see `PROJECT_STATE.md` and
 `evidence/run52/PROTOCOL.md`):
 
 - **(A1) The `s1` stall / H-DECODE.** Why does the position counter `s1` (slot16+4, `h12e`) freeze

@@ -1,5 +1,33 @@
 # Changelog
 
+## Сессия 106 · офлайн-RE корней A1/A2, проба v0.38.0, run53 READY (23.12.2026, игра не запускалась)
+
+- **Решение владельца:** PLAN B отложен до прогона 100; идём старым путём (data-level + read-only).
+- **Шаг 0, baseline:** `e09c64e`, Python 147 OK/4 skip (после шага 4), Rust 27/27 → 28/28.
+- **Шаг 1, A1 LOAD (`evidence/run53/RE/A1_LOAD.md`):** кэш блоков — per-wave
+  `cache = *(u64*)(wave+0xC8)` (из вызывающих `FUN_1411ca840`: `FUN_141488d00/1443b23b0/1443b2580`),
+  **не глобал** `DAT_149ab8110` (тот мьютекс); запись `0xB0`, `count=u16[cache+8]`,
+  `key=block<<32|song`, `state 0/1/4/5`, `refcount +0x8C`, `data +0xA0`; load-триггер
+  `FUN_141437620 → FUN_1443a6340` (очередь `DAT_149ab8170..88`); помпа `FUN_144e641f0` —
+  все ветки return 0 (`vtable+0xb8 FUN_144e64420`, `+0xc0 FUN_144e644c0`, `+0xa8
+  FUN_144e64710→FUN_144e64860`, seek/counter, space-гейт исключён). Разведены ветки (a) вытеснение /
+  (b) не загружено / (c) seek-обход.
+- **Шаг 2, A2 issuer (`evidence/run53/RE/A2_ISSUER.md`):** скан `.text` нашёл **единственного
+  писателя `v` (`mgr+0x608+h*8`) = `FUN_140035c50` (`0x35C50`)** (при `refcount#1→0` и
+  `param_4>=limit`); аллокатор `FUN_140c40d40` (`0xC40D40`), освободитель `FUN_14006ff90`
+  (`0x6FF90`) ← sweep `FUN_144ecea30`; `FUN_14080eac0` привязывает существующий `h` к пулу
+  (`+0x62a`), но не аллоцирует его. Конвергентная гипотеза: общий stream-путь с A1.
+- **Шаг 3, data-кроссчек (`evidence/run53/RE/DATA_XCHECK.md`):** `0xA3`/`0x48` нашего AWC
+  идентичны стоку (`good_4_u.awc`), packlist хост-пака `flash_fm` совпадает (+1 строка
+  `konchelga_fm`), активный трек лежит в зарегистрированном паке → **байтового дефекта нет**,
+  кандидат v0.41.0 не оформляется (D45/D58), гипотеза «хостинг в чужом паке» не подтверждена.
+- **Шаг 4, проба v0.38.0** (`f942d444…466e24`, **28/28** Rust): `cache`/`decseek`/`handle` +
+  всё v0.37.0; `radio81.py` schema `run53-radio81/5` (+2 теста, **147 OK/4 skip**);
+  arity 21/21 PASS, `prerun_verify --profile dbg-tl1` PASS.
+- **Шаг 5, протокол run53 + READY:** `evidence/run53/PROTOCOL.md` (fail-fast, решающая таблица);
+  `session.py prepare --closed --id 106 --staging work\session104\staging-dbg-TL1
+  --probe work\probe\konchelga_probe_v0.38.0.dll` → READY, `session.py check` → `STATUS: OK`.
+
 ## Сессия 105 (завершение) · повтор run52 VALID: H-DECODE подтверждён, A2-a (23.12.2026)
 
 - Владелец провёл **3 запуска** повтора (только POSHLAYA MOLLY, `RUN52_OBSERVATION.md`):

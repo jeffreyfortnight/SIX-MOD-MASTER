@@ -1,15 +1,27 @@
 # Состояние проекта
 
-Обновлено: 2026-12-23 (**сессия 105 CLOSED — повтор run52 (3 запуска) VALID: H-DECODE
-подтверждён, A2 уточнён; первый прогон 52 (сессия 104) INVALID по D59/D60**).
+Обновлено: 2026-12-23 (**сессия 106 — офлайн-RE корней A1/A2, проба v0.38.0, run53 READY;
+игра в сессии 106 не запускалась**).
 Базовый слой **v0.40.0** (`4ba23743…01c4`, исходный staging не менялся); установлен
 **dbg-TL1** (`c7d21510…5d19`: у нашей станции в TL только наш трек, сток не тронут), хуки
-**v0.11.0** (`7b539c81…`, 21 read-only, новый `detour20 voice_start`), проба **v0.37.0**
-(`c86cba8c…e8c9c`, **27/27** Rust-тестов, исправлены D59 `dec_vt_ok` по RVA и D60
-`VOICE_MGR_RVA`, `voice`/`ring` + A2-дискриминаторы, приоритет `song=4990`), c208 `68cb67ce…`.
-Python-тесты **146 OK / 4 skip**. `session.py finish --closed --id 105` → `CLOSED`, логи в
-`work/session105/logs/` и `evidence/run52/logs/`; диагностика отключена, loader active.
-AWC/метаданные проверены openRAGE v0.9.0 — **данные валидны**, дефекта данных нет; v0.41.0 не ставится (D45).
+**v0.11.0** (`7b539c81…`, 21 read-only, новый `detour20 voice_start`), проба **v0.38.0**
+(`f942d444…466e24`, **28/28** Rust-тестов: `cache`/`decseek`/`handle` + всё v0.37.0), c208 `68cb67ce…`.
+Python-тесты **147 OK / 4 skip** (`radio81.py` schema `run53-radio81/5`). `session.py prepare
+--closed --id 106` → **READY** (`work/session106`), `session.py check` → `STATUS: OK`.
+AWC/метаданные проверены openRAGE v0.9.0 и data-кроссчек сессии 106 — **данные валидны**,
+дефекта данных нет; v0.41.0 не ставится (D45/D58); PLAN B отложен до прогона 100 (решение владельца).
+
+**RE сессии 106 (`evidence/run53/RE/`, прочитано в коде):** кэш блоков — per-wave
+`cache = *(u64*)(wave+0xC8)` (не глобал `DAT_149ab8110`, тот мьютекс), запись `0xB0`,
+`count=u16[cache+8]`, `key=block<<32|song`, `state 0/1/4/5`, `refcount +0x8C`, `data +0xA0`;
+load-триггер `FUN_141437620 → FUN_1443a6340` (очередь `DAT_149ab8170..88`); помпа
+`FUN_144e641f0` (гейты `vtable+0xb8` `FUN_144e64420`/`0xc0` `FUN_144e644c0`/`0xa8`
+`FUN_144e64710→FUN_144e64860`, space-гейт исключён). **Писатель `v` (`mgr+0x608+h*8`) =
+`FUN_140035c50` (`0x35C50`)** при `refcount#1→0` и `param_4>=limit`; аллокатор хендла
+`FUN_140c40d40` (`0xC40D40`), освободитель `FUN_14006ff90` (`0x6FF90`) ← sweep `FUN_144ecea30`.
+`FUN_14080eac0` привязывает существующий `h` к пулу (`+0x62a`), но не аллоцирует его.
+Data-кроссчек (`DATA_XCHECK.md`): `0xA3`/`0x48` и packlist хост-пака `flash_fm` идентичны стоку,
+байтового дефекта нет → гипотеза «хостинг в чужом паке» для активного трека не подтверждена.
 
 **Итог повтора run52 (`run52/ANALYSIS.md` §5, VALID):** **A1 — H-DECODE подтверждён**: у нашего
 декодера (`song=0x137e`, `total=18848696`) `fill→0`, `write=0`, `free=cap=23040`, `pos` замер
@@ -39,7 +51,7 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
   «Райские цветы») через нативный аудиодвижок игры. Наша станция — отдельная (не копия Flash FM);
   стоковые станции не трогаем, рантайм-подмену PCM и внешние плееры не используем. Пакет
   `core.radiostation.flash_fm.rpf` в v0.35.0 — лишь временный хост для нашего AWC (не финальная схема).
-- **Состояние на сессию 105 (повтор run52 CLOSED, VALID, 23.12.2026):**
+- **Состояние на сессию 106 (run53 READY, игра не запускалась, 23.12.2026):**
   - **Данные (офлайн, openRAGE v0.9.0):** наши AWC декодированы независимым инструментом целиком
     (196.341 с / 138.513 с, 0 обрывов, RMS совпадает с исходными opus; 9/6 блоков Opus 48 кГц),
     метаданные согласованы (`check_bank_sync` SYNC OK, `sref_range_check` — новые строки 198193/198194)
@@ -58,20 +70,17 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
     ранее (D55). **Повтор run52 (валидный `gate_mgr`) подтвердил A2-a:** `g1=0` на входе
     (`gate_v=0x7fffffff`, `gate_r2=-1`, `g2=0`), промоушен не доходит до `vtable+0x48`;
     остаток — почему менеджер голосов не выдаёт handle `0x00d8` (`mgr+0x608+h*8`).
-  - **Инструментация повтора run52 (сессия 105):** стейджинг **dbg-TL1** (`work/session104/staging-dbg-TL1`:
-    в нашем TL count 2→1, row1 2 PHONES→0; сток не тронут), хуки **v0.11.0** (21 read-only,
-    `detour20 voice_start` + общий бридж `Local\KonchelgaVoiceBridge.v1`), проба **v0.37.0**
-    (`c86cba8c…e8c9c`: D59 `dec_vt_ok` по RVA + D60 `VOICE_MGR_RVA`, строки `voice`/`ring`,
-    A2-дискриминаторы, приоритет `song=4990`; 27/27 Rust), `radio81.py` schema `run52-radio81/4`.
-    Гейты: arity 21/21 PASS, `prerun_verify --profile dbg-tl1` PASS (негатив `--profile v37` FAIL),
-    `session.py check` OK. **Первый прогон 52 (проба v0.36.0) — INVALID (D59/D60),
-    `run52/ANALYSIS.md`.**
-  - **Протокол run52:** [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md) —
-    запуск 1: Flash FM ~2 мин (2-мин stock-smoke для `detour20` + слышимый контроль) → POSHLAYA MOLLY
-    ~1–2 мин → закрыть и отчитаться (fail-fast); запуски 2–3 (15–30 с Flash FM → 60–90 с наша), всего
-    2–3 запуска. Решающая таблица — в протоколе.
-  - **PLAN B:** [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md) — только документ (clean-room факты
-    kunaiss, trade-offs, решение владельца), **не реализуется** в сессии 104.
+  - **Инструментация run53 (сессия 106):** стейджинг **dbg-TL1** (`work/session104/staging-dbg-TL1`),
+    хуки **v0.11.0** (21 read-only, `detour20 voice_start` + бридж `Local\KonchelgaVoiceBridge.v1`),
+    проба **v0.38.0** (`f942d444…466e24`: `cache`/`decseek`/`handle` + всё v0.37.0; **28/28** Rust),
+    `radio81.py` schema `run53-radio81/5` (**147 OK / 4 skip**). Гейты: arity 21/21 PASS,
+    `prerun_verify --profile dbg-tl1` PASS, `session.py check` OK.
+  - **Протокол run53:** [`run53/PROTOCOL.md`](mods/konchelga_radio/evidence/run53/PROTOCOL.md) —
+    1–3 запуска по 60–90 с на POSHLAYA MOLLY (только наша станция, Flash FM не обязателен),
+    fail-fast после запуска 1 по `version=0.38.0`/`cache`/`decseek`/`handle`; решающая таблица —
+    в протоколе. RE: `run53/RE/{A1_LOAD,A2_ISSUER,DATA_XCHECK}.md`.
+  - **PLAN B:** [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md) — только документ, решение
+    владельца: **отложен до прогона 100**, в сессии 106 не тронут.
   - Разбор run51 — `mods/konchelga_radio/evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,radio81.json,logs/,RE/}`.
   - Полного звучания нет; v0.41.0 не ставится (D45).
 
@@ -246,15 +255,16 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
 
 ## Артефакты и откат
 
-- Активный стейджинг (run52 CLOSED): `work/session104/staging-dbg-TL1` (dbg-TL1 на базе v0.40.0,
+- Активный стейджинг (run53 READY): `work/session104/staging-dbg-TL1` (dbg-TL1 на базе v0.40.0,
   `audio.rpf` SHA `c7d21510…5d19`, 21 файл; в нашем TL только наш трек — `count 2→1`).
 - Исходный слой v0.40.0: `work/session92/staging-v0.40.0` (`audio.rpf` SHA `4ba23743…01c4`,
   21 файл; не менялся; единственный staging в `work/` кроме активного). Цепочка пересборки:
   `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (AWC v0.39.0: make_awc +
   scale_section_markers) → build_v0400`; dbg-TL1 — `tools/build_dbg_tl1.py` (`run52/DBG_TL1.md`).
-  - Проба: `work/probe/konchelga_probe_v0.37.0.dll`
-    (`c86cba8c0d2c1bfc7cd5094e3afe9d932bb2e3a28dc0469852497a33397e8c9c`, 27/27 Rust-тестов),
-    исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.37.0); активна в VODKA.
+  - Проба: `work/probe/konchelga_probe_v0.38.0.dll`
+    (`f942d444295e2e2fefa3f0bc4c44ed484f5f44927a492e8e5dc91fa611466e24`, 28/28 Rust-тестов),
+    исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.38.0); активна в VODKA.
+    v0.37.0 (`c86cba8c…e8c9c`) — логи повтора run52 в `work/session105/logs/`;
     v0.36.0 (`068d1646…abab`) — INVALID (D59/D60), логи первого прогона 52 в `work/session104/logs/`.
 - Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.11.0**, 21 read-only, новый
   `detour20 voice_start FUN_14007fc70`, `.asi` `7b539c81…a318`), `konchelga_c208_hook.c`
@@ -286,17 +296,17 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
 
 ## Следующий шаг
 
-1. **Новое ТЗ владельца** — точечная правка под доказанные корни повтора run52:
-   - **A1 (H-DECODE, подтверждён):** помпа `FUN_144e641f0` не пишет в кольцо `decoder+0x100`
-     при `free=cap=23040` (не space-гейт); разобрать cache-miss / подачу `FUN_1411ca840 →
-     FUN_1411ca900` (ключ `block<<32|song`, `song=4990`), почему `write=0` и `fill→0` через
-     ~12 с (зап.1) / сразу (зап.2) / ~1 с (зап.3).
-   - **A2 (A2-a):** `g1=0` на входе `FUN_140127220` при `gate_v=0x7fffffff`, `gate_r2=-1`
-     (хендл не выдан), `gate_w=1`, `gate_b=0` → «молчаливый return» без `kill(3)`; установить,
-     кто/почему не выдаёт handle голоса `0x00d8` в `mgr+0x608+h*8`.
-2. **Откат** на `work/session92/staging-v0.40.0` — `session.py prepare --closed --id <NN> --staging
-   work\session92\staging-v0.40.0`; бинарники — `work/session104/backup/`.
+1. **Владелец запускает run53** по [`run53/PROTOCOL.md`](mods/konchelga_radio/evidence/run53/PROTOCOL.md):
+   1–3 запуска по 60–90 с на POSHLAYA MOLLY (только наша станция; Flash FM не обязателен),
+   fail-fast после запуска 1 (`version=0.38.0`, строки `cache`/`decseek`/`handle`, 21/21 `ok(0)`).
+   Контроль внутренний: `song=4990` vs сток в том же логе.
+2. **После логов:** `session.py finish --closed --id 106`, `radio81.py` (schema `run53-radio81/5`),
+   вердикт по решающей таблице протокола:
+   - `cache`: вытеснение (`owns`/`free=0`) vs не загружено (`state!=4`, `loaded=0`) vs `decseek`
+     seek-конец/гейт помпы → корень A1;
+   - `handle`: `v=0x7fffffff`/`r2=-1` всегда (аллокация не триггерится, общий stream-путь с A1)
+     vs `v`/`r2` менялись (освобождение/конкуренция `FUN_14006ff90`/`FUN_144ecea30`) → корень A2.
 3. **Точечная правка** — только под доказанный корень; без байт-доказательства дефекта данных
-   v0.41.0 не ставить (D45/D58). Калибровка: `state 5 ≠ звук`, эталон — слышимый контроль в том же
-   прогоне. PLAN B (`docs/PLAN_B_DECODER.md`) — только документ, решение о переходе за владельцем.
-   Hot-хуки (`0x127220`/`0x4FD4020`/`0x4F22A30`/`0x80EA80`) не ставить (правило 2).
+   v0.41.0 не ставить (D45/D58; data-кроссчек сессии 106 подтвердил валидность). PLAN B отложен
+   до прогона 100 (решение владельца). Hot-хуки (`0x127220`/`0x4FD4020`/`0x4F22A30`/`0x80EA80`/
+   помпа `0x4E641F0`) не ставить (правило 2). Откат на `work/session92/staging-v0.40.0`.
