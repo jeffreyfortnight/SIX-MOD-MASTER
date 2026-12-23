@@ -1,5 +1,28 @@
 # Changelog
 
+## Сессия 105 · разбор run52 (INVALID), фикс пробы v0.37.0, повтор READY (23.12.2026)
+
+- Владелец провёл **3 запуска** первого прогона 52 (`work/session104/logs/`, `radio81.json`):
+  хуки v0.11.0 и bridge штатно (21/21 `ok(0)`, 36546 `voice_start`, Flash FM в порядке, без
+  крашей), наш трек 1 с / 10 с / 1 с → тишина; 2 PHONES не звучал (убран из TL в dbg-TL1).
+- **Вердикт: INVALID (инструментальный отказ)** — `mods/konchelga_radio/evidence/run52/ANALYSIS.md`:
+  - **D59:** `dec_vt_ok` сравнивал low24 абсолютного `vt`; при ASLR `image_base=0x7ffd73eb0000`
+    валидный декодер `0x7ffd7a4a4730` даёт low24 `0x4a4730` → `dec_ok=0` во всех 32079 `voice`,
+    `VOICE_WATCH` пуст, **`ring`-строк 0**.
+  - **D60:** `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref;
+    `DAT_14a924088` — статическая структура в `.data` по **RVA `0xA924088`** (`FUN_144da4590() =
+    DAT_14a924088+0x1660`, `FUN_144da4540`: `u32[DAT_14a924088+0x1548]`), без разыменования →
+    `gate_mgr=0`/`g1=0` во всех 446 `s4_gate`; **все замеры `g1`/`gate_*` в прогонах 44–52 невалидны**.
+- **Проба v0.37.0** (`konchelga_stream_diag.rs`, 27/27 Rust): `dec_vt_ok(vt, image_base)` по RVA
+  `vt-base==0x65F4730`; `VOICE_MGR_RVA=0x0A924088` без deref; `RING_MAX_WATCH` 4→16 + приоритет
+  `song=4990`. SHA `c86cba8c0d2c1bfc7cd5094e3afe9d932bb2e3a28dc0469852497a33397e8c9c`
+  (`work/probe/konchelga_probe_v0.37.0.dll`).
+- **Повтор run52 READY:** `session.py prepare --closed --id 105 --staging work\session104\staging-dbg-TL1
+  --probe work\probe\konchelga_probe_v0.37.0.dll` (dbg-TL1 + хуки v0.11.0 без изменений);
+  `session.py check` → `STATUS: OK`. Сценарий (`run52/PROTOCOL.md` §0): только наша станция
+  (stock-smoke уже пройден), контроль внутренний (`song=4990` vs сток), fail-fast по `dec_ok=1`/
+  `ring`/`gate_mgr≠0`. Записи D59/D60 в `docs/KONCHELGA_ROADMAP.md`.
+
 ## Сессия 104 · run 52 READY + офлайн-RE A1/A2 (23.12.2026, игра не запускалась)
 
 - **Шаг 0, baseline:** Python-тесты **144 OK / 4 skip**, Rust **26/26** (`work/session104/baseline.txt`).

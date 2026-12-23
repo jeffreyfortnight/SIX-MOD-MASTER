@@ -85,10 +85,16 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 - **Data validated offline:** openRAGE v0.9.0 decoded our AWC banks completely (196.341 s / 138.513 s,
   0 breaks, RMS matches source Opus; 9/6 blocks 48 kHz) and metadata are consistent → **no data defect**;
   `AWC_DEFECT.md` is not written, v0.41.0 is not installed (D45).
-- Instrumentation for run 52 (**READY**, game not launched in session 104): hooks **v0.11.0**
+- **First run 52 (session 104, 3 launches) = INVALID (instrumental failure, D59/D60):** hooks v0.11.0
+  and bridge worked (21/21 `ok(0)`, 36546 `voice_start`, no crash), but probe v0.36.0 had two bugs:
+  `dec_vt_ok` checked abs low24 (ASLR base `0x7ffd73eb0000` → `ring`-rows 0, D59) and
+  `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage` + extra deref (`gate_mgr=0`/`g1=0`, D60; all
+  `g1`/`gate_*` in runs 44–52 invalid). See `evidence/run52/ANALYSIS.md`.
+- Instrumentation for the **run 52 repeat (session 105, READY)**: hooks **v0.11.0**
   (`7b539c81…`, 21 read-only, new `detour20 voice_start FUN_14007fc70` + shared-memory bridge
-  `Local\KonchelgaVoiceBridge.v1`), probe **v0.36.0** (`068d1646…`, **27/27** Rust tests; `voice`/`ring`
-  rows + A2 discriminators `gate_r1/r2/ep`, `b`/refcounts/deck fields), c208 `68cb67ce…`, loader active.
+  `Local\KonchelgaVoiceBridge.v1`), probe **v0.37.0** (`c86cba8c…e8c9c`, **27/27** Rust tests;
+  D59/D60 fixed, `voice`/`ring` rows + A2 discriminators `gate_r1/r2/ep`, `b`/refcounts/deck fields,
+  `RING_MAX_WATCH=16` with `song=4990` priority), c208 `68cb67ce…`, loader active.
   Parser `tools/radio81.py` (schema `run52-radio81/4`); Python tests **146 OK / 4 skip**.
   Protocol and decision table: `evidence/run52/PROTOCOL.md`; RE notes: `evidence/run52/RE/*.md`;
   bridge design: `evidence/run52/VOICE_BRIDGE_DESIGN.md`; staging recipe: `evidence/run52/DBG_TL1.md`.
@@ -112,10 +118,10 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `(*vtbl+0x48)(deck) = FUN_14080ea80` (vtable `0x61DA120`), not `FUN_144f22a30` — that is a 4-arg
   provider method not called in the branch (D56); `FUN_14080ea80 → FUN_14080ebb0/FUN_14080eac0`;
   between `g1` and `g2` nothing writes `h`, `v/w`, `limit` or `state`, so old R2 is disproved by code;
-  hypotheses A2-a..d remain (probe v0.36.0 discriminators: `b` at `mgr+0x60E+h*8`, refcounts
+  hypotheses A2-a..d remain (probe v0.37.0 discriminators: `b` at `mgr+0x60E+h*8`, refcounts
   `+0x1e08/+0x2408+h*2`, `state=6`, `deck+0x94`/`+0x9c`/provider handles/`pool_rec+0x62a`).
   Full audibility is **not** achieved; v0.41.0 is **not** installed (no `AWC_DEFECT.md`, D45).
-- Key artifacts: `evidence/run52/{PROTOCOL.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md}`,
+- Key artifacts: `evidence/run52/{PROTOCOL.md,ANALYSIS.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md}`,
   `evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,PROTOCOL.md,RE/*.md,logs/}`,
   `evidence/run50/RE/{BIT1F_WRITERS,SLOT16_WRITER,DECODER_CONTRACT,GATE2_PLAN}.md`,
   `evidence/run46/RE/{BUNDLE_ANATOMY,RELEASE_CHAIN}.md`, `evidence/run44/RE/`, `evidence/README.md`,
@@ -140,7 +146,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 - Build chain: `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (make_awc +
   scale_section_markers) → build_v0400`; generator `native_author.py`, `author_track_meta.py`.
   `build_v0360.py` (pre-index table 1 count 4990 → 4991) **crashes the game at startup 6/6 (D45) — do not install.**
-- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.36.0**, 27/27 tests):
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.37.0**, 27/27 tests):
   leaf-watch 220 ms (`parent`/`cont`/`leaf`), `wave`, `slot16` (`s0..s3`), `bitflip`, `wavevt`,
   ungated `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`, `d60..d62`, plus `s4_gate`/`state_trace` with
   `gate_r1/r2/ep`, `trigger`, `readpath`, and new `voice`/`ring` rows fed from the shared bridge.
@@ -158,7 +164,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current open questions (state after session 104, run 52 READY; see `PROJECT_STATE.md` and
+Current open questions (state after session 105, run 52 repeat READY; see `PROJECT_STATE.md` and
 `evidence/run52/PROTOCOL.md`):
 
 - **(A1) The `s1` stall / H-DECODE.** Why does the position counter `s1` (slot16+4, `h12e`) freeze
@@ -172,7 +178,7 @@ Current open questions (state after session 104, run 52 READY; see `PROJECT_STAT
   `(*vtbl+0x48)(deck)` is `FUN_14080ea80`, not `FUN_144f22a30` (D56); between `g1` and `g2` nothing
   writes `h/v/w/limit/state`. Remaining hypotheses A2-a..d (`g1==0` at entry / `b&1` / refcounts;
   `state=6` transient; `FUN_14080ea80` ret != 1 with `deck+0x94`/`+0x9c`/provider handles;
-  deck not ticked). Probe v0.36.0 logs the discriminators (`gate_r1/r2/ep`, `b`, refcounts,
+  deck not ticked). Probe v0.37.0 logs the discriminators (`gate_r1/r2/ep`, `b`, refcounts,
   `deck+0x94/0x9c/0x318/0x330/0x340/0x348/...`, `pool_rec+0x62a`).
 - Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only;
   v0.41.0 is not installed without a byte-level defect proof (D45; `AWC_DEFECT.md` requires code +

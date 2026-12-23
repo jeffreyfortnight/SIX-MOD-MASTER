@@ -1,12 +1,24 @@
 # Состояние проекта
 
-Обновлено: 2026-12-23 (**сессия 104 — офлайн-RE A1/A2 + run 52 READY; последний прогон — 51, сессия 102 CLOSED**).
-Базовый слой **v0.40.0** (`4ba23743…01c4`, исходный staging не менялся); для run52 установлен
+Обновлено: 2026-12-23 (**сессия 105 — повтор run52 с пробой v0.37.0 READY; первый прогон 52
+(сессия 104, 3 запуска) INVALID по D59/D60**).
+Базовый слой **v0.40.0** (`4ba23743…01c4`, исходный staging не менялся); установлен
 **dbg-TL1** (`c7d21510…5d19`: у нашей станции в TL только наш трек, сток не тронут), хуки
-**v0.11.0** (`7b539c81…`, 21 read-only, новый `detour20 voice_start`), проба **v0.36.0**
-(`068d1646…`, **27/27** Rust-тестов, `voice`/`ring` + A2-дискриминаторы), c208 `68cb67ce…`.
-Python-тесты **146 OK / 4 skip**. Игра в сессии 104 **не запускалась**; run52 **READY**, ждёт владельца.
+**v0.11.0** (`7b539c81…`, 21 read-only, новый `detour20 voice_start`), проба **v0.37.0**
+(`c86cba8c…e8c9c`, **27/27** Rust-тестов, исправлены D59 `dec_vt_ok` по RVA и D60
+`VOICE_MGR_RVA`, `voice`/`ring` + A2-дискриминаторы, приоритет `song=4990`), c208 `68cb67ce…`.
+Python-тесты **146 OK / 4 skip**. `session.py check` → `STATUS: OK`; `state=READY`, ждёт владельца.
 AWC/метаданные проверены openRAGE v0.9.0 — **данные валидны**, дефекта данных нет; v0.41.0 не ставится (D45).
+
+**Разбор первого прогона 52 (`run52/ANALYSIS.md`):** 3 запуска, хуки/bridge отработали штатно
+(21/21 `ok(0)`, 36546 `voice_start`, без крашей, Flash FM в порядке), но **два бага пробы v0.36.0
+обнулили оба решающих замера**: D59 `dec_vt_ok` сравнивал low24 абсолютного адреса (при ASLR
+`0x7ffd73eb0000` → `0x4a4730` вместо `0x5f4730`) → `dec_ok=0` во всех 32079 `voice`, `ring`-строк 0;
+D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref → `gate_mgr=0`/`g1=0`
+во всех 446 `s4_gate` (все замеры `g1`/`gate_*` в прогонах 44–52 невалидны). Исправлено в v0.37.0;
+повтор run52 (`run52/PROTOCOL.md` §0) владелец проводит только на нашей станции (stock-smoke
+`detour20` уже пройден; контроль внутренний: `song=4990` vs стоковый декодер), fail-fast по
+`dec_ok=1`/`ring`/`gate_mgr≠0`.
 
 Живой снимок «сейчас» (без истории); история по сессиям — [CHANGELOG.md](CHANGELOG.md), стены и
 реестр опровергнутого — [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md), индекс прогонов —
@@ -18,7 +30,7 @@ AWC/метаданные проверены openRAGE v0.9.0 — **данные �
   «Райские цветы») через нативный аудиодвижок игры. Наша станция — отдельная (не копия Flash FM);
   стоковые станции не трогаем, рантайм-подмену PCM и внешние плееры не используем. Пакет
   `core.radiostation.flash_fm.rpf` в v0.35.0 — лишь временный хост для нашего AWC (не финальная схема).
-- **Состояние на сессию 104 (run 52 READY, игра не запускалась, 23.12.2026):**
+- **Состояние на сессию 105 (повтор run52 READY, игра не запускалась в сессии 105, 23.12.2026):**
   - **Данные (офлайн, openRAGE v0.9.0):** наши AWC декодированы независимым инструментом целиком
     (196.341 с / 138.513 с, 0 обрывов, RMS совпадает с исходными opus; 9/6 блоков Opus 48 кГц),
     метаданные согласованы (`check_bank_sync` SYNC OK, `sref_range_check` — новые строки 198193/198194)
@@ -36,11 +48,14 @@ AWC/метаданные проверены openRAGE v0.9.0 — **данные �
     `FUN_14080ebb0`/`FUN_14080eac0` и **не пишет** `h`, `v`, `w`, `limit`, `deck+0x54`; R1′ опровергнута
     ранее (D55). Остаются гипотезы A2-a..d (b/refcounts, `state=6`, `FUN_14080ea80` ret≠1, дека не в
     тике); дискриминаторы — в пробе v0.36.0 (`gate_r1/r2/ep`, `b`, refcounts, поля деки).
-  - **Инструментация run52:** стейджинг **dbg-TL1** (`work/session104/staging-dbg-TL1`: в нашем TL
-    count 2→1, row1 2 PHONES→0; сток не тронут), хуки **v0.11.0** (21 read-only, `detour20 voice_start`
-    + общий бридж `Local\KonchelgaVoiceBridge.v1`), проба **v0.36.0** (строки `voice`/`ring`,
-    A2-дискриминаторы; 27/27 Rust), `radio81.py` schema `run52-radio81/4`. Гейты: arity 21/21 PASS,
-    `prerun_verify --profile dbg-tl1` PASS (негатив `--profile v37` FAIL), `session.py check` OK.
+  - **Инструментация повтора run52 (сессия 105):** стейджинг **dbg-TL1** (`work/session104/staging-dbg-TL1`:
+    в нашем TL count 2→1, row1 2 PHONES→0; сток не тронут), хуки **v0.11.0** (21 read-only,
+    `detour20 voice_start` + общий бридж `Local\KonchelgaVoiceBridge.v1`), проба **v0.37.0**
+    (`c86cba8c…e8c9c`: D59 `dec_vt_ok` по RVA + D60 `VOICE_MGR_RVA`, строки `voice`/`ring`,
+    A2-дискриминаторы, приоритет `song=4990`; 27/27 Rust), `radio81.py` schema `run52-radio81/4`.
+    Гейты: arity 21/21 PASS, `prerun_verify --profile dbg-tl1` PASS (негатив `--profile v37` FAIL),
+    `session.py check` OK. **Первый прогон 52 (проба v0.36.0) — INVALID (D59/D60),
+    `run52/ANALYSIS.md`.**
   - **Протокол run52:** [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md) —
     запуск 1: Flash FM ~2 мин (2-мин stock-smoke для `detour20` + слышимый контроль) → POSHLAYA MOLLY
     ~1–2 мин → закрыть и отчитаться (fail-fast); запуски 2–3 (15–30 с Flash FM → 60–90 с наша), всего
@@ -85,8 +100,9 @@ AWC/метаданные проверены openRAGE v0.9.0 — **данные �
 | Прогон 50 (v0.40.0 + хуки v0.10.0 + проба v0.34.0: `bitflip`, `t48/nowtbl`, `wavevt`) | 3 запуска, контроль валиден: зап.3 наш трек **1 с** → 10 с тишины → 2 PHONES. `bitflip` 0/40 `bit10 0→1` → порядок «сталл `s1` → бит» не установлен; `wavevt` (3/3) опроверг упакованный регион `0x60645A0`; писатель `s1` в `.text` не идентифицирован; стоп-бит `+0xF8 & 0x10`, писатель `FUN_144de2a30` (прочитано в коде); errata caller-таблицы run49 | прогон 50, `run50/ANALYSIS.md`, `run50/RE/` |
 | Прогон 51 (v0.40.0 + хуки v0.10.0 60/60 `ok(0)` + проба v0.35.0) | 3 запуска, контроль валиден по 2 PHONES (Flash FM не запускался по выбору владельца): зап.3 наш трек **1 с** → 10 с тишины → 2 PHONES. Негейтованный `pf8` всех 6 наших parent = `0x00`/`0x22` → бит `0x10` на нашем провайдере не поднимался; `bit10 0→1` ×4 — только control → писатель `FUN_144de2a30` подтверждён на стоковом голосе; `s1` замер через 265 мс на `u120=183350` (не EOF); **A2 R1′ опровергнута** (`state=4` дека == `st28`, `3→4` но не `4→5`, D55) | прогон 51, `run51/ANALYSIS.md`, `run51/RE/` |
 
-**Сессия 104 и run 52 в игре не запускались** (таблица выше заканчивается прогоном 51); run 52 —
-инструментация READY, ожидает запусков владельца.
+| Прогон 52 (сессия 104, dbg-TL1 + хуки v0.11.0 + проба v0.36.0) | 3 запуска, хуки/bridge штатно (21/21 `ok(0)`, 36546 `voice_start`, Flash FM в порядке, без крашей), но **INVALID — инструментальный отказ**: `ring`-строк 0 (D59), `gate_mgr=0`/`g1=0` во всех 446 `s4_gate` (D60). Наш трек 1 с / 10 с / 1 с; 2 PHONES не звучал (убран из TL) | прогон 52, `run52/ANALYSIS.md`, `work/session104/logs/` |
+
+**Повтор run52 (сессия 105, проба v0.37.0) — READY, ждёт владельца; игра в сессии 105 не запускалась.**
 
 ## Прочитано в коде и данных (офлайн, не проверено запуском)
 
@@ -224,9 +240,10 @@ AWC/метаданные проверены openRAGE v0.9.0 — **данные �
   21 файл; не менялся; единственный staging в `work/` кроме активного). Цепочка пересборки:
   `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (AWC v0.39.0: make_awc +
   scale_section_markers) → build_v0400`; dbg-TL1 — `tools/build_dbg_tl1.py` (`run52/DBG_TL1.md`).
-- Проба: `work/probe/konchelga_probe_v0.36.0.dll`
-  (`068d16463e3621a03c79c0b7f89cd3aa811e8e339bb3f7226bbb5e2f3c5eabab`, 27/27 Rust-тестов),
-  исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.36.0); активна в VODKA.
+  - Проба: `work/probe/konchelga_probe_v0.37.0.dll`
+    (`c86cba8c0d2c1bfc7cd5094e3afe9d932bb2e3a28dc0469852497a33397e8c9c`, 27/27 Rust-тестов),
+    исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.37.0); активна в VODKA.
+    v0.36.0 (`068d1646…abab`) — INVALID (D59/D60), логи первого прогона 52 в `work/session104/logs/`.
 - Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.11.0**, 21 read-only, новый
   `detour20 voice_start FUN_14007fc70`, `.asi` `7b539c81…a318`), `konchelga_c208_hook.c`
   (`.asi` `68cb67ce…7f24`), сборка `vise/build-runtime-hooks.cmd`. Для run52 оба активны в VODKA.
@@ -257,15 +274,16 @@ AWC/метаданные проверены openRAGE v0.9.0 — **данные �
 
 ## Следующий шаг
 
-1. **Владелец запускает run52** по [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md):
-   запуск 1 — Flash FM ~2 мин (2-мин stock-smoke `detour20` + слышимый контроль) → POSHLAYA MOLLY
-   ~1–2 мин → закрыть и отчитаться; **fail-fast** проверка логов агентом до запусков 2–3 (2–3 запуска
-   всего, 1 переменная — инструментация dbg-TL1 + хуки v0.11.0 + проба v0.36.0, всё read-only).
-   Контроль в run52 — только стоковая станция (Flash FM); 2 PHONES убран из нашего TL в dbg-TL1.
-2. **После логов run52:** `session.py finish --closed --id 104`, `radio81.py` (schema
-   `run52-radio81/4`), `RUN52_OBSERVATION.md`/разбор/вердикт по таблице протокола: `voice`/`ring`
-   (`fill→0`/`free<=0` → H-DECODE; `fill>0` → ниже кольца), A2-дискриминаторы (`b`/refcounts/
-   `state=6`/поля деки).
+1. **Владелец повторяет run52** (сессия 105) по [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md) §0:
+   **только POSHLAYA MOLLY**, 1–3 запуска по ~60–90 с (2-мин stock-smoke `detour20` уже пройден в
+   первом прогоне 52, хуки не менялись; Flash FM не обязателен). Контроль внутренний: наш `song=4990`
+   vs стоковый декодер в том же логе + слышимый Flash FM из первого прогона 52.
+   **Fail-fast после запуска 1:** `version=0.37.0`, `dec_ok=1`, есть строки `ring` (в т.ч. `song=0x1376`),
+   `gate_mgr≠0` в `s4_gate`; если нет — стоп, не жечь запуски.
+2. **После логов:** `session.py finish --closed --id 105`, `radio81.py` (schema `run52-radio81/4`),
+   вердикт по решающей таблице протокола: `ring` (`fill→0`/`free<=0` у нас при `fill>0` у контроля →
+   H-DECODE; `fill>0` → ниже кольца; нет `voice` для нашего `song=4990` → нет голоса), A2-дискриминаторы
+   (`gate_r1/r2/ep`, `b`/refcounts/`state=6`/поля деки — теперь с валидным `gate_mgr`).
 3. **Откат** на `work/session92/staging-v0.40.0` — `session.py prepare --closed --id <NN> --staging
    work\session92\staging-v0.40.0`; бинарники — `work/session104/backup/`.
 4. **Точечная правка** — только под доказанный корень; без байт-доказательства дефекта данных

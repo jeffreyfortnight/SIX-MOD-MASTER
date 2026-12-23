@@ -176,7 +176,7 @@ const CONT_VT: u32 = 0x065F_9010;
 // total/flags, song = u32[[slot+0xC0]+4] and the header samples; wave rows add w+0xc0 / c0+4 /
 // c0+0xc; parent rows add A2 discriminators d9c/d318/d330/d2f0/d2f8/d328/d350/d358/d80/d88;
 // s4_gate rows add handle refcounts r1/r2 and epoch.
-const PROBE_VERSION: &str = "0.36.0";
+const PROBE_VERSION: &str = "0.37.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -188,12 +188,15 @@ const WAIT_TIMEOUT_MS: u32 = 0xEA61;
 const BITF_STOP: u8 = 0x10; // stop/wait bit inside provider byte +0xF8
 const BUNDLE_DUMP_MIN_MS: u64 = 30_000;
 // ---- Session 95 (probe v0.29.0): state-4 gate inputs (RE A2) + provider slot data (RE A3) ----
-// FUN_144da4590() = *(usize*)(base + VOICE_MGR_PTR_RVA) + VOICE_MGR_BASE_OFF (voice manager).
+// v0.37.0 (D60): DAT_14a924088 is a STATIC structure in .data at RVA 0xA924088 (image base
+// 0x140000000), NOT a pointer and NOT RVA 0x1A924088 (which is beyond SizeOfImage 0xb06d000;
+// every old s4_gate read mgr=0/garbage). FUN_144da4590() returns DAT_14a924088 + 0x1660,
+// FUN_144da4540 reads limit = u32[DAT_14a924088 + 0x1548] directly (no deref of the base).
 // state 4 -> 5 gate (FUN_140127220): h = u16[deck+0x50];
-//   FUN_1451cca70(h) -> FUN_144da4540(v, w): (w & 0x7fff) != 0x7fff && v <= *(u32*)(mgr_ptr + 0x1548)
+//   FUN_1451cca70(h) -> FUN_144da4540(v, w): (w & 0x7fff) != 0x7fff && v <= u32[DAT_14a924088 + 0x1548]
 //   FUN_140279ff0(h) = ((h >> 8) << 8 | u8[mgr + 0x60e + h*8]) & 0xff01  (non-zero -> kill(3) when g1 == 0)
 // Provider voice data block D = *(usize*)(pools + pool*0x8AD0 + 0x8AC0) + slot*stride.
-const VOICE_MGR_PTR_RVA: usize = 0x1A92_4088;
+const VOICE_MGR_RVA: usize = 0x0A92_4088;
 const VOICE_MGR_BASE_OFF: usize = 0x1660;
 const VOICE_MGR_LIMIT_OFF: usize = 0x1548;
 const OUR_CLASS8_OFF: u32 = 0x0092_2E6F;    // our class-8 0x852BF263 offset in v0.30.0 sounds_common data
@@ -1562,7 +1565,9 @@ unsafe fn log_deck_gate_line(
     }
 
     // gate inputs from the voice manager (read-only; no calls into the game)
-    let mgr_ptr = if base != 0 { read_usize(base + VOICE_MGR_PTR_RVA).unwrap_or(0) } else { 0 };
+    // D60: DAT_14a924088 is a static .data structure (RVA 0xA924088), so the manager base is
+    // base + VOICE_MGR_RVA directly; no pointer deref. All old runs (44-52) read mgr=0/garbage.
+    let mgr_ptr = if base != 0 { base + VOICE_MGR_RVA } else { 0 };
     let mgr = if mgr_ptr != 0 { mgr_ptr + VOICE_MGR_BASE_OFF } else { 0 };
     let limit = if mgr_ptr != 0 { read_u32(mgr_ptr + VOICE_MGR_LIMIT_OFF).unwrap_or(0) } else { 0 };
     let (gv, gw, gb, g1, g2) = if mgr != 0 && (handle as usize) < 0x300 {
@@ -1855,8 +1860,13 @@ const VOICE_BRIDGE_SLOTS: usize = 16;
 const VOICE_BRIDGE_ENTRY: usize = 64;
 const VOICE_BRIDGE_HEADER: usize = 16;
 const RING_OFF: usize = 0x100;
-const DECODER_VT_LOW24: u32 = 0x5F_4730;
-const RING_MAX_WATCH: usize = 4;
+// v0.37.0 (D59): decoder vtable RVA 0x65F4730 (DAT_14a924088-style VA with image base
+// 0x140000000). Check by RVA (vt - image_base), NOT by abs low 24 bits: with ASLR base
+// 0x7ffd73eb0000 the abs low24 is 0x4a4730, so the old low24 check rejected every decoder.
+const DECODER_VT_RVA: u64 = 0x65F_4730;
+// v0.37.0: raise from 4 to 16 so the first 4 slots (stock during the 2-min Flash FM smoke)
+// cannot crowd out our decoder once we switch to POSHLAYA MOLLY.
+const RING_MAX_WATCH: usize = 16;
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -1884,9 +1894,9 @@ fn bridge_slot(n: u32) -> usize {
     ((n.wrapping_sub(1)) as usize) & (VOICE_BRIDGE_SLOTS - 1)
 }
 
-/// Pure: decoder vtable check by low 24 bits (base 0x140000000 + 0x65F4730 -> 0x5F4730).
-fn dec_vt_ok(vt: u64) -> bool {
-    (vt as u32 & 0x00FF_FFFF) == DECODER_VT_LOW24
+/// Pure: decoder vtable check by RVA (vt - image_base == 0x65F4730), ASLR-safe (D59).
+fn dec_vt_ok(vt: u64, image_base: usize) -> bool {
+    vt.checked_sub(image_base as u64) == Some(DECODER_VT_RVA)
 }
 
 /// Pure: free bytes in the ring section (cap - fill); -1 when fill is unknown/negative.
@@ -1981,10 +1991,18 @@ unsafe fn poll_voice_bridge(base: usize) {
         let vt = if dec != 0 { read_u64(dec).unwrap_or(0) } else { 0 };
         log_line(&format!(
             "{t_abs}\tvoice\tseq={seq}\tvoice=0x{voice:x}\tdec=0x{dec:x}\tdec_ok={}\tdec_vt=0x{vt:x}\tsid=0x{sid:04x}\tflags=0x{flags:08x}\tpos={pos}\ttotal={total}\tcap={cap}\tfill={fill}\tarr=0x{arr:x}\tcaller=0x{:x}",
-            if dec_vt_ok(vt) { 1 } else { 0 },
+            if dec_vt_ok(vt, base) { 1 } else { 0 },
             caller.wrapping_sub(base as u64)
         ));
-        if dec != 0 && dec_vt_ok(vt) {
+        if dec != 0 && dec_vt_ok(vt, base) {
+            // v0.37.0: our container has song ordinal 4990 (u32[[wave+0xC0]+4]); prioritize
+            // our decoder over stock during the 2-min Flash FM smoke so RING_MAX_WATCH never
+            // crowds it out. Evict a non-ours entry if needed.
+            let table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
+            let song = wave_obj_ptr(table, sid)
+                .and_then(|slot| read_usize(slot + 0xC0).unwrap_or(0).checked_add(4))
+                .and_then(|p| read_u32(p));
+            let is_ours = song == Some(4990);
             let mut w = match VOICE_WATCH.lock() {
                 Ok(g) => g,
                 Err(p) => p.into_inner(),
@@ -1993,6 +2011,15 @@ unsafe fn poll_voice_bridge(base: usize) {
                 *x = VoiceWatch { voice, dec, sid };
             } else if w.len() < RING_MAX_WATCH {
                 w.push(VoiceWatch { voice, dec, sid });
+            } else if is_ours {
+                if let Some(i) = w.iter().position(|x| {
+                    wave_obj_ptr(table, x.sid)
+                        .and_then(|slot| read_usize(slot + 0xC0).unwrap_or(0).checked_add(4))
+                        .and_then(|p| read_u32(p))
+                        != Some(4990)
+                }) {
+                    w[i] = VoiceWatch { voice, dec, sid };
+                }
             }
         }
     }
@@ -2044,7 +2071,7 @@ unsafe fn poll_ring_rows(base: usize) {
         };
         let dsmp = if hdr != 0 && is_readable_region(hdr) { read_u32(hdr + 0x10) } else { None };
         let fields = ring_fields_txt(
-            w.sid, w.dec, dec_vt_ok(vt), cap, fill, wr, sections, pos, total, vflags, song, hb, dsmp,
+            w.sid, w.dec, dec_vt_ok(vt, base), cap, fill, wr, sections, pos, total, vflags, song, hb, dsmp,
             if arr != 0 { Some(arr as u64) } else { None },
         );
         let mut line = format!(
@@ -3617,7 +3644,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.36.0");
+        assert_eq!(PROBE_VERSION, "0.37.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -3684,9 +3711,15 @@ mod tests {
         assert_eq!(bridge_slot(1), 0);
         assert_eq!(bridge_slot(16), 15);
         assert_eq!(bridge_slot(17), 0);
-        // decoder vtable check by low 24 bits: base 0x140000000 + 0x65F4730 -> low24 0x5F4730.
-        assert!(dec_vt_ok(0x1400_0000_0000_0000 | 0x65F_4730));
-        assert!(!dec_vt_ok(0x1400_0000_0000_0000 | 0x65F_4731));
+        // decoder vtable check by RVA (vt - image_base == 0x65F4730), ASLR-safe (D59).
+        // Old low24 check failed on ASLR base 0x7ffd73eb0000 (abs low24 = 0x4a4730).
+        assert!(dec_vt_ok(0x1400_0000_0000_0000 + 0x65F_4730, 0x1400_0000_0000_0000));
+        assert!(dec_vt_ok(0x7ffd_73eb_0000 + 0x65F_4730, 0x7ffd_73eb_0000));
+        assert!(!dec_vt_ok(0x7ffd_73eb_0000 + 0x65F_4731, 0x7ffd_73eb_0000));
+        assert!(!dec_vt_ok(0x1400_0000_0000_0000 + 0x65F_4730, 0x7ffd_73eb_0000));
+        // voice manager RVA is inside SizeOfImage 0xb06d000 (D60).
+        assert!(VOICE_MGR_RVA < 0x0B06_D000);
+        assert_eq!(VOICE_MGR_RVA, 0x0A92_4088);
         // ring free space: cap - fill; unknown/negative fill -> -1.
         assert_eq!(ring_space(0x4000, 0x100), 0x3F00);
         assert_eq!(ring_space(0x4000, 0x4000), 0);
@@ -3835,7 +3868,7 @@ mod tests {
 
     #[test]
     fn v0350_ungated_pf8_p7f_and_version() {
-        assert_eq!(PROBE_VERSION, "0.36.0");
+        assert_eq!(PROBE_VERSION, "0.37.0");
         // pf8 = byte +0xF8 (stop/wait bit 0x10), p7f = byte +0x7F (timer index);
         // both are logged on every leafwatch row, gated only by readability.
         let snap = FlagSnap { f7: 0x02, f8: 0x32, f9: 0xea, f1f: 0x00 };
