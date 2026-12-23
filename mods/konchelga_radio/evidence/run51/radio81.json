@@ -1,0 +1,4063 @@
+{
+  "schema": "run51-radio81/3",
+  "launches": 3,
+  "by_launch": [
+    {
+      "leafwatch_total": 8952,
+      "cadence": {
+        "rows": 8952,
+        "max_gap_ms": 266,
+        "mean_gap_ms": 25.7,
+        "gaps_over_400": 0
+      },
+      "cadence_ok": true,
+      "ours": [
+        {
+          "prov": "0x336b",
+          "deck": "0x2930f8420",
+          "slot": "16",
+          "pool": "5",
+          "prov_ptr": "0x10a5a2e40",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f8420",
+          "st28": "0x293114d60",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 4063,
+          "track": "2phones",
+          "t_first": 53859250,
+          "t_last": 53994078,
+          "dur_s": 134.83,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 528,
+            "cont": 528,
+            "leaf": 1056
+          },
+          "cont_u120_first": "79153",
+          "cont_u120_last": "213964",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 1056
+          }
+        },
+        {
+          "prov": "0x1f211",
+          "deck": "0x293114d60",
+          "slot": "23",
+          "pool": "5",
+          "prov_ptr": "0x10a5a3ee0",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f8420",
+          "st28": "0x293114d60",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 4990,
+          "track": "ours",
+          "t_first": 53988671,
+          "t_last": 54057359,
+          "dur_s": 68.69,
+          "states": [
+            "4"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 266,
+            "cont": 266,
+            "leaf": 532
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "0",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 532
+          },
+          "cont_s1_first": "0x00000000",
+          "cont_s1_last": "0x00000000",
+          "cont_s1_freeze": null,
+          "wave": {
+            "rows": 266,
+            "distinct": {
+              "w+0x00": [
+                "0x7ffd7a4a45a0"
+              ],
+              "w+0x840": [
+                "0"
+              ],
+              "w+0xd0": [
+                "0x27437790aec"
+              ],
+              "d0+0x08": [
+                "1"
+              ],
+              "d0+0x10": [
+                "18848696"
+              ],
+              "d0+0x16": [
+                "48000"
+              ],
+              "d0+0x19": [
+                "2"
+              ],
+              "w+0x120": [
+                "0"
+              ]
+            }
+          },
+          "timeline": [
+            {
+              "t_abs": 53988671,
+              "event": "f94=2",
+              "detail": "state=4"
+            },
+            {
+              "t_abs": 54004218,
+              "event": "state_set ->3",
+              "detail": "caller=0x4ddafd9 vtable+0x70 == 0 (normal tick said done) slot=23"
+            },
+            {
+              "t_abs": 54004249,
+              "event": "bundle_dtor",
+              "detail": "0x42e96a"
+            },
+            {
+              "t_abs": 54004249,
+              "event": "state_set ->3",
+              "detail": "caller=0x4dda828 FUN_144dda430 -> FUN_140017720 (tick case 3) slot=23"
+            }
+          ]
+        }
+      ],
+      "control": [
+        {
+          "prov": "0x876a",
+          "deck": "0x2930f4cd0",
+          "slot": "8",
+          "pool": "5",
+          "prov_ptr": "0x10a5a1b40",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f4cd0",
+          "st28": "0x293113af0",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2524,
+          "track": "other",
+          "t_first": 53890234,
+          "t_last": 53948640,
+          "dur_s": 58.41,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 227,
+            "cont": 227,
+            "leaf": 454
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "197312",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 454
+          }
+        },
+        {
+          "prov": "0x14c57",
+          "deck": "0x2930f4cd0",
+          "slot": "8",
+          "pool": "5",
+          "prov_ptr": "0x10a5a1b40",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f4cd0",
+          "st28": "0x293113af0",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2524,
+          "track": "other",
+          "t_first": 53950843,
+          "t_last": 53955234,
+          "dur_s": 4.39,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 17,
+            "cont": 17,
+            "leaf": 34
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "203947",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 34
+          }
+        },
+        {
+          "prov": "0x14db9",
+          "deck": "0x293113af0",
+          "slot": "14",
+          "pool": "5",
+          "prov_ptr": "0x10a5a2980",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f4cd0",
+          "st28": "0x293113af0",
+          "d60": "0x01",
+          "d61": "0x00",
+          "d62": "0x00",
+          "q1c0_key": 2516,
+          "track": "other",
+          "t_first": 53951343,
+          "t_last": 53972203,
+          "dur_s": 20.86,
+          "states": [
+            "2",
+            "4",
+            "5"
+          ],
+          "f94": [
+            "0",
+            "2"
+          ],
+          "rows": {
+            "parent": 80,
+            "cont": 80,
+            "leaf": 160
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "15983",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 160
+          }
+        },
+        {
+          "prov": "0x21a9e",
+          "deck": "0x293113af0",
+          "slot": "30",
+          "pool": "5",
+          "prov_ptr": "0x10a5a4f80",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113af0",
+          "st28": "0x2930f4cd0",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2516,
+          "track": "other",
+          "t_first": 54001234,
+          "t_last": 54057375,
+          "dur_s": 56.14,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 217,
+            "cont": 217,
+            "leaf": 434
+          },
+          "cont_u120_first": "44906",
+          "cont_u120_last": "101050",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 434
+          }
+        }
+      ],
+      "a2": {
+        "our_stuck": [
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          },
+          {
+            "deck": "0x293114d60",
+            "state": "4->4",
+            "handle": "0x011b",
+            "f94": "2",
+            "st61c": "7",
+            "prov": "{id=0x1f211,slot=0x17,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0100",
+            "p340": "0x000500170001f211"
+          }
+        ],
+        "stock_promoted": [],
+        "gate_total": 33
+      },
+      "bitflip": {
+        "rows": 1,
+        "ours": 0,
+        "control": 1,
+        "bit10_0to1": 0,
+        "bit10_1to0": 0,
+        "t48_nonzero": 0,
+        "f8_transitions": {
+          "0x22->0x22": 1
+        },
+        "expired_1": 0,
+        "by_role": {
+          "parent": 1
+        }
+      },
+      "bitflip_events": [
+        {
+          "deck": "0x293113af0",
+          "prov": "0x14db9",
+          "slot": "14",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a5a2980",
+          "f8": "0x22->0x22",
+          "f7": "0x02->0x06",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "149797",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 53951640,
+          "label": "control"
+        }
+      ],
+      "wavevt": [
+        {
+          "t_abs": 53859250,
+          "label": "ours",
+          "prov": "0x336b",
+          "ptr": "0x7ffd7a4a45a0",
+          "wave": "0x10bbb8b88",
+          "vt": [
+            "rva=0x43a63e0",
+            "rva=0x2eac50",
+            "rva=0x4f6f700",
+            "rva=0x110730",
+            "rva=0x4380",
+            "rva=0x4380",
+            "rva=0x21b9c40",
+            "rva=0x5f40510"
+          ]
+        }
+      ],
+      "join_by_pointer": [
+        {
+          "ptr": "0x10a5a2e40",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x336b",
+          "deck": "0x2930f8420",
+          "slot": "16",
+          "pool": "5",
+          "t_first": 53859250,
+          "t_last": 53994078,
+          "rows": 528,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "16",
+              "pool": "5",
+              "hooks_t": 198562
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 1
+          },
+          "bit_branch_same_ptr": {
+            "total": 10,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 10,
+            "other_vtbl_classes": {
+              "0x7e20": 1,
+              "0x82f0": 9
+            }
+          }
+        },
+        {
+          "ptr": "0x10a5a3ee0",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x1f211",
+          "deck": "0x293114d60",
+          "slot": "23",
+          "pool": "5",
+          "t_first": 53988671,
+          "t_last": 54057359,
+          "rows": 266,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 159297
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 159328
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 160031
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 160062
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 160078
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 190328
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "23",
+              "pool": "5",
+              "hooks_t": 190359
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 3,
+            "0x4dda828": 4
+          },
+          "bit_branch_same_ptr": {
+            "total": 1,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 1,
+            "other_vtbl_classes": {
+              "0x82f0": 1
+            }
+          }
+        }
+      ],
+      "hooks": {
+        "status_lines": [
+          "# hook 0 class14_walk rva=0x242ea80 status=ok(0)",
+          "# hook 1 wrapper_register_tl rva=0x14d88e0 status=ok(0)",
+          "# hook 2 wrapper_add_item rva=0x14d8ab0 status=ok(0)",
+          "# hook 3 category_select rva=0x1cb250 status=ok(0)",
+          "# hook 4 program_select rva=0x1cb460 status=ok(0)",
+          "# hook 5 wrapper_enum rva=0x245f090 status=ok(0)",
+          "# hook 6 tracklist_enum rva=0x1d29560 status=ok(0)",
+          "# hook 7 stream_pick rva=0x245e150 status=ok(0)",
+          "# hook 8 stream_setup rva=0x11b0a90 status=ok(0)",
+          "# hook 9 category_avail rva=0x1cb9c0 status=ok(0)",
+          "# hook 10 weighted_list rva=0x1cb630 status=ok(0)",
+          "# hook 11 track_select rva=0x1140970 status=ok(0)",
+          "# hook 12 kill rva=0x127320 status=ok(0)",
+          "# hook 13 state5_eval rva=0x126f60 status=ok(0)",
+          "# hook 14 duration rva=0x4fc4550 status=ok(0)",
+          "# hook 15 position rva=0x51d3b90 status=ok(0)",
+          "# hook 16 release_eval rva=0x4dde700 status=ok(0)",
+          "# hook 17 state_wr rva=0x11b0bc0 status=ok(0)",
+          "# hook 18 bundle_dtor rva=0x18350 status=ok(0)",
+          "# hook 19 state_set rva=0x4de1600 status=ok(0)"
+        ],
+        "state_set": {
+          "count": 125704,
+          "to3": 124892,
+          "to3_callers": {
+            "0x4ddafd9": 97801,
+            "0x4ddafc8": 5917,
+            "0x4dda828": 4821,
+            "0x20d8e28": 631,
+            "0x4de26c6": 8955,
+            "0x4ddafbb": 3178,
+            "0xa2fa6b": 2,
+            "0x20d461d": 16,
+            "0x17cdc": 1884,
+            "0x50de184": 83,
+            "0x50de0ca": 87,
+            "0x5129e73": 8,
+            "0x20d4a65": 378,
+            "0x20d00d5": 15,
+            "0x20d7de9": 3,
+            "0x20d64b4": 263,
+            "0x20d64df": 173,
+            "0x20d1c6d": 496,
+            "0x4fb8b31": 88,
+            "0x559669a": 76,
+            "0x20d57bd": 2,
+            "0xa2fdbc": 1,
+            "0x20d6535": 2,
+            "0x20d4de0": 2,
+            "0x547783d": 6,
+            "0x20d6560": 1,
+            "0x20d658b": 1,
+            "0xe06cd1": 1,
+            "0x20d650a": 1
+          },
+          "to3_ours": 427
+        }
+      },
+      "hooks_loaded": true,
+      "launch": 1
+    },
+    {
+      "leafwatch_total": 9569,
+      "cadence": {
+        "rows": 9569,
+        "max_gap_ms": 250,
+        "mean_gap_ms": 29.1,
+        "gaps_over_400": 0
+      },
+      "cadence_ok": true,
+      "ours": [
+        {
+          "prov": "0x39fd",
+          "deck": "0x2930f83e0",
+          "slot": "13",
+          "pool": "5",
+          "prov_ptr": "0x10a65bea0",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f83e0",
+          "st28": "0x293115480",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 4063,
+          "track": "2phones",
+          "t_first": 54210812,
+          "t_last": 54363906,
+          "dur_s": 153.09,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 646,
+            "cont": 646,
+            "leaf": 1292
+          },
+          "cont_u120_first": "60820",
+          "cont_u120_last": "213897",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 1292
+          }
+        },
+        {
+          "prov": "0x2473f",
+          "deck": "0x293115480",
+          "slot": "12",
+          "pool": "5",
+          "prov_ptr": "0x10a65bc40",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f83e0",
+          "st28": "0x293115480",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 4990,
+          "track": "ours",
+          "t_first": 54359484,
+          "t_last": 54459062,
+          "dur_s": 99.58,
+          "states": [
+            "4"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 424,
+            "cont": 424,
+            "leaf": 848
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "0",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 848
+          },
+          "cont_s1_first": "0x00000000",
+          "cont_s1_last": "0x00000000",
+          "cont_s1_freeze": null,
+          "wave": {
+            "rows": 424,
+            "distinct": {
+              "w+0x00": [
+                "0x7ffd7a4a45a0"
+              ],
+              "w+0x840": [
+                "0"
+              ],
+              "w+0xd0": [
+                "0x17996f92aec"
+              ],
+              "d0+0x08": [
+                "1"
+              ],
+              "d0+0x10": [
+                "18848696"
+              ],
+              "d0+0x16": [
+                "48000"
+              ],
+              "d0+0x19": [
+                "2"
+              ],
+              "w+0x120": [
+                "0"
+              ]
+            }
+          },
+          "timeline": [
+            {
+              "t_abs": 54359484,
+              "event": "f94=2",
+              "detail": "state=4"
+            },
+            {
+              "t_abs": 54364092,
+              "event": "state_set ->3",
+              "detail": "caller=0x4ddafc8 bit +0xF8 & 0x10 (no live child / timeout 0xea61) slot=12"
+            },
+            {
+              "t_abs": 54372202,
+              "event": "state_set ->3",
+              "detail": "caller=0x4ddafd9 vtable+0x70 == 0 (normal tick said done) slot=12"
+            },
+            {
+              "t_abs": 54372233,
+              "event": "bundle_dtor",
+              "detail": "0x42e96a"
+            }
+          ]
+        }
+      ],
+      "control": [
+        {
+          "prov": "0x5f27",
+          "deck": "0x2930f4c90",
+          "slot": "2",
+          "pool": "5",
+          "prov_ptr": "0x10a65a480",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f4c90",
+          "st28": "0x293113ab0",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2535,
+          "track": "other",
+          "t_first": 54222406,
+          "t_last": 54232828,
+          "dur_s": 10.42,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 43,
+            "cont": 43,
+            "leaf": 86
+          },
+          "cont_u120_first": "115014",
+          "cont_u120_last": "125419",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 86
+          }
+        },
+        {
+          "prov": "0x83ca",
+          "deck": "0x2930f4c90",
+          "slot": "2",
+          "pool": "5",
+          "prov_ptr": "0x10a65a480",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f4c90",
+          "st28": "0x293113ab0",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2535,
+          "track": "other",
+          "t_first": 54233765,
+          "t_last": 54236453,
+          "dur_s": 2.69,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 12,
+            "cont": 12,
+            "leaf": 24
+          },
+          "cont_u120_first": "126417",
+          "cont_u120_last": "129094",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 24
+          }
+        },
+        {
+          "prov": "0x210ae",
+          "deck": "0x2930f4c90",
+          "slot": "12",
+          "pool": "5",
+          "prov_ptr": "0x10a65bc40",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f4c90",
+          "st28": "0x293113ab0",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2535,
+          "track": "other",
+          "t_first": 54349015,
+          "t_last": 54355750,
+          "dur_s": 6.74,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 27,
+            "cont": 27,
+            "leaf": 54
+          },
+          "cont_u120_first": "241633",
+          "cont_u120_last": "248390",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 54
+          }
+        },
+        {
+          "prov": "0x21a94",
+          "deck": "0x293113ab0",
+          "slot": "17",
+          "pool": "5",
+          "prov_ptr": "0x10a65c820",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f4c90",
+          "st28": "0x293113ab0",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2569,
+          "track": "other",
+          "t_first": 54350812,
+          "t_last": 54359500,
+          "dur_s": 8.69,
+          "states": [
+            "4",
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 35,
+            "cont": 35,
+            "leaf": 70
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "3863",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 70
+          }
+        },
+        {
+          "prov": "0x30423",
+          "deck": "0x293113ab0",
+          "slot": "17",
+          "pool": "5",
+          "prov_ptr": "0x10a65c820",
+          "pf8": [
+            "0x00",
+            "0x20",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2569,
+          "track": "other",
+          "t_first": 54394609,
+          "t_last": 54396312,
+          "dur_s": 1.7,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "1",
+            "2"
+          ],
+          "rows": {
+            "parent": 8,
+            "cont": 8,
+            "leaf": 16
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "40519",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 2,
+            "slot16_bad": 2,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 16
+          }
+        },
+        {
+          "prov": "0x3cd96",
+          "deck": "0x293113ab0",
+          "slot": "21",
+          "pool": "5",
+          "prov_ptr": "0x10a65d1a0",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2569,
+          "track": "other",
+          "t_first": 54454890,
+          "t_last": 54459078,
+          "dur_s": 4.19,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 18,
+            "cont": 18,
+            "leaf": 36
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "103287",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 36
+          }
+        }
+      ],
+      "a2": {
+        "our_stuck": [
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          },
+          {
+            "deck": "0x293115480",
+            "state": "4->4",
+            "handle": "0x00ae",
+            "f94": "2",
+            "st61c": "3",
+            "prov": "{id=0x2473f,slot=0xc,pool=5}",
+            "gate_limit": "0",
+            "gate_v": "0x00000000",
+            "gate_w": "0x0000",
+            "gate_b": "0x00",
+            "g1": "1",
+            "g2": "0x0000",
+            "p340": "0x0005000c0002473f"
+          }
+        ],
+        "stock_promoted": [],
+        "gate_total": 51
+      },
+      "bitflip": {
+        "rows": 8,
+        "ours": 0,
+        "control": 8,
+        "bit10_0to1": 0,
+        "bit10_1to0": 0,
+        "t48_nonzero": 0,
+        "f8_transitions": {
+          "0x22->0x20": 1,
+          "0x22->0x00": 1,
+          "0x00->0x00": 4,
+          "0x20->0x22": 1,
+          "0x00->0x22": 1
+        },
+        "expired_1": 0,
+        "by_role": {
+          "parent": 2,
+          "cont": 2,
+          "leaf": 4
+        }
+      },
+      "bitflip_events": [
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x30423",
+          "slot": "17",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a65c820",
+          "f8": "0x22->0x20",
+          "f7": "0x06->0x02",
+          "f9": "0xea->0x6a",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "238896",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54394609,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x30423",
+          "slot": "17",
+          "pool": "5",
+          "role": "cont",
+          "ptr": "0x10a65ca80",
+          "f8": "0x22->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0xea->0x6a",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "0",
+          "t48": "0x00000000",
+          "nowtbl": "238896",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54394609,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x30423",
+          "slot": "17",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65cce0",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0xea->0x6a",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "238896",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54394609,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x30423",
+          "slot": "17",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65cf40",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0xea->0x6a",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "238896",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54394609,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x30423",
+          "slot": "17",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a65c820",
+          "f8": "0x20->0x22",
+          "f7": "0x02->0x06",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "239136",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54394843,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x30423",
+          "slot": "17",
+          "pool": "5",
+          "role": "cont",
+          "ptr": "0x10a65ca80",
+          "f8": "0x00->0x22",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "3749578",
+          "u120": "39047",
+          "t48": "0x00000000",
+          "nowtbl": "239136",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54394843,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x30423",
+          "slot": "17",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65cce0",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "3749578",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "239136",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54394843,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x30423",
+          "slot": "17",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65cf40",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "3750090",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "239136",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54394843,
+          "label": "control"
+        }
+      ],
+      "wavevt": [
+        {
+          "t_abs": 54210812,
+          "label": "ours",
+          "prov": "0x39fd",
+          "ptr": "0x7ffd7a4a45a0",
+          "wave": "0x10bd7fe00",
+          "vt": [
+            "rva=0x43a63e0",
+            "rva=0x2eac50",
+            "rva=0x4f6f700",
+            "rva=0x110730",
+            "rva=0x4380",
+            "rva=0x4380",
+            "rva=0x21b9c40",
+            "rva=0x5f40510"
+          ]
+        }
+      ],
+      "join_by_pointer": [
+        {
+          "ptr": "0x10a65bea0",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x39fd",
+          "deck": "0x2930f83e0",
+          "slot": "13",
+          "pool": "5",
+          "t_first": 54210812,
+          "t_last": 54363906,
+          "rows": 646,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 41562
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 41593
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 41609
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 41625
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 41640
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 41656
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 41671
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 213734
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 240640
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 258015
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 258046
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 302359
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "13",
+              "pool": "5",
+              "hooks_t": 302390
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 5,
+            "0x4dda828": 8
+          },
+          "bit_branch_same_ptr": {
+            "total": 13,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 13,
+            "other_vtbl_classes": {
+              "0x82f0": 13
+            }
+          }
+        },
+        {
+          "ptr": "0x10a65bc40",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x2473f",
+          "deck": "0x293115480",
+          "slot": "12",
+          "pool": "5",
+          "t_first": 54359484,
+          "t_last": 54459062,
+          "rows": 424,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "12",
+              "pool": "5",
+              "hooks_t": 205531
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 1
+          },
+          "bit_branch_same_ptr": {
+            "total": 16,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 16,
+            "other_vtbl_classes": {
+              "0x82f0": 5,
+              "0x7e20": 11
+            }
+          }
+        }
+      ],
+      "hooks": {
+        "status_lines": [
+          "# hook 0 class14_walk rva=0x242ea80 status=ok(0)",
+          "# hook 1 wrapper_register_tl rva=0x14d88e0 status=ok(0)",
+          "# hook 2 wrapper_add_item rva=0x14d8ab0 status=ok(0)",
+          "# hook 3 category_select rva=0x1cb250 status=ok(0)",
+          "# hook 4 program_select rva=0x1cb460 status=ok(0)",
+          "# hook 5 wrapper_enum rva=0x245f090 status=ok(0)",
+          "# hook 6 tracklist_enum rva=0x1d29560 status=ok(0)",
+          "# hook 7 stream_pick rva=0x245e150 status=ok(0)",
+          "# hook 8 stream_setup rva=0x11b0a90 status=ok(0)",
+          "# hook 9 category_avail rva=0x1cb9c0 status=ok(0)",
+          "# hook 10 weighted_list rva=0x1cb630 status=ok(0)",
+          "# hook 11 track_select rva=0x1140970 status=ok(0)",
+          "# hook 12 kill rva=0x127320 status=ok(0)",
+          "# hook 13 state5_eval rva=0x126f60 status=ok(0)",
+          "# hook 14 duration rva=0x4fc4550 status=ok(0)",
+          "# hook 15 position rva=0x51d3b90 status=ok(0)",
+          "# hook 16 release_eval rva=0x4dde700 status=ok(0)",
+          "# hook 17 state_wr rva=0x11b0bc0 status=ok(0)",
+          "# hook 18 bundle_dtor rva=0x18350 status=ok(0)",
+          "# hook 19 state_set rva=0x4de1600 status=ok(0)"
+        ],
+        "state_set": {
+          "count": 162899,
+          "to3": 161692,
+          "to3_callers": {
+            "0x4ddafd9": 132098,
+            "0x4ddafc8": 6907,
+            "0x4dda828": 5514,
+            "0x20d8e28": 586,
+            "0x4de26c6": 9585,
+            "0x4ddafbb": 3132,
+            "0xa2fa6b": 2,
+            "0x20d461d": 6,
+            "0x17cdc": 1972,
+            "0x5129e73": 6,
+            "0x20d4a65": 507,
+            "0x20d00d5": 20,
+            "0x20d7de9": 2,
+            "0x20d64b4": 266,
+            "0x20d64df": 118,
+            "0x20d1c6d": 513,
+            "0x4fb8b31": 102,
+            "0x559669a": 61,
+            "0x50de184": 139,
+            "0x50de0ca": 135,
+            "0x20d650a": 1,
+            "0x20d4de0": 2,
+            "0x547783d": 11,
+            "0x20d6560": 1,
+            "0x513e4d4": 1,
+            "0xe06cd1": 2,
+            "0x20d57bd": 1,
+            "0xa2fdbc": 1,
+            "0x42e96a": 1
+          },
+          "to3_ours": 585
+        }
+      },
+      "hooks_loaded": true,
+      "launch": 2
+    },
+    {
+      "leafwatch_total": 22228,
+      "cadence": {
+        "rows": 22228,
+        "max_gap_ms": 250,
+        "mean_gap_ms": 25.2,
+        "gaps_over_400": 0
+      },
+      "cadence_ok": true,
+      "ours": [
+        {
+          "prov": "0x36ca",
+          "deck": "0x2930f83e0",
+          "slot": "23",
+          "pool": "5",
+          "prov_ptr": "0x10a65c8e0",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f83e0",
+          "st28": "0x293114970",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 4990,
+          "track": "ours",
+          "t_first": 54527828,
+          "t_last": 55043531,
+          "dur_s": 515.7,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 1984,
+            "cont": 1984,
+            "leaf": 3968
+          },
+          "cont_u120_first": "183270",
+          "cont_u120_last": "183350",
+          "cont_u120_freeze": {
+            "at_ms": 265,
+            "u120": "183350",
+            "rows_after": 1983
+          },
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 3968
+          },
+          "cont_s1_first": "0x010c766c",
+          "cont_s1_last": "0x010c946c",
+          "cont_s1_freeze": {
+            "at_ms": 265,
+            "value": "0x010c946c",
+            "rows_after": 1983
+          },
+          "wave": {
+            "rows": 1984,
+            "distinct": {
+              "w+0x00": [
+                "0x7ffd7a4a45a0"
+              ],
+              "w+0x840": [
+                "0"
+              ],
+              "w+0xd0": [
+                "0x251b65eaaec"
+              ],
+              "d0+0x08": [
+                "1"
+              ],
+              "d0+0x10": [
+                "18848696"
+              ],
+              "d0+0x16": [
+                "48000"
+              ],
+              "d0+0x19": [
+                "2"
+              ],
+              "w+0x120": [
+                "0"
+              ]
+            }
+          },
+          "timeline": [
+            {
+              "t_abs": 54527828,
+              "event": "f94=2",
+              "detail": "state=5"
+            },
+            {
+              "t_abs": 54528093,
+              "event": "slot16.s1 freeze",
+              "detail": "0x010c946c"
+            },
+            {
+              "t_abs": 54528093,
+              "event": "u120 freeze",
+              "detail": "183350"
+            }
+          ]
+        },
+        {
+          "prov": "0x5a9b",
+          "deck": "0x293114970",
+          "slot": "14",
+          "pool": "5",
+          "prov_ptr": "0x10a65b380",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f83e0",
+          "st28": "0x293114970",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 4063,
+          "track": "2phones",
+          "t_first": 54536750,
+          "t_last": 54755343,
+          "dur_s": 218.59,
+          "states": [
+            "4",
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 809,
+            "cont": 809,
+            "leaf": 1618
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "213762",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 1618
+          }
+        }
+      ],
+      "control": [
+        {
+          "prov": "0x1319",
+          "deck": "0x2930f4c90",
+          "slot": "15",
+          "pool": "5",
+          "prov_ptr": "0x10a65b5e0",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x2930f4c90",
+          "st28": "0x293113ab0",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2530,
+          "track": "other",
+          "t_first": 54518734,
+          "t_last": 54556531,
+          "dur_s": 37.8,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 139,
+            "cont": 139,
+            "leaf": 278
+          },
+          "cont_u120_first": "117618",
+          "cont_u120_last": "155426",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 278
+          }
+        },
+        {
+          "prov": "0x30742",
+          "deck": "0x293113ab0",
+          "slot": "8",
+          "pool": "5",
+          "prov_ptr": "0x10a65a540",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2564,
+          "track": "other",
+          "t_first": 54689562,
+          "t_last": 54703687,
+          "dur_s": 14.12,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 50,
+            "cont": 50,
+            "leaf": 100
+          },
+          "cont_u120_first": "94494",
+          "cont_u120_last": "108633",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 100
+          }
+        },
+        {
+          "prov": "0x370ba",
+          "deck": "0x293113ab0",
+          "slot": "31",
+          "pool": "5",
+          "prov_ptr": "0x10a65dbe0",
+          "pf8": [
+            "0x00",
+            "0x20",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2564,
+          "track": "other",
+          "t_first": 54719031,
+          "t_last": 54722375,
+          "dur_s": 3.34,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "1",
+            "2"
+          ],
+          "rows": {
+            "parent": 13,
+            "cont": 13,
+            "leaf": 26
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "127315",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 2,
+            "slot16_bad": 2,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 26
+          }
+        },
+        {
+          "prov": "0x46a45",
+          "deck": "0x293113ab0",
+          "slot": "31",
+          "pool": "5",
+          "prov_ptr": "0x10a65dbe0",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2499,
+          "track": "other",
+          "t_first": 54790890,
+          "t_last": 54803640,
+          "dur_s": 12.75,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 49,
+            "cont": 49,
+            "leaf": 98
+          },
+          "cont_u120_first": "22966",
+          "cont_u120_last": "35702",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 98
+          }
+        },
+        {
+          "prov": "0x5473f",
+          "deck": "0x293113ab0",
+          "slot": "36",
+          "pool": "5",
+          "prov_ptr": "0x10a65e7c0",
+          "pf8": [
+            "0x00",
+            "0x20",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2499,
+          "track": "other",
+          "t_first": 54853250,
+          "t_last": 54905562,
+          "dur_s": 52.31,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "1",
+            "2"
+          ],
+          "rows": {
+            "parent": 196,
+            "cont": 196,
+            "leaf": 392
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "137659",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 2,
+            "slot16_bad": 2,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 392
+          }
+        },
+        {
+          "prov": "0x649c1",
+          "deck": "0x293113ab0",
+          "slot": "33",
+          "pool": "5",
+          "prov_ptr": "0x10a65e0a0",
+          "pf8": [
+            "0x00",
+            "0x18",
+            "0x22",
+            "0x3a"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2499,
+          "track": "other",
+          "t_first": 54924109,
+          "t_last": 54927765,
+          "dur_s": 3.66,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 15,
+            "cont": 15,
+            "leaf": 30
+          },
+          "cont_u120_first": "156193",
+          "cont_u120_last": "159830",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 2,
+            "slot16_bad": 2,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 30
+          }
+        },
+        {
+          "prov": "0x6999e",
+          "deck": "0x293113ab0",
+          "slot": "20",
+          "pool": "5",
+          "prov_ptr": "0x10a65c1c0",
+          "pf8": [
+            "0x00",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2499,
+          "track": "other",
+          "t_first": 54945078,
+          "t_last": 54960203,
+          "dur_s": 15.12,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "2"
+          ],
+          "rows": {
+            "parent": 58,
+            "cont": 58,
+            "leaf": 116
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "192294",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 0,
+            "slot16_bad": 0,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 116
+          }
+        },
+        {
+          "prov": "0x7838f",
+          "deck": "0x293113ab0",
+          "slot": "20",
+          "pool": "5",
+          "prov_ptr": "0x10a65c1c0",
+          "pf8": [
+            "0x00",
+            "0x20",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2499,
+          "track": "other",
+          "t_first": 55019328,
+          "t_last": 55022093,
+          "dur_s": 2.77,
+          "states": [
+            "5"
+          ],
+          "f94": [
+            "1",
+            "2"
+          ],
+          "rows": {
+            "parent": 12,
+            "cont": 12,
+            "leaf": 24
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "254038",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 4,
+            "slot16_bad": 4,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 24
+          }
+        },
+        {
+          "prov": "0x7838b",
+          "deck": "0x2930f4c90",
+          "slot": "33",
+          "pool": "5",
+          "prov_ptr": "0x10a65e0a0",
+          "pf8": [
+            "0x00",
+            "0x20",
+            "0x22"
+          ],
+          "p7f": [
+            "0x02"
+          ],
+          "st20": "0x293113ab0",
+          "st28": "0x2930f4c90",
+          "d60": "0x01",
+          "d61": "0x01",
+          "d62": "0x00",
+          "q1c0_key": 2544,
+          "track": "other",
+          "t_first": 55019328,
+          "t_last": 55043531,
+          "dur_s": 24.2,
+          "states": [
+            "4",
+            "5"
+          ],
+          "f94": [
+            "0",
+            "2"
+          ],
+          "rows": {
+            "parent": 100,
+            "cont": 100,
+            "leaf": 200
+          },
+          "cont_u120_first": "0",
+          "cont_u120_last": "20733",
+          "cont_u120_freeze": null,
+          "leaf_conditions": {
+            "h21c_ffff": 2,
+            "slot16_bad": 2,
+            "slot16_plus8_minus1": 0,
+            "f94_2_leaves": 200
+          }
+        }
+      ],
+      "a2": {
+        "our_stuck": [],
+        "stock_promoted": [],
+        "gate_total": 11
+      },
+      "bitflip": {
+        "rows": 24,
+        "ours": 0,
+        "control": 24,
+        "bit10_0to1": 4,
+        "bit10_1to0": 0,
+        "t48_nonzero": 4,
+        "f8_transitions": {
+          "0x20->0x22": 4,
+          "0x00->0x22": 4,
+          "0x00->0x00": 10,
+          "0x22->0x3a": 2,
+          "0x00->0x18": 2,
+          "0x22->0x20": 1,
+          "0x22->0x00": 1
+        },
+        "expired_1": 0,
+        "by_role": {
+          "parent": 6,
+          "cont": 6,
+          "leaf": 12
+        }
+      },
+      "bitflip_events": [
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x370ba",
+          "slot": "31",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a65dbe0",
+          "f8": "0x20->0x22",
+          "f7": "0x02->0x06",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "248949",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54719296,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x370ba",
+          "slot": "31",
+          "pool": "5",
+          "role": "cont",
+          "ptr": "0x10a65bd00",
+          "f8": "0x00->0x22",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "11928430",
+          "u120": "124249",
+          "t48": "0x00000000",
+          "nowtbl": "248949",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54719296,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x370ba",
+          "slot": "31",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65a7a0",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "11928430",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "248949",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54719296,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x370ba",
+          "slot": "31",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65ac60",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "11928430",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "248949",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54719296,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x5473f",
+          "slot": "36",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a65e7c0",
+          "f8": "0x20->0x22",
+          "f7": "0x02->0x06",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "383146",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54853500,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x5473f",
+          "slot": "36",
+          "pool": "5",
+          "role": "cont",
+          "ptr": "0x10a65ea20",
+          "f8": "0x00->0x22",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "8218734",
+          "u120": "85595",
+          "t48": "0x00000000",
+          "nowtbl": "383146",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54853500,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x5473f",
+          "slot": "36",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65b120",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "8218734",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "383146",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54853500,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x5473f",
+          "slot": "36",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a659e20",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "8218734",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "383146",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 54853500,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x649c1",
+          "slot": "33",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a65e0a0",
+          "f8": "0x22->0x3a",
+          "f7": "0x06->0xe6",
+          "f9": "0xea->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->1",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x0006faba",
+          "nowtbl": "457402",
+          "wait_elapsed": "0",
+          "expired": "0",
+          "t_abs": 54927765,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x649c1",
+          "slot": "33",
+          "pool": "5",
+          "role": "cont",
+          "ptr": "0x10a65c420",
+          "f8": "0x22->0x3a",
+          "f7": "0x02->0xe2",
+          "f9": "0xea->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->1",
+          "s1": "15346798",
+          "u120": "159830",
+          "t48": "0x0006faba",
+          "nowtbl": "457402",
+          "wait_elapsed": "0",
+          "expired": "0",
+          "t_abs": 54927765,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x649c1",
+          "slot": "33",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65bf60",
+          "f8": "0x00->0x18",
+          "f7": "0x02->0xe2",
+          "f9": "0xea->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->1",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x0006faba",
+          "nowtbl": "457402",
+          "wait_elapsed": "0",
+          "expired": "0",
+          "t_abs": 54927765,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x649c1",
+          "slot": "33",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65c680",
+          "f8": "0x00->0x18",
+          "f7": "0x02->0xe2",
+          "f9": "0xea->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->1",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x0006faba",
+          "nowtbl": "457402",
+          "wait_elapsed": "0",
+          "expired": "0",
+          "t_abs": 54927765,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x7838f",
+          "slot": "20",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a65c1c0",
+          "f8": "0x22->0x20",
+          "f7": "0x06->0x02",
+          "f9": "0xea->0x6a",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "548954",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019328,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x7838f",
+          "slot": "20",
+          "pool": "5",
+          "role": "cont",
+          "ptr": "0x10a65baa0",
+          "f8": "0x22->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0xea->0x6a",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "0",
+          "t48": "0x00000000",
+          "nowtbl": "548954",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019328,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x7838f",
+          "slot": "20",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65de40",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0xea->0x6a",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "548954",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019328,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x7838f",
+          "slot": "20",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65a540",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0xea->0x6a",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "548954",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019328,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x7838f",
+          "slot": "20",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a65c1c0",
+          "f8": "0x20->0x22",
+          "f7": "0x02->0x06",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "549189",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019578,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x7838f",
+          "slot": "20",
+          "pool": "5",
+          "role": "cont",
+          "ptr": "0x10a65baa0",
+          "f8": "0x00->0x22",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "24149614",
+          "u120": "251547",
+          "t48": "0x00000000",
+          "nowtbl": "549189",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019578,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x7838f",
+          "slot": "20",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65de40",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "24149614",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "549189",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019578,
+          "label": "control"
+        },
+        {
+          "deck": "0x293113ab0",
+          "prov": "0x7838f",
+          "slot": "20",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65a540",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "24149614",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "549189",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019578,
+          "label": "control"
+        },
+        {
+          "deck": "0x2930f4c90",
+          "prov": "0x7838b",
+          "slot": "33",
+          "pool": "5",
+          "role": "parent",
+          "ptr": "0x10a65e0a0",
+          "f8": "0x20->0x22",
+          "f7": "0x02->0x06",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "?",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "549205",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019578,
+          "label": "control"
+        },
+        {
+          "deck": "0x2930f4c90",
+          "prov": "0x7838b",
+          "slot": "33",
+          "pool": "5",
+          "role": "cont",
+          "ptr": "0x10a65c420",
+          "f8": "0x00->0x22",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "0",
+          "u120": "0",
+          "t48": "0x00000000",
+          "nowtbl": "549205",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019578,
+          "label": "control"
+        },
+        {
+          "deck": "0x2930f4c90",
+          "prov": "0x7838b",
+          "slot": "33",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65bf60",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "0",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "549205",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019578,
+          "label": "control"
+        },
+        {
+          "deck": "0x2930f4c90",
+          "prov": "0x7838b",
+          "slot": "33",
+          "pool": "5",
+          "role": "leaf",
+          "ptr": "0x10a65c680",
+          "f8": "0x00->0x00",
+          "f7": "0x02->0x02",
+          "f9": "0x6a->0xea",
+          "f1f": "0x00->0x00",
+          "bit10": "0->0",
+          "s1": "0",
+          "u120": "?",
+          "t48": "0x00000000",
+          "nowtbl": "549205",
+          "wait_elapsed": "?",
+          "expired": "0",
+          "t_abs": 55019578,
+          "label": "control"
+        }
+      ],
+      "wavevt": [
+        {
+          "t_abs": 54518734,
+          "label": "control",
+          "prov": "0x1319",
+          "ptr": "0x7ffd7a4a45a0",
+          "wave": "0x10bbe29d8",
+          "vt": [
+            "rva=0x43a63e0",
+            "rva=0x2eac50",
+            "rva=0x4f6f700",
+            "rva=0x110730",
+            "rva=0x4380",
+            "rva=0x4380",
+            "rva=0x21b9c40",
+            "rva=0x5f40510"
+          ]
+        }
+      ],
+      "join_by_pointer": [
+        {
+          "ptr": "0x10a65c8e0",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x36ca",
+          "deck": "0x2930f83e0",
+          "slot": "23",
+          "pool": "5",
+          "t_first": 54527828,
+          "t_last": 55043531,
+          "rows": 1984,
+          "state_to3": [],
+          "state_to3_callers": {},
+          "bit_branch_same_ptr": {
+            "total": 0,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 0,
+            "other_vtbl_classes": {}
+          }
+        },
+        {
+          "ptr": "0x10a65b380",
+          "vtbl": "0x65f9580(parent)",
+          "vtbl_class": 38272,
+          "prov": "0x5a9b",
+          "deck": "0x293114970",
+          "slot": "14",
+          "pool": "5",
+          "t_first": 54536750,
+          "t_last": 54755343,
+          "rows": 809,
+          "state_to3": [
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 41782
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 41813
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 41829
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 41844
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 41860
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 62516
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 62547
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 62563
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 290391
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 298610
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x22",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 512813
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 563610
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 563641
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 563641
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 563672
+            },
+            {
+              "caller": "0x4ddafd9",
+              "pf8": "0x3a",
+              "state": "2->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 572422
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 572438
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 572454
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 572469
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 572485
+            },
+            {
+              "caller": "0x4dda828",
+              "pf8": "0x3a",
+              "state": "3->3",
+              "vtbl": "0x7a4a9580",
+              "vtbl_class": 38272,
+              "slot": "14",
+              "pool": "5",
+              "hooks_t": 572500
+            }
+          ],
+          "state_to3_callers": {
+            "0x4ddafd9": 7,
+            "0x4dda828": 14
+          },
+          "bit_branch_same_ptr": {
+            "total": 2,
+            "matching_vtbl_class": 0,
+            "other_vtbl_class": 2,
+            "other_vtbl_classes": {
+              "0x82f0": 2
+            }
+          }
+        }
+      ],
+      "hooks": {
+        "status_lines": [
+          "# hook 0 class14_walk rva=0x242ea80 status=ok(0)",
+          "# hook 1 wrapper_register_tl rva=0x14d88e0 status=ok(0)",
+          "# hook 2 wrapper_add_item rva=0x14d8ab0 status=ok(0)",
+          "# hook 3 category_select rva=0x1cb250 status=ok(0)",
+          "# hook 4 program_select rva=0x1cb460 status=ok(0)",
+          "# hook 5 wrapper_enum rva=0x245f090 status=ok(0)",
+          "# hook 6 tracklist_enum rva=0x1d29560 status=ok(0)",
+          "# hook 7 stream_pick rva=0x245e150 status=ok(0)",
+          "# hook 8 stream_setup rva=0x11b0a90 status=ok(0)",
+          "# hook 9 category_avail rva=0x1cb9c0 status=ok(0)",
+          "# hook 10 weighted_list rva=0x1cb630 status=ok(0)",
+          "# hook 11 track_select rva=0x1140970 status=ok(0)",
+          "# hook 12 kill rva=0x127320 status=ok(0)",
+          "# hook 13 state5_eval rva=0x126f60 status=ok(0)",
+          "# hook 14 duration rva=0x4fc4550 status=ok(0)",
+          "# hook 15 position rva=0x51d3b90 status=ok(0)",
+          "# hook 16 release_eval rva=0x4dde700 status=ok(0)",
+          "# hook 17 state_wr rva=0x11b0bc0 status=ok(0)",
+          "# hook 18 bundle_dtor rva=0x18350 status=ok(0)",
+          "# hook 19 state_set rva=0x4de1600 status=ok(0)"
+        ],
+        "state_set": {
+          "count": 332208,
+          "to3": 329984,
+          "to3_callers": {
+            "0x4ddafd9": 270975,
+            "0x4ddafc8": 13582,
+            "0x4dda828": 11709,
+            "0x20d8e28": 1080,
+            "0x4de26c6": 19251,
+            "0x4ddafbb": 6147,
+            "0xa2fa6b": 2,
+            "0x20d461d": 58,
+            "0x17cdc": 3439,
+            "0x20d4a65": 1035,
+            "0x50de184": 229,
+            "0x5129e73": 12,
+            "0x50de0ca": 237,
+            "0x20d00d5": 47,
+            "0x20d7de9": 2,
+            "0x20d1c6d": 1163,
+            "0x20d64b4": 429,
+            "0x513e4d4": 6,
+            "0x559669a": 192,
+            "0x4fb8b31": 223,
+            "0x20d64df": 114,
+            "0x20d4de0": 6,
+            "0x547783d": 11,
+            "0x20d57bd": 6,
+            "0xa2fdbc": 5,
+            "0x20d650a": 10,
+            "0x20d6535": 4,
+            "0x20d6560": 3,
+            "0x20d658b": 2,
+            "0xe06cd1": 4,
+            "0x17a2b": 1
+          },
+          "to3_ours": 1136
+        }
+      },
+      "hooks_loaded": true,
+      "launch": 3
+    }
+  ],
+  "hooks_loaded": true
+}

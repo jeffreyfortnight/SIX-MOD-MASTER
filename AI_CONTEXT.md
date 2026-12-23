@@ -104,6 +104,22 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `bundle`/`bundle_child`/`bundle_wave`/`bundle_raw`, replacing `prov_tick`), used in run 46.
   Protocol and decision table: [`mods/konchelga_radio/evidence/run46/PROTOCOL.md`](mods/konchelga_radio/evidence/run46/PROTOCOL.md).
   v0.41.0 is **not** installed: no `AWC_DEFECT.md`, no byte-level proof of a data defect (D45).
+- Run 51 CLOSED (session 102, 3 launches, 23.12.2026, analysis in `evidence/run51/ANALYSIS.md`):
+  layer v0.40.0 unchanged; hooks v0.10.0 `1ad9caca…` (60/60 `ok(0)`), probe v0.35.0
+  `dedd6fe7…2594` (ungated `pf8`/`p7f`, 26/26 Rust tests). Owner (heard): launch 1 — 2 PHONES
+  from 1 s, cut 2:05 → silence; launch 2 — 2 PHONES, lost timing; launch 3 — **our track
+  exactly 1 s → 10 s silence → 2 PHONES**, cut 3:45, 2 PHONES to 7:25 → silence. Flash FM
+  **not** used by owner's choice; control valid via 2 PHONES, requirement removed from protocol.
+  No crashes; full audibility **not** achieved, v0.41.0 still not installed (D45).
+  Results (verified by launch): (1) ungated `pf8` on all 6 our parents = only `0x00`/`0x22` —
+  **stop bit never rose on our provider** (run50 errata confirmed); `bit10 0→1` ×4 in launch 3
+  are ALL control (`prov=0x649c1`) at `f7&0x40` + `t48=0x0006faba` → writer `FUN_144de2a30`
+  confirmed on stock voice; our parents still die only via `vtable+0x70==0`. (2) `ring` not
+  measured (chain not established); launch 3 target `prov=0x36ca` `s1` froze at 265 ms on
+  `u120=183350` (not EOF 196.341 s), wave valid → H-DECODE remains a working hypothesis.
+  (3) A2 R1′ **disproved**: our `state=4` deck = `st28` (in station deck array), `d60..d62`
+  do not distinguish state 4/5, `state=6` never seen, `state_wr` `3→4` but not `4→5` →
+  cause is inside the `4→5` branch (R2/R4, separate RE).
 - Run 51 READY (session 102, 23.12.2026, protocol in `evidence/run51/PROTOCOL.md`): layer v0.40.0
   unchanged; hooks v0.10.0 `1ad9caca…` unchanged (arity 20/20, prerun v37 PASS); probe **v0.35.0**
   `dedd6fe7…2594` (26/26 Rust tests) adds ungated `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`,
