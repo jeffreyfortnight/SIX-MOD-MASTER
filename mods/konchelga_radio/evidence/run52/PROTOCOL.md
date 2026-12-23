@@ -6,7 +6,7 @@
 > штатно (21/21 `ok(0)`, 36546 `voice_start`, без крашей). Исправлено в пробе **v0.37.0**
 > (27/27 Rust, SHA `c86cba8c…e8c9c`); повтор подготовлен сессией 105:
 > `session.py prepare --closed --id 105 --staging work\session104\staging-dbg-TL1
-> --probe work\probe\konchelga_probe_v0.37.0.dll` → **READY**, `session.py check` → `STATUS: OK`.
+> --probe work\probe\konchelga_probe_v0.37.0.dll` → **READY** → `session.py finish --closed --id 105` → **CLOSED** (повтор **VALID**, `ANALYSIS.md` §5).
 > **Единственная переменная повтора — проба v0.36.0 → v0.37.0 (только read-only фикс D59/D60);
 > dbg-TL1 и хуки v0.11.0 не менялись. v0.41.0 не ставится (D45).**
 
@@ -21,7 +21,7 @@
   перебивки/рекламу, краши; закрыть игру, отчитаться, затем `session.py finish --closed --id 105`.
 - **Fail-fast после запуска 1 (агент):** в `logs\konchelga-probe.log` проверить
   `leafwatch thread started ... version=0.37.0`, **наличие `dec_ok=1`**, **наличие строк `ring`**
-  (`sid`/`fill`/`free`/`cap`/`pos`, в т.ч. с `song=0x1376` = 4990 у нас), и `gate_mgr` ≠ 0 в
+  (`sid`/`fill`/`free`/`cap`/`pos`, в т.ч. с `song=0x137e` = 4990 у нас), и `gate_mgr` ≠ 0 в
   `s4_gate` (ожидается `base + 0xa9256e8`). Если `ring` или `dec_ok=1` нет — стоп, не жечь
   запуски. Если `gate_mgr=0` — D60 не исправлен, стоп.
 

@@ -10,7 +10,7 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
-**Повтор run 52 READY (сессия 105, 23.12.2026; ждёт владельца).** Первый прогон 52 (сессия 104,
+**Повтор run 52 (сессия 105, 23.12.2026) VALID: H-DECODE подтверждён, A2-a.** Первый прогон 52 (сессия 104,
 3 запуска) — **INVALID (инструментальный отказ, D59/D60)**: два бага пробы v0.36.0 обнулили
 `ring`-строки и `g1`/`gate_*` (разбор — [`run52/ANALYSIS.md`](mods/konchelga_radio/evidence/run52/ANALYSIS.md));
 хуки/bridge отработали штатно (21/21 `ok(0)`, 36546 `voice_start`, Flash FM в порядке, без крашей).
@@ -23,9 +23,9 @@ Python-тесты 146 OK / 4 skip.
 **Итог RE:** данные валидны (openRAGE v0.9.0: наши AWC декодированы целиком, метаданные
 согласованы → дефекта данных нет, v0.41.0 не ставится, D45); **A1** — найден hookable
 `voice_start FUN_14007fc70` (`voice+0x60` = декодер, кольцо `decoder+0x100`), мост до `ring` измеряется
-в повторе run52; **A2** — `vtbl+0x48 = FUN_14080ea80` (не `FUN_144f22a30`, D56), ветка `4→5` не пишет
-`h/v/w/limit/state`, остаются гипотезы A2-a..d (дискриминаторы в пробе v0.37.0). Сценарий повтора
-(только наша станция, контроль внутренний, fail-fast по `dec_ok=1`/`ring`/`gate_mgr≠0`) и таблица
+в повторе run52: **H-DECODE подтверждён** (`fill→0`/`write=0`/`free=cap` у нас при `fill>0` у контроля, space-гейт исключён → A1_CACHE);
+**A2** — `vtbl+0x48 = FUN_14080ea80` (D56), с валидным `gate_mgr` подтверждена **A2-a** (`g1=0` на входе,
+`gate_v=0x7fffffff`, `gate_r2=-1`). Разбор — `run52/ANALYSIS.md` §5; протокол и таблица
 вердикта — [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md); PLAN B — только
 документ [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md). Живой снимок — [`PROJECT_STATE.md`](PROJECT_STATE.md);
 история — [`CHANGELOG.md`](CHANGELOG.md).
@@ -104,7 +104,7 @@ SIX MOD MASTER/
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
 python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 146 OK / 4 skip; Rust 27/27 отдельно
-python mods\konchelga_radio\tools\session.py prepare --closed --id 105 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.37.0.dll
+python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> --staging work\session92\staging-v0.40.0
 python mods\konchelga_radio\tools\session.py finish --closed --id 104
 ```
 

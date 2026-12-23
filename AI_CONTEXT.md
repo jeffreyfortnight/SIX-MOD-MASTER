@@ -121,7 +121,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   hypotheses A2-a..d remain (probe v0.37.0 discriminators: `b` at `mgr+0x60E+h*8`, refcounts
   `+0x1e08/+0x2408+h*2`, `state=6`, `deck+0x94`/`+0x9c`/provider handles/`pool_rec+0x62a`).
   Full audibility is **not** achieved; v0.41.0 is **not** installed (no `AWC_DEFECT.md`, D45).
-- Key artifacts: `evidence/run52/{PROTOCOL.md,ANALYSIS.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md}`,
+- Key artifacts: `evidence/run52/{PROTOCOL.md,ANALYSIS.md,RUN52_OBSERVATION.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md,logs/}`,
   `evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,PROTOCOL.md,RE/*.md,logs/}`,
   `evidence/run50/RE/{BIT1F_WRITERS,SLOT16_WRITER,DECODER_CONTRACT,GATE2_PLAN}.md`,
   `evidence/run46/RE/{BUNDLE_ANATOMY,RELEASE_CHAIN}.md`, `evidence/run44/RE/`, `evidence/README.md`,
@@ -164,22 +164,25 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current open questions (state after session 105, run 52 repeat READY; see `PROJECT_STATE.md` and
+Current open questions (state after session 105 CLOSED, run 52 repeat VALID; see `PROJECT_STATE.md` and
 `evidence/run52/PROTOCOL.md`):
 
 - **(A1) The `s1` stall / H-DECODE.** Why does the position counter `s1` (slot16+4, `h12e`) freeze
   ~250–265 ms after `f94=2` while all wave fields stay valid and the provider is still alive? The stop
   bit `+0xF8 & 0x10` never rises on our provider and it dies only via `vtable+0x70==0`. Run 52 now
   measures the ring directly via `voice_start` → `decoder+0x100` (`cap/fill/write/free`, `song`) for
-  our decoder vs stock control: `fill→0`/`free<=0` on ours while control has `fill>0` confirms
-  H-DECODE; `fill>0` with frozen `pos` points below the ring. Data are independently validated
-  (openRAGE v0.9.0 → no data defect; v0.41.0 is not justified).
+  our decoder vs stock control: **run 52 repeat (v0.37.0) CONFIRMED H-DECODE** — our `song=0x137e`
+  has `fill→0`, `write=0`, `free=cap=23040`, `pos` frozen (1024/15221172) while 156–223 stock decoders
+  have `fill=8720..21280`, `pos_stuck=False`; space-gate excluded (ring is empty, not full) → root is
+  A1_CACHE / pump `FUN_144e641f0` not feeding the ring. Data independently validated (openRAGE v0.9.0
+  → no data defect; v0.41.0 not justified).
 - **(A2) The `4→5` branch.** Our `state=4` deck is in the station deck array (`st28`, D55) and
   `(*vtbl+0x48)(deck)` is `FUN_14080ea80`, not `FUN_144f22a30` (D56); between `g1` and `g2` nothing
   writes `h/v/w/limit/state`. Remaining hypotheses A2-a..d (`g1==0` at entry / `b&1` / refcounts;
   `state=6` transient; `FUN_14080ea80` ret != 1 with `deck+0x94`/`+0x9c`/provider handles;
-  deck not ticked). Probe v0.37.0 logs the discriminators (`gate_r1/r2/ep`, `b`, refcounts,
-  `deck+0x94/0x9c/0x318/0x330/0x340/0x348/...`, `pool_rec+0x62a`).
+  deck not ticked). **Run 52 repeat (valid `gate_mgr`) supports A2-a:** `g1=0` already at entry
+  in 42/47 `s4_gate` (`gate_v=0x7fffffff`, `gate_r2=-1` = handle not issued, `gate_w=1`, `gate_b=0`,
+  `g2=0`) → silent return, no `4→5`; open question is who fails to issue voice handle `0x00d8`.
 - Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only;
   v0.41.0 is not installed without a byte-level defect proof (D45; `AWC_DEFECT.md` requires code +
   bytes + predicted lifetime). Option B decoder replacement: [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)
