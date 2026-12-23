@@ -37,11 +37,13 @@ python mods\konchelga_radio\tools\session.py finish --closed
 
 # 1) сначала DRY-RUN (он же режим по умолчанию) — проверить KEEP и список удаления
 python tools\work_hygiene.py --keep work\session103 --keep work\jdk `
-  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 --keep-re --keep-vicerpf
+  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 `
+  --keep work\session92\staging-v0.40.0 --keep-re --keep-vicerpf
 
 # 2) убедившись, что в KEEP весь рабочий набор, применить
 python tools\work_hygiene.py --keep work\session103 --keep work\jdk `
-  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 --keep-re --keep-vicerpf --apply
+  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 `
+  --keep work\session92\staging-v0.40.0 --keep-re --keep-vicerpf --apply
 
 python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужное не удалено
 ```
@@ -124,3 +126,12 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
 - Dry-run → `--apply`: **7 мёртвых записей, 0.07 GB** (session99, v0.32.0 пробы, .exp/.lib/.pdb/test-exe).
   В этой сессии `--apply` отработал чисто без safe-delete shim; повторный dry-run →
   **0 dead entries, 0.00 GB**, `session.py check` → STATUS OK (`vise: active`).
+
+## Факт применения — сессия 103 (23.12.2026, уборка репозитория)
+
+- Рабочий набор: `work/session103` (уборка: `cleanup/` + `probe_tests.exe`), `work/session102`
+  (CLOSED + `backup/` — единственный архивный бэкап бинарников), `work/session92/staging-v0.40.0`
+  (активный стейджинг), `work/probe/konchelga_probe_v0.35.0.dll`, `work/jdk`, `work/re/`
+  (RE-задача открыта), `work/vicerpf-src/`.
+- Dry-run → `--apply` с этим keep-набором: **0 dead entries, 0.00 GB** — `work/` уже был в рабочем
+  состоянии (удалять было нечего). `session.py check` → `STATUS OK`.

@@ -111,7 +111,8 @@ python mods\konchelga_radio\tools\radio80.py work\session103\logs --out work\ses
   --banksizes work\session92\staging-v0.40.0\audio.rpf\core.metadata.rpf\85428c98e5b4a8a6
 # в конце сессии (после finish и разбора): гигиена work/ — сначала dry-run, затем --apply
 python tools\work_hygiene.py --keep work\session103 --keep work\jdk `
-  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 --keep-re --keep-vicerpf
+  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 `
+  --keep work\session92\staging-v0.40.0 --keep-re --keep-vicerpf
 python mods\konchelga_radio\tools\session.py check     # STATUS OK
 ```
 
