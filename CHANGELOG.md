@@ -1,5 +1,60 @@
 # Changelog
 
+## Сессия 111 · v0.43.0: RE-программа music-only + rayskiye в flash_fm + нормировка громкости; прогон 57 READY (23.12.2026, игра не запускалась)
+
+- **RE-уточнение D70 (прочитано в коде — дизассемблер capstone, не гипотеза):** `category_select`
+  (`0x1CB250`) берёт class-31 программу из `cls16+0x18` → class-30 (пары `+0x10/+0x14` по активной
+  категории, иначе `u32 +8` default) и вызывает `program_select` (`0x1CB460`, `rcx` = указатель на
+  станцию, Ghidra ошибочно рисовал `0`) → `weighted_list` (`0x1CB630`, только категории из записей
+  class-31, фильтр `category_avail`) → веса через класс 32 (проверка `FUN_144dd33e0` по пулу
+  `music_common` использует hook `0x4DD3650`, таблица `0x66286DC`: классы 33/34/35/36/38 наследуют
+  32). `category_avail` (`0x1CB9C0` → `0x1CBA40`) проверяет **сначала глобальную карту**
+  `[[DAT_14AB5CDF8]+0x860]`, где news присутствует от стоковых TL (`0x9217CCCD`/`0x1023B7BD` через
+  class-2 `0xE44B0965`). Вывод: пары class-16 из v0.42.0 не перекрывали default `+8` class-30 `0x230ACF1D`
+  (row `11087` → шаблон `0x43623A0F` на 6 записей с news `8870`), а wrapper class 23 `0x27E7EF58` на этом
+  пути не вызывается — гипотеза «свой wrapper class 23» из разбора run 56 заменена более точной.
+- **Программа в данных v0.43.0 (`build_v0430.py:patch_music`):** клон стокового class-31 `ext[11091]`
+  (`0x0361AF68`, 20 Б: 1 entry `cat_row=178` music `0x2BE42A81` + `nsub=1` subref `11099` = `0xD5DC2864`
+  cls 33, `byte1=0xa8` (`&3==0`), float `1.0f` ≠ сентинела `-1.0`) добавлен как **`0x08316417` (row 98223)**;
+  новый class-30 **`0xEB1CEDD0` (row 98224, 96 Б, 21 релок)** с default `+8` и всеми 10 парами
+  `(178, 98223)`; `cls16 0xEC536D31 +0x18`: `10341` → `98224` (релокация уже была). Релокации `+23` (новые),
+  файл `+240` Б; все стоковые объекты, слоты (19×`98221`) и пары (10×`(178,10361)`) прежние. Симуляция
+  `category_select` по всем категориям стока и `None` → только музыка (`news_candidate_count=0`).
+- **Упаковка rayskiye (D71, доказано байтами установленного run56 RPF):** `core.radiostation.konchelga_fm.rpf`
+  отсутствует как архив → `vicerpf` положил AWC в **корень `audio.rpf`** как `e03bf3d2440c477d`
+  (4 768 224 Б, SHA `17cbfffc…134b`, корень 104 вместо 103). В v0.43.0 AWC в
+  `audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc`; table1[4991] (индекс `0x137f`
+  прежний, все 4992 offset прежние) заменена строкой `Core.RadioStation.flash_fm\rayskiye_tsvety`
+  (`0x5AD782C9`, блок table1 −4 Б, файл sounds −4 Б); leaf `0x70AF47E1[2:6]` и ключ `BankSizes` →
+  `0x5AD782C9` (`4768224`); фантомный путь и `packlist_rel.txt` удалены из staging и манифеста.
+  **Пост-установка проверено в `VODKA/mods/rpf/audio.rpf`:** корень 103 = множеству стока,
+  `packlist_rel.txt` = сток (`2d39123d…67c`), `flash_fm.rpf` 171 запись (`budu` `6effc19377dcb13d`,
+  `rayskiye` `d72bb06613dfc763`), SHA-256 обоих AWC совпадают с ассетами; `check_music v43` на метаданных
+  из установленного архива PASS.
+- **Громкость (`loudness_measure.py` — новый инструмент EBU R128):** 15 стоковых песен Flash FM через
+  `vicerpf convert --wav` → `ffmpeg ebur128=peak=true`: медиана I **−10.3 LUFS** (mean −11.153, диапазон
+  −14.7…−9.5), TP медиана −0.2 dBTP. Наши до: −6.5 / TP +2.7 и −6.9 / +2.0 LUFS/dBTP. Перекодированы
+  из исходных MP3 (`ffmpeg -af volume=-3.8dB` / `-3.4dB`, `-c:a libopus -b:a 256k -vbr off` 48 кГц) и
+  собраны `make_awc` с прежними 21 маркерами: итоговые AWC (проверены побайтно через обёртку в `work/`)
+  **оба −10.3 LUFS**, TP **−1.1 / −1.4 dBTP**; размеры `6754800`/`4768224`, `cid`/`ns`/пакеты прежние.
+  Живые `assets/audio/*.{awc,opus}` обновлены (4 файла, SHA ассетов в `build_v0430.py`); ассеты v0.42.0
+  сохранены в `work/session110/backup_audio_v0420/`, старые тесты `test_build_v0420.py`/`test_radio76.py`
+  читают архив (skip на чистом клоне).
+- **Проба v0.41.0:** `BANKMAP_KEYS` + `("ray", 0x5AD7_82C9)` (11 ключей), `PROBE_VERSION="0.41.0"`;
+  Rust-тесты **34/34**, `probe_offset_audit.py` **PASS (89/89)**; DLL sha256
+  `805f2ecb0cd9421a916ef6516b8298343bb1937d98f7f0d947442881a992513b`. Хуки v0.12.0 не менялись (`44783a5d…df3a`).
+- **Гейты и установка:** `prerun_verify.py` профиль **`v43`** (+ проверка цепочки class-30/31, исправлен
+  off-by-8 чтения релокации `8 + o.off + 0x18` в `m.ext_rel`, проверки `table1[4991]` и отсутствия старого
+  ключа `0x7CA79C8F`) → **PASS**; Python `session.py tests` **186 OK / 4 skip**; `vicerpf mod check`
+  **0 ошибок / 3 предупреждения**. `session.py prepare --closed --id 111` → **READY** (`audio.rpf`
+  `eed785b7…f3187`, 20 файлов манифеста, loader/probe/hooks/VISE активны, `session.py check` STATUS OK).
+  Сессия `work/session111/` (backup бинарников, `prior/` логи run 56, `gates/` результаты гейтов).
+- **Документы:** `evidence/run57/PROTOCOL.md` (прогон 57: ожидания с проверенными строками логов, D26 —
+  название трека в UI остаётся заглушкой `0x3EB` до v0.45.0, fail-fast, решающая таблица, откат на
+  `work/session110/staging-v0.42.0`), `evidence/run57/build-v0.43.0.json`, `evidence/README.md`,
+  `docs/KONCHELGA_ROADMAP.md` (D70 переписан по RE, D71), `docs/RADIO_FULL_PICTURE.md` §12,
+  `PROJECT_STATE.md`, `AI_CONTEXT.md`.
+
 ## Сессия 110 · разбор прогона 56 (CLOSED, v0.42.0; 23.12.2026)
 
 - **Прогон 56 CLOSED** (2 запуска): «Буду твоим пёсиком» звучит полностью, 0 `vta8_len`

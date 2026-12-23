@@ -2,7 +2,7 @@
 
 Brief for an external AI (reviewer, researcher or contributor) who gets this repository without the
 owner's machine. Read this file first, then the top of [`PROJECT_STATE.md`](PROJECT_STATE.md)
-("Сейчас"), [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md) (full picture after run 56),
+("Сейчас"), [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md) (full picture through run 56 + session 111 prep, §12),
 the top of [`docs/KONCHELGA_ROADMAP.md`](docs/KONCHELGA_ROADMAP.md) (walls + D-registry) and
 [`mods/konchelga_radio/evidence/README.md`](mods/konchelga_radio/evidence/README.md) (evidence index).
 The repository is the single source of truth; the agent's own memory (`MEMORY.md`) is only a short
@@ -169,20 +169,48 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `wave_not_found`). **DJ breaks = stock program categories:** program `0x002000b2` has 6 categories;
   our class-16 keeps 10 category→wrapper pairs (9 stock Flash FM TLs); run 55 aired `dj_banter`
   (`q1c0=0x00000a1f`, 6.869 s) and `ident` (`q1c0=0x00000a51`, 10.693 s). `docs/RADIO_FULL_PICTURE.md`.
-- **Next run: 56 READY** (session 110, 23.12.2026; `work/session110/session.json`; game not started).
-  Layer v0.42.0 (three data changes, owner's decision): own program (D68), second track (D69), Opus
-  CBR 256k (640 B). Same hooks v0.12.0 + probe v0.40.0. Expected in logs: `weighted_list station=0xec536d31`
-  `list_count=1` (music only), `track_select entries=2`, `leafwatch ours` `q1c0` 0x137e (budu,
-  196.3410 s) / 0x137f (rayskiye, 138.5130 s), `voice_start` `total` 18848696 / 13297216; no
-  `dj_banter`/`ident` picks. Owner: listen 4–8 min, 2 screenshots (stock radio + our station), then
-  `finish --closed --id 110`. Decision table in `evidence/run56/PROTOCOL.md` §5.
-- **Open next (after run 56):** v0.45.0 track title in UI (D26: on-screen title comes from
-  `trackid`/RTT key → title table; our id is placeholder `0x3EB`; the table is not found yet — the
-  screenshots from run 56 help); own jingles/idents; second station (station list count is a byte →
+- **Last run: 56 CLOSED** (session 110, v0.42.0, 2 launches, `evidence/run56/ANALYSIS.md`): `budu` plays in
+  full on Opus CBR 256k (640 B, 0 `vta8_len`, `stop_pass` 3256 — A1/D67 holds at 256k); A2 60/60 windows
+  `r1_before=2` closed `2→1`; 4/5 non-music categories `ret=0`, **but `news 0xf2e0deb8` stayed `ret=1` and
+  aired once for 196 s** (`weighted_list prog_entries=6`, `list_count=2` with news). `rayskiye` was selected
+  (`d350=138.5130`, deck ran 138.5 s) **with no provider and no audio** (`p340` low32=0). Owner also noted
+  music is louder than stock. UI track title absent (D26 placeholder `0x3EB`).
+- **Next run: 57 READY** (session 111, layer **v0.43.0**, `work/session111/session.json`, `audio.rpf`
+  `eed785b7…f3187`, 20 manifest files; game NOT started after install):
+  (1) **Music-only program via RE-proven path** (refutes the class-23 wrapper plan): capstone showed
+  `category_select` (`0x1CB250`) takes class-31 via `cls16+0x18` → class-30 (pair match else `u32 +8`
+  default) → `program_select` → `weighted_list` filtering by `category_avail` (which checks global
+  manager map `[[DAT_14AB5CDF8]+0x860]` first, holding stock news TLs). New class-31 `0x08316417`
+  (ext row 98223, byte-clone of stock `0x0361AF68` `ext[11091]` with 1 entry music cat row 178 + neutral
+  `1.0f` weight subref row 11099) and new class-30 `0xEB1CEDD0` (ext row 98224, default and all 10 pairs
+  `(178, 98223)`); our station's `cls16+0x18` `10341` → `98224`. Stock objects byte-identical.
+  (2) **rayskiye in `core.radiostation.flash_fm.rpf`** (in run 56 it landed at top-level
+  `audio.rpf/e03bf3d2440c477d` outside any bank — verified by `vicerpf cat` SHA-256): now installed as
+  `flash_fm.rpf` entry `d72bb06613dfc763` (SHA `171827ab…`), top-level 103 == stock set, stock
+  `packlist_rel.txt` restored; table1[4991] name replaced in place (`Core.RadioStation.flash_fm\rayskiye_tsvety`,
+  `joaat` `/` = `0x5AD782C9`, index `0x137f` unchanged, all 4992 offsets unchanged), leaf `0x70AF47E1[2:6]`
+  and BankSizes key → `0x5AD782C9` (`size=loaded=4768224`).
+  (3) **Loudness normalized to measured stock**: 15 stock Flash FM tracks EBU R128 median **−10.3 LUFS**
+  (was ours −6.5/−6.9 LUFS, TP +2.7/+2.0); gains **−3.8/−3.4 dB** before Opus CBR 256k encode → final AWCs
+  measured **both −10.3 LUFS**, TP **−1.1/−1.4 dBTP** (packet count, `cid`, `ns`, 21 markers, AWC sizes
+  unchanged). Live `assets/audio/*.{awc,opus}` updated; v0.42.0 audio archived in
+  `work/session110/backup_audio_v0420/`. Tool `tools/loudness_measure.py`, builder `tools/build_v0430.py`
+  (`test_build_v0430.py` 15 tests).
+  Gates: Python **186 OK / 4 skip**, Rust probe **34/34**, `probe_offset_audit` PASS (89), `prerun_verify`
+  new profile **`v43`** PASS on staging and on metadata read back from installed RPF (also fixed `+0x18`
+  relocation check to `8+o.off+0x18` and added class-30/31 chain + `table1[4991]` checks), `vicerpf mod check`
+  0 errors / 3 warnings, post-install RPF checks `ALL_PASS` (`work/session111/gates/`). Instrumentation:
+  hooks v0.12.0 unchanged (`44783a5d…df3a`), **probe v0.41.0** (`805f2ecb…513b`, adds `("ray",0x5AD782C9)`
+  to `BANKMAP_KEYS`). Expected run 57: `weighted_list station=0xec536d31` with `prog_entries=1 list_count=1`
+  music only (global `category_avail(news)` may still be `ret=1` — not a failure), `program_select`
+  `out_cat=0x2be42a81` 100%, `bankmap ray found`, `bundle p1c0=0x137f p188=138513` for rayskiye, both tracks
+  audible at stock loudness. Protocol `evidence/run57/PROTOCOL.md`. Rollback: `staging-v0.42.0` + probe v0.40.0.
+- **Open next (after run 57):** v0.45.0 track title in UI (D26: on-screen title comes from
+  `trackid`/RTT key → title table; our id is placeholder `0x3EB`); own jingles/idents; second station (station list count is a byte →
   max 255 stations, 142 now; wheel UI table 25/25 full, `ui_cap=25` — needs a capacity check);
   probe coverage (enlarge the `detour20` bridge ring); A2 (D66) if it recurs. Limits summary:
   `docs/RADIO_FULL_PICTURE.md` §3–4.
-- Key artifacts: `evidence/run56/{PROTOCOL.md,build-v0.42.0.json}`, `evidence/run55/{PROTOCOL.md,ANALYSIS.md,RUN55_OBSERVATION.md,logs/,build-v0.41.0.json}`,
+- Key artifacts: `evidence/run57/{PROTOCOL.md,build-v0.43.0.json}`, `evidence/run56/{PROTOCOL.md,ANALYSIS.md,build-v0.42.0.json}`, `evidence/run55/{PROTOCOL.md,ANALYSIS.md,RUN55_OBSERVATION.md,logs/,build-v0.41.0.json}`,
   `docs/RADIO_FULL_PICTURE.md`, `evidence/AWC_DEFECT.md`,
   `evidence/run54/{PROTOCOL.md,ANALYSIS.md,RUN54_OBSERVATION.md,RE/*.md,logs/}`,
   `evidence/run52/{PROTOCOL.md,ANALYSIS.md,RUN52_OBSERVATION.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md,logs/}`,

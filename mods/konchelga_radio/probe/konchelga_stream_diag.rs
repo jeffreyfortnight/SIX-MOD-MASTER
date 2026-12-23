@@ -183,7 +183,11 @@ const CONT_VT: u32 = 0x065F_9010;
 // and the derived `stop_branch` (which return-0 branch of the pump FUN_144e641f0 would fire).
 // New `v_writer` rows + `vw_*` fields on `handle` come from Local\KonchelgaVWriterBridge.v1
 // (hooks v0.12.0 detour21 on FUN_140035c50, read-only).
-const PROBE_VERSION: &str = "0.40.0";
+// v0.41.0 (session 111, run 57): BANKMAP_KEYS adds our rayskiye container key 0x5AD782C9
+// ("ray") after moving rayskiye AWC into core.radiostation.flash_fm.rpf and re-keying
+// table1[4991] / leaf 0x70AF47E1 / BankSizes from 0x7CA79C8F to 0x5AD782C9.  Read-only map
+// lookup and all observer offsets unchanged.
+const PROBE_VERSION: &str = "0.41.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -259,6 +263,7 @@ const STOCK_WINDOWS: &[(&str, u32)] = &[
 const BANKMAP_KEYS: &[(&str, u32)] = &[
     ("ours", 0xCD34_0973),
     ("new", 0x4309_E344),
+    ("ray", 0x5AD7_82C9),
     ("good4u", 0x819E_CF49),
     ("2phones", 0xB28A_65E1),
     ("f1901", 0xA388_35ED),
@@ -4208,7 +4213,28 @@ mod tests {
         assert_eq!(bank_bucket(0xB28A_65E1, 512), (61, 383));
         assert_eq!(bank_bucket(0xCD34_0973, 512), (71, 436));
         assert_eq!(STOCK_WINDOWS.len(), 10);
-        assert_eq!(BANKMAP_KEYS.len(), 10);
+        assert_eq!(BANKMAP_KEYS.len(), 11);
+    }
+
+    #[test]
+    fn bankmap_keys_include_rayskiye_container_v0410() {
+        // v0.41.0 (session 111, run 57): rayskiye container moved into flash_fm.rpf; its
+        // table1[4991] / leaf 0x70AF47E1 / BankSizes key is joaat("Core.RadioStation.flash_fm/rayskiye_tsvety").
+        assert_eq!(PROBE_VERSION, "0.41.0");
+        assert_eq!(BANKMAP_KEYS.len(), 11);
+        assert!(BANKMAP_KEYS.contains(&("ray", 0x5AD7_82C9)));
+        assert!(BANKMAP_KEYS.contains(&("new", 0x4309_E344)));
+        assert!(!BANKMAP_KEYS.iter().any(|&(_, k)| k == 0x7CA7_9C8F));
+        for (i, &(n1, k1)) in BANKMAP_KEYS.iter().enumerate() {
+            for &(n2, k2) in &BANKMAP_KEYS[i + 1..] {
+                assert_ne!(k1, k2, "duplicate bankmap key {k1:#x} ({n1}/{n2})");
+                assert_ne!(n1, n2, "duplicate bankmap label {n1}");
+            }
+        }
+        // Bucket hash helper produces a well-defined bucket/h2 for the new key too.
+        let (h2, bkt) = bank_bucket(0x5AD7_82C9, 16384);
+        assert_eq!(h2 & 0x80, 0);
+        assert!(bkt < 16384);
     }
 
     #[test]
@@ -4331,7 +4357,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.40.0");
+        assert_eq!(PROBE_VERSION, "0.41.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -4555,7 +4581,7 @@ mod tests {
 
     #[test]
     fn v0350_ungated_pf8_p7f_and_version() {
-        assert_eq!(PROBE_VERSION, "0.40.0");
+        assert_eq!(PROBE_VERSION, "0.41.0");
         // pf8 = byte +0xF8 (stop/wait bit 0x10), p7f = byte +0x7F (timer index);
         // both are logged on every leafwatch row, gated only by readability.
         let snap = FlagSnap { f7: 0x02, f8: 0x32, f9: 0xea, f1f: 0x00 };

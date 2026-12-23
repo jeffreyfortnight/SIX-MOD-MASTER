@@ -1,0 +1,414 @@
+{
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session110\\staging-v0.42.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\staging-v0.43.0",
+  "version": "0.43.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/721304c4e3b39fd6",
+    "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6",
+    "audio.rpf/core.metadata.rpf/eea904bacae41bbe",
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc",
+    "vicerpf-mod.json"
+  ],
+  "added": [
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc"
+  ],
+  "removed": [
+    "audio.rpf/core.metadata.rpf/config/packlist_rel.txt",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc"
+  ],
+  "files": 21,
+  "manifest_files_count": 20,
+  "readback": "PASS",
+  "tree_readback": "PASS",
+  "gate": {
+    "function": "FUN_144e64710",
+    "limit_bytes": 640,
+    "criterion": "payload len < 0x281  <=>  len <= 640; CBR 256k/20ms payload = 640"
+  },
+  "awc_packets": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": {
+      "packets": 9818,
+      "min": 640,
+      "max": 640,
+      "over_gate": 0,
+      "unique": 1,
+      "pages": 3273,
+      "pages_first_over_gate": 0,
+      "pages_first_max": 640,
+      "blocks": 13,
+      "ns": 18848696,
+      "cid": 386411409
+    },
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc": {
+      "packets": 6926,
+      "min": 640,
+      "max": 640,
+      "over_gate": 0,
+      "unique": 1,
+      "pages": 2309,
+      "pages_first_over_gate": 0,
+      "pages_first_max": 640,
+      "blocks": 10,
+      "ns": 13297216,
+      "cid": 148802978
+    }
+  },
+  "awc_bytes": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": 6754800,
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc": 4768224
+  },
+  "awc_sha256": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": "9eec87db86da98fce642180161b62457b23710eec88ca44d12e46f7c2f134152",
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc": "171827ab82634dcf624eee5f81a620f0e767a86a91c77794b1c97934edda3607"
+  },
+  "src_old_awc_sha256": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": "807850bf710f9f6523a754d94a8d2f5711172dec8d656c52b6ea373021a6b52e",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": "17cbfffc1cb731302236fdefe436201188da17709043777d4edadbd0f54a134b"
+  },
+  "source_mp3_sha256": {
+    "budu": "8e07797424c132969dddce32845177f4bd7705330153ad27526880ab6a88e46e",
+    "rayskiye": "462e319ea4b0e0ac99a69565d510c212d9d37143ca22c02b0eedb9b886d3f33a"
+  },
+  "music": {
+    "station": "0xec536d31",
+    "cls16_plus18_before_row": 10341,
+    "cls16_plus18_after_row": 98224,
+    "cls30_hash": "0xeb1cedd0",
+    "cls30_row": 98224,
+    "cls30_size": 96,
+    "cls30_data_off": 7148392,
+    "cls30_pairs": [
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ],
+      [
+        178,
+        98223
+      ]
+    ],
+    "cls30_default_row": 98223,
+    "cls31_hash": "0x08316417",
+    "cls31_row": 98223,
+    "cls31_size": 20,
+    "cls31_data_off": 7148372,
+    "cls31_template": "stock ext[11091] 0x0361af68 byte-clone",
+    "cls31_entry": {
+      "cat_row": 178,
+      "cat_hash": "0x2be42a81",
+      "subref_row": 11099,
+      "subref_hash": "0xd5dc2864",
+      "weight": 1.0
+    },
+    "ext_rows_before": 98223,
+    "ext_rows_after": 98225,
+    "reloc_entries_before": 599080,
+    "reloc_entries_after": 599103,
+    "reloc_entries_added": 23,
+    "station_plus18_relocated": true,
+    "slots_unchanged_from_v0420": 19,
+    "pairs_unchanged_from_v0420": 10,
+    "file_bytes_before": 11032336,
+    "file_bytes_after": 11032576,
+    "simulated_active_categories": [
+      "None",
+      178,
+      8870,
+      9049,
+      9276,
+      9766,
+      9768,
+      10270,
+      10272,
+      10362,
+      10363
+    ],
+    "simulated_candidate_cat_hashes": [
+      "0x2be42a81"
+    ],
+    "news_candidate_count": 0,
+    "music_sha256_before": "f27bfa8a298a5bd7bcddf5944a4ba247a4ae5440a1f98e1d27a84930a8e760b4",
+    "music_sha256_after": "e35423b7db03b812a4c40e32b65cfcb40c1f9cf306d0cffe0cdba5d159186637"
+  },
+  "sounds": {
+    "count_before": 4992,
+    "count_after": 4992,
+    "count_unchanged": true,
+    "all_4992_offsets_unchanged": true,
+    "old_name_4991": "Core.RadioStation.konchelga_fm\\rayskiye_tsvety",
+    "new_name": "Core.RadioStation.flash_fm\\rayskiye_tsvety",
+    "old_container_hash": "0x7ca79c8f",
+    "new_container_hash": "0x5ad782c9",
+    "name_4991_offset": 230832,
+    "name_4991_index_hex": "0x137f",
+    "strings_before": 230880,
+    "strings_after": 230876,
+    "payload_before": 250848,
+    "payload_after": 250844,
+    "len1_before": 250852,
+    "len1_after": 250848,
+    "byte_delta": -4,
+    "index_at_before": 9838875,
+    "index_at_after": 9838871,
+    "leaf_hash": "0x70af47e1",
+    "leaf_before_hex": "0c008f9ca77ca28dde0800000223b4020024b40200",
+    "leaf_after_hex": "0c00c982d75aa28dde0800000223b4020024b40200",
+    "leaf_wave_unchanged": "0x08de8da2",
+    "objects_changed": [
+      "0x70af47e1"
+    ],
+    "old_key_u32_occurrences_after": 0,
+    "roundtrip": true,
+    "decoded_sha256_after": "d33c6ad782ac99c8a878c4d6bb71b39e4a352585eb0e0a379f3bf9fefd0c38a3",
+    "sounds_sha256_before": "5774b5607f10fc2ed50391440b5544ded92008c6fb9a17ea43947369d4a0db1e",
+    "sounds_sha256_after": "cb65464b8c466db63c0f0ff08d6f702f05567ba16338d34e8bd016bbfe0a0c93"
+  },
+  "bank": {
+    "rows": 5957,
+    "diff_bytes": 4,
+    "diff_range": [
+      317164,
+      317168
+    ],
+    "key_before": "0x7ca79c8f",
+    "key_after": "0x5ad782c9",
+    "row_after": [
+      "0x5ad782c9",
+      "0x48c1e0",
+      "0x48c1e0",
+      "0x800",
+      "0x2df83b87",
+      "0x2"
+    ],
+    "budu_row_offset": 317140,
+    "budu_row_unchanged": true,
+    "bank_sha256_before": "cf7d4ec5b1cfcabcb10daef7b4ae1a2bc6b684f40bae3bd10df0a7f2b37fd13e",
+    "bank_sha256_after": "b939538debe98ea311272c27ded0be99cd35aef89f175571d29094b192d010a4"
+  },
+  "loudness": {
+    "method": "vicerpf convert --wav (16-bit 48 kHz) -> ffmpeg ebur128=peak=true; staged AWCs wrapped into throwaway appdata0.rpf copy in work/ with vicerpf add + cat SHA-256 byte proof",
+    "target": {
+      "stock_I_median": -10.3,
+      "tolerance_lu": 0.3,
+      "tp_ceiling_dbtp": -1.0
+    },
+    "stock_reference": {
+      "tracks": 15,
+      "rows": [
+        {
+          "name": "good_4_u",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/good_4_u.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\good_4_u\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\good_4_u.awc.wav",
+          "I": -13.9,
+          "LRA": 5.0,
+          "TP": -1.5
+        },
+        {
+          "name": "heat",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/heat.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\heat\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\heat.awc.wav",
+          "I": -9.5,
+          "LRA": 4.3,
+          "TP": 0.3
+        },
+        {
+          "name": "electric_feel",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/electric_feel.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\electric_feel\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\electric_feel.awc.wav",
+          "I": -13.4,
+          "LRA": 2.5,
+          "TP": -1.3
+        },
+        {
+          "name": "got_your_money",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/got_your_money.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\got_your_money\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\got_your_money.awc.wav",
+          "I": -14.7,
+          "LRA": 2.7,
+          "TP": -1.2
+        },
+        {
+          "name": "prove_it_to_you",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/prove_it_to_you.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\prove_it_to_you\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\prove_it_to_you.awc.wav",
+          "I": -9.8,
+          "LRA": 4.4,
+          "TP": 0.1
+        },
+        {
+          "name": "break_free",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/break_free.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\break_free\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\break_free.awc.wav",
+          "I": -9.9,
+          "LRA": 5.2,
+          "TP": 0.3
+        },
+        {
+          "name": "mr_cool",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/mr_cool.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\mr_cool\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\mr_cool.awc.wav",
+          "I": -10.2,
+          "LRA": 5.1,
+          "TP": -0.0
+        },
+        {
+          "name": "wanderlust",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/wanderlust.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\wanderlust\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\wanderlust.awc.wav",
+          "I": -9.9,
+          "LRA": 2.9,
+          "TP": -0.3
+        },
+        {
+          "name": "disparate_youth",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/disparate_youth.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\disparate_youth\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\disparate_youth.awc.wav",
+          "I": -10.3,
+          "LRA": 1.6,
+          "TP": -0.3
+        },
+        {
+          "name": "dare",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/dare.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\dare\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\dare.awc.wav",
+          "I": -9.9,
+          "LRA": 2.6,
+          "TP": 0.2
+        },
+        {
+          "name": "lean_on",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/lean_on.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\lean_on\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\lean_on.awc.wav",
+          "I": -13.5,
+          "LRA": 5.0,
+          "TP": -0.5
+        },
+        {
+          "name": "thats_not_my_name",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/thats_not_my_name.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\thats_not_my_name\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\thats_not_my_name.awc.wav",
+          "I": -11.0,
+          "LRA": 3.2,
+          "TP": -0.2
+        },
+        {
+          "name": "be_her",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/be_her.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\be_her\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\be_her.awc.wav",
+          "I": -11.3,
+          "LRA": 3.9,
+          "TP": -0.9
+        },
+        {
+          "name": "hot_to_go",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/hot_to_go.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\hot_to_go\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\hot_to_go.awc.wav",
+          "I": -9.7,
+          "LRA": 5.0,
+          "TP": 0.2
+        },
+        {
+          "name": "hold_on_were_going_home",
+          "entry": "C:/unreal_project/jeff_alpha_project/audio.rpf/sfx/core.radiostation.flash_fm.rpf/hold_on_were_going_home.awc",
+          "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\stock\\hold_on_were_going_home\\audio.rpf\\sfx\\core.radiostation.flash_fm.rpf\\hold_on_were_going_home.awc.wav",
+          "I": -10.3,
+          "LRA": 4.1,
+          "TP": 0.6
+        }
+      ],
+      "stock_I_median": -10.3,
+      "stock_I_mean": -11.153,
+      "stock_I_min": -14.7,
+      "stock_I_max": -9.5,
+      "stock_TP_median": -0.2,
+      "stock_TP_max": 0.6
+    },
+    "before_v0420": {
+      "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": {
+        "I": -6.5,
+        "TP": 2.7,
+        "LRA": 6.6
+      },
+      "audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc": {
+        "I": -6.9,
+        "TP": 2.0,
+        "LRA": 3.1
+      }
+    },
+    "after_v0430": {
+      "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": {
+        "I": -10.3,
+        "LRA": 6.6,
+        "TP": -1.1,
+        "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\ours\\budu_tvoim_pesikom_9eec87db86da\\wav\\wrapped.rpf\\6effc19377dcb13d.wav",
+        "wrapper_entry": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\ours\\budu_tvoim_pesikom_9eec87db86da\\wrapped.rpf\\6effc19377dcb13d",
+        "wrapper_bytes_verified": true,
+        "awc_bytes": 6754800,
+        "awc_sha256": "9eec87db86da98fce642180161b62457b23710eec88ca44d12e46f7c2f134152",
+        "I_delta_vs_stock_median": 0.0,
+        "delta_vs_v0420_lu": -3.8,
+        "gain_db_applied_in_encode": -3.8
+      },
+      "audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc": {
+        "I": -10.3,
+        "LRA": 3.1,
+        "TP": -1.4,
+        "wav": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\ours\\rayskiye_tsvety_171827ab8263\\wav\\wrapped.rpf\\d72bb06613dfc763.wav",
+        "wrapper_entry": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\loudness_gate\\ours\\rayskiye_tsvety_171827ab8263\\wrapped.rpf\\d72bb06613dfc763",
+        "wrapper_bytes_verified": true,
+        "awc_bytes": 4768224,
+        "awc_sha256": "171827ab82634dcf624eee5f81a620f0e767a86a91c77794b1c97934edda3607",
+        "I_delta_vs_stock_median": 0.0,
+        "delta_vs_v0420_lu": -3.4,
+        "gain_db_applied_in_encode": -3.4
+      }
+    },
+    "pass_": true
+  },
+  "packaging": {
+    "rayskiye_new_staging_rel": "audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc",
+    "rayskiye_old_removed_rel": "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc",
+    "packlist_override_removed": "audio.rpf/core.metadata.rpf/config/packlist_rel.txt",
+    "stock_packlist_sha256": "2d39123d7ec9b01da15bfb958fbaf99132ed795122ef594db9b6f198fb77067c",
+    "expected_post_install_flash_fm_entries": 171,
+    "expected_post_install_top_level_audio_entries": 103
+  },
+  "one_variable_notes": [
+    "program (RE fix for run56 news): cls16 +0x18 10341 -> our class-30 row 98224 (0xEB1CEDD0) -> our class-31 row 98223 (0x08316417, only music cat 178 + 1.0f weight); v0.42.0 class-16 slots/pairs left untouched",
+    "rayskiye packaging: AWC moved from phantom konchelga_fm.rpf (landed at audio.rpf root as e03bf3d2440c477d in run56) into flash_fm.rpf; table1[4991], leaf container, BankSizes key -> 0x5AD782C9; packlist_rel.txt override dropped",
+    "loudness: both AWCs re-encoded from source MP3 with gain -3.8/-3.4 dB to stock median -10.3 LUFS (was -6.5/-6.9 LUFS); packet count, ns, cid, markers, sizes unchanged"
+  ]
+}

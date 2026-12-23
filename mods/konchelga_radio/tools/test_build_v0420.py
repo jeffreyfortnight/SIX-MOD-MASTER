@@ -29,9 +29,24 @@ class Gate(unittest.TestCase):
 
 
 class Assets(unittest.TestCase):
+    """v0.42.0 pinned assets (640 B CBR 256k, v0.41.0-gain loudness).
+
+    Live assets in mods/konchelga_radio/assets/audio moved to v0.43.0 (loudness-normalized
+    Opus CBR 256k, 640 B); the v0.42.0 files are archived in work/session110/backup_audio_v0420/
+    on the owner's machine. These checks read that archive when present and are skipped on a
+    clean clone (v0.42.0 bytes stay pinned by build_v0420.py constants and evidence/run56/).
+    """
+    ARCHIVE = b.WORK / "session110/backup_audio_v0420"
+    FILES = {b.AWC_BUDU: "budu_tvoim_pesikom.awc", b.AWC_RAY: "rayskiye_tsvety.awc"}
+    OPUS = {b.AWC_BUDU: "budu_tvoim_pesikom.opus", b.AWC_RAY: "rayskiye_tsvety.opus"}
+
+    def setUp(self):
+        if not all((self.ARCHIVE / n).is_file() for n in (*self.FILES.values(), *self.OPUS.values())):
+            self.skipTest("v0.42.0 asset archive not present (live assets are v0.43.0+)")
+
     def test_awc_256k_and_gate(self):
         for rel in b.NEW_AWC_SHA:
-            raw = b.AWC_SRC[rel].read_bytes()
+            raw = (self.ARCHIVE / self.FILES[rel]).read_bytes()
             self.assertEqual(len(raw), b.NEW_AWC_BYTES[rel])
             self.assertEqual(sha(raw), b.NEW_AWC_SHA[rel])
             info = b.b41.scan_packets(raw)
@@ -50,7 +65,7 @@ class Assets(unittest.TestCase):
         rows = [("budu_tvoim_pesikom.opus", 9818, 9424348),
                 ("rayskiye_tsvety.opus", 6926, 6648608)]
         for name, n, samples in rows:
-            ch, pre, pkts, gran = ma.parse_ogg((AUDIO / name).read_bytes())
+            ch, pre, pkts, gran = ma.parse_ogg((self.ARCHIVE / name).read_bytes())
             lens = [len(p) for p in pkts]
             self.assertEqual((ch, pre), (2, 312))
             self.assertEqual(len(pkts), n)

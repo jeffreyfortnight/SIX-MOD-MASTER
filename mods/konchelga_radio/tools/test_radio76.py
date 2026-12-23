@@ -14,12 +14,20 @@ def table():
 
 
 class Route(unittest.TestCase):
+    # v0.42.0 pinned budu AWC (v0.43.0 normalized live assets have a different SHA);
+    # archived in work/session110/backup_audio_v0420/ alongside test_build_v0420.py.
+    AUDIO = r.WORK / 'session110/backup_audio_v0420'
+
+    def setUp(self):
+        if not (self.AUDIO / r.FIRST.name).is_file():
+            self.skipTest('v0.42.0 asset archive not present (live assets are v0.43.0+)')
+
     def test_hashes(self):
         self.assertEqual((r.NEW,r.GROUP),(0x4309e344,0x2df83b87))
         self.assertEqual(r.na.joaat('core.radiostation.flash_fm/good_4_u'),0x819ecf49)
 
     def test_real_awc(self):
-        data = (r.MOD/'assets/audio'/r.FIRST.name).read_bytes()
+        data = (self.AUDIO/r.FIRST.name).read_bytes()
         self.assertEqual(r.sha(data),r.DIGEST)
         self.assertEqual(r.na.parse_awc(data,r.BANK)[0].sid,r.WAVE & 0x1fffffff)
 
@@ -53,7 +61,7 @@ class Route(unittest.TestCase):
             a.mkdir()
             for i in range(169): (a/str(i)).write_bytes(bytes([i]))
             r.shutil.copytree(a,b)
-            r.shutil.copyfile(r.MOD/'assets/audio'/r.ADD.name,b/r.ADD.name)
+            r.shutil.copyfile(self.AUDIO/r.ADD.name,b/r.ADD.name)
             r.stock(a,b)
             (b/'1').write_bytes(b'changed')
             with self.assertRaises(ValueError): r.stock(a,b)
@@ -65,7 +73,7 @@ class Route(unittest.TestCase):
             (src/r.SOUNDS).parent.mkdir()
             (src/r.SOUNDS).write_bytes(b'original')
             (src/r.MAN).write_text('{"version":"0.33.0"}',encoding='utf-8')
-            r.shutil.copyfile(r.MOD/'assets/audio'/r.FIRST.name,src/r.FIRST)
+            r.shutil.copyfile(self.AUDIO/r.FIRST.name,src/r.FIRST)
             before=r.tree(src)
             self.assertEqual(r.build(src,dst)['status'],'STAGED_ONLY')
             self.assertEqual(before,r.tree(src))

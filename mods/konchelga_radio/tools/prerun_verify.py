@@ -67,6 +67,7 @@ SIGNATURES = {
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242
 CLASS14 = 0x14DA885C; CLASS30 = 0x230ACF1D; MUSIC_CAT = 0x2BE42A81
+OUR_CLASS30 = 0xEB1CEDD0; OUR_CLASS31 = 0x08316417
 
 
 def pe_rva_to_offset(data: bytes, rva: int):
@@ -220,6 +221,21 @@ PROFILES = {
                 bank_sizes={"0x4309e344": 6754800, "0x7ca79c8f": 4768224},
                 table1_count=4992,
                 desc="run56 v0.42.0: music-only program (19 slots/10 pairs), TL [budu, rayskiye], CBR 256k, table1 4992"),
+    # Session 111 run57: v0.43.0 = v0.42.0 + RE-proven scheduler fix (cls16 +0x18 -> new class-30
+    # 0xEB1CEDD0 -> new class-31 0x08316417 with only music cat row 178 and 1.0f weight subref),
+    # rayskiye AWC moved into flash_fm.rpf (container key 0x5ad782c9 in leaf/table1/BankSizes),
+    # packlist override dropped, loudness normalized to stock median (-10.3 LUFS).
+    "v43": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
+                tl_count=2, tl_rows=[98219, 98220], tl_hashes=["0x29c9079d", "0x8f405242"],
+                all_slots_row=98221, all_pairs=[178, 10361],
+                cls30_hash=OUR_CLASS30, cls31_hash=OUR_CLASS31,
+                rayskiye_leaf=dict(hash=0x70AF47E1, container=0x5AD782C9, wave=0x08DE8DA2, sref_row=198194, kind=2),
+                bank_sizes={"0x4309e344": 6754800, "0x5ad782c9": 4768224},
+                table1_count=4992,
+                table1_name4991=r"Core.RadioStation.flash_fm\rayskiye_tsvety",
+                forbid_old_ray_container=0x7CA79C8F,
+                desc="run57 v0.43.0: cls16+0x18 -> own class-30 -> own music-only class-31; rayskiye in flash_fm 0x5ad782c9"),
 }
 
 
@@ -244,14 +260,68 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
         o = m.objects[m.by_hash[OUR_STATION]]; b = m.obj_bytes(o)
         report["music"]["class16_off_mod4"] = o.off % 4
         if o.off % 4 != 0: fail("class16_alignment", o.off % 4)
-        # +0x18 should resolve to class-30 (not 0xFFFFFFFF)
+        # +0x18 should resolve to class-30 (not 0xFFFFFFFF).  m.ext_rel holds FILE offsets
+        # (8 + obj_data_off + field_off); older code checked o.off + 0x18 which never matched.
         relset = set(m.ext_rel); v18 = struct.unpack_from("<I", b, 0x18)[0]
-        if o.off + 0x18 in relset and v18 < len(m.ext):
+        exp_cls30 = prof.get("cls30_hash", CLASS30)
+        if (8 + o.off + 0x18) in relset and v18 < len(m.ext):
             h, k = m.ext[v18]; report["music"]["class16_plus18_target"] = f"0x{h:08x}"
-            if h != CLASS30: fail("class30_not_restored", f"0x{h:08x}")
+            report["music"]["class16_plus18_relocated"] = True
+            if h != exp_cls30: fail("class30_target_unexpected", f"0x{h:08x}")
         else:
             report["music"]["class16_plus18_raw"] = f"0x{v18:08x}"
+            report["music"]["class16_plus18_relocated"] = False
             if v18 == 0xFFFFFFFF: fail("class30_removed", "0xFFFFFFFF")
+            if v18 >= len(m.ext) or m.ext[v18][0] != exp_cls30:
+                fail("class30_target_unexpected", f"0x{v18:08x}")
+        # Session 111 (v0.43.0): full class-30 -> class-31 music-only program chain verification.
+        exp_c31 = prof.get("cls31_hash")
+        if exp_c31 is not None:
+            try:
+                if CLASS30 not in m.by_hash or m.objects[m.by_hash[CLASS30]].cls != 30:
+                    fail("stock_class30_missing", True)
+                if exp_cls30 not in m.by_hash or exp_c31 not in m.by_hash:
+                    fail("own_class30_or_class31_missing", True)
+                else:
+                    o30 = m.objects[m.by_hash[exp_cls30]]; b30 = m.obj_bytes(o30)
+                    dflt = struct.unpack_from("<I", b30, 8)[0]
+                    np30 = b30[0xC]
+                    pairs30 = [struct.unpack_from("<II", b30, 0x10 + 8 * i) for i in range(min(np30, 64))]
+                    row31 = dflt
+                    ok30 = (o30.cls == 30 and b30[0] == 0x1E and np30 == 10
+                            and m.ext[dflt][0] == exp_c31
+                            and all(cat_r != 0 and prog_r == dflt and cat_r < len(m.ext) and m.ext[cat_r][0] == MUSIC_CAT
+                                    for cat_r, prog_r in pairs30)
+                            and all((8 + o30.off + doff) in relset for doff in (8, *[0x10 + 8*i for i in range(10)], *[0x14 + 8*i for i in range(10)])))
+                    if not ok30:
+                        fail("own_class30_structure_bad", {"default": dflt, "np": np30, "hash": f"0x{m.ext[dflt][0]:08x}"})
+                    o31 = m.objects[m.by_hash[exp_c31]]; b31 = m.obj_bytes(o31)
+                    n31 = b31[5] if len(b31) > 5 else 0
+                    ok31 = (o31.cls == 31 and n31 == 1 and len(b31) == 20)
+                    sh = None; wval = None
+                    if ok31:
+                        cat31 = struct.unpack_from("<I", b31, 8)[0]
+                        nsub31 = b31[12]
+                        sub31 = struct.unpack_from("<I", b31, 16)[0]
+                        ok31 = (cat31 < len(m.ext) and m.ext[cat31][0] == MUSIC_CAT and nsub31 == 1 and sub31 < len(m.ext)
+                                and (8 + o31.off + 8) in relset and (8 + o31.off + 16) in relset)
+                        if ok31:
+                            sh, _ = m.ext[sub31]
+                            so = m.objects[m.by_hash[sh]]; sb = m.obj_bytes(so)
+                            wval = struct.unpack_from("<f", sb, 8)[0]
+                            ok31 = (so.cls == 33 and (sb[1] & 3) == 0 and wval == 1.0)
+                        report["music"]["class30_31_chain"] = {
+                            "cls30": f"0x{exp_cls30:08x}", "cls31": f"0x{exp_c31:08x}",
+                            "c31_row": row31, "cat_row": cat31, "cat_hash": f"0x{m.ext[cat31][0]:08x}" if cat31 < len(m.ext) else None,
+                            "subref_row": sub31, "subref_hash": f"0x{sh:08x}" if 'sh' in locals() else None,
+                            "weight": wval if 'wval' in locals() else None, "ok": ok31,
+                        }
+                    else:
+                        report["music"]["class30_31_chain"] = {"ok": False, "n31": n31, "size": len(b31)}
+                    if not ok31:
+                        fail("own_class31_not_music_only", report["music"].get("class30_31_chain"))
+            except Exception as e:  # noqa: BLE001
+                fail("class30_31_chain_error", str(e))
     else:
         fail("our_class16_missing", True)
     # our tracklist form. Session 46 (run 11): 0x14d8ab0 sets the wrapper item bit iff
@@ -417,6 +487,22 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             report["music"]["table1_count"] = cnt
             if prof.get("table1_count") is not None and cnt != prof["table1_count"]:
                 fail(f"table1_count_expected_{prof['table1_count']}", cnt)
+            old_key = prof.get("forbid_old_ray_container")
+            if old_key is not None and struct.pack("<I", old_key) in raw:
+                fail("old_rayskiye_container_key_still_present", f"0x{old_key:08x}")
+            if prof.get("table1_name4991"):
+                spec_c = importlib.util.spec_from_file_location("codec_recovered", HERE / "codec_recovered.py")
+                cr = importlib.util.module_from_spec(spec_c); sys.modules["codec_recovered"] = cr; spec_c.loader.exec_module(cr)
+                key = [0xF261D3DB, 0x06A8B9BA, 0x4F0CA747, 0x8070B780]
+                l1 = struct.unpack_from("<I", raw, q2)[0]
+                enc = raw[q2 + 8:q2 + 4 + l1]
+                dec = cr.words_to_bytes(cr.decode_words(cr.bytes_to_words(enc), key))
+                offs = struct.unpack_from("<%dI" % cnt, dec, 0)
+                strings = dec[cnt * 4:]
+                s4991 = strings[offs[4991]:].split(b"\x00", 1)[0].decode("ascii")
+                report["music"]["table1_name4991"] = s4991
+                if s4991 != prof["table1_name4991"]:
+                    fail("table1_name4991_unexpected", s4991)
         except Exception as e:  # noqa: BLE001
             fail("rayskiye_chain_check_error", str(e))
     bank_p = music.parent / "85428c98e5b4a8a6"

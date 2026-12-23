@@ -155,19 +155,29 @@ Read-only: не пишет файлы игры/архивы/ресурсы/ау�
   (`vw_p3/p4/r1b/r1a/v/w/caller/age_ms`, `?` если записей не было);
 - **`v_writer`:** one-shot строки из бриджа `Local\KonchelgaVWriterBridge.v1` (хуки v0.12.0,
   `detour21` на `FUN_140035c50`): `seq, h, param_3, param_4, r1_before, r1_after, v, w, caller, mgr, t_ms`.
-Тесты **33/33** (синтетические на каждое поле через `FakeMem`/`Mem` + `synthetic_vwriter_entry_and_handle_summary`).
+Тесты v0.40.0 **33/33** (синтетические на каждое поле через `FakeMem`/`Mem` + `synthetic_vwriter_entry_and_handle_summary`).
+
+**v0.41.0 (сессия 111, прогон 57):** сохранено всё v0.40.0, в `BANKMAP_KEYS` добавлен ключ
+`("ray", 0x5AD7_82C9)` — контейнер `Core.RadioStation.flash_fm/rayskiye_tsvety` после переноса
+AWC внутрь `core.radiostation.flash_fm.rpf` и переключения table1[4991] / leaf `0x70AF47E1` /
+`BankSizes` с `0x7CA79C8F` на `0x5AD782C9`. В логе ожидается
+`bankmap_key: ray key=0x5ad782c9 found ... size=4768224 loaded=4768224` и `bundle` с
+`p1c0=0x137f`, `p188=138513` для `rayskiye` (для `budu` остаётся `p1c0=0x137e`, `p188=196341`,
+`bankmap_key: new ... size=6754800 loaded=6754800`). Смещения и чтение памяти не менялись.
+Тесты **34/34**, `tools/probe_offset_audit.py` — **PASS (89/89)**.
 
 Сборка и тесты (локально, у владельца):
 ```powershell
 $Mod  = "C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio"
 $Work = "C:\unreal_project\SIX MOD MASTER\work\probe"
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o "$Work\konchelga_probe_v0.40.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
-rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0400.exe"
-& "$Work\probe_tests_v0400.exe"   # 33/33
+  -o "$Work\konchelga_probe_v0.41.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
+rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0410.exe"
+& "$Work\probe_tests_v0410.exe"   # 34/34
 ```
-DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 108 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.40.0.dll`
-(никогда в папку игры). SHA-256 v0.40.0: `c7b3ec422e3e8acff98b82a23697c03b0ca97ba9afa968b0971aa80bb5a144ef`
+DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 111 --staging work\session111\staging-v0.43.0 --probe work\probe\konchelga_probe_v0.41.0.dll`
+(никогда в папку игры). SHA-256 v0.41.0: `805f2ecb0cd9421a916ef6516b8298343bb1937d98f7f0d947442881a992513b`
+(v0.40.0: `c7b3ec422e3e8acff98b82a23697c03b0ca97ba9afa968b0971aa80bb5a144ef`;
 (v0.39.0: `3df7eae7cb66851dd1c2a9c95496a31d437bf3a8826e0a9f838b88ca2012714f`;
 (v0.38.0: `f942d444…466e24` — INVALID, D61/D62;
 (v0.37.0: `c86cba8c…e8c9c`; v0.36.0: `068d1646…abab` — INVALID, D59/D60; v0.35.0: `dedd6fe7…2594`,
