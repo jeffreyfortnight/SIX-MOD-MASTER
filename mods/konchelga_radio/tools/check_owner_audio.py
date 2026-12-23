@@ -7,8 +7,8 @@ import struct
 import native_author as na
 
 EXPECTED = {
-    'budu_tvoim_pesikom': (0xcd340973, 0xd7082b91, 196341, '965e0d9329fc7c9d08e6e7bbedc5d735e63957fa0e4e2a71e694a882b792161a'),
-    'rayskiye_tsvety': (0x7ca79c8f, 0x08de8da2, 138513, 'a4c9e447f7889f795c9dbaf0552beeb8be83213c8fda70f23e450dccbd92751e')}
+    'budu_tvoim_pesikom': (0xcd340973, 0xd7082b91, 196341, '807850bf710f9f6523a754d94a8d2f5711172dec8d656c52b6ea373021a6b52e'),
+    'rayskiye_tsvety': (0x7ca79c8f, 0x08de8da2, 138513, '17cbfffc1cb731302236fdefe436201188da17709043777d4edadbd0f54a134b')}
 
 
 def check(mod, extracted=None, sizes=None):

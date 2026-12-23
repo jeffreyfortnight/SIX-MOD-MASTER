@@ -208,6 +208,18 @@ PROFILES = {
                     leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
                     tl_count=1, tl_rows=[98219], tl_hashes=["0x29c9079d"], tl_row1_cleared=True,
                     desc="run52 dbg-TL1: our TL count 2 -> 1, only our track (stock 2 PHONES row removed)"),
+    # Session 110 run56: v0.42.0 = v0.41.0 + own program (all 19 class-16 slots -> our TL row 98221,
+    # all 10 category pairs -> (music row 178, music wrapper row 10361)) + second track rayskiye in TL
+    # (row 98220, class-15 0x8f405242) + table1 4992 names (0x7ca79c8f) + BankSizes 6754800/4768224
+    # + both AWC rebuilt from Opus CBR 256k/20 ms (640 B payload).
+    "v42": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
+                tl_count=2, tl_rows=[98219, 98220], tl_hashes=["0x29c9079d", "0x8f405242"],
+                all_slots_row=98221, all_pairs=[178, 10361],
+                rayskiye_leaf=dict(hash=0x70AF47E1, container=0x7CA79C8F, wave=0x08DE8DA2, sref_row=198194, kind=2),
+                bank_sizes={"0x4309e344": 6754800, "0x7ca79c8f": 4768224},
+                table1_count=4992,
+                desc="run56 v0.42.0: music-only program (19 slots/10 pairs), TL [budu, rayskiye], CBR 256k, table1 4992"),
 }
 
 
@@ -363,6 +375,66 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 eligible += 1
         report["music"]["eligible_slots"] = eligible
         if eligible < 1: fail("no_eligible_tl_with_tracks", eligible)
+        want_slot = prof.get("all_slots_row")
+        if want_slot is not None:
+            bad = [i for i in range(nslots) if struct.unpack_from("<I", b, 0x40 + 12 * i)[0] != want_slot]
+            report["music"]["all_slots_row"] = {"expected": want_slot, "bad": bad[:5]}
+            if bad:
+                fail("station_slots_not_all_our_tl", bad[:5])
+        want_pairs = prof.get("all_pairs")
+        if want_pairs is not None:
+            npairs = struct.unpack_from("<I", b, 0x124)[0]
+            bad = [i for i in range(npairs) if list(struct.unpack_from("<II", b, 0x128 + 8 * i)) != want_pairs]
+            report["music"]["all_pairs"] = {"expected": want_pairs, "npairs": npairs, "bad": bad[:5]}
+            if npairs != 10 or bad:
+                fail("station_pairs_not_all_music", bad[:5])
+    # session 110 run56 optional checks: second track leaf, BankSizes rows, table1 count
+    sounds_p = music.parent / "eea904bacae41bbe"
+    if sounds_p.exists() and prof.get("rayskiye_leaf"):
+        try:
+            sm = na.Meta(sounds_p.read_bytes(), str(sounds_p))
+            _, srows = na.sound_ref_table(sm)
+            b8 = sm.obj_bytes(sm.objects[sm.by_hash[0xD1449318]])
+            row = struct.unpack_from("<I", b8, 0x15)[0]
+            rh, rk = srows[row]
+            lf = sm.obj_bytes(sm.objects[sm.by_hash[rh]])
+            cont, wave = struct.unpack_from("<II", lf, 2)
+            rl = prof["rayskiye_leaf"]
+            info = {"class8_sref_row": row, "leaf": f"0x{rh:08x}", "leaf_kind": rk,
+                    "leaf_container": f"0x{cont:08x}", "leaf_wave": f"0x{wave:08x}",
+                    "class8_duration_ms": struct.unpack_from("<I", b8, 0x0F)[0]}
+            report["music"]["rayskiye_chain"] = info
+            if (row, rh, rk, cont, wave) != (rl["sref_row"], rl["hash"], rl["kind"], rl["container"], rl["wave"]):
+                fail("rayskiye_chain_unexpected", info)
+            if info["class8_duration_ms"] != 138513:
+                fail("rayskiye_duration_expected_138513", info["class8_duration_ms"])
+            raw = sounds_p.read_bytes()
+            dlen = struct.unpack_from("<I", raw, 4)[0]
+            q = 8 + dlen
+            len0 = struct.unpack_from("<I", raw, q)[0]
+            q2 = q + 4 + len0
+            cnt = struct.unpack_from("<I", raw, q2 + 4)[0]
+            report["music"]["table1_count"] = cnt
+            if prof.get("table1_count") is not None and cnt != prof["table1_count"]:
+                fail(f"table1_count_expected_{prof['table1_count']}", cnt)
+        except Exception as e:  # noqa: BLE001
+            fail("rayskiye_chain_check_error", str(e))
+    bank_p = music.parent / "85428c98e5b4a8a6"
+    if bank_p.exists() and prof.get("bank_sizes"):
+        try:
+            braw = bank_p.read_bytes()
+            got = {}
+            for kstr, want in prof["bank_sizes"].items():
+                key = int(kstr, 16)
+                rows = [struct.unpack_from("<6I", braw, off) for off in range(0, len(braw) - 24, 4)
+                        if struct.unpack_from("<I", braw, off)[0] == key]
+                sizes = sorted({(r[1], r[2]) for r in rows})
+                got[kstr] = {"rows": len(rows), "sizes": sizes}
+                if len(rows) != 1 or sizes != [(want, want)]:
+                    fail(f"bank_size_{kstr}_expected_{want}", got[kstr])
+            report["music"]["bank_sizes"] = got
+        except Exception as e:  # noqa: BLE001
+            fail("bank_sizes_check_error", str(e))
     return ok
 
 

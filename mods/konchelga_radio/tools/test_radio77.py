@@ -71,8 +71,8 @@ class Audit(unittest.TestCase):
 
     def test_real_owner_files(self):
         data = a.r.base.check(a.r.MOD)
-        self.assertEqual(data[a.r.BANK]['bytes'],3379664)
-        self.assertEqual(data['rayskiye_tsvety']['bytes'],2384336)
+        self.assertEqual(data[a.r.BANK]['bytes'],6754800)
+        self.assertEqual(data['rayskiye_tsvety']['bytes'],4768224)
 
     def test_audit_modes(self):
         with tempfile.TemporaryDirectory() as folder:

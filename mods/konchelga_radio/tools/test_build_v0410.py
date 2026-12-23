@@ -29,9 +29,24 @@ class Gate(unittest.TestCase):
 
 
 class Assets(unittest.TestCase):
+    """v0.41.0 pinned assets (320 B CBR 128k).
+
+    Live assets in mods/konchelga_radio/assets/audio moved to v0.42.0 (Opus CBR 256k, 640 B);
+    the v0.41.0 files are archived in work/session110/backup_audio_v0410/ on the owner's
+    machine. These checks read that archive when present and are skipped on a clean clone
+    (v0.41.0 bytes stay pinned by build_v0410.py constants and evidence/run55/).
+    """
+    ARCHIVE = b.MOD.parents[1] / "work/session110/backup_audio_v0410"
+    FILES = {b.AWC_BUDU: "budu_tvoim_pesikom.awc", b.AWC_RAY: "rayskiye_tsvety.awc"}
+    OPUS = {b.AWC_BUDU: "budu_tvoim_pesikom.opus", b.AWC_RAY: "rayskiye_tsvety.opus"}
+
+    def setUp(self):
+        if not all((self.ARCHIVE / n).is_file() for n in self.FILES.values()):
+            self.skipTest("v0.41.0 asset archive not present (live assets are v0.42.0+)")
+
     def test_awc_bytes_and_gate(self):
-        for rel, asset in b.AWC_SRC.items():
-            raw = asset.read_bytes()
+        for rel, name in self.FILES.items():
+            raw = (self.ARCHIVE / name).read_bytes()
             self.assertEqual(len(raw), b.AWC_BYTES[rel])
             self.assertEqual(hashlib.sha256(raw).hexdigest(), b.AWC_SHA[rel])
             info = b.scan_packets(raw)
@@ -45,10 +60,9 @@ class Assets(unittest.TestCase):
             self.assertEqual(info["packets"], 9818 if rel == b.AWC_BUDU else 6926)
 
     def test_opus_sources_are_cbr_with_pre_skip_312(self):
-        rows = [("budu_tvoim_pesikom.opus", 9818, 9424348),
-                ("rayskiye_tsvety.opus", 6926, 6648608)]
-        for name, n, samples in rows:
-            ch, pre, pkts, gran = ma.parse_ogg((AUDIO / name).read_bytes())
+        rows = [(b.AWC_BUDU, 9818, 9424348), (b.AWC_RAY, 6926, 6648608)]
+        for rel, n, samples in rows:
+            ch, pre, pkts, gran = ma.parse_ogg((self.ARCHIVE / self.OPUS[rel]).read_bytes())
             lens = [len(p) for p in pkts]
             self.assertEqual((ch, pre), (2, 312))
             self.assertEqual(len(pkts), n)
@@ -63,8 +77,8 @@ class Assets(unittest.TestCase):
             b.AWC_BUDU: (0x17082B91, 18848696, 196341),
             b.AWC_RAY: (0x08DE8DA2, 13297216, 138513),
         }
-        for rel, asset in b.AWC_SRC.items():
-            raw = asset.read_bytes()
+        for rel, name in self.FILES.items():
+            raw = (self.ARCHIVE / name).read_bytes()
             p = ma.parse_back(raw)
             cid, ns, ms = expect[rel]
             self.assertEqual((p["cid"], p["ns"]), (cid, ns))

@@ -1,0 +1,157 @@
+{
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session108\\staging-v0.41.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session110\\staging-v0.42.0",
+  "version": "0.42.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/721304c4e3b39fd6",
+    "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6",
+    "audio.rpf/core.metadata.rpf/eea904bacae41bbe",
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc",
+    "vicerpf-mod.json"
+  ],
+  "files": 22,
+  "readback": "PASS",
+  "tree_readback": "PASS",
+  "gate": {
+    "function": "FUN_144e64710",
+    "limit_bytes": 640,
+    "criterion": "payload len < 0x281  <=>  len <= 640; CBR 256k/20ms payload = 640"
+  },
+  "awc_packets": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": {
+      "packets": 9818,
+      "min": 640,
+      "max": 640,
+      "over_gate": 0,
+      "unique": 1,
+      "pages": 3273,
+      "pages_first_over_gate": 0,
+      "pages_first_max": 640,
+      "blocks": 13,
+      "ns": 18848696,
+      "cid": 386411409
+    },
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": {
+      "packets": 6926,
+      "min": 640,
+      "max": 640,
+      "over_gate": 0,
+      "unique": 1,
+      "pages": 2309,
+      "pages_first_over_gate": 0,
+      "pages_first_max": 640,
+      "blocks": 10,
+      "ns": 13297216,
+      "cid": 148802978
+    }
+  },
+  "awc_bytes": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": 6754800,
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": 4768224
+  },
+  "awc_sha256": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": "807850bf710f9f6523a754d94a8d2f5711172dec8d656c52b6ea373021a6b52e",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": "17cbfffc1cb731302236fdefe436201188da17709043777d4edadbd0f54a134b"
+  },
+  "old_awc_sha256": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": "965e0d9329fc7c9d08e6e7bbedc5d735e63957fa0e4e2a71e694a882b792161a",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": "a4c9e447f7889f795c9dbaf0552beeb8be83213c8fda70f23e450dccbd92751e"
+  },
+  "music": {
+    "station": "0xec536d31",
+    "tl": "0x0f1bffd1",
+    "station_file_off": "0x6d11c4",
+    "tl_rows_before": [
+      98219,
+      9437
+    ],
+    "tl_rows_after": [
+      98219,
+      98220
+    ],
+    "slots_stock_to_music": 12,
+    "slots_total": 19,
+    "pairs_to_music": 9,
+    "pairs_total": 10,
+    "u32_edits": 31,
+    "diff_bytes": 67,
+    "ext_rows_len": 98223,
+    "reloc_entries": 599080,
+    "music_sha256_before": "80ec42d3d073beac6f7345afa4a4f320d815b99895abb305d021ea1526553856",
+    "music_sha256_after": "f27bfa8a298a5bd7bcddf5944a4ba247a4ae5440a1f98e1d27a84930a8e760b4"
+  },
+  "table1": {
+    "count_before": 4991,
+    "count_after": 4992,
+    "new_name": "Core.RadioStation.konchelga_fm\\rayskiye_tsvety",
+    "new_name_hash": "0x7ca79c8f",
+    "new_offset": 230832,
+    "strings_before": 230832,
+    "strings_after": 230880,
+    "payload_before": 250796,
+    "payload_after": 250848,
+    "len_before": 250800,
+    "len_after": 250852,
+    "byte_delta": 52,
+    "table1_at": 9588019,
+    "index_at_before": 9838823,
+    "index_at_after": 9838875,
+    "roundtrip": true,
+    "decoded_sha256_after": "cfdbd0b94f2bcdfe627505006d27c559e6663dbd56746fc61db7393e3091bac6",
+    "sounds_sha256_before": "b084d5e34c2be95dd7351953030345d424d795a02b27064657de4c255e240471",
+    "sounds_sha256_after": "5774b5607f10fc2ed50391440b5544ded92008c6fb9a17ea43947369d4a0db1e"
+  },
+  "bank": {
+    "rows": 5957,
+    "diff_bytes": 12,
+    "rows_changed": {
+      "0x4309e344": {
+        "offset": 317140,
+        "before": [
+          "0x4309e344",
+          "0x3391d0",
+          "0x3391d0",
+          "0x800",
+          "0x2df83b87",
+          "0x2"
+        ],
+        "after": [
+          "0x4309e344",
+          "0x6711f0",
+          "0x6711f0",
+          "0x800",
+          "0x2df83b87",
+          "0x2"
+        ]
+      },
+      "0x7ca79c8f": {
+        "offset": 317164,
+        "before": [
+          "0x7ca79c8f",
+          "0x2bf120",
+          "0x2bf120",
+          "0x800",
+          "0x2df83b87",
+          "0x2"
+        ],
+        "after": [
+          "0x7ca79c8f",
+          "0x48c1e0",
+          "0x48c1e0",
+          "0x800",
+          "0x2df83b87",
+          "0x2"
+        ]
+      }
+    },
+    "bank_sha256_before": "738a8b6b8945ec60b430389c493b2e78038a3e052d2cfd782dbcec192cdd3b27",
+    "bank_sha256_after": "cf7d4ec5b1cfcabcb10daef7b4ae1a2bc6b684f40bae3bd10df0a7f2b37fd13e"
+  },
+  "one_variable_notes": [
+    "program: class-16 0xEC536D31 — 12 stock slots -> our TL row 98221; 9 pairs -> (178, 10361)",
+    "track2: TL row 1 9437 -> 98220; table1 +name 0x7CA79C8F; BankSizes 0x7CA79C8F 2879776 -> 4768224",
+    "quality: AWC CBR 128k (320 B) -> CBR 256k (640 B) for both tracks; BankSizes 0x4309E344 -> 6754800"
+  ]
+}
