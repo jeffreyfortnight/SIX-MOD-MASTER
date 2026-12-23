@@ -41,7 +41,14 @@ EXPECTED_CONSTANTS: dict[str, tuple[int, str]] = {
     "GATE_TABLE_RVA":        (0x09AE8C90, "A1_TRANSFER §4/§9 (gate table)"),
     "BLOCK_QUEUE_A_RVA":     (0x09AE8C74, "A1_TRANSFER §4 (q0 count)"),
     "BLOCK_QUEUE_B_RVA":     (0x09AE8C84, "A1_TRANSFER §4 (q1 count)"),
+    "FREE_XAPU_SLOTS_RVA":   (0x09AE8C6C, "A1_TRANSFER §4/§8 (free XApu slots)"),
     "LOAD_QUEUE_BASE_RVA":   (0x09AB8170, "A1_TRANSFER §4 (load trigger queue)"),
+    "A1_PKT_LEN_MAX":        (0x280,      "A1_TRANSFER §5/§6 (FUN_144e64710 len <= 640)"),
+    # Session 108 (probe v0.40.0): hooks v0.12.0 detour21 bridge Local\\KonchelgaVWriterBridge.v1.
+    "VWRITER_BRIDGE_MAGIC":  (0x4B565731, "hooks v0.12.0 VWRITER_BRIDGE_MAGIC"),
+    "VWRITER_BRIDGE_SLOTS":  (16,         "hooks v0.12.0 VWRITER_BRIDGE_SLOTS"),
+    "VWRITER_BRIDGE_ENTRY":  (64,         "hooks v0.12.0 64-byte entry"),
+    "VWRITER_BRIDGE_HEADER": (16,         "hooks v0.12.0 16-byte header"),
     "OUR_SONG":              (4990,       "A1_TRANSFER §6 (song=0x137e=4990)"),
     # run51 / voice_start RE: ring / decoder vtable / wave table.
     "RING_OFF":              (0x100,      "A1_TRANSFER §2 (decoder+0x100 ring)"),
@@ -71,8 +78,11 @@ EXPECTED_INLINE: dict[str, set[int]] = {
     "decseek_fields": {
         0xF4, 0x10, 0x20, 0x4C, 0x50, 0x60,  # act / blk (0x60 stride)
         0x5B58, 0xC, 0xD0, 0xA8, 0x10, 0x18, 0xD4, 0xDC, 0xF9,
+        0xC, 0x38, 0x8,                        # v0.40.0 ring: cap +0xC, arr +0x38, fill +0x8
         0x1F, 0x46, 0x281, 0xFFFFFF01,         # gate_b8 math (not `+`, harmless)
     },
+    # Session 108 (probe v0.40.0, hooks v0.12.0 detour21 bridge): 64-byte entry layout.
+    "vwriter_entry_fields": {0x4, 0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x28, 0x30},
     "voice_mgr": set(),
     "handle_fields": {
         0x50, 0x608, 0x60C, 0x60E, 0x1E08, 0x2408, 0x2A08, 0x8, 0x2,
@@ -122,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     # 1. Named constants (usize / u64 / u32 / u8, hex or decimal).
     consts: dict[str, int] = {}
     for m in re.finditer(
-        r"^const\s+([A-Z0-9_]+)\s*:\s*(?:usize|u64|u32|u8)\s*=\s*(0x[0-9A-Fa-f_]+|\d+)\s*;",
+        r"^const\s+([A-Z0-9_]+)\s*:\s*(?:usize|u64|u32|u16|u8)\s*=\s*(0x[0-9A-Fa-f_]+|\d+)\s*;",
         src, re.M,
     ):
         val = m.group(2)
@@ -161,11 +171,37 @@ def main(argv: list[str] | None = None) -> int:
         ("read_u16(deck + 0x7C)", "D61: deck+0x7C is a decoy wave handle"),
         ("base + VOICE_MGR_RVA + VOICE_MGR_BASE_OFF", "D63: static BSS mgr read"),
         ("vt & 0xFF_FFFF", "D59: low-24 absolute vtable check"),
+        ("read_u32(mgr_ptr + VOICE_MGR_LIMIT_OFF)", "D63: static BSS limit read"),
+        ("mgr_ptr + VOICE_MGR_BASE_OFF", "D63: static BSS mgr base"),
     ]
     for bad, why in guards:
         checked += 1
         if bad in src:
             fails.append(f"REGRESSION: `{bad}` present ({why})")
+    # D63: the ONLY way to reach the voice manager is the deref in voice_mgr():
+    # dev = m.usize(base + VOICE_MGR_RVA); mgr = dev + 0x1660; limit = u32[dev + 0x1548].
+    checked += 1
+    code_only = src.split("#[cfg(test)]")[0]  # unit tests may map fake regions at the RVA
+    if code_only.count("base + VOICE_MGR_RVA") != 1 or "m.usize(base + VOICE_MGR_RVA)" not in code_only:
+        fails.append("D63: `base + VOICE_MGR_RVA` must appear only as m.usize(...) (pointer deref)")
+    checked += 1
+    if "voice_mgr(&ProcessMem, base)" not in fn_body(src, "log_deck_gate_line"):
+        fails.append("D63: log_deck_gate_line (s4_gate/state_trace) must use voice_mgr(&ProcessMem, base)")
+    checked += 1
+    if "voice_mgr(m, base)" not in fn_body(src, "handle_fields"):
+        fails.append("D63: handle_fields must use voice_mgr(m, base)")
+    # A1 (v0.40.0): decseek must expose the ring/space inputs and the derived stop_branch.
+    dbody = fn_body(src, "decseek_fields")
+    for needle, why in (
+        ("decseek_stop_branch(&f)", "stop_branch derived from parsed fields"),
+        ("f.ring_cap = m.u32(ring + 0xC)", "ring cap dec+0x10c"),
+        ("f.ring_fill = m.u32(arr as usize + 0x8)", "ring fill i32[arr+8]"),
+        ("f.blkq_a = m.u32(base + BLOCK_QUEUE_A_RVA)", "blkq q0 count"),
+        ("f.free_xapu = m.u32(base + FREE_XAPU_SLOTS_RVA)", "free XApu slots"),
+    ):
+        checked += 1
+        if needle not in dbody:
+            fails.append(f"A1: decseek_fields missing `{needle}` ({why})")
 
     lines = [
         "=== Session 108 probe offset audit (anti-INVALID gate) ===",

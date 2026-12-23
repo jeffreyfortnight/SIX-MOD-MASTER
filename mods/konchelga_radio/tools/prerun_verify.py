@@ -61,6 +61,8 @@ SIGNATURES = {
     0x4DE1600: ("state_set", 2),         # (provider, state)
     # Session 104: voice start FUN_14007fc70(voice) (virtual vtable 0x65F4F10[0]; 1 arg rcx=voice).
     0x7FC70:   ("voice_start", 1),
+    # Session 108: voice-handle v writer FUN_140035c50(mgr,h,param_3,param_4) (cold, 4 args).
+    0x35C50:   ("v_writer", 4),
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242
@@ -90,32 +92,38 @@ def pe_rva_to_offset(data: bytes, rva: int):
 
 
 def parse_hooks(src: str):
-    rvas = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{6,8})ull", src.split("kRva[")[1].split("};")[0])]
+    # Session 108: 5-digit RVAs (0x7FC70 voice_start, 0x35C50 v_writer) must be checked too.
+    rvas = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{5,8})ull", src.split("kRva[")[1].split("};")[0])]
     exps = {}
     for m in re.finditer(r"kExp(\d+)\[(\d+)\]\s*=\s*\{([^}]*)\}", src):
         idx, decl = int(m.group(1)), int(m.group(2))
         vals = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{2})", m.group(3))]
         exps[idx] = (decl, vals)
     lens = re.findall(r"d\.expected_len\s*=\s*(\d+)u", src)
-    return rvas, exps, (int(lens[0]) if lens else 16)
+    default_len = int(lens[0]) if lens else 16
+    # Session 108 (v0.12.0): per-hook expected length (detour21 uses a 21-byte prologue).
+    lm = re.search(r"kExpectedLen\s*\[[^\]]*\]\s*=\s*\{([^}]*)\}", src)
+    per_len = [int(x, 0) for x in re.findall(r"\b(\d+)\b", lm.group(1))] if lm else []
+    return rvas, exps, default_len, per_len
 
 
 def check_hooks(exe: Path, hooks: Path, report: dict):
     data = exe.read_bytes(); src = hooks.read_text(encoding="utf-8", errors="replace")
-    rvas, exps, explen = parse_hooks(src)
+    rvas, exps, explen, per_len = parse_hooks(src)
     ok = True
     for i, rva in enumerate(rvas):
-        decl, vals = exps.get(i, (explen, []))
+        elen = per_len[i] if i < len(per_len) else explen
+        decl, vals = exps.get(i, (elen, []))
         off = pe_rva_to_offset(data, rva)
-        actual = list(data[off:off+explen]) if off is not None else []
+        actual = list(data[off:off+elen]) if off is not None else []
         filled = len(vals)
-        match = (filled >= explen) and (vals[:explen] == actual) and len(actual) == explen
+        match = (filled >= elen) and (vals[:elen] == actual) and len(actual) == elen
         short = filled < decl
         name, arity = SIGNATURES.get(rva, ("?", 0))
         report["hooks"].append({"rva": f"0x{rva:x}", "name": name, "declared": decl,
-            "filled": filled, "expected_len": explen, "short_array": short,
+            "filled": filled, "expected_len": elen, "short_array": short,
             "exe_bytes": " ".join(f"{b:02x}" for b in actual),
-            "expected_bytes": " ".join(f"{b:02x}" for b in vals[:explen]),
+            "expected_bytes": " ".join(f"{b:02x}" for b in vals[:elen]),
             "match": match})
         if not match or short:
             ok = False

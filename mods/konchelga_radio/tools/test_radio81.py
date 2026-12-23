@@ -1,5 +1,6 @@
 """Offline tests for radio81 (run 48 leafwatch parser); no game data needed."""
 import unittest
+from pathlib import Path
 
 import radio81
 
@@ -266,7 +267,11 @@ class TestRadio81(unittest.TestCase):
                                        'free_min': (None, None), 'last': None})
         self.assertEqual(res['decseek'], [])
         self.assertEqual(res['handle'], {'rows': 0, 'v_values': [], 'r2_values': [],
-                                         'ep_max': None, 'last': None})
+                                         'gate_ok_values': [], 'ep_max': None,
+                                         'vw_total_max': None, 'vw_hits_max': None,
+                                         'vw_last': None, 'last': None})
+        self.assertEqual(res['v_writer'], {'rows': 0, 'by_h': {}, 'rows_r1_before_1': 0,
+                                           'rows_with_param4': 0, 'first': None, 'last': None})
 
     def test_run53_cache_decseek_handle(self):
         lines = (
@@ -292,6 +297,50 @@ class TestRadio81(unittest.TestCase):
         res = radio81.analyze(lines)
         self.assertEqual(res['decseek'][0]['song'], '4990')
         self.assertEqual(res['handle']['rows'], 1)
+        # v0.39.0 lines (no v0.40.0 fields) still parse; new keys degrade to None/empty.
+        self.assertEqual(ds[0]['stop_branches'], {})
+        self.assertEqual(ds[0]['ring_free'], (None, None))
+        self.assertEqual(h['vw_hits_max'], None)
+
+    def test_run54_decseek_stop_branch_handle_vw_and_v_writer(self):
+        lines = (
+            "1000\tdecseek\tdec=0x109d58440\tsid=0x01bc\tsong=4990\tact=0\tblk_st=0\tblk_cnt=50\tblk_lim=254\tseek0=372\tgate=4\tgate_b8=1\tgate_c0=0\tvta8=0x4e64710\tvta8_ok=1\td10=16\td18=2048\td4=1920\tdc=48000\tf9=0x01\tring_cap=23040\tring_fill=344\tring_free=22696\tblkq=0/0\tfree_xapu=128\tlen_ok=1\tstop_branch=pass\n"
+            "1200\tdecseek\tdec=0x109d58440\tsid=0x01bc\tsong=4990\tact=0\tblk_st=0\tblk_cnt=83\tblk_lim=254\tseek0=713\tgate=4\tgate_b8=1\tgate_c0=0\tvta8=0x4e64710\tvta8_ok=1\td10=16\td18=2048\td4=1920\tdc=48000\tf9=0x01\tring_cap=23040\tring_fill=20568\tring_free=2472\tblkq=0/0\tfree_xapu=127\tlen_ok=0\tstop_branch=vta8_len\n"
+            "1400\tdecseek\tdec=0x109d58440\tsid=0x01bc\tsong=4990\tact=0\tblk_st=0\tblk_cnt=83\tblk_lim=254\tseek0=713\tgate=4\tgate_b8=1\tgate_c0=0\tvta8=0x4e64710\tvta8_ok=1\td10=16\td18=2048\td4=1920\tdc=48000\tf9=0x01\tring_cap=23040\tring_fill=344\tring_free=22696\tblkq=0/0\tfree_xapu=128\tlen_ok=0\tstop_branch=vta8_len\n"
+            "1400\thandle\tours\tdeck=0x293115090\tstate=4\th=0x0114\tdev=0x7ffd7e7d4060\tmgr=0x7ffd7e7d56c0\tlimit=269\tv=0x00000000\tw=0x0080\tb=0x01\tr1=1\tr2=1\tep=0\tfree_head=0\tgate_ok=1\tg2=0x0100\td94=2\td9c=3\td340=0x10a5907e0\td348=0x0\tp62a=0x0/0x0\tst61c=3\tvw_total=2\tvw_hits=1\tvw_p3=256\tvw_p4=123456\tvw_r1b=1\tvw_r1a=0\tvw_v=0x0001e240\tvw_w=0x0100\tvw_caller=0x4da4380\tvw_age_ms=40\n"
+            "1400\tv_writer\tseq=1\th=0x010a\tparam_3=0\tparam_4=0\tr1_before=1\tr1_after=0\tv=0x00000000\tw=0x0000\tcaller=0x7d440\tmgr=0x7ffd7e7d56c0\tt_ms=999900\n"
+            "1400\tv_writer\tseq=2\th=0x0114\tparam_3=256\tparam_4=123456\tr1_before=1\tr1_after=0\tv=0x0001e240\tw=0x0100\tcaller=0x4da4380\tmgr=0x7ffd7e7d56c0\tt_ms=999960\n"
+        ).splitlines()
+        ds = radio81.decseek_summary(radio81.parse_tagged_rows(lines, 'decseek'))
+        self.assertEqual(len(ds), 1)
+        d = ds[0]
+        self.assertEqual(d['stop_branches'], {'pass': 1, 'vta8_len': 2})
+        self.assertEqual(d['last_stop_branch'], 'vta8_len')
+        self.assertEqual(d['ring_free'], (2472, 22696))
+        self.assertEqual(d['free_xapu'], (127, 128))
+        self.assertEqual(d['blkq'], '0/0')
+        self.assertEqual(d['blk_st_values'], ['0'])
+        self.assertEqual(d['len_ok'], '1')
+        h = radio81.handle_summary(radio81.parse_tagged_rows(lines, 'handle'))
+        self.assertEqual(h['vw_total_max'], 2)
+        self.assertEqual(h['vw_hits_max'], 1)
+        self.assertEqual(h['gate_ok_values'], ['1'])
+        self.assertEqual(h['v_values'], ['0x00000000'])
+        self.assertEqual(h['vw_last']['vw_p4'], '123456')
+        self.assertEqual(h['vw_last']['vw_caller'], '0x4da4380')
+        self.assertEqual(h['vw_last']['vw_age_ms'], '40')
+        vw = radio81.vwriter_summary(radio81.parse_tagged_rows(lines, 'v_writer'))
+        self.assertEqual(vw['rows'], 2)
+        self.assertEqual(vw['by_h'], {'0x0114': 1, '0x010a': 1})
+        self.assertEqual(vw['rows_r1_before_1'], 2)
+        self.assertEqual(vw['rows_with_param4'], 1)
+        self.assertEqual(vw['last']['seq'], '2')
+        res = radio81.analyze(lines)
+        self.assertEqual(res['v_writer']['rows'], 2)
+        self.assertEqual(res['decseek'][0]['stop_branches']['vta8_len'], 2)
+        # schema string is bumped for run54 (run54-radio81/6)
+        src = Path(radio81.__file__).read_text(encoding='utf-8')
+        self.assertIn("'schema': 'run54-radio81/6'", src)
 
 
 if __name__ == '__main__':

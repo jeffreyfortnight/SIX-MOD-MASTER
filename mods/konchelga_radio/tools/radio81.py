@@ -460,33 +460,85 @@ def cache_summary(rows):
 
 
 def decseek_summary(rows):
-    """Summary of pump gate / active block / seek counters per decoder."""
+    """Summary of pump gate / active block / seek counters per decoder.
+
+    Schema run54-radio81/6 (probe v0.40.0, A1_TRANSFER): adds `stop_branches` (histogram of the
+    derived pump return-0 branch: gate_b8 / gate_c0 / consume / blk_st / eof / skip_page /
+    space / vta8_custom / vta8_len / pass / seek_unknown), `last_stop_branch`, `len_ok`,
+    `ring_free` (cap-fill min/max), `free_xapu` (min/max), `blkq` (last `q0/q1`), `blk_st_values`.
+    """
     groups = defaultdict(list)
     for r in rows:
         groups[(r.get('dec'), r.get('sid'))].append(r)
     out = []
     for (dec, sid), rs in groups.items():
+        branches = Counter(r.get('stop_branch') for r in rs if r.get('stop_branch') is not None)
+        ring_free = [x for x in (_num(r.get('ring_free')) for r in rs) if x is not None]
+        free_xapu = [x for x in (_num(r.get('free_xapu')) for r in rs) if x is not None]
         out.append({
             'dec': dec, 'sid': sid, 'rows': len(rs), 'song': rs[0].get('song'),
             'gate_b8': rs[0].get('gate_b8'), 'gate_c0': rs[0].get('gate_c0'),
             'vta8_ok': rs[0].get('vta8_ok'),
             'blk_cnt': (rs[0].get('blk_cnt'), rs[-1].get('blk_cnt')),
             'blk_lim': rs[0].get('blk_lim'), 'blk_st': rs[0].get('blk_st'),
+            'blk_st_values': sorted({r.get('blk_st') for r in rs if r.get('blk_st') is not None}),
             'seek0': rs[0].get('seek0'), 'gate': rs[0].get('gate'),
             'act': rs[0].get('act'), 'f9': rs[0].get('f9'),
+            'stop_branches': dict(branches),
+            'last_stop_branch': rs[-1].get('stop_branch'),
+            'len_ok': rs[0].get('len_ok'),
+            'ring_free': (min(ring_free), max(ring_free)) if ring_free else (None, None),
+            'free_xapu': (min(free_xapu), max(free_xapu)) if free_xapu else (None, None),
+            'blkq': rs[-1].get('blkq'),
+            'last': rs[-1],
         })
     return out
 
 
+HANDLE_VW_KEYS = ('vw_total', 'vw_hits', 'vw_p3', 'vw_p4', 'vw_r1b', 'vw_r1a', 'vw_v', 'vw_w',
+                  'vw_caller', 'vw_age_ms')
+
+
 def handle_summary(rows):
-    """Time-series of voice handle gate v/w/b + refcounts + epoch for our deck."""
+    """Time-series of voice handle gate v/w/b + refcounts + epoch for our deck.
+
+    Schema run54-radio81/6 (probe v0.40.0): adds `gate_ok_values` and the v-writer bridge fields
+    `vw_total_max`, `vw_hits_max`, `vw_last` (last row's h/v/w/r1/r2/gate_ok + vw_*; D63 fix
+    means v/w/r1/r2 come from the dereferenced voice manager now).
+    """
     ours = [r for r in rows if r.get('label') == 'ours']
+    hits = [x for x in (_num(r.get('vw_hits')) for r in ours) if x is not None]
+    totals = [x for x in (_num(r.get('vw_total')) for r in ours) if x is not None]
+    last = ours[-1] if ours else None
+    vw_last = None
+    if last is not None:
+        vw_last = {k: last.get(k) for k in ('h', 'v', 'w', 'r1', 'r2', 'gate_ok') + HANDLE_VW_KEYS}
     return {
         'rows': len(ours),
         'v_values': sorted({r.get('v') for r in ours}),
         'r2_values': sorted({r.get('r2') for r in ours}),
+        'gate_ok_values': sorted({r.get('gate_ok') for r in ours}),
         'ep_max': max((x for x in (_num(r.get('ep')) for r in ours) if x is not None), default=None),
-        'last': ours[-1] if ours else None,
+        'vw_total_max': max(totals) if totals else None,
+        'vw_hits_max': max(hits) if hits else None,
+        'vw_last': vw_last,
+        'last': last,
+    }
+
+
+def vwriter_summary(rows):
+    """`v_writer` rows from Local\\KonchelgaVWriterBridge.v1 (hooks v0.12.0 detour21 on
+    FUN_140035c50, the only non-zero v writer): per-handle call counts + last record."""
+    by_h = defaultdict(int)
+    for r in rows:
+        by_h[str(r.get('h'))] += 1
+    return {
+        'rows': len(rows),
+        'by_h': dict(sorted(by_h.items(), key=lambda kv: (-kv[1], kv[0]))[:16]),
+        'rows_r1_before_1': sum(1 for r in rows if r.get('r1_before') == '1'),
+        'rows_with_param4': sum(1 for r in rows if _num(r.get('param_4')) not in (None, 0)),
+        'first': rows[0] if rows else None,
+        'last': rows[-1] if rows else None,
     }
 
 
@@ -613,6 +665,8 @@ def analyze(probe_lines, hooks_lines=None):
     res['cache'] = cache_summary(parse_tagged_rows(probe_lines, 'cache'))
     res['decseek'] = decseek_summary(parse_tagged_rows(probe_lines, 'decseek'))
     res['handle'] = handle_summary(parse_tagged_rows(probe_lines, 'handle'))
+    # Session 108 (probe v0.40.0 + hooks v0.12.0): v-writer bridge rows (A2).
+    res['v_writer'] = vwriter_summary(parse_tagged_rows(probe_lines, 'v_writer'))
     bf = parse_bitflip(probe_lines)
     res['bitflip'] = bitflip_summary(bf)
     res['bitflip_events'] = bf
@@ -650,7 +704,7 @@ def main():
         d['launch'] = i + 1
         launches.append(d)
     out = {
-        'schema': 'run53-radio81/5',
+        'schema': 'run54-radio81/6',
         'launches': len(launches),
         'by_launch': launches,
         'hooks_loaded': any(x['hooks_loaded'] for x in launches),

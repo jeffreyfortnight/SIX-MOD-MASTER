@@ -45,6 +45,14 @@
  *     Also publishes {voice, dec, sid, flags, pos, total, cap, fill, arr, caller} into the named
  *     shared section Local\KonchelgaVoiceBridge.v1 (4096 B) that probe v0.36.0 reads for the
  *     periodic `ring` rows (A1_CACHE.md). No game state is written.
+ * Session 108 (v0.12.0), still 100% read-only:
+ *   - detour21 (v_writer) observes FUN_140035c50(mgr, h, param_3, param_4) (0x35C50, 4 args:
+ *     rcx=mgr, dx=h, r8d=param_3 (tail), r9d=param_4 (deadline)). Called only when refcount#1
+ *     (mgr+0x1e08+h*2) drops to 0 — cold path, NOT per-tick. Prologue 21 bytes:
+ *     66 81 fa ff 02 77 21 0f b7 c2 66 f0 ff 8c 41 08 1e 00 00 75 13 (cmp dx,0x2ff; ja;
+ *     movzx eax,dx; lock dec word [rcx+rax*2+0x1e08]; jne) — no RIP-relative, no call, ends on
+ *     an instruction boundary. Logs h, param_3, param_4, r1 before/after, v/w after, caller RVA,
+ *     and publishes the same record into Local\KonchelgaVWriterBridge.v1 for probe v0.40.0.
  * Output:
  *   <runner dir>\konchelga_runtime_hooks.log
  *
@@ -79,7 +87,7 @@
 #include <intrin.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 21u
+#define HOOK_COUNT 22u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -126,6 +134,10 @@ static const uint8_t kExp19[16] = {0x0F,0xB6,0x81,0xFE,0x00,0x00,0x00,0x41,0x89,
 /* Session 104: voice start FUN_14007fc70(voice) (0x7FC70, 1 arg, virtual vtable 0x65F4F10[0]).
  * First 16 bytes = push rsi/rdi/rbp/rbx; sub rsp,0x68; mov eax,[rcx+0x114]; bt eax,0x19. */
 static const uint8_t kExp20[16] = {0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x68,0x8B,0x81,0x14,0x01,0x00,0x00,0x0F,0xBA};
+/* Session 108: v writer FUN_140035c50(mgr,h,param_3,param_4) (0x35C50, 4 args, cold).
+ * Moved prologue = 21 bytes (ends on instruction boundary after `jne`; no RIP-relative, no call). */
+static const uint8_t kExp21[21] = {0x66,0x81,0xFA,0xFF,0x02,0x77,0x21,0x0F,0xB7,0xC2,0x66,
+                                   0xF0,0xFF,0x8C,0x41,0x08,0x1E,0x00,0x00,0x75,0x13};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
@@ -134,7 +146,7 @@ static const uint64_t kRva[HOOK_COUNT] = {
     0x1CB9C0ull, 0x1CB630ull,
     0x1140970ull,
     0x127320ull, 0x126F60ull, 0x4FC4550ull, 0x51D3B90ull,
-    0x4DDE700ull, 0x11B0BC0ull, 0x018350ull, 0x4DE1600ull, 0x7FC70ull
+    0x4DDE700ull, 0x11B0BC0ull, 0x018350ull, 0x4DE1600ull, 0x7FC70ull, 0x35C50ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
@@ -143,13 +155,16 @@ static const char* kName[HOOK_COUNT] = {
     "category_avail", "weighted_list",
     "track_select",
     "kill", "state5_eval", "duration", "position",
-    "release_eval", "state_wr", "bundle_dtor", "state_set", "voice_start"
+    "release_eval", "state_wr", "bundle_dtor", "state_set", "voice_start", "v_writer"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
     kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
     kExp7, kExp8, kExp9, kExp10, kExp11,
     kExp12, kExp13, kExp14, kExp15,
-    kExp16, kExp17, kExp18, kExp19, kExp20
+    kExp16, kExp17, kExp18, kExp19, kExp20, kExp21
+};
+static const uint32_t kExpectedLen[HOOK_COUNT] = {
+    16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16, 21
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -1527,12 +1542,97 @@ static uint64_t VISE_CALL detour20(void* a)
     return r;
 }
 
+/* ---- Session 108 (v0.12.0): v-writer observer + shared bridge for probe v0.40.0 ---- */
+#define VWRITER_BRIDGE_NAME "Local\\KonchelgaVWriterBridge.v1"
+#define VWRITER_BRIDGE_MAGIC 0x4B565731L
+#define VWRITER_BRIDGE_SLOTS 16
+static volatile LONG* g_vw = NULL;
+static int g_vw_tried = 0;
+
+static void vwriter_publish(uint64_t mgr, uint32_t h, uint32_t r1_before, uint32_t p3, uint32_t p4,
+                            uint32_t r1_after, uint32_t v_after, uint32_t w_after, uint64_t caller)
+{
+    if (!g_vw_tried) {
+        HANDLE hm;
+        g_vw_tried = 1;
+        hm = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 4096, VWRITER_BRIDGE_NAME);
+        if (hm) {
+            void* p = MapViewOfFile(hm, FILE_MAP_ALL_ACCESS, 0, 0, 4096);
+            if (p) g_vw = (volatile LONG*)p;
+        }
+    }
+    if (!g_vw) return;
+    {
+        LONG n;
+        int slot;
+        unsigned char* e;
+        g_vw[0] = VWRITER_BRIDGE_MAGIC;
+        g_vw[1] = 1L;
+        n = InterlockedIncrement((volatile LONG*)g_vw + 2);
+        slot = (int)(((unsigned long)(n - 1)) & (VWRITER_BRIDGE_SLOTS - 1));
+        e = (unsigned char*)g_vw + 16 + slot * 64;
+        InterlockedExchange((volatile LONG*)e, 0);
+        memcpy(e + 4, &h, 4);
+        memcpy(e + 8, &r1_before, 4);
+        memcpy(e + 12, &p3, 4);
+        memcpy(e + 16, &p4, 4);
+        memcpy(e + 20, &r1_after, 4);
+        memcpy(e + 24, &v_after, 4);
+        memcpy(e + 28, &w_after, 4);
+        {
+            uint32_t c32 = (uint32_t)caller;
+            memcpy(e + 32, &c32, 4);
+        }
+        memcpy(e + 40, &mgr, 8);
+        {
+            uint64_t t64 = GetTickCount64();
+            memcpy(e + 48, &t64, 8);
+        }
+        InterlockedExchange((volatile LONG*)e, (LONG)(n & 0x7fffffff));
+    }
+}
+
+/* 0x35C50(mgr,h,p3,p4): v writer (4 args; cold path when refcount#1 -> 0).
+ * Read-only observer: logs h, param_3, param_4, r1 before/after, v/w after, caller RVA.
+ * Original runs first; r1_before is captured at entry (before the original decrements it). */
+static uint64_t VISE_CALL detour21(void* a, void* b, void* c, void* d)
+{
+    fn4_t orig = (fn4_t)g_orig[21];
+    uint64_t mgr = (uint64_t)(uintptr_t)a, caller = (uint64_t)(uintptr_t)_ReturnAddress() - g_base;
+    uint32_t h = (uint32_t)(uintptr_t)b, p3 = (uint32_t)(uintptr_t)c, p4 = (uint32_t)(uintptr_t)d;
+    uint32_t r1_before = 0xffff, r1_after = 0xffff, v_after = 0, w_after = 0xffff;
+    uint16_t v16 = 0, w16 = 0;
+    uint64_t r;
+    if (a && h < 0x300) rd16((const char*)a + 0x1E08 + h * 2, &v16);
+    r1_before = v16;
+    r = orig(a, b, c, d);
+    ++g_calls[21];
+    if (a && h < 0x300) {
+        rd16((const char*)a + 0x1E08 + h * 2, &v16);
+        r1_after = v16;
+        rd32((const char*)a + 0x608 + h * 8, &v_after);
+        rd16((const char*)a + 0x60C + h * 8, &w16);
+        w_after = w16;
+    }
+    ++g_logged[21];
+    log_linef("%llu\t%lu\tv_writer\tmgr=%p\th=0x%04x\tparam_3=%u\tparam_4=%u\t"
+              "r1_before=%u\tr1_after=%u\tv=0x%08x\tw=0x%04x\tcaller=0x%llx\n",
+              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+              a, (unsigned)h, (unsigned)p3, (unsigned)p4,
+              (unsigned)r1_before, (unsigned)r1_after, (unsigned)v_after, (unsigned)w_after,
+              (unsigned long long)caller);
+    vwriter_publish(mgr, h, r1_before, p3, p4, r1_after, v_after, w_after, caller);
+    maybe_stats();
+    return r;
+}
+
 static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
     (void*)&detour4, (void*)&detour5, (void*)&detour6,
     (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10, (void*)&detour11,
     (void*)&detour12, (void*)&detour13, (void*)&detour14, (void*)&detour15,
-    (void*)&detour16, (void*)&detour17, (void*)&detour18, (void*)&detour19, (void*)&detour20
+    (void*)&detour16, (void*)&detour17, (void*)&detour18, (void*)&detour19, (void*)&detour20,
+    (void*)&detour21
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -1546,7 +1646,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.11.0";
+    static const char kVer[] = "0.12.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -1586,7 +1686,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.11.0 session 104 (21 hooks; ALL read-only; new detour20 voice_start on FUN_14007fc70 voice start: voice/decoder/sid/flags/pos/total/ring head + shared bridge for probe v0.36.0; detour19 state_set; detour18 bundle_dtor; detour16 release_eval v2; detour17 state_wr; detour13 state5_delta; seek_desc NOT hooked; kill_fields/kill_hex; id registry probe 0x764E3A0/0x4E66270)\n");
+    log_linef("# konchelga runtime hooks v0.12.0 session 108 (22 hooks; ALL read-only; new detour21 v_writer on FUN_140035c50 0x35C50 4 args: h/param_3/param_4/r1/v/w/caller + shared bridge Local\\KonchelgaVWriterBridge.v1 for probe v0.40.0; detour20 voice_start + KonchelgaVoiceBridge.v1; detour19 state_set; detour18 bundle_dtor; detour16 release_eval v2; detour17 state_wr; detour13 state5_delta; seek_desc NOT hooked; kill_fields/kill_hex; id registry probe 0x764E3A0/0x4E66270)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);
@@ -1608,7 +1708,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         d.detour = kDetour[i];
         d.original = &g_orig[i];
         d.expected = kExpected[i];
-        d.expected_len = 16u;
+        d.expected_len = kExpectedLen[i];
         st = host->register_hook(host->ctx, &d, &g_hook[i]);
         _snprintf(line, sizeof(line) - 1, "# hook %u %s rva=0x%llx status=%s(%d)\n",
                   i, kName[i], (unsigned long long)kRva[i], vise_status_name(st), (int)st);

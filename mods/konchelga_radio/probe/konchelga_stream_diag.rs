@@ -176,7 +176,14 @@ const CONT_VT: u32 = 0x065F_9010;
 // total/flags, song = u32[[slot+0xC0]+4] and the header samples; wave rows add w+0xc0 / c0+4 /
 // c0+0xc; parent rows add A2 discriminators d9c/d318/d330/d2f0/d2f8/d328/d350/d358/d80/d88;
 // s4_gate rows add handle refcounts r1/r2 and epoch.
-const PROBE_VERSION: &str = "0.39.0";
+// v0.40.0 (session 108, A1_TRANSFER.md / A2_VINIT.md): D63 fix — voice mgr/limit are read
+// through the pointer DAT_14a924088 (dev = *(u64*)(base+0xA924088); mgr = dev+0x1660;
+// limit = u32[dev+0x1548]), both in `handle` and `s4_gate`/`state_trace`. `decseek` adds
+// ring cap/fill/free (dec+0x100), blkq q0/q1 + free XApu slots, len_ok (seek0 in 1..=640)
+// and the derived `stop_branch` (which return-0 branch of the pump FUN_144e641f0 would fire).
+// New `v_writer` rows + `vw_*` fields on `handle` come from Local\KonchelgaVWriterBridge.v1
+// (hooks v0.12.0 detour21 on FUN_140035c50, read-only).
+const PROBE_VERSION: &str = "0.40.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -188,10 +195,9 @@ const WAIT_TIMEOUT_MS: u32 = 0xEA61;
 const BITF_STOP: u8 = 0x10; // stop/wait bit inside provider byte +0xF8
 const BUNDLE_DUMP_MIN_MS: u64 = 30_000;
 // ---- Session 95 (probe v0.29.0): state-4 gate inputs (RE A2) + provider slot data (RE A3) ----
-// v0.37.0 (D60): DAT_14a924088 is a STATIC structure in .data at RVA 0xA924088 (image base
-// 0x140000000), NOT a pointer and NOT RVA 0x1A924088 (which is beyond SizeOfImage 0xb06d000;
-// every old s4_gate read mgr=0/garbage). FUN_144da4590() returns DAT_14a924088 + 0x1660,
-// FUN_144da4540 reads limit = u32[DAT_14a924088 + 0x1548] directly (no deref of the base).
+// v0.40.0 (D63, A2_VINIT §1): DAT_14a924088 is a POINTER to the heap audio device (0x3DD90 B).
+// FUN_144da4590() returns mgr = *(u64*)(base+0xA924088) + 0x1660; FUN_144da4540 reads
+// limit = u32[*(u64*)(base+0xA924088) + 0x1548]. v0.37.0..v0.39.0 read static BSS (no deref).
 // state 4 -> 5 gate (FUN_140127220): h = u16[deck+0x50];
 //   FUN_1451cca70(h) -> FUN_144da4540(v, w): (w & 0x7fff) != 0x7fff && v <= u32[DAT_14a924088 + 0x1548]
 //   FUN_140279ff0(h) = ((h >> 8) << 8 | u8[mgr + 0x60e + h*8]) & 0xff01  (non-zero -> kill(3) when g1 == 0)
@@ -219,7 +225,10 @@ const CACHE_DATA_OFF: usize = 0xA0;
 const GATE_TABLE_RVA: usize = 0x09AE_8C90;
 const BLOCK_QUEUE_A_RVA: usize = 0x09AE_8C74;
 const BLOCK_QUEUE_B_RVA: usize = 0x09AE_8C84;
+const FREE_XAPU_SLOTS_RVA: usize = 0x09AE_8C6C;
 const LOAD_QUEUE_BASE_RVA: usize = 0x09AB_8170;
+// A1_TRANSFER §5/§6: FUN_144e64710 rejects packets with len >= 0x281 (XApu slot 0x280 B).
+const A1_PKT_LEN_MAX: u16 = 0x0280;
 const OUR_SONG: u32 = 4990;
 const OUR_CLASS8_OFF: u32 = 0x0092_2E6F;    // our class-8 0x852BF263 offset in v0.30.0 sounds_common data
 const STOCK_GOOD4U_OFF: u32 = 0x0088_2C8F;  // stock good_4_u class-8 0x124EE6F9 offset in base
@@ -1611,11 +1620,10 @@ unsafe fn log_deck_gate_line(
     }
 
     // gate inputs from the voice manager (read-only; no calls into the game)
-    // D60: DAT_14a924088 is a static .data structure (RVA 0xA924088), so the manager base is
-    // base + VOICE_MGR_RVA directly; no pointer deref. All old runs (44-52) read mgr=0/garbage.
-    let mgr_ptr = if base != 0 { base + VOICE_MGR_RVA } else { 0 };
-    let mgr = if mgr_ptr != 0 { mgr_ptr + VOICE_MGR_BASE_OFF } else { 0 };
-    let limit = if mgr_ptr != 0 { read_u32(mgr_ptr + VOICE_MGR_LIMIT_OFF).unwrap_or(0) } else { 0 };
+    // v0.40.0 (D63, A2_VINIT §1): DAT_14a924088 is a POINTER to the heap audio device
+    // (0x3DD90 B): mgr = *(u64*)(base+0xA924088) + 0x1660, limit = u32[dev+0x1548].
+    // v0.37.0..v0.39.0 read base + 0xA924088 + ... (static BSS -> garbage in run52/53).
+    let (_dev, mgr, limit) = voice_mgr(&ProcessMem, base);
     let (gv, gw, gb, g1, g2) = if mgr != 0 && (handle as usize) < 0x300 {
         let off = (handle as usize) * 8;
         let v = read_u32(mgr + 0x608 + off).unwrap_or(0);
@@ -2187,6 +2195,166 @@ unsafe fn poll_ring_rows(base: usize) {
     }
 }
 
+// ---- Session 108 (probe v0.40.0): v-writer bridge (hooks v0.12.0 detour21, read-only) ----
+// Local\KonchelgaVWriterBridge.v1 (4096 B): magic u32 (0x4B565731), version u32 (1), count u32,
+// pad u32, then 16 entries x 64 B {seq u32, h u32, r1_before u32, param_3 u32, param_4 u32,
+// r1_after u32, v_after u32, w_after u32, caller u32 (RVA), pad u32, mgr u64, t_ms u64}.
+// Hooks detour21 observes FUN_140035c50 (0x35C50), the only non-zero writer of v
+// (mgr+0x608+h*8) — cold path: called only when refcount#1 (mgr+0x1e08+h*2) drops to 0.
+const VWRITER_BRIDGE_NAME: &[u8] = b"Local\\KonchelgaVWriterBridge.v1\0";
+const VWRITER_BRIDGE_MAGIC: u32 = 0x4B56_5731;
+const VWRITER_BRIDGE_SLOTS: usize = 16;
+const VWRITER_BRIDGE_ENTRY: usize = 64;
+const VWRITER_BRIDGE_HEADER: usize = 16;
+const VWRITER_LOG_MAX: usize = 512;
+
+static VWRITER_BASE: AtomicUsize = AtomicUsize::new(0);
+static VWRITER_TRIED: AtomicBool = AtomicBool::new(false);
+static VWRITER_SEEN: Mutex<[u32; VWRITER_BRIDGE_SLOTS]> = Mutex::new([0; VWRITER_BRIDGE_SLOTS]);
+static VWRITER_LOG: Mutex<Vec<VWriterEntryFields>> = Mutex::new(Vec::new());
+
+#[derive(Debug, Default, PartialEq, Clone, Copy)]
+struct VWriterEntryFields {
+    seq: u32,
+    h: u32,
+    r1_before: u32,
+    p3: u32,
+    p4: u32,
+    r1_after: u32,
+    v_after: u32,
+    w_after: u32,
+    caller: u32,
+    mgr: u64,
+    t_ms: u64,
+}
+
+/// Parse one 64-byte v-writer bridge entry (hooks v0.12.0 detour21): +0 seq, +4 h,
+/// +8 r1_before, +12 param_3, +16 param_4, +20 r1_after, +24 v_after, +28 w_after,
+/// +32 caller RVA, +40 mgr, +48 t_ms.
+fn vwriter_entry_fields<M: Mem>(m: &M, e: usize) -> VWriterEntryFields {
+    let mut f = VWriterEntryFields::default();
+    f.seq = m.u32(e).unwrap_or(0);
+    f.h = m.u32(e + 4).unwrap_or(0);
+    f.r1_before = m.u32(e + 8).unwrap_or(0);
+    f.p3 = m.u32(e + 12).unwrap_or(0);
+    f.p4 = m.u32(e + 16).unwrap_or(0);
+    f.r1_after = m.u32(e + 20).unwrap_or(0);
+    f.v_after = m.u32(e + 24).unwrap_or(0);
+    f.w_after = m.u32(e + 28).unwrap_or(0);
+    f.caller = m.u32(e + 32).unwrap_or(0);
+    f.mgr = m.u64(e + 40).unwrap_or(0);
+    f.t_ms = m.u64(e + 48).unwrap_or(0);
+    f
+}
+
+/// Pure formatter for one `v_writer` row (one-shot per new bridge record, all handles).
+fn format_vwriter_row(t_abs: u64, f: &VWriterEntryFields) -> String {
+    format!(
+        "{t_abs}\tv_writer\tseq={}\th=0x{:04x}\tparam_3={}\tparam_4={}\tr1_before={}\tr1_after={}\tv=0x{:08x}\tw=0x{:04x}\tcaller=0x{:x}\tmgr=0x{:x}\tt_ms={}",
+        f.seq, f.h, f.p3, f.p4, f.r1_before, f.r1_after, f.v_after, f.w_after, f.caller,
+        f.mgr, f.t_ms
+    )
+}
+
+/// Pure: summary of observed v-writer records for voice handle `h`.
+#[derive(Debug, Default, PartialEq)]
+struct VWriterSummary {
+    total: usize,
+    hits_h: usize,
+    last: Option<VWriterEntryFields>,
+}
+
+fn vwriter_summary(entries: &[VWriterEntryFields], h: u16) -> VWriterSummary {
+    let mut s = VWriterSummary::default();
+    s.total = entries.len();
+    for e in entries {
+        if e.h == h as u32 {
+            s.hits_h += 1;
+            s.last = Some(*e);
+        }
+    }
+    s
+}
+
+/// Pure: `vw_*` fields appended to the `handle` row of our deck: total records seen, how many
+/// hit our `h`, and the last record's params / refcounts / v / w / caller / age (t_abs - t_ms).
+fn vwriter_handle_fields(s: &VWriterSummary, t_abs: u64) -> Vec<(String, String)> {
+    let mut out = vec![
+        ("vw_total".to_string(), s.total.to_string()),
+        ("vw_hits".to_string(), s.hits_h.to_string()),
+    ];
+    match s.last {
+        Some(e) => {
+            out.push(("vw_p3".to_string(), e.p3.to_string()));
+            out.push(("vw_p4".to_string(), e.p4.to_string()));
+            out.push(("vw_r1b".to_string(), e.r1_before.to_string()));
+            out.push(("vw_r1a".to_string(), e.r1_after.to_string()));
+            out.push(("vw_v".to_string(), format!("0x{:08x}", e.v_after)));
+            out.push(("vw_w".to_string(), format!("0x{:04x}", e.w_after)));
+            out.push(("vw_caller".to_string(), format!("0x{:x}", e.caller)));
+            out.push(("vw_age_ms".to_string(), t_abs.saturating_sub(e.t_ms).to_string()));
+        }
+        None => {
+            for k in ["vw_p3", "vw_p4", "vw_r1b", "vw_r1a", "vw_v", "vw_w", "vw_caller", "vw_age_ms"] {
+                out.push((k.to_string(), "?".to_string()));
+            }
+        }
+    }
+    out
+}
+
+unsafe fn vwriter_bridge_ptr() -> usize {
+    let p = VWRITER_BASE.load(Ordering::SeqCst);
+    if p != 0 {
+        return p;
+    }
+    if VWRITER_TRIED.swap(true, Ordering::SeqCst) {
+        return 0;
+    }
+    let h = OpenFileMappingA(0x0004, 0, VWRITER_BRIDGE_NAME.as_ptr());
+    if h.is_null() {
+        return 0;
+    }
+    let v = MapViewOfFile(h, 0x0004, 0, 0, 4096);
+    if v.is_null() {
+        return 0;
+    }
+    VWRITER_BASE.store(v as usize, Ordering::SeqCst);
+    v as usize
+}
+
+/// One-shot `v_writer` rows for new bridge records + bounded history for the `handle` row.
+unsafe fn poll_vwriter_bridge() {
+    let b = unsafe { vwriter_bridge_ptr() };
+    if b == 0 || read_u32(b).unwrap_or(0) != VWRITER_BRIDGE_MAGIC {
+        return;
+    }
+    let t_abs = unsafe { GetTickCount64() };
+    let mut seen = match VWRITER_SEEN.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    for i in 0..VWRITER_BRIDGE_SLOTS {
+        let e = b + VWRITER_BRIDGE_HEADER + i * VWRITER_BRIDGE_ENTRY;
+        let f = vwriter_entry_fields(&ProcessMem, e);
+        if f.seq == 0 || seen[i] == f.seq {
+            continue;
+        }
+        seen[i] = f.seq;
+        {
+            let mut log = match VWRITER_LOG.lock() {
+                Ok(g) => g,
+                Err(p) => p.into_inner(),
+            };
+            if log.len() >= VWRITER_LOG_MAX {
+                log.remove(0);
+            }
+            log.push(f);
+        }
+        log_line(&format_vwriter_row(t_abs, &f));
+    }
+}
+
 // ---- Session 106 (probe v0.38.0): cache / decseek / handle discriminators (read-only) ----
 /// Pure: cache entry state summary for our song key (block<<32 | song).
 /// Returns (total_entries, free_slots, our_entries, our_loaded, our_evicted, our_sample).
@@ -2326,6 +2494,41 @@ struct DecseekFields {
     d4: u32,
     dc: u32,
     f9: u8,
+    ring_cap: Option<u32>,
+    ring_fill: Option<i32>,
+    ring_free: Option<i32>,
+    blkq_a: u32,
+    blkq_b: u32,
+    free_xapu: u32,
+    len_ok: bool,
+    stop_branch: &'static str,
+}
+
+/// Pure: which `return 0` branch of the pump (`FUN_144e641f0`) would fire from the read-only
+/// fields (A1_TRANSFER §5/§8). Order matches the disassembly:
+/// gate_b8 -> blk_st==1 (gate_c0 / consume) -> blk_st not in {0,1} -> len==0 (eof / skip_page)
+/// -> space (cap-fill <= 2*d4) -> vta8 custom -> vta8_len (seek0 > 640) -> pass.
+/// `seek_unknown` is reported (never `pass`) when the packet pointer is unreadable.
+fn decseek_stop_branch(f: &DecseekFields) -> &'static str {
+    if f.gate_b8 == 0 {
+        "gate_b8"
+    } else if f.blk_st == 1 {
+        if f.gate_c0 == 0 { "gate_c0" } else { "consume" }
+    } else if f.blk_st != 0 {
+        "blk_st"
+    } else if f.seek0 == Some(0) {
+        if f.blk_cnt + 1 >= f.blk_lim { "eof" } else { "skip_page" }
+    } else if f.seek0.is_none() {
+        "seek_unknown"
+    } else if f.ring_free.is_some_and(|fr| fr <= 2 * f.d4 as i32) {
+        "space"
+    } else if f.vta8_ok == 0 {
+        "vta8_custom"
+    } else if f.seek0.is_some_and(|s| s > A1_PKT_LEN_MAX) {
+        "vta8_len"
+    } else {
+        "pass"
+    }
 }
 
 /// Parse one decoder for the `decseek` row. Layout (A1_TRANSFER): act=u32[dec+0xf4];
@@ -2333,6 +2536,8 @@ struct DecseekFields {
 /// (u16 len at *ptr); gate idx = u32[dec+0x5b58], gate table base+0x9AE8C90 stride 0xC;
 /// vtable +0xa8 = FUN_144e64710 (RVA 0x4E64710); d0=u32[dec+0xd0], d10=u32[dec+0x10],
 /// d18=u32[dec+0x18], d4=u32[dec+0xd4], dc=u32[dec+0xdc], f9=u8[dec+0xf9].
+/// v0.40.0 adds ring cap/fill/free (dec+0x100: cap +0xc, arr +0x38, fill=arr+8), blkq q0/q1
+/// + free XApu slots (RVA 0x9AE8C74/84/6C), len_ok (seek0 in 1..=640), derived stop_branch.
 fn decseek_fields<M: Mem>(m: &M, base: usize, dec: usize) -> DecseekFields {
     let mut f = DecseekFields::default();
     f.act = m.u32(dec + 0xF4).unwrap_or(0);
@@ -2367,6 +2572,22 @@ fn decseek_fields<M: Mem>(m: &M, base: usize, dec: usize) -> DecseekFields {
     f.d4 = m.u32(dec + 0xD4).unwrap_or(0);
     f.dc = m.u32(dec + 0xDC).unwrap_or(0);
     f.f9 = m.u8(dec + 0xF9).unwrap_or(0);
+    // v0.40.0: ring for the space gate (dec+0x100: cap=+0x10c, arr=+0x138, fill=i32[arr+8]).
+    let ring = dec + RING_OFF;
+    f.ring_cap = m.u32(ring + 0xC);
+    let arr = m.u64(ring + 0x38).unwrap_or(0);
+    if arr != 0 && m.readable(arr as usize) {
+        f.ring_fill = m.u32(arr as usize + 0x8).map(|v| v as i32);
+    }
+    f.ring_free = match (f.ring_cap, f.ring_fill) {
+        (Some(c), Some(fl)) if fl >= 0 => Some(c as i32 - fl),
+        _ => None,
+    };
+    f.blkq_a = m.u32(base + BLOCK_QUEUE_A_RVA).unwrap_or(0);
+    f.blkq_b = m.u32(base + BLOCK_QUEUE_B_RVA).unwrap_or(0);
+    f.free_xapu = m.u32(base + FREE_XAPU_SLOTS_RVA).unwrap_or(0);
+    f.len_ok = matches!(f.seek0, Some(s) if s != 0 && s <= A1_PKT_LEN_MAX);
+    f.stop_branch = decseek_stop_branch(&f);
     f
 }
 
@@ -2374,11 +2595,15 @@ fn decseek_fields<M: Mem>(m: &M, base: usize, dec: usize) -> DecseekFields {
 unsafe fn emit_decseek_row(base: usize, t_abs: u64, dec: usize, sid: u16, song: Option<u32>) {
     let f = decseek_fields(&ProcessMem, base, dec);
     let seek0 = f.seek0.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string());
+    let opt_u = |v: Option<u32>| v.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string());
+    let opt_i = |v: Option<i32>| v.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string());
     log_line(&format!(
-        "{t_abs}\tdecseek\tdec={dec:#x}\tsid=0x{sid:04x}\tsong={}\tact={}\tblk_st={}\tblk_cnt={}\tblk_lim={}\tseek0={seek0}\tgate={}\tgate_b8={}\tgate_c0={}\tvta8={:#x}\tvta8_ok={}\td10={}\td18={}\td4={}\tdc={}\tf9={:#04x}",
+        "{t_abs}\tdecseek\tdec={dec:#x}\tsid=0x{sid:04x}\tsong={}\tact={}\tblk_st={}\tblk_cnt={}\tblk_lim={}\tseek0={seek0}\tgate={}\tgate_b8={}\tgate_c0={}\tvta8={:#x}\tvta8_ok={}\td10={}\td18={}\td4={}\tdc={}\tf9={:#04x}\tring_cap={}\tring_fill={}\tring_free={}\tblkq={}/{}\tfree_xapu={}\tlen_ok={}\tstop_branch={}",
         song.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string()),
         f.act, f.blk_st, f.blk_cnt, f.blk_lim, f.gate, f.gate_b8, f.gate_c0,
-        f.vta8, f.vta8_ok, f.d10, f.d18, f.d4, f.dc, f.f9
+        f.vta8, f.vta8_ok, f.d10, f.d18, f.d4, f.dc, f.f9,
+        opt_u(f.ring_cap), opt_i(f.ring_fill), opt_i(f.ring_free),
+        f.blkq_a, f.blkq_b, f.free_xapu, if f.len_ok { 1 } else { 0 }, f.stop_branch
     ));
 }
 
@@ -2458,14 +2683,28 @@ fn handle_fields<M: Mem>(m: &M, base: usize, deck: usize) -> HandleFields {
 }
 
 /// One `handle` row per leafwatch tick for our deck: mgr+0x608+h*8 + refcounts + epoch + A2-c fields.
+/// v0.40.0: appends `vw_*` from the v-writer bridge (detour21): total records, hits for our `h`,
+/// last record params (p3/p4/r1/v/w/caller/age).
 unsafe fn emit_handle_row(base: usize, t_abs: u64, label: &'static str, deck: usize) {
     let f = handle_fields(&ProcessMem, base, deck);
-    log_line(&format!(
+    let mut line = format!(
         "{t_abs}\thandle\t{label}\tdeck={deck:#x}\tstate={}\th=0x{:04x}\tdev={:#x}\tmgr={:#x}\tlimit={}\tv=0x{:08x}\tw=0x{:04x}\tb={:#04x}\tr1={}\tr2={}\tep={}\tfree_head={}\tgate_ok={}\tg2=0x{:04x}\td94={}\td9c={}\td340={:#x}\td348={:#x}\tp62a={:#x}/{:#x}\tst61c={}",
         f.state, f.h, f.dev, f.mgr, f.limit, f.v, f.w, f.b, f.r1, f.r2, f.ep,
         f.free_head, if f.gate_ok { 1 } else { 0 }, f.g2, f.d94, f.d9c, f.d340, f.d348,
         f.p62a, f.p62b, f.st61c
-    ));
+    );
+    let entries: Vec<VWriterEntryFields> = match VWRITER_LOG.lock() {
+        Ok(g) => g.clone(),
+        Err(p) => p.into_inner().clone(),
+    };
+    let s = vwriter_summary(&entries, f.h);
+    for (k, v) in vwriter_handle_fields(&s, t_abs) {
+        line.push('\t');
+        line.push_str(&k);
+        line.push('=');
+        line.push_str(&v);
+    }
+    log_line(&line);
 }
 
 /// D61 class helper: wave handle of a deck's provider is `u16[parent + 0x7C]` where
@@ -3764,6 +4003,7 @@ unsafe fn leafwatch_tick(mgr: usize) {
         return;
     }
     unsafe { poll_voice_bridge(base) };
+    unsafe { poll_vwriter_bridge() };
     unsafe { poll_ring_rows(base) };
     let t_abs = unsafe { GetTickCount64() };
     // v0.38.0 (session 106): decseek for watched decoders, cache for our wave, handle for our deck.
@@ -4091,7 +4331,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.39.0");
+        assert_eq!(PROBE_VERSION, "0.40.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -4315,7 +4555,7 @@ mod tests {
 
     #[test]
     fn v0350_ungated_pf8_p7f_and_version() {
-        assert_eq!(PROBE_VERSION, "0.39.0");
+        assert_eq!(PROBE_VERSION, "0.40.0");
         // pf8 = byte +0xF8 (stop/wait bit 0x10), p7f = byte +0x7F (timer index);
         // both are logged on every leafwatch row, gated only by readability.
         let snap = FlagSnap { f7: 0x02, f8: 0x32, f9: 0xea, f1f: 0x00 };
@@ -4632,14 +4872,17 @@ mod tests {
         let dec = m.map(0x0000_0001_0000_0000, 0x6000);
         let vt = m.map(0x0000_0001_0000_7000, 0x200);
         let seek = m.map(0x0000_0001_0000_8000, 0x20);
-        m.map(base + GATE_TABLE_RVA, 0x100);
+        let arr = m.map(0x0000_0001_0000_9000, 0x40);
+        // one .data page covers free XApu slots (0x9AE8C6C), blkq q0/q1 (0xC74/0xC84) and the
+        // gate table (0x9AE8C90 + idx*0xC) — same layout as the game image.
+        m.map(base + 0x09AE_8C60, 0x200);
 
         // act=2 -> blk = dec + 2*0x60 + 0x10 = dec + 0xD0 (D62 ×8 check)
         let act = 2usize;
         let blk = dec + decseek_block_off(act);
         assert_eq!(blk, dec + 0xD0);
         m.put_u32(dec + 0xF4, act as u32);
-        m.put_u32(blk + 0x20, 1);        // blk_st
+        m.put_u32(blk + 0x20, 0);        // blk_st = 0 (pump idle -> reaches the request gate)
         m.put_u32(blk + 0x4C, 83);       // blk_cnt
         m.put_u32(blk + 0x50, 254);      // blk_lim
         m.put_ptr(blk + 0x10, seek);     // packet pointer
@@ -4655,10 +4898,20 @@ mod tests {
         m.put_u32(dec + 0xD4, 1920);
         m.put_u32(dec + 0xDC, 48_000);
         m.put_u8(dec + 0xF9, 0xea);
+        // ring = dec + 0x100: cap +0xC, sections +0x34, arr +0x38; fill = i32[arr+8]
+        let ring = dec + RING_OFF;
+        m.put_u32(ring + 0xC, 23_040);
+        m.put_u32(ring + 0x34, 3);
+        m.put_ptr(ring + 0x38, arr);
+        m.put_u32(arr + 8, 344);
+        m.put_u32(arr + 4, 400);
+        m.put_u32(base + FREE_XAPU_SLOTS_RVA, 7);
+        m.put_u32(base + BLOCK_QUEUE_A_RVA, 0);
+        m.put_u32(base + BLOCK_QUEUE_B_RVA, 1);
 
         let f = decseek_fields(&m, base, dec);
         assert_eq!(f.act, 2);
-        assert_eq!(f.blk_st, 1);
+        assert_eq!(f.blk_st, 0);
         assert_eq!(f.blk_cnt, 83);
         assert_eq!(f.blk_lim, 254);
         assert_eq!(f.seek_ptr, seek);
@@ -4674,6 +4927,129 @@ mod tests {
         assert_eq!(f.d4, 1920);
         assert_eq!(f.dc, 48_000);
         assert_eq!(f.f9, 0xea);
+        assert_eq!(f.ring_cap, Some(23_040));
+        assert_eq!(f.ring_fill, Some(344));
+        assert_eq!(f.ring_free, Some(23_040 - 344));
+        assert_eq!(f.blkq_a, 0);
+        assert_eq!(f.blkq_b, 1);
+        assert_eq!(f.free_xapu, 7);
+        assert!(!f.len_ok);          // 713 > 640
+        assert_eq!(f.stop_branch, "vta8_len");
+
+        // packet len 320 (stock CBR) passes the request gate
+        m.put_u16(seek, 320);
+        let ok = decseek_fields(&m, base, dec);
+        assert!(ok.len_ok);
+        assert_eq!(ok.stop_branch, "pass");
+        // seek0 == 0 -> padding page: blk_cnt+1 < blk_lim -> skip_page, at limit -> eof
+        m.put_u16(seek, 0);
+        assert!(!decseek_fields(&m, base, dec).len_ok);
+        assert_eq!(decseek_fields(&m, base, dec).stop_branch, "skip_page");
+        m.put_u32(blk + 0x4C, 253);
+        assert_eq!(decseek_fields(&m, base, dec).stop_branch, "eof");
+        // ring nearly full -> space gate (cap-fill <= 2*d4 = 3840)
+        m.put_u32(blk + 0x4C, 83);
+        m.put_u16(seek, 320);
+        m.put_u32(arr + 8, 20_568);   // free 2472 <= 3840
+        let sp = decseek_fields(&m, base, dec);
+        assert_eq!(sp.ring_free, Some(2_472));
+        assert_eq!(sp.stop_branch, "space");
+        m.put_u32(arr + 8, 344);
+        // blk_st == 1: gate_c0 (gate != 5) or consume (gate == 5)
+        m.put_u32(blk + 0x20, 1);
+        assert_eq!(decseek_fields(&m, base, dec).stop_branch, "gate_c0");
+        m.put_u32(base + GATE_TABLE_RVA + 4 * 0xC, 5);
+        assert_eq!(decseek_fields(&m, base, dec).stop_branch, "consume");
+        // blk_st not in {0,1}: protective return of the pump
+        m.put_u32(blk + 0x20, 2);
+        assert_eq!(decseek_fields(&m, base, dec).stop_branch, "blk_st");
+        m.put_u32(blk + 0x20, 0);
+        // gate_b8 == 0: gate idx 1 -> bit1 of 0x46 is set -> FUN_144e64420 returns 0
+        m.put_u32(base + GATE_TABLE_RVA + 4 * 0xC, 4);
+        m.put_u32(dec + 0x5B58, 1);
+        m.put_u32(base + GATE_TABLE_RVA + 1 * 0xC, 1);
+        assert_eq!(decseek_fields(&m, base, dec).gate_b8, 0);
+        assert_eq!(decseek_fields(&m, base, dec).stop_branch, "gate_b8");
+        // custom vtable+0xa8 -> vta8_custom; unreadable packet pointer -> seek_unknown
+        m.put_u32(dec + 0x5B58, 4);
+        m.put_u64(vt + 0xA8, (base as u64) + 0x4E_64711);
+        assert_eq!(decseek_fields(&m, base, dec).stop_branch, "vta8_custom");
+        m.put_u64(vt + 0xA8, (base as u64) + 0x4E_64710);
+        m.put_ptr(blk + 0x10, 0);
+        let unk = decseek_fields(&m, base, dec);
+        assert_eq!(unk.seek0, None);
+        assert!(!unk.len_ok);
+        assert_eq!(unk.stop_branch, "seek_unknown");
+    }
+
+    #[test]
+    fn synthetic_vwriter_entry_and_handle_summary() {
+        // Bridge entry layout written by hooks v0.12.0 detour21 (Local\KonchelgaVWriterBridge.v1):
+        // +0 seq, +4 h, +8 r1_before, +12 param_3, +16 param_4, +20 r1_after, +24 v_after,
+        // +28 w_after, +32 caller RVA, +40 mgr, +48 t_ms.
+        let mut m = FakeMem::new();
+        let b = m.map(0x0000_0001_1000_0000, 0x40);
+        m.put_u32(b + 0, 5);
+        m.put_u32(b + 4, 0x0114);
+        m.put_u32(b + 8, 1);
+        m.put_u32(b + 12, 0x100);
+        m.put_u32(b + 16, 123_456);
+        m.put_u32(b + 20, 0);
+        m.put_u32(b + 24, 123_456);
+        m.put_u32(b + 28, 0x0100);
+        m.put_u32(b + 32, 0x4DA_4380);
+        m.put_u64(b + 40, 0x7ffd_7e7d_56e8);
+        m.put_u64(b + 48, 5_000_000);
+        let e = vwriter_entry_fields(&m, b);
+        assert_eq!(e.seq, 5);
+        assert_eq!(e.h, 0x0114);
+        assert_eq!(e.r1_before, 1);
+        assert_eq!(e.p3, 0x100);
+        assert_eq!(e.p4, 123_456);
+        assert_eq!(e.r1_after, 0);
+        assert_eq!(e.v_after, 123_456);
+        assert_eq!(e.w_after, 0x0100);
+        assert_eq!(e.caller, 0x4DA_4380);
+        assert_eq!(e.mgr, 0x7ffd_7e7d_56e8);
+        assert_eq!(e.t_ms, 5_000_000);
+        let row = format_vwriter_row(5_000_200, &e);
+        assert_eq!(
+            row,
+            "5000200\tv_writer\tseq=5\th=0x0114\tparam_3=256\tparam_4=123456\tr1_before=1\
+             \tr1_after=0\tv=0x0001e240\tw=0x0100\tcaller=0x4da4380\tmgr=0x7ffd7e7d56e8\tt_ms=5000000"
+        );
+        // summary for our h: 2 hits, the last is the second record; another h is ignored
+        let e2 = VWriterEntryFields {
+            seq: 9, h: 0x0114, p3: 0, p4: 0, r1_before: 1, r1_after: 0, v_after: 123_456,
+            w_after: 0x0, caller: 0x7D440, mgr: 0x7ffd_7e7d_56e8, t_ms: 5_000_100,
+        };
+        let other = VWriterEntryFields { seq: 7, h: 0x010a, ..e };
+        let s = vwriter_summary(&[e, other, e2], 0x0114);
+        assert_eq!(s.total, 3);
+        assert_eq!(s.hits_h, 2);
+        assert_eq!(s.last, Some(e2));
+        let f = vwriter_handle_fields(&s, 5_000_500);
+        assert!(f.contains(&("vw_total".to_string(), "3".to_string())));
+        assert!(f.contains(&("vw_hits".to_string(), "2".to_string())));
+        assert!(f.contains(&("vw_p4".to_string(), "0".to_string())));
+        assert!(f.contains(&("vw_caller".to_string(), "0x7d440".to_string())));
+        assert!(f.contains(&("vw_age_ms".to_string(), "400".to_string())));
+        // no records for our h -> hits 0 and every last_* field is "?" (never fabricated)
+        let s0 = vwriter_summary(&[other], 0x0114);
+        assert_eq!(s0.hits_h, 0);
+        let f0 = vwriter_handle_fields(&s0, 1);
+        assert!(f0.contains(&("vw_hits".to_string(), "0".to_string())));
+        assert!(f0.contains(&("vw_p4".to_string(), "?".to_string())));
+        assert!(f0.contains(&("vw_v".to_string(), "?".to_string())));
+        // bridge constants match the hooks v0.12.0 layout
+        assert_eq!(VWRITER_BRIDGE_MAGIC, 0x4B56_5731);
+        assert_eq!(VWRITER_BRIDGE_SLOTS, 16);
+        assert_eq!(VWRITER_BRIDGE_ENTRY, 64);
+        assert_eq!(VWRITER_BRIDGE_HEADER, 16);
+        assert_eq!(VWRITER_BRIDGE_NAME.last(), Some(&0));
+        // A1 packet limit constant: FUN_144e64710 rejects len >= 0x281 -> len <= 640
+        assert_eq!(A1_PKT_LEN_MAX, 640);
+        assert_eq!(FREE_XAPU_SLOTS_RVA, 0x09AE_8C6C);
     }
 
     #[test]
