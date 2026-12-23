@@ -1,0 +1,14 @@
+BaseCommon:sounds_common:Sounds
+BaseCommon:dynamix_common:DynamicMixer
+BaseCommon:audioconfig_common:AudioConfig
+BaseCommon:speech2_common:Speech
+BaseCommon:curves_common:Curves
+BaseCommon:categories_common:Categories
+BaseCommon:game_common:GameObjects
+BaseCommon:music_common:Music
+Base:sounds:Sounds
+Base:audioconfig:AudioConfig
+SpeechAnimalCommon:speechanimal_common:Speech
+SpeechScannerCommon:speechscanner_common:Speech
+SpeechSFXCommon:speechsfx_common:Speech
+OptimisedCommon:optamp_common:ModularSynth
