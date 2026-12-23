@@ -25,7 +25,7 @@ never ask for game files to be uploaded to the repo.
 | Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA **0.9.0-rc.1** (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
 | Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe` |
 | VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0; disabled ones in `.disabled` |
-| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 53); fresh logs live in `VODKA` until analysed. Check `hooks.log` presence: in run 48 VISE did not load despite the .asi being installed (run 49 fixed it) |
+| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 54); fresh logs live in `VODKA` until analysed. Check `hooks.log` presence: in run 48 VISE did not load despite the .asi being installed (run 49 fixed it) |
 | Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, stagings, dumps |
 
 Facts about the game folder (verified by listing):
@@ -81,15 +81,24 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 - Verified by running: station registration, wheel UI, playlist, scheduler, class-208 voice stream,
   stock entry 1 (2 PHONES) playing audibly on our station, and our own track heard briefly (1–15 s in
-  runs 37–51). Control = any audible stock station (2 PHONES is enough; Flash FM is optional).
+  runs 37–54). Control = any audible stock station (2 PHONES is enough; Flash FM is optional).
 - Data-level chain (v0.37.0+): our 4991st container name makes `keys[4990]=0x4309E344`, `leaf.bank=0x137e`,
   the provider is created; v0.39.0 adds 10 AWC section markers; v0.40.0 syncs BankSizes size/loaded to
-  4325856 bytes for our AWC (`0398e53e…`). **Layer v0.40.0 is the baseline; run 52 uses debug staging
-  `dbg-TL1` built from it** (our TL only: `count 2→1`, 2 PHONES row removed; stock untouched; `audio.rpf`
-  SHA `c7d21510…5d19`; source staging stays `4ba23743…01c4`).
-- **Data validated offline:** openRAGE v0.9.0 decoded our AWC banks completely (196.341 s / 138.513 s,
-  0 breaks, RMS matches source Opus; 9/6 blocks 48 kHz) and metadata are consistent → **no data defect**;
-  `AWC_DEFECT.md` is not written, v0.41.0 is not installed (D45).
+  4325856 bytes for our AWC (`0398e53e…`). **Layer v0.41.0 is the baseline (session 108 data lever, D67):**
+  both owner AWCs rebuilt from Opus CBR 128k / 20 ms / 48 kHz stereo (`-application audio`, `pre_skip=312`,
+  320 B per packet; budu 3 379 664 B `965e0d93…2161a`, 7 blocks / 1637 pages / 9818 packets; rayskiye
+  2 384 336 B `a4c9e447…2751e`, 5 blocks / 1155 pages / 6926 packets; 0 packets > 640 B; cid/ns/markers(21)/
+  durations 196341/138513 ms identical to v0.40.0); BankSizes `0x4309e344` size/loaded 4325856 → 3379664
+  (rayskiye key `0x5ad782c9` has no BankSizes row — not invented); manifest `0.41.0`. Clean staging
+  `work/session108/staging-v0.41.0`; **debug staging `dbg-TL1-v0.41.0`** (`audio.rpf` SHA `a37cadbf…52de`)
+  is installed for run 55 (same dbg-TL1: our TL `0x0F1BFFD1` count 2→1, 2 PHONES removed from our station
+  only, music `395982c0…3e72` = run 54; stock untouched; rollback staging `work/session92/staging-v0.40.0`,
+  SHA `4ba23743…01c4`). Evidence: `evidence/AWC_DEFECT.md`, `evidence/run55/build-v0.41.0.json`.
+- **Container integrity vs framing defect:** openRAGE v0.9.0 decoded the v0.40.0 AWC banks completely
+  (196.341 s / 138.513 s, 0 breaks, RMS matches source Opus; 9/6 blocks 48 kHz) and metadata are consistent
+  → no container/data defect (D58). The A1 root cause was **framing** (D65): VBR packets up to 796 B exceed
+  the engine's 640 B XApu packet slot at the pump gate `FUN_144e64710`; fixed by the data lever (D67) —
+  `AWC_DEFECT.md` documents code + bytes + predicted lifetime.
 - **First run 52 (session 104, 3 launches) = INVALID (instrumental failure, D59/D60):** hooks v0.11.0
   and bridge worked (21/21 `ok(0)`, 36546 `voice_start`, no crash), but probe v0.36.0 had two bugs:
   `dec_vt_ok` checked abs low24 (ASLR base `0x7ffd73eb0000` → `ring`-rows 0, D59) and
@@ -103,32 +112,34 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `pos` grows) — exact match to `FUN_144e64710`. Stock: `seek0 max=320`, 0 rows > 640
   (1660/2581/1594 rows). Launch 3 is a probe coverage gap (16-slot voice bridge ring, bursts up
   to 61 `voice_start`/ms), but `leafwatch`/`cache` confirm our wave (`song=4990`, `loaded=1`,
-  `prov=0x2551` from 25 s = the audible break). **Data lever:** re-encode both tracks to CBR
-  128k/20 ms (320 B), rebuild AWC, write `AWC_DEFECT.md`, build v0.41.0. **A2 = D66:** the normal
+  `prov=0x2551` from 25 s = the audible break). **Data lever (applied in session 108, D67):** both tracks
+  re-encoded to CBR 128k/20 ms (320 B), AWC rebuilt, BankSizes 4325856 → 3379664, `AWC_DEFECT.md`
+  written, layer v0.41.0 built and staged for run 55. **A2 = D66:** the normal
   path works (all 17 our-deck `4→5` transitions had a preceding `v_writer r1 1→0` writing
   `v=param_4`, `w=param_3`; launch 1 ran 13 provider cycles ~10 s → `state5_eval ret=1` →
   `kill(7)`); intermittent hang: release with `r1_before=2` on a fresh slot carrying freed
   sentinel `w=0x7fff, v=0` (launch 2 `h=0x00c3`, launch 3 `h=0x0115`) → `FUN_140035c50` writes
   nothing (`r1_after=1`), gate closed, sweep skips (`r1=1`) → deck stuck in `state=4` forever.
   Source of the extra ref unknown (hypothesis: duplicate `take_ref` in the ~16–23 ms window).
-  Instrumentation for run 54: hooks **v0.12.0**
+  Instrumentation for run 54 / run 55 (unchanged): hooks **v0.12.0**
   (`44783a5d…df3a`, **22** read-only, new `detour21 v_writer` on `FUN_140035c50` `0x35C50` +
   shared-memory bridge `Local\KonchelgaVWriterBridge.v1`), probe **v0.40.0** (`c7b3ec42…44ef`,
   **33/33** Rust tests: D63 deref of `DAT_14a924088` in `handle`/`s4_gate`, `decseek` adds
   `ring_cap/fill/free`, `blkq`, `free_xapu`, `len_ok`, derived `stop_branch`, `handle` adds `vw_*`
   and one-shot `v_writer` rows), c208 `68cb67ce…`, loader active. Parser `tools/radio81.py`
-  (schema `run54-radio81/6`); Python tests **148 OK / 4 skip**. Anti-INVALID gate: synthetic
+  (schema `run54-radio81/6`); Python tests **156 OK / 4 skip** (`build_v0410.py` + `test_build_v0410.py`
+  +8). Anti-INVALID gate: synthetic
   unit tests on every probe field + `tools/probe_offset_audit.py` (89 checks PASS) before `prepare`.
   Session 108 RE: `evidence/run54/RE/A1_TRANSFER.md` — the pump stops at the packet-size gate
   `FUN_144e64710` (`len <= 640 B`, XApu slot `0x280`); our VBR packets reach 796 B (310/9818 > 640),
-  stock is 320 B → data lever (re-encode <= 640 B, CBR 128k/20 ms), v0.41.0 not installed (D45/D58);
+  stock is 320 B → data lever (re-encode <= 640 B, CBR 128k/20 ms; `AWC_DEFECT.md` = D67);
   blkq consumer is the per-frame `FUN_144f20630 → FUN_144f20950/990 → FUN_144f20a60/20ad0`.
   `A2_VINIT.md` + **D63** — `DAT_14a924088` is a POINTER to the heap dev (`mgr=dev+0x1660`,
   `limit=u32[dev+0x1548]`); probe v0.37–v0.39 read static BSS, so **all A2 numbers of runs 52–53
   are invalid**; `v` is written only by `FUN_140035c50` when `r1→0` and `param_4>=limit`; gate
   `FUN_144da4540` = `(w&0x7fff)!=0x7fff && v<=limit`; sweep `FUN_144ecea30` frees on `r2=0 && r1=0`
-  three visits. Protocol/decision table: `evidence/run54/PROTOCOL.md`; staging recipe:
-  `evidence/run52/DBG_TL1.md`. Option B (decoder replacement) is a document only:
+  three visits. Protocol/decision table: `evidence/run55/PROTOCOL.md` (run 54: `evidence/run54/PROTOCOL.md`);
+  staging recipe: `evidence/run52/DBG_TL1.md`. Option B (decoder replacement) is a document only:
   [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md) — owner's decision, not implemented.
 - **Last run: 54 CLOSED — VALID** (session 108, 3 launches, 23.12.2026; `evidence/run54/ANALYSIS.md`).
   Owner (heard): launch 1 our track ~5 s → silence; launch 2 ~3 s → silence; launch 3 silence,
@@ -137,9 +148,23 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   bridge-ring coverage gap) → data lever. A2 = D66 (17/17 `4→5` after `v_writer r1 1→0`; launch 2
   `h=0x00c3` and launch 3 `h=0x0115` stuck in `state=4` because the release came with
   `r1_before=2` on a fresh slot with freed sentinel `w=0x7fff, v=0`). Full audibility is **not**
-  achieved; `AWC_DEFECT.md` + v0.41.0 are next (D65 is the framing-defect basis; container
-  integrity holds, D58).
-- Key artifacts: `evidence/run52/{PROTOCOL.md,ANALYSIS.md,RUN52_OBSERVATION.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md,logs/}`,
+  achieved; the data lever (v0.41.0) is built and waiting for run 55.
+- **Next run: 55 READY** (session 109, 23.12.2026; `work/session109/session.json`, game not started yet;
+  `evidence/run55/PROTOCOL.md`, `evidence/run55/build-v0.41.0.json`, `evidence/AWC_DEFECT.md`).
+  Single variable vs run 54: AWC data (v0.41.0, D67) — both AWCs re-encoded to Opus CBR 128k / 20 ms
+  (320 B packets <= 640 B gate `FUN_144e64710`; 0/9818 and 0/6926 > 640; `budu_tvoim_pesikom.awc`
+  3 379 664 B `965e0d93…2161a`, `rayskiye_tsvety.awc` 2 384 336 B `a4c9e447…2751e`), BankSizes
+  `0x4309e344` size/loaded 4325856 → 3379664; `build_v0410.py`, `test_build_v0410.py`;
+  `build_dbg_tl1.py` parameterised → `staging-dbg-TL1-v0.41.0` (`audio.rpf` `a37cadbf…52de`;
+  music sha `395982c0…3e72` = run 54 dbg-TL1). Same hooks v0.12.0 + probe v0.40.0. Gates: Python
+  156 OK / 4 skip, audit 89 PASS, `prerun_verify --profile dbg-tl1` PASS (22), arity 22/22,
+  `vicerpf mod check` 21 files 0 errors / 3 warnings, deployed `VODKA\mods\rpf\audio.rpf` AWC bytes
+  (hashed entry names) match asset SHA via `vicerpf cat --exe`. Expected in logs: `decseek`
+  `len_ok=1`, `stop_branch in {pass,consume,space,eof}`, zero `vta8_len` / `seek0>640`, growing
+  `ring_fill`; a full track on hearing; A2 (D66) unchanged.
+- Key artifacts: `evidence/run55/{PROTOCOL.md,build-v0.41.0.json}`, `evidence/AWC_DEFECT.md`,
+  `evidence/run54/{PROTOCOL.md,ANALYSIS.md,RUN54_OBSERVATION.md,RE/*.md,logs/}`,
+  `evidence/run52/{PROTOCOL.md,ANALYSIS.md,RUN52_OBSERVATION.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md,logs/}`,
   `evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,PROTOCOL.md,RE/*.md,logs/}`,
   `evidence/run50/RE/{BIT1F_WRITERS,SLOT16_WRITER,DECODER_CONTRACT,GATE2_PLAN}.md`,
   `evidence/run46/RE/{BUNDLE_ANATOMY,RELEASE_CHAIN}.md`, `evidence/run44/RE/`, `evidence/README.md`,
@@ -157,12 +182,13 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 - `mods/konchelga_radio/tools/session.py` — run lifecycle: `check`, `tests`, `prepare --closed`, `finish --closed`.
 - `mods/konchelga_radio/tools/radio81.py` — main run analysis (leafwatch / wave / state_set / bitflip /
   `voice` / `ring` / A2 discriminators / `join_by_pointer` / `cache` / `decseek` / `handle` /
-  `v_writer`, schema `run54-radio81/6`, 148 OK / 4 skip with the rest of the suite);
+  `v_writer`, schema `run54-radio81/6`, 156 OK / 4 skip with the rest of the suite);
   `radio80.py` — memory-scan analysis (`keys[]` / pair map / rows / raw leaf classification);
   `radio78.py` — legacy report: its inner `radio73.py` expects hooks v0.5.5 / one launch and honestly
   prints `HOOKS_UNAVAILABLE` (known debt, not fixed in the cleanup session).
 - Build chain: `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (make_awc +
-  scale_section_markers) → build_v0400`; generator `native_author.py`, `author_track_meta.py`.
+  scale_section_markers) → build_v0400 → build_v0410` (CBR AWC + BankSizes 3379664, `build_v0410.py`)
+  `→ build_dbg_tl1.py`; generator `native_author.py`, `author_track_meta.py`.
   `build_v0360.py` (pre-index table 1 count 4990 → 4991) **crashes the game at startup 6/6 (D45) — do not install.**
 - `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.40.0**, 33/33 tests):
   leaf-watch 220 ms (`parent`/`cont`/`leaf`), `wave`, `slot16` (`s0..s3`), `bitflip`, `wavevt`,
@@ -183,17 +209,20 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current open questions (state after session 108, run 54 CLOSED — VALID; see `PROJECT_STATE.md`,
-`evidence/run54/ANALYSIS.md` and `evidence/run54/PROTOCOL.md`):
+Current open questions (state after session 108: run 54 CLOSED — VALID, run 55 READY with the
+v0.41.0 data lever; see `PROJECT_STATE.md`, `evidence/run54/ANALYSIS.md`, `evidence/AWC_DEFECT.md`
+and `evidence/run55/PROTOCOL.md`):
 
-- **(A1) Packet-size gate — confirmed at runtime (D65).** The pump `FUN_144e641f0` returns 0 at
-  `FUN_144e64710` whenever `bytes-2 >= 0x281` (len > 640 B, XApu slot `0x280` B) and never advances
-  `block+0x10`, so a single large packet stops the decoder forever. Run 54: our decoder shows
-  `stop_branch=vta8_len`, `seek0=762`, `len_ok=0`; pages starting with a packet <= 640 B (`seek0=73/68`)
-  pass and the ring fills; stock never exceeds 320 B (control 1660/2581/1594 rows, 0 > 640). The
-  data lever (in progress): re-encode both tracks to <= 640 B (CBR 128k / 20 ms = 320 B), rebuild AWC,
-  file `AWC_DEFECT.md`, build layer v0.41.0. The old H-DECODE ("decoder stops draining") is
-  superseded as the cause: the ring drains because the pump no longer enqueues requests.
+- **(A1) Packet-size gate — confirmed at runtime (D65), data lever applied (D67), awaiting run 55.**
+  The pump `FUN_144e641f0` returns 0 at `FUN_144e64710` whenever `bytes-2 >= 0x281` (len > 640 B,
+  XApu slot `0x280` B) and never advances `block+0x10`, so a single large packet stops the decoder
+  forever. Run 54: our decoder showed `stop_branch=vta8_len`, `seek0=762`, `len_ok=0`; pages starting
+  with a packet <= 640 B (`seek0=73/68`) pass and the ring fills; stock never exceeds 320 B (control
+  1660/2581/1594 rows, 0 > 640). Fix applied: both tracks re-encoded to CBR 128k / 20 ms = 320 B,
+  AWCs rebuilt (`AWC_DEFECT.md`), BankSizes synced, layer v0.41.0 installed as `dbg-TL1-v0.41.0`.
+  Verification = run 55: expected `decseek len_ok=1`, zero `vta8_len`, full track. The old H-DECODE
+  ("decoder stops draining") is superseded as the cause: the ring drains because the pump no longer
+  enqueues requests.
 - **(A2) `4→5` branch / voice handle — intermittent hang (D66).** Normal path confirmed by run 54:
   all 17 our-deck `4→5` transitions had a preceding `v_writer` with `r1 1→0` writing `v=param_4`,
   `w=param_3`; launch 1 ran 13 provider cycles ~10 s each → `state5_eval ret=1` → `kill(7)`.
@@ -203,11 +232,13 @@ Current open questions (state after session 108, run 54 CLOSED — VALID; see `P
   closed, sweep skips (`r1=1`) and the deck stays in `state=4` forever (`r2` 5↔6, `ep=0`). Open:
   who takes the extra ref (`r1` 1→2) in the ~16–23 ms window after `state 3→4` (hypothesis:
   duplicate `take_ref` via `FUN_14007b2c0`/`FUN_14007b300`; a read-only detour needs a non-hot
-  function, arity/prologue PASS and a 2-min stock smoke).
-- Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only;
-  v0.41.0 is not installed without a byte-level defect proof (D45; `AWC_DEFECT.md` requires code +
-  bytes + predicted lifetime). Option B decoder replacement: [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)
-  (document only, owner's decision).
+  function, arity/prologue PASS and a 2-min stock smoke). Run 55 will show whether the hang
+  persists on the clean CBR stream.
+- Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only.
+  v0.41.0 was built only after `AWC_DEFECT.md` (code + bytes + predicted lifetime, D45/D67) — the
+  gate is satisfied for the framing fix; the container integrity note (D58) still holds.
+  Option B decoder replacement: [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)
+  (document only, owner's decision; deferred until run 100).
 - Prior art review is in [`docs/RADIO_PRIOR_ART.md`](docs/RADIO_PRIOR_ART.md); no data-level new-station
   project was found publicly.
 - Concrete artefacts: docs, log analysis, code patches and test plans — placed into the repo structure

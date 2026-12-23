@@ -10,23 +10,22 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
-**Прогон 54 CLOSED, VALID (сессия 108, 23.12.2026, 3 запуска).** Слух: ~5 с / ~3 с / тишина с
-перебивкой на 25-й с. **A1 подтверждён (D65):** наш декодер встаёт на гейте размера пакета
-`FUN_144e64710` — `stop_branch=vta8_len`, `seek0=762 > 640`; страницы с первым пакетом ≤ 640 Б
-проходят (`space`/`pass`), кольцо наполняется; у стока `seek0` не превышает 320 Б. Это
-data-рычаг: перекодировать оба трека в Opus CBR 128k/20 мс (320 Б), пересобрать AWC,
-`AWC_DEFECT.md`, слой v0.41.0. **A2 (D66):** штатный путь `4→5` работает (все 17 переходов
-после `v_writer r1 1→0`), но на рестарте провайдера intermittent-залипание: релиз с
-`r1_before=2` на слоте с `w=0x7fff, v=0` оставляет деку в `state=4` навсегда. Разбор —
-[`run54/ANALYSIS.md`](mods/konchelga_radio/evidence/run54/ANALYSIS.md). Инструментация: слой
-**v0.40.0** (`4ba23743…01c4`), **dbg-TL1** (`c7d21510…5d19`), хуки **v0.12.0**
+**Прогон 55 READY (сессия 109, 23.12.2026) — data-рычаг A1 собран, игра не запускалась.** Слой
+**v0.41.0**: оба трека перекодированы в Opus CBR 128k/20 мс (320 Б/пакет ≤ 640 Б;
+`budu_tvoim_pesikom.awc` 3 379 664 Б `965e0d93…2161a`, `rayskiye_tsvety.awc` 2 384 336 Б
+`a4c9e447…2751e`, 0 пакетов > 640), BankSizes `0x4309e344` size/loaded `4325856 → 3379664`,
+`AWC_DEFECT.md` (D67). Установлен **dbg-TL1-v0.41.0** (`a37cadbf…52de`), хуки **v0.12.0**
 (`44783a5d…df3a`, 22 read-only, `detour21 v_writer` + бридж `Local\KonchelgaVWriterBridge.v1`),
 проба **v0.40.0** `c7b3ec42…44ef` (**33/33** Rust), `radio81.py` schema `run54-radio81/6`,
-Python-тесты **148 OK / 4 skip**, аудит offset’ов **89 PASS**. Гейт надёжности пробы (анти-INVALID
-D59–D63): `prepare` запрещён без зелёных синтетических тестов и аудита (`probe/README.md`,
-`docs/WORK_HYGIENE.md`).
-**Итог:** данные контейнерно валидны (openRAGE v0.9.0, D58), но фрейминг VBR не влезает в лимит
-движка (D65); v0.41.0 готовится по `AWC_DEFECT.md`; PLAN B отложен до прогона 100
+Python-тесты **156 OK / 4 skip**, аудит offset’ов **89 PASS**, `prerun_verify --profile dbg-tl1`
+PASS, arity 22/22, `vicerpf mod check` 0 ошибок, байты AWC в `VODKA\mods\rpf\audio.rpf` = SHA
+ассетов. Протокол — [`run55/PROTOCOL.md`](mods/konchelga_radio/evidence/run55/PROTOCOL.md),
+дефект — [`AWC_DEFECT.md`](mods/konchelga_radio/evidence/AWC_DEFECT.md). **A2 (D66)** — intermittent
+залипание `state=4` при `v_writer r1_before=2` — без изменений, отдельный блокер.
+**Итог run 54:** CLOSED, VALID — слух ~5 с / ~3 с / тишина + перебивка на 25 с; A1 = D65
+(`stop_branch=vta8_len`, `seek0=762`), A2 = D66
+([`run54/ANALYSIS.md`](mods/konchelga_radio/evidence/run54/ANALYSIS.md)). Данные контейнерно валидны
+(openRAGE v0.9.0, D58); PLAN B отложен до прогона 100
 ([`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)). Живой снимок —
 [`PROJECT_STATE.md`](PROJECT_STATE.md); история — [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -38,8 +37,9 @@ D59–D63): `prepare` запрещён без зелёных синтетиче�
 - [x] Runtime разрешает `leaf.bank`: 4991-е имя контейнера (v0.37.0) + BankSizes (v0.40.0) дают
   валидного провайдера; `0xffffffff` больше не наблюдается.
 - [ ] **Текущая стена — полное звучание «Буду твоим пёсиком»:** A1 подтверждён (D65: гейт
-  размера пакета `FUN_144e64710`, `len > 640 Б` → data-рычаг: CBR 128k/20 мс, AWC,
-  `AWC_DEFECT.md`, v0.41.0); A2 — intermittent-залипание `state=4` при релизе `r1=2→1` (D66).
+  размера пакета `FUN_144e64710`, `len > 640 Б`), data-рычаг применён (D67: Opus CBR 128k/20 мс =
+  320 Б, AWC пересобраны, слой v0.41.0, `AWC_DEFECT.md`) — ждёт проверки прогоном 55 (READY);
+  A2 — intermittent-залипание `state=4` при релизе `r1=2→1` (D66).
   Реестр опровергнутого — `docs/KONCHELGA_ROADMAP.md`.
 - [ ] Добавить второй трек («Райские цветы») в TL и проверить ротацию.
 - [ ] Перенести проверенную правку в генератор с тестами; две полные ротации, затухание/возврат, другие станции.
@@ -102,8 +102,8 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 148 OK / 4 skip; Rust 33/33 отдельно
-python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> --staging work\session92\staging-v0.40.0
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 156 OK / 4 skip; Rust 33/33 отдельно
+python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> --staging work\session108\staging-dbg-TL1-v0.41.0 --probe work\probe\konchelga_probe_v0.40.0.dll
 python mods\konchelga_radio\tools\session.py finish --closed --id <NN>
 ```
 

@@ -1,5 +1,38 @@
 # Changelog
 
+## Сессия 108 (data-рычаг) · v0.41.0: AWC → Opus CBR 128k/20 мс (320 Б), `AWC_DEFECT.md`, run55 READY (23.12.2026, игра не запускалась)
+
+- **Решение владельца:** не ждать отдельного ТЗ — собрать рабочий мод сразу по data-рычагу D65 (перекодировать
+  оба трека ≤ 640 Б, пересобрать AWC, `AWC_DEFECT.md`, слой v0.41.0); A2 (D66) остаётся отдельным блокером.
+- **Перекодирование (`work/session108/audio_cbr/`):** оба исходных mp3 → Opus CBR 128k/20 мс/48 кГц/стерео
+  (`ffmpeg -c:a libopus -application audio -b:a 128k -vbr off -frame_duration 20 -compression_level 10`);
+  `pre_skip=312`; budu 3 166 851 Б (9818 пакетов × 320 Б), rayskiye 2 234 061 Б (6926 × 320 Б); 0 пакетов > 640.
+- **AWC (`make_awc.py`, те же имена/маркеры):** budu `3379664` Б `965e0d93…2161a` (7 блоков, 1637 страниц,
+  data_off `0x1d0`, a3 7 меток), rayskiye `2384336` Б `a4c9e447…2751e` (5 блоков, 1155 страниц); `cid/ns/
+  rate/codec/channels/markers(21)/extra/stream_word1` идентичны v0.40.0, длительности 196341/138513 мс;
+  `parse_back` + пакетный скан: 0 > 640, у страниц первый пакет max 320; бэкап старых ассетов —
+  `work/session108/backup_audio/`. `check_owner_audio.py` (`EXPECTED` обновлены) и `test_radio77.py`
+  (живые размеры) — зелёные; ассеты в `mods/konchelga_radio/assets/audio/` заменены.
+- **`AWC_DEFECT.md`** (D45/D58 → D67): код-доказательство гейта `FUN_144e64710` (`0x4e64723–0x4e6473d`,
+  вызовы `0x4e64369/387/38a/38f`, слот XApu `0x280`), байтовая таблица старых/новых/стокового AWC,
+  привязка к run53/run54, рецепт исправления, критерий приёмки и предсказание (полный трек; A2 может
+  остановить), команды воспроизведения.
+- **Слой v0.41.0 (`tools/build_v0410.py` → `work/session108/staging-v0.41.0`):** изменены ровно 4 файла —
+  BankSizes `85428c98…` (`0x4309e344` size/loaded `4325856 → 3379664`, read-back PASS), оба AWC, манифест
+  `0.41.0`; sounds/music не тронуты; строка rayskiye `0x5ad782c9` в BankSizes отсутствует (не выдумываем);
+  отчёт `evidence/run55/build-v0.41.0.json`. `tools/build_dbg_tl1.py` параметризован (версия в описании) →
+  `work/session108/staging-dbg-TL1-v0.41.0` (тот же dbg-TL1: наш TL `0x0F1BFFD1` count 2→1, music
+  `395982c0…3e72` = run54), отчёт `work/session108/gates/dbg_tl1_v0410_build.json`.
+- **Гейты:** `test_build_v0410.py` (+8 тестов) → Python **156 OK / 4 skip**; `probe_offset_audit.py` 89 PASS;
+  `prerun_verify.py --profile dbg-tl1` PASS (22 хука); `arity_check.py` 22/22 PASS; `vicerpf mod check` 21
+  файл, 0 ошибок / 3 предупреждения; `vicerpf cat --exe` на развёрнутом `VODKA\mods\rpf\audio.rpf`: sha
+  обоих AWC = ассетам (оба `true`); `session.py check` → STATUS OK (`0.41.0`).
+- **Run 55 READY (сессия 109):** `session.py prepare --closed --id 109 --staging work\session108\staging-dbg-TL1-v0.41.0
+  --probe work\probe\konchelga_probe_v0.40.0.dll` → READY, `version 0.41.0`, audio `a37cadbf…52de`; хуки
+  v0.12.0, проба v0.40.0, `radio81.py` schema `run54-radio81/6` — без изменений. Протокол — `evidence/run55/PROTOCOL.md`
+  (ожидания логов, сценарий владельца, fail-fast, решающая таблица §5, обратимость §6). Документы
+  синхронизированы (PROJECT_STATE/README/AI_CONTEXT/mod README/evidence index/ROADMAP D67).
+
 ## Сессия 108 (завершение) · прогон 54 CLOSED (VALID): A1 подтверждён (D65), A2 intermittent-залипание (D66) (23.12.2026)
 
 - Владелец провёл **3 запуска** прогона 54 (dbg-TL1 + хуки v0.12.0 + проба v0.40.0); слух:
