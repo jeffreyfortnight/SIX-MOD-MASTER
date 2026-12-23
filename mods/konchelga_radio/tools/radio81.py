@@ -39,7 +39,8 @@ STATE3_BRANCH = {
     '0x4de26d8': 'tail jmp FUN_144de2690 (caller unknown)',
     '0x17739': 'tail jmp FUN_140017720 (caller unknown)',
 }
-WAVE_FIELDS = ('w+0x00', 'w+0x840', 'w+0xd0', 'd0+0x08', 'd0+0x10', 'd0+0x16', 'd0+0x19', 'w+0x120')
+WAVE_FIELDS = ('w+0x00', 'w+0x840', 'w+0xd0', 'd0+0x08', 'd0+0x10', 'd0+0x16', 'd0+0x19', 'w+0x120',
+               'w+0xc0', 'c0+4', 'c0+0xc')
 
 
 def split_by_marker(lines, marker):
@@ -385,8 +386,73 @@ def parse_s4_gate(lines):
             'deck': d.get('deck'), 'state': d.get('state'), 'handle': d.get('handle'),
             'f94': d.get('f94'), 'st61c': d.get('st61c'), 'prov': d.get('prov'),
             'gate_limit': d.get('gate_limit'), 'gate_v': d.get('gate_v'),
-            'gate_w': d.get('gate_w'), 'gate_b': d.get('gate_b'), 'g1': d.get('g1'),
+            'gate_w': d.get('gate_w'), 'gate_b': d.get('gate_b'),
+            'gate_r1': d.get('gate_r1'), 'gate_r2': d.get('gate_r2'), 'gate_ep': d.get('gate_ep'),
+            'g1': d.get('g1'),
             'g2': d.get('g2'), 'p340': d.get('p340'),
+        })
+    return out
+
+
+def parse_voice(lines):
+    """Parse one-shot `voice` rows (hooks v0.11.0 detour20 voice_start -> bridge -> probe v0.36.0)."""
+    out = []
+    for line in lines:
+        parts = line.split('\t')
+        if len(parts) < 3 or parts[1] != 'voice':
+            continue
+        d = kv_fields(parts[2:])
+        try:
+            d['t_abs'] = int(parts[0])
+        except ValueError:
+            continue
+        out.append(d)
+    return out
+
+
+def parse_ring(lines):
+    """Parse periodic `ring` rows (probe v0.36.0): decoder+0x100 ring, voice pos, song."""
+    out = []
+    for line in lines:
+        parts = line.split('\t')
+        if len(parts) < 3 or parts[1] != 'ring':
+            continue
+        d = kv_fields(parts[2:])
+        try:
+            d['t_abs'] = int(parts[0])
+        except ValueError:
+            continue
+        out.append(d)
+    return out
+
+
+def _num(v, default=None):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def ring_summary(rows):
+    """Per-decoder ring summary: fill/free range, pos/total first-last, song, stuck flags."""
+    out = []
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r.get('dec'), r.get('sid'))].append(r)
+    for (dec, sid), rs in groups.items():
+        fills = [x for x in (_num(r.get('fill')) for r in rs) if x is not None]
+        frees = [x for x in (_num(r.get('free')) for r in rs) if x is not None]
+        poss = [x for x in (_num(r.get('pos')) for r in rs) if x is not None]
+        out.append({
+            'dec': dec, 'sid': sid, 'rows': len(rs), 'dec_ok': rs[0].get('dec_ok'),
+            'song': rs[0].get('song'), 'total': rs[0].get('total'),
+            'fill_min': min(fills) if fills else None, 'fill_max': max(fills) if fills else None,
+            'fill_last': fills[-1] if fills else None,
+            'free_min': min(frees) if frees else None,
+            'pos_first': poss[0] if poss else None, 'pos_last': poss[-1] if poss else None,
+            'pos_stuck': len(poss) > 1 and poss[0] == poss[-1],
+            'pos_zero': bool(poss) and all(x == 0 for x in poss),
+            'fill_zero': bool(fills) and all(x == 0 for x in fills),
         })
     return out
 
@@ -474,6 +540,11 @@ def analyze(probe_lines, hooks_lines=None):
         'stock_promoted': [g for g in gates if g['state'] == '5->5'][:3],
         'gate_total': len(gates),
     }
+    # Session 104 (probe v0.36.0): voice_start bridge captures and periodic ring rows (A1).
+    res['voice'] = parse_voice(probe_lines)
+    ring_rows = parse_ring(probe_lines)
+    res['ring_rows'] = len(ring_rows)
+    res['ring'] = ring_summary(ring_rows)
     bf = parse_bitflip(probe_lines)
     res['bitflip'] = bitflip_summary(bf)
     res['bitflip_events'] = bf
@@ -511,7 +582,7 @@ def main():
         d['launch'] = i + 1
         launches.append(d)
     out = {
-        'schema': 'run51-radio81/3',
+        'schema': 'run52-radio81/4',
         'launches': len(launches),
         'by_launch': launches,
         'hooks_loaded': any(x['hooks_loaded'] for x in launches),

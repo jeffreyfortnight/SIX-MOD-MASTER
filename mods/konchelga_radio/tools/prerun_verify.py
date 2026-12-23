@@ -59,6 +59,8 @@ SIGNATURES = {
     0x18350:   ("bundle_dtor", 2),       # (provider, delete_flag)
     # Session 98: provider state setter (read-only observer: old/new state + caller RVA).
     0x4DE1600: ("state_set", 2),         # (provider, state)
+    # Session 104: voice start FUN_14007fc70(voice) (virtual vtable 0x65F4F10[0]; 1 arg rcx=voice).
+    0x7FC70:   ("voice_start", 1),
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242

@@ -225,5 +225,43 @@ class TestRadio81(unittest.TestCase):
         self.assertIn('hooks.log absent', r['hooks_note'])
 
 
+    def test_run52_voice_ring_rows_and_a2_fields(self):
+        lines = [
+            '1000\tvoice\tseq=1\tvoice=0x1234\tdec=0x5678\tdec_ok=1\tdec_vt=0x1400065f4730\tsid=0x010d\tflags=0x00200000\tpos=0\ttotal=196341\tcap=16384\tfill=0\tarr=0x9000\tcaller=0x1272d8',
+            '1200\tring\tvoice=0x1234\tdec=0x5678\thb_state=4\tsid=0x010d\tdec=0x5678\tdec_ok=1\tcap=16384\tfill=4096\twrite=4096\tfree=12288\tsections=1\tpos=1000\ttotal=196341\tvflags=0x00200000\tsong=0x12345678\thb=0x3000\tdsmp=18848640\tarr=0x3100',
+            '1420\tring\tvoice=0x1234\tdec=0x5678\thb_state=4\tsid=0x010d\tdec=0x5678\tdec_ok=1\tcap=16384\tfill=0\twrite=4096\tfree=16384\tsections=1\tpos=1000\ttotal=196341\tvflags=0x00200000\tsong=0x12345678\thb=0x3000\tdsmp=18848640\tarr=0x3100',
+            '1500 s4_gate ours state=4->4 handle=0x010d f94=2 gate_limit=0 gate_v=0x0 gate_w=0x0 gate_b=0x0 gate_r1=1 gate_r2=1 gate_ep=0 g1=1 g2=0x0 prov_ptr=0x10',
+            lw(1500, 'parent', q1c0='0x10000000000137e', d9c='-1', d318='0x1', d330='0x0', d94='2'),
+        ]
+        v = radio81.parse_voice(lines)
+        self.assertEqual(len(v), 1)
+        self.assertEqual(v[0]['sid'], '0x010d')
+        self.assertEqual(v[0]['total'], '196341')
+        r = radio81.parse_ring(lines)
+        self.assertEqual(len(r), 2)
+        s = radio81.ring_summary(r)
+        self.assertEqual(len(s), 1)
+        self.assertEqual(s[0]['fill_min'], 0)
+        self.assertEqual(s[0]['fill_max'], 4096)
+        self.assertEqual(s[0]['free_min'], 12288)
+        self.assertTrue(s[0]['pos_stuck'])
+        self.assertFalse(s[0]['fill_zero'])
+        self.assertEqual(s[0]['song'], '0x12345678')
+        g = radio81.parse_s4_gate(lines)
+        self.assertEqual(g[0]['gate_r1'], '1')
+        self.assertEqual(g[0]['gate_r2'], '1')
+        self.assertEqual(g[0]['gate_ep'], '0')
+        rows = radio81.parse_leafwatch([lines[4]])
+        self.assertEqual(rows[0]['d9c'], '-1')
+        self.assertIn('w+0xc0', radio81.WAVE_FIELDS)
+        self.assertIn('c0+4', radio81.WAVE_FIELDS)
+
+    def test_run52_schema_and_wave_fields(self):
+        res = radio81.analyze([])
+        self.assertEqual(res['voice'], [])
+        self.assertEqual(res['ring'], [])
+        self.assertEqual(res['ring_rows'], 0)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -169,7 +169,14 @@ const CONT_VT: u32 = 0x065F_9010;
 // plus A2 R1 fields `st20`/`st28` (station deck pointers) and `deck+0x60..0x62` on parent rows.
 // `ring` (3b) is NOT added: VOICE_CHAIN.md proved the deck -> voice -> decoder+0x100 chain is
 // not derivable read-only from static RE.
-const PROBE_VERSION: &str = "0.35.0";
+// v0.36.0 (session 104, A1_CACHE.md / A2_BRANCH.md): hooks v0.11.0 (detour20 on voice_start
+// 0x7FC70) publish captured voices into the named shared section Local\KonchelgaVoiceBridge.v1;
+// the probe reads it read-only and adds one `voice` row per capture plus a periodic `ring` row
+// (every leafwatch tick, up to 4 decoders) with decoder+0x100 ring cap/fill/write, voice pos/
+// total/flags, song = u32[[slot+0xC0]+4] and the header samples; wave rows add w+0xc0 / c0+4 /
+// c0+0xc; parent rows add A2 discriminators d9c/d318/d330/d2f0/d2f8/d328/d350/d358/d80/d88;
+// s4_gate rows add handle refcounts r1/r2 and epoch.
+const PROBE_VERSION: &str = "0.36.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -1568,6 +1575,17 @@ unsafe fn log_deck_gate_line(
     } else {
         (0, 0, 0, false, 0)
     };
+    // Session 104 (v0.36.0, A2_BRANCH.md): handle refcounts +0x1e08/+0x2408 and epoch +0x2a08.
+    let (gr1, gr2, gep) = if mgr != 0 && (handle as usize) < 0x300 {
+        let h2 = (handle as usize) * 2;
+        (
+            read_u16(mgr + 0x1E08 + h2).unwrap_or(0),
+            read_u16(mgr + 0x2408 + h2).map(|v| v as i16).unwrap_or(-1),
+            read_u16(mgr + 0x2A08 + h2).unwrap_or(0),
+        )
+    } else {
+        (0, -1, 0)
+    };
 
     log_line(&format!(
         "{tag} {label} {kind} deck={deck:#x} slot=0x{slot_off:03X} state={state_from}->{state_to} \
@@ -1575,6 +1593,7 @@ unsafe fn log_deck_gate_line(
          p340=0x{p340:016x} p348=0x{p348:016x} sect={sect} flag3a0=0x{flag3a0:08x} d388=0x{d388:08x} \
          f80={f80:.4} f88={f88:.4} d350={d350:.4} p328={p328:#x} f328_18={f328_18:.4} \
          gate_mgr=0x{mgr:x} gate_limit={limit} gate_v=0x{gv:08x} gate_w=0x{gw:04x} gate_b=0x{gb:02x} \
+         gate_r1={gr1} gate_r2={gr2} gate_ep={gep} \
          g1={} g2=0x{g2:04x} prov_ptr=0x{prov_ptr:x} {prov_status}",
         if g1 { 1 } else { 0 }
     ));
@@ -1802,6 +1821,7 @@ fn slot16_s1(base: usize, handle: u16) -> Option<u32> {
 fn wave_fields_txt(
     wave: usize, wvtbl: Option<u64>, st840: Option<u8>, d0: Option<u64>,
     dcnt: Option<u32>, dsmp: Option<u32>, dsr: Option<u16>, dch: Option<u8>, w120: Option<u32>,
+    hb: Option<u64>, song: Option<u32>, hbstate: Option<u32>,
 ) -> Vec<(String, String)> {
     let hx = |v: Option<u64>| v.map(|x| format!("{x:#x}")).unwrap_or_else(|| "?".to_string());
     let dec = |v: Option<u32>| v.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string());
@@ -1815,7 +1835,232 @@ fn wave_fields_txt(
         ("d0+0x16".to_string(), dsr.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string())),
         ("d0+0x19".to_string(), dch.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string())),
         ("w+0x120".to_string(), dec(w120)),
+        ("w+0xc0".to_string(), hx(hb)),
+        ("c0+4".to_string(), dec(song)),
+        ("c0+0xc".to_string(), dec(hbstate)),
     ]
+}
+
+// ---- Session 104 (probe v0.36.0): voice_start bridge + ring rows (read-only) ----
+// Hooks v0.11.0 (detour20 on voice_start 0x7FC70) publish captured voices into the named shared
+// section Local\KonchelgaVoiceBridge.v1 (4096 B): magic u32, version u32, count u32, pad u32,
+// then 16 entries x 64 B {seq u32, sid u32, flags u32, pos u32, total u32, cap u32, fill i32,
+// t_ms u32, voice u64, dec u64, arr u64, caller u64}. The probe only reads it and adds `voice`
+// (one-shot per capture) and `ring` (every leafwatch tick per watched decoder) rows to the log.
+// Ring: decoder+0x100; cap = u32[ring+0xC]; sections = u32[ring+0x34]; arr = u64[ring+0x38];
+// fill = i32[arr+8]; write = i32[arr+4]; voice pos = u32[voice+0xAC]; total = u32[voice+0xDC].
+const VOICE_BRIDGE_NAME: &[u8] = b"Local\\KonchelgaVoiceBridge.v1\0";
+const VOICE_BRIDGE_MAGIC: u32 = 0x4B56_4231;
+const VOICE_BRIDGE_SLOTS: usize = 16;
+const VOICE_BRIDGE_ENTRY: usize = 64;
+const VOICE_BRIDGE_HEADER: usize = 16;
+const RING_OFF: usize = 0x100;
+const DECODER_VT_LOW24: u32 = 0x5F_4730;
+const RING_MAX_WATCH: usize = 4;
+
+#[link(name = "kernel32")]
+extern "system" {
+    fn OpenFileMappingA(dwDesiredAccess: u32, bInheritHandle: i32, lpName: *const u8) -> *mut c_void;
+    fn MapViewOfFile(
+        hFileMappingObject: *mut c_void, dwDesiredAccess: u32, dwFileOffsetHigh: u32,
+        dwFileOffsetLow: u32, dwNumberOfBytesToMap: usize,
+    ) -> *mut c_void;
+}
+
+static BRIDGE_BASE: AtomicUsize = AtomicUsize::new(0);
+static BRIDGE_TRIED: AtomicBool = AtomicBool::new(false);
+static BRIDGE_SEEN: Mutex<[u32; VOICE_BRIDGE_SLOTS]> = Mutex::new([0; VOICE_BRIDGE_SLOTS]);
+static VOICE_WATCH: Mutex<Vec<VoiceWatch>> = Mutex::new(Vec::new());
+
+#[derive(Clone, Copy)]
+struct VoiceWatch {
+    voice: usize,
+    dec: usize,
+    sid: u16,
+}
+
+/// Pure: slot index for the n-th (1-based) capture published by the hooks.
+fn bridge_slot(n: u32) -> usize {
+    ((n.wrapping_sub(1)) as usize) & (VOICE_BRIDGE_SLOTS - 1)
+}
+
+/// Pure: decoder vtable check by low 24 bits (base 0x140000000 + 0x65F4730 -> 0x5F4730).
+fn dec_vt_ok(vt: u64) -> bool {
+    (vt as u32 & 0x00FF_FFFF) == DECODER_VT_LOW24
+}
+
+/// Pure: free bytes in the ring section (cap - fill); -1 when fill is unknown/negative.
+fn ring_space(cap: u32, fill: i32) -> i64 {
+    if fill < 0 {
+        -1
+    } else {
+        cap as i64 - fill as i64
+    }
+}
+
+/// Pure formatter for the `ring` row fields. `?` = the safe read failed (no guessed values).
+#[allow(clippy::too_many_arguments)]
+fn ring_fields_txt(
+    sid: u16, dec: usize, dec_ok: bool, cap: Option<u32>, fill: Option<i32>, wr: Option<i32>,
+    sections: Option<u32>, pos: Option<u32>, total: Option<u32>, vflags: Option<u32>,
+    song: Option<u32>, hb: Option<u64>, dsmp: Option<u32>, arr: Option<u64>,
+) -> Vec<(String, String)> {
+    let hx = |v: Option<u64>| v.map(|x| format!("{x:#x}")).unwrap_or_else(|| "?".to_string());
+    let dec_txt = |v: Option<u32>| v.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string());
+    let space = match (cap, fill) {
+        (Some(c), Some(f)) => ring_space(c, f).to_string(),
+        _ => "?".to_string(),
+    };
+    vec![
+        ("sid".to_string(), format!("0x{sid:04x}")),
+        ("dec".to_string(), format!("{dec:#x}")),
+        ("dec_ok".to_string(), if dec_ok { "1".to_string() } else { "0".to_string() }),
+        ("cap".to_string(), dec_txt(cap)),
+        ("fill".to_string(), fill.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string())),
+        ("write".to_string(), wr.map(|x| x.to_string()).unwrap_or_else(|| "?".to_string())),
+        ("free".to_string(), space),
+        ("sections".to_string(), dec_txt(sections)),
+        ("pos".to_string(), dec_txt(pos)),
+        ("total".to_string(), dec_txt(total)),
+        ("vflags".to_string(), vflags.map(|x| format!("0x{x:08x}")).unwrap_or_else(|| "?".to_string())),
+        ("song".to_string(), song.map(|x| format!("0x{x:08x}")).unwrap_or_else(|| "?".to_string())),
+        ("hb".to_string(), hx(hb)),
+        ("dsmp".to_string(), dec_txt(dsmp)),
+        ("arr".to_string(), hx(arr)),
+    ]
+}
+
+unsafe fn bridge_ptr() -> usize {
+    let p = BRIDGE_BASE.load(Ordering::SeqCst);
+    if p != 0 {
+        return p;
+    }
+    if BRIDGE_TRIED.swap(true, Ordering::SeqCst) {
+        return 0;
+    }
+    let h = OpenFileMappingA(0x0004, 0, VOICE_BRIDGE_NAME.as_ptr());
+    if h.is_null() {
+        return 0;
+    }
+    let v = MapViewOfFile(h, 0x0004, 0, 0, 4096);
+    if v.is_null() {
+        return 0;
+    }
+    BRIDGE_BASE.store(v as usize, Ordering::SeqCst);
+    v as usize
+}
+
+/// One-shot `voice` rows for new bridge entries; adds valid decoders to the ring watch list.
+unsafe fn poll_voice_bridge(base: usize) {
+    let b = bridge_ptr();
+    if b == 0 || read_u32(b).unwrap_or(0) != VOICE_BRIDGE_MAGIC {
+        return;
+    }
+    let t_abs = GetTickCount64();
+    let mut seen = match BRIDGE_SEEN.lock() {
+        Ok(g) => g,
+        Err(p) => p.into_inner(),
+    };
+    for i in 0..VOICE_BRIDGE_SLOTS {
+        let e = b + VOICE_BRIDGE_HEADER + i * VOICE_BRIDGE_ENTRY;
+        let seq = read_u32(e).unwrap_or(0);
+        if seq == 0 || seen[i] == seq {
+            continue;
+        }
+        seen[i] = seq;
+        let sid = read_u32(e + 4).unwrap_or(0) as u16;
+        let flags = read_u32(e + 8).unwrap_or(0);
+        let pos = read_u32(e + 12).unwrap_or(0);
+        let total = read_u32(e + 16).unwrap_or(0);
+        let cap = read_u32(e + 20).unwrap_or(0);
+        let fill = read_u32(e + 24).map(|v| v as i32).unwrap_or(-1);
+        let voice = read_u64(e + 32).unwrap_or(0) as usize;
+        let dec = read_u64(e + 40).unwrap_or(0) as usize;
+        let arr = read_u64(e + 48).unwrap_or(0);
+        let caller = read_u64(e + 56).unwrap_or(0);
+        let vt = if dec != 0 { read_u64(dec).unwrap_or(0) } else { 0 };
+        log_line(&format!(
+            "{t_abs}\tvoice\tseq={seq}\tvoice=0x{voice:x}\tdec=0x{dec:x}\tdec_ok={}\tdec_vt=0x{vt:x}\tsid=0x{sid:04x}\tflags=0x{flags:08x}\tpos={pos}\ttotal={total}\tcap={cap}\tfill={fill}\tarr=0x{arr:x}\tcaller=0x{:x}",
+            if dec_vt_ok(vt) { 1 } else { 0 },
+            caller.wrapping_sub(base as u64)
+        ));
+        if dec != 0 && dec_vt_ok(vt) {
+            let mut w = match VOICE_WATCH.lock() {
+                Ok(g) => g,
+                Err(p) => p.into_inner(),
+            };
+            if let Some(x) = w.iter_mut().find(|x| x.dec == dec) {
+                *x = VoiceWatch { voice, dec, sid };
+            } else if w.len() < RING_MAX_WATCH {
+                w.push(VoiceWatch { voice, dec, sid });
+            }
+        }
+    }
+}
+
+/// Periodic `ring` rows (every leafwatch tick) for the watched decoders (ours + control alike).
+unsafe fn poll_ring_rows(base: usize) {
+    let list: Vec<VoiceWatch> = match VOICE_WATCH.lock() {
+        Ok(g) => g.clone(),
+        Err(p) => p.into_inner().clone(),
+    };
+    if list.is_empty() {
+        return;
+    }
+    let t_abs = GetTickCount64();
+    let table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
+    for w in list.iter().take(RING_MAX_WATCH) {
+        let ring = w.dec + RING_OFF;
+        let cap = read_u32(ring + 0xC);
+        let sections = read_u32(ring + 0x34);
+        let arr = read_u64(ring + 0x38).unwrap_or(0) as usize;
+        let (fill, wr) = if arr != 0 && is_readable_region(arr) {
+            (
+                read_u32(arr + 8).map(|v| v as i32),
+                read_u32(arr + 4).map(|v| v as i32),
+            )
+        } else {
+            (None, None)
+        };
+        let pos = read_u32(w.voice + 0xAC);
+        let total = read_u32(w.voice + 0xDC);
+        let vflags = read_u32(w.voice + 0x114);
+        let vt = read_u64(w.dec).unwrap_or(0);
+        let slot = wave_obj_ptr(table, w.sid).unwrap_or(0);
+        let (hb, song, hbstate) = if slot != 0 && is_readable_region(slot) {
+            let hb = read_usize(slot + 0xC0).unwrap_or(0);
+            if hb != 0 && is_readable_region(hb) {
+                (Some(hb as u64), read_u32(hb + 4), read_u32(hb + 0xC))
+            } else {
+                (None, None, None)
+            }
+        } else {
+            (None, None, None)
+        };
+        let hdr = if slot != 0 && is_readable_region(slot) {
+            read_usize(slot + 0xD0).unwrap_or(0)
+        } else {
+            0
+        };
+        let dsmp = if hdr != 0 && is_readable_region(hdr) { read_u32(hdr + 0x10) } else { None };
+        let fields = ring_fields_txt(
+            w.sid, w.dec, dec_vt_ok(vt), cap, fill, wr, sections, pos, total, vflags, song, hb, dsmp,
+            if arr != 0 { Some(arr as u64) } else { None },
+        );
+        let mut line = format!(
+            "{t_abs}\tring\tvoice=0x{:x}\tdec=0x{:x}\thb_state={}",
+            w.voice,
+            w.dec,
+            hbstate.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string())
+        );
+        for (k, v) in fields {
+            line.push('\t');
+            line.push_str(&k);
+            line.push('=');
+            line.push_str(&v);
+        }
+        log_line(&line);
+    }
 }
 
 /// Session 99 (probe v0.32.0): context shared by all leafwatch rows of one deck sample.
@@ -2975,7 +3220,14 @@ unsafe fn leafwatch_wave(base: usize, ctx: &LeafWatchCtx, pp: usize) {
     };
     let w120 = read_u32(wave + 0x120);
     let d0opt = if d0 != 0 { Some(d0 as u64) } else { None };
-    let fields = wave_fields_txt(wave, wvtbl, st840, d0opt, dcnt, dsmp, dsr, dch, w120);
+    // Session 104 (v0.36.0, A1_CACHE.md): song header block at wave+0xC0; song = u32[[+0xC0]+4].
+    let hb = read_usize(wave + 0xC0).unwrap_or(0);
+    let (hbopt, song, hbstate) = if hb != 0 && is_readable_region(hb) {
+        (Some(hb as u64), read_u32(hb + 4), read_u32(hb + 0xC))
+    } else {
+        (None, None, None)
+    };
+    let fields = wave_fields_txt(wave, wvtbl, st840, d0opt, dcnt, dsmp, dsr, dch, w120, hbopt, song, hbstate);
     log_line(&format_leafwatch_line(ctx, "wave", wave, &fields));
     if let Some(vt) = wvtbl {
         let vt_addr = vt as usize;
@@ -3049,6 +3301,18 @@ unsafe fn leafwatch_deck(base: usize, label: &'static str, deck: usize, st: usiz
         ("f1f".to_string(), format!("0x{:02x}", read_u8(pp + 0x1F).unwrap_or(0))),
         ("t48".to_string(), format!("0x{t48:08x}")),
         ("nowtbl".to_string(), nowtbl.map(|v| format!("0x{v:08x}")).unwrap_or_else(|| "?".to_string())),
+        // Session 104 (v0.36.0, A2_BRANCH.md): deck fields of the real 4->5 branch
+        // (FUN_14080ea80 = vtbl+0x48, FUN_14080ebb0): deck+0x94 is logged above as f94.
+        ("d9c".to_string(), read_u32(deck + 0x9C).map(|v| (v as i32).to_string()).unwrap_or_else(|| "?".to_string())),
+        ("d318".to_string(), format!("{:#x}", read_usize(deck + 0x318).unwrap_or(0))),
+        ("d330".to_string(), format!("{:#x}", read_usize(deck + 0x330).unwrap_or(0))),
+        ("d2f0".to_string(), format!("{:#x}", read_usize(deck + 0x2F0).unwrap_or(0))),
+        ("d2f8".to_string(), format!("{:#x}", read_usize(deck + 0x2F8).unwrap_or(0))),
+        ("d328".to_string(), format!("{:#x}", read_usize(deck + 0x328).unwrap_or(0))),
+        ("d350".to_string(), format!("{:.4}", read_u64(deck + 0x350).map(f64::from_bits).unwrap_or(f64::NAN))),
+        ("d358".to_string(), read_u32(deck + 0x358).unwrap_or(0).to_string()),
+        ("d80".to_string(), format!("{:.4}", read_u64(deck + 0x80).map(f64::from_bits).unwrap_or(f64::NAN))),
+        ("d88".to_string(), format!("{:.4}", read_u64(deck + 0x88).map(f64::from_bits).unwrap_or(f64::NAN))),
     ];
     fields.extend(unsafe { ungated_pf8_p7f(pp) });
     log_line(&format_leafwatch_line(&ctx, "parent", pp, &fields));
@@ -3082,6 +3346,8 @@ unsafe fn leafwatch_tick(mgr: usize) {
     if base == 0 {
         return;
     }
+    unsafe { poll_voice_bridge(base) };
+    unsafe { poll_ring_rows(base) };
     for (label, wanted) in [("ours", STATION_HASH), ("control", CONTROL_HASH)] {
         let st = find_station(mgr, wanted).unwrap_or(0);
         if !is_readable_region(st) {
@@ -3351,7 +3617,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.35.0");
+        assert_eq!(PROBE_VERSION, "0.36.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -3394,16 +3660,48 @@ mod tests {
         let fields = wave_fields_txt(
             0x1_2345_6800, Some(0x1400_0000_65f9_5b20), Some(1), Some(0x1_2345_7000),
             Some(9), Some(18_848_640), Some(48_000), Some(2), Some(196_341),
+            Some(0x1_2345_9000), Some(0x1234_5678), Some(4),
         );
-        assert_eq!(fields.len(), 9);
+        assert_eq!(fields.len(), 12);
         assert_eq!(fields[0].0, "wave");
         assert_eq!(fields[1].0, "w+0x00");
         assert_eq!(fields[2], ("w+0x840".to_string(), "1".to_string()));
         assert_eq!(fields[5], ("d0+0x10".to_string(), "18848640".to_string()));
         assert_eq!(fields[7], ("d0+0x19".to_string(), "2".to_string()));
-        let missing = wave_fields_txt(0x1000, None, None, None, None, None, None, None, None);
+        assert_eq!(fields[9], ("w+0xc0".to_string(), "0x123459000".to_string()));
+        assert_eq!(fields[10], ("c0+4".to_string(), "305419896".to_string()));
+        assert_eq!(fields[11], ("c0+0xc".to_string(), "4".to_string()));
+        let missing = wave_fields_txt(0x1000, None, None, None, None, None, None, None, None, None, None, None);
         assert_eq!(missing[1].1, "?");
         assert_eq!(missing[8].1, "?");
+        assert_eq!(missing[9].1, "?");
+        assert_eq!(missing[10].1, "?");
+    }
+
+    #[test]
+    fn v0360_bridge_ring_helpers() {
+        // bridge slot for the n-th capture (1-based), 16 slots.
+        assert_eq!(bridge_slot(1), 0);
+        assert_eq!(bridge_slot(16), 15);
+        assert_eq!(bridge_slot(17), 0);
+        // decoder vtable check by low 24 bits: base 0x140000000 + 0x65F4730 -> low24 0x5F4730.
+        assert!(dec_vt_ok(0x1400_0000_0000_0000 | 0x65F_4730));
+        assert!(!dec_vt_ok(0x1400_0000_0000_0000 | 0x65F_4731));
+        // ring free space: cap - fill; unknown/negative fill -> -1.
+        assert_eq!(ring_space(0x4000, 0x100), 0x3F00);
+        assert_eq!(ring_space(0x4000, 0x4000), 0);
+        assert_eq!(ring_space(0x4000, -1), -1);
+        let f = ring_fields_txt(0x010d, 0x2000, true, Some(0x4000), Some(0x100), Some(0x80), Some(1), Some(100), Some(196341), Some(0x0020_0000), Some(0x1234_5678), Some(0x3000), Some(18848640), Some(0x3100));
+        assert_eq!(f.len(), 15);
+        assert_eq!(f[0], ("sid".to_string(), "0x010d".to_string()));
+        assert_eq!(f[2], ("dec_ok".to_string(), "1".to_string()));
+        assert_eq!(f[6], ("free".to_string(), "16128".to_string()));
+        assert_eq!(f[11], ("song".to_string(), "0x12345678".to_string()));
+        let m = ring_fields_txt(0xffff, 0, false, None, None, None, None, None, None, None, None, None, None, None);
+        assert_eq!(m[3].1, "?");
+        assert_eq!(m[5].1, "?");
+        assert_eq!(m[6].1, "?");
+        assert_eq!(m[11].1, "?");
     }
 
     #[test]
@@ -3537,7 +3835,7 @@ mod tests {
 
     #[test]
     fn v0350_ungated_pf8_p7f_and_version() {
-        assert_eq!(PROBE_VERSION, "0.35.0");
+        assert_eq!(PROBE_VERSION, "0.36.0");
         // pf8 = byte +0xF8 (stop/wait bit 0x10), p7f = byte +0x7F (timer index);
         // both are logged on every leafwatch row, gated only by readability.
         let snap = FlagSnap { f7: 0x02, f8: 0x32, f9: 0xea, f1f: 0x00 };
