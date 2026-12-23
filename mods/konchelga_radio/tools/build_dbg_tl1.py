@@ -49,8 +49,8 @@ TL_COUNT_FIELD = 0x48
 TL_ROW0_FIELD = 0x4C
 TL_ROW1_FIELD = 0x50
 NEW_DESCRIPTION = (
-    "POSHLAYA MOLLY / session 104 / dbg-TL1 (debug instrumentation, NOT a fix): "
-    "v0.40.0 + our tracklist 0x0F1BFFD1 count 2 -> 1; row 1 (stock 2 PHONES) removed "
+    "POSHLAYA MOLLY / dbg-TL1 (debug instrumentation, NOT a fix): "
+    "{version} + our tracklist 0x0F1BFFD1 count 2 -> 1; row 1 (stock 2 PHONES) removed "
     "from OUR station only; stocks/audio/AWC/BankSizes unchanged; reversible via normal staging."
 )
 
@@ -185,15 +185,15 @@ def plan_music(raw: bytes) -> tuple[bytes, dict]:
     return out, info
 
 
-def build(src: Path, dst: Path) -> dict:
+def build(src: Path, dst: Path, expect_version: str = SRC_VERSION) -> dict:
     src, dst = src.resolve(), dst.resolve()
     if dst.exists():
         raise na.NativeError(f"output already exists: {dst}")
     if WORK not in dst.parents:
         raise na.NativeError("output must be under work/")
     manifest = json.loads((src / MAN).read_text(encoding="utf-8-sig"))
-    if manifest.get("version") != SRC_VERSION:
-        raise na.NativeError(f"manifest version {manifest.get('version')} != {SRC_VERSION}")
+    if manifest.get("version") != expect_version:
+        raise na.NativeError(f"manifest version {manifest.get('version')} != {expect_version}")
     raw = (src / MUSIC).read_bytes()
     if sha(raw) != SRC_MUSIC_SHA256:
         raise na.NativeError(f"source music sha {sha(raw)} != pinned v0.40.0 sha")
@@ -205,7 +205,8 @@ def build(src: Path, dst: Path) -> dict:
         stage = Path(tmp) / "copy"
         shutil.copytree(src, stage)
         (stage / MUSIC).write_bytes(out)
-        manifest["description"] = NEW_DESCRIPTION
+        description = NEW_DESCRIPTION.format(version=manifest["version"])
+        manifest["description"] = description
         (stage / MAN).write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         after_tree = tree(stage)
         changed = sorted(k for k in after_tree if before_tree.get(k) != after_tree[k])
@@ -218,7 +219,7 @@ def build(src: Path, dst: Path) -> dict:
         raise na.NativeError("source staging changed during build")
     info.update(status="STAGED_ONLY", src=str(src), dst=str(dst), changed_files=changed,
                 files=len(after_tree), manifest_version=manifest["version"],
-                manifest_description=NEW_DESCRIPTION, readback="PASS", tree_readback="PASS",
+                manifest_description=description, readback="PASS", tree_readback="PASS",
                 source_unchanged="PASS",
                 one_variable="our TL 0x0F1BFFD1 count 2 -> 1 (stock 2 PHONES row removed from our station only)")
     return info
@@ -229,8 +230,9 @@ def main() -> int:
     ap.add_argument("--src", type=Path, default=WORK / "session92/staging-v0.40.0")
     ap.add_argument("--dst", type=Path, default=WORK / "session104/staging-dbg-TL1")
     ap.add_argument("--report", type=Path, default=WORK / "session104/gates/dbg_tl1_build.json")
+    ap.add_argument("--expect-version", default=SRC_VERSION, help="manifest version expected in --src")
     a = ap.parse_args()
-    info = build(a.src, a.dst)
+    info = build(a.src, a.dst, a.expect_version)
     a.report.parent.mkdir(parents=True, exist_ok=True)
     a.report.write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: info[k] for k in ("status", "readback", "tree_readback", "one_variable", "changed_files",

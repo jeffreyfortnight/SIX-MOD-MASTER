@@ -1,0 +1,96 @@
+{
+  "offset": 317140,
+  "row_before": [
+    "0x4309e344",
+    "0x004201e0",
+    "0x004201e0",
+    "0x00000800",
+    "0x2df83b87",
+    "0x00000002"
+  ],
+  "row_after": [
+    "0x4309e344",
+    "0x003391d0",
+    "0x003391d0",
+    "0x00000800",
+    "0x2df83b87",
+    "0x00000002"
+  ],
+  "diff_offsets": [
+    317144,
+    317145,
+    317146,
+    317148,
+    317149,
+    317150
+  ],
+  "schema": 26,
+  "object": "0xdb84788c",
+  "object_offset": "0x2a878",
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session92\\staging-v0.40.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session108\\staging-v0.41.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6",
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc",
+    "vicerpf-mod.json"
+  ],
+  "files": 22,
+  "readback": "PASS",
+  "tree_readback": "PASS",
+  "one_variable": "owner AWC bytes -> CBR 320 B packets (<=640 gate) + BankSizes size/loaded 4325856 -> 3379664 for 0x4309e344",
+  "bank_sha256_before": "41d70fc4554e6a0ef8f1ed245db19bbcf4968b62294df771bd2e79bf1fd0ea5d",
+  "bank_sha256_after": "738a8b6b8945ec60b430389c493b2e78038a3e052d2cfd782dbcec192cdd3b27",
+  "sounds_sha256": "b084d5e34c2be95dd7351953030345d424d795a02b27064657de4c255e240471",
+  "music_sha256": "80ec42d3d073beac6f7345afa4a4f320d815b99895abb305d021ea1526553856",
+  "awc_sha256_before": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": "0398e53e55974f12ced8eff5e5ed55e4ac883dae4dd3270985da241d31fe9481",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": "a6fec84eadd61935a76a9a0d9afd8a0acb713195d008e5c73dcacd7ad5b723cf"
+  },
+  "awc_sha256": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": "965e0d9329fc7c9d08e6e7bbedc5d735e63957fa0e4e2a71e694a882b792161a",
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": "a4c9e447f7889f795c9dbaf0552beeb8be83213c8fda70f23e450dccbd92751e"
+  },
+  "awc_bytes": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": 3379664,
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": 2384336
+  },
+  "awc_packets": {
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc": {
+      "packets": 9818,
+      "min": 320,
+      "max": 320,
+      "over_gate": 0,
+      "unique": 1,
+      "pages": 1637,
+      "pages_first_over_gate": 0,
+      "pages_first_max": 320,
+      "blocks": 7,
+      "ns": 18848696,
+      "cid": 386411409
+    },
+    "audio.rpf/sfx/core.radiostation.konchelga_fm.rpf/rayskiye_tsvety.awc": {
+      "packets": 6926,
+      "min": 320,
+      "max": 320,
+      "over_gate": 0,
+      "unique": 1,
+      "pages": 1155,
+      "pages_first_over_gate": 0,
+      "pages_first_max": 320,
+      "blocks": 5,
+      "ns": 13297216,
+      "cid": 148802978
+    }
+  },
+  "gate": {
+    "function": "FUN_144e64710",
+    "limit_bytes": 640,
+    "criterion": "max(packet_len) <= 640 and count(>640) == 0"
+  },
+  "skipped_keys": {
+    "0x5ad782c9": "absent from BankSizes metadata; no row to update (no row invented)"
+  },
+  "note": "BankSizes carrier is 85428c98e5b4a8a6 (schema 26, obj 0xdb84788c); rayskiye key has no BankSizes row"
+}
