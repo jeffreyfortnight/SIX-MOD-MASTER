@@ -10,7 +10,7 @@
 > в `*_fields` с таблицей из RE-доков (`A1_TRANSFER`/`A2_VINIT`/`A1_LOAD`/`A2_ISSUER`);
 > расхождения → FAIL. `prepare` запрещён, пока тесты и аудит не зелёные.
 
-Активная проба: `konchelga_stream_diag.rs` **v0.36.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
+Активная проба: `konchelga_stream_diag.rs` **v0.40.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
 Read-only: не пишет файлы игры/архивы/ресурсы/аудио, не содержит gameplay/playback-кода; в память
 игры не пишет, game-функции не вызывает.
 
@@ -143,24 +143,39 @@ Read-only: не пишет файлы игры/архивы/ресурсы/ау�
 `deck+0x7C`; база активного блока `decseek_block_off(act) = act*0x60 + 0x10` (pointer-арифметика
 `longlong*` ×8 в `FUN_144e641f0`), а не `act*0xC + 2`. Тесты **28/28**.
 
+**v0.40.0 (сессия 108, A1_TRANSFER / A2_VINIT + D63):** сохранено всё v0.39.0, добавлено:
+- **D63 fix:** `dev = *(u64*)(base+0xA924088)`, `mgr = dev+0x1660`, `limit = u32[dev+0x1548]`
+  (`voice_mgr`) — и в `handle`, и в `s4_gate`/`state_trace` (v0.37–v0.39 читали BSS без deref);
+- **`decseek`:** `ring_cap` (`u32[dec+0x10c]`), `ring_fill` (`i32[*(dec+0x138)+8]`), `ring_free`,
+  `blkq=q0/q1` (`0x9AE8C74/84`), `free_xapu` (`0x9AE8C6C`), `len_ok` (`seek0 in 1..=640`),
+  `stop_branch` — производное: какая ветка `return 0` помпы `FUN_144e641f0` сработала бы
+  (`gate_b8`/`gate_c0`/`consume`/`blk_st`/`eof`/`skip_page`/`seek_unknown`/`space`/`vta8_custom`/
+  `vta8_len`/`pass`);
+- **`handle`:** поля `vw_total`, `vw_hits` и последняя запись v-writer’а для нашего `h`
+  (`vw_p3/p4/r1b/r1a/v/w/caller/age_ms`, `?` если записей не было);
+- **`v_writer`:** one-shot строки из бриджа `Local\KonchelgaVWriterBridge.v1` (хуки v0.12.0,
+  `detour21` на `FUN_140035c50`): `seq, h, param_3, param_4, r1_before, r1_after, v, w, caller, mgr, t_ms`.
+Тесты **33/33** (синтетические на каждое поле через `FakeMem`/`Mem` + `synthetic_vwriter_entry_and_handle_summary`).
+
 Сборка и тесты (локально, у владельца):
 ```powershell
 $Mod  = "C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio"
 $Work = "C:\unreal_project\SIX MOD MASTER\work\probe"
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o "$Work\konchelga_probe_v0.39.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
-rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0390.exe"
-& "$Work\probe_tests_v0390.exe"   # 28/28
+  -o "$Work\konchelga_probe_v0.40.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
+rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0400.exe"
+& "$Work\probe_tests_v0400.exe"   # 33/33
 ```
-DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 107 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.39.0.dll`
-(никогда в папку игры). SHA-256 v0.39.0: `3df7eae7cb66851dd1c2a9c95496a31d437bf3a8826e0a9f838b88ca2012714f`
+DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 108 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.40.0.dll`
+(никогда в папку игры). SHA-256 v0.40.0: `c7b3ec422e3e8acff98b82a23697c03b0ca97ba9afa968b0971aa80bb5a144ef`
+(v0.39.0: `3df7eae7cb66851dd1c2a9c95496a31d437bf3a8826e0a9f838b88ca2012714f`;
 (v0.38.0: `f942d444…466e24` — INVALID, D61/D62;
 (v0.37.0: `c86cba8c…e8c9c`; v0.36.0: `068d1646…abab` — INVALID, D59/D60; v0.35.0: `dedd6fe7…2594`,
 v0.34.0: `f366eba9…f887fb0`, v0.33.0: `a3ae0312…44895e7`, v0.32.0: `7678a193…e02d4b1`,
 v0.31.0: `0cc02784…5719f`, v0.30.0: `6a47750a…ac642`, v0.29.0: `588e4d18…2e0d`, v0.27.0: `8bd1f7a9…b9d9`).
 
 Исторические пробы и runtime-register удалены как superseded и остаются в git-истории. Разбор логов —
-`tools/radio81.py` (основной анализатор, schema `run52-radio81/4`), `tools/radio80.py` (скан),
+`tools/radio81.py` (основной анализатор, schema `run54-radio81/6`), `tools/radio80.py` (скан),
 `tools/deck_timeline.py`, `work/session96/phase0.py`; протокол последнего прогона —
 [`../evidence/run51/PROTOCOL.md`](../evidence/run51/PROTOCOL.md), разбор —
 [`../evidence/run51/ANALYSIS.md`](../evidence/run51/ANALYSIS.md), анатомия бандла —

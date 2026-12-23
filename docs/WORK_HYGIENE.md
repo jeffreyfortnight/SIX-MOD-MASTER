@@ -159,3 +159,23 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
   `os.chmod(S_IWRITE)` для read-only и `os.rmdir` для пустых каталогов), инструмент не менялся.
 - Повторный dry-run: **0 dead entries, 0.00 GB**; `session.py check` → `STATUS OK` (проба активна,
   хуки v0.11.0 активны, dbg-TL1 `audio.rpf` `c7d21510…5d19`).
+
+## Факт применения — сессия 108 (23.12.2026, run 54 READY)
+
+- Рабочий набор: `work/session108` (гейты, `prerun_dbg_tl1.json`, `hook_arity_callsites.json`,
+  `offset_audit.txt`, `probe_tests_v0400.exe`, `backup/`, `prior/`, `re/`, `stock_awc/`,
+  `konchelga_runtime_hooks-v0.12.0.asi`), `work/session104/staging-dbg-TL1` (активный staging),
+  `work/session104/backup/` (архивный rollback бинарников: хуки v0.10.0/v0.11.0, проба v0.35.0),
+  `work/session92/staging-v0.40.0` (исходный слой v0.40.0), активная проба
+  `work/probe/konchelga_probe_v0.40.0.dll` (`c7b3ec42…44ef`, хэш совпадает с `probe` в
+  `work/session108/session.json`), `work/jdk`, `work/re/` (RE-задача открыта), `work/vicerpf-src/`.
+- Dry-run → `--apply` с keep-набором
+  `--keep work/session108 --keep work/session104/staging-dbg-TL1 --keep work/session104/backup
+  --keep work/probe/konchelga_probe_v0.40.0.dll --keep work/jdk --rollback work/session92/staging-v0.40.0
+  --keep-re --keep-vicerpf`: удалены `build/`, старая проба v0.39.0 и `.exp/.lib/.pdb` v0.40.0,
+  `session104/{baseline,gates,logs,prior,probe_tests*,radio81.json,re,session.json}`, `session106/`,
+  `session107/` (логи run53 уже в `evidence/run53/logs{,_repeat}/`). Повторный dry-run:
+  **0 dead entries, 0.00 GB**; `session.py check` → `STATUS: OK` (проба v0.40.0 активна, хуки
+  v0.12.0 активны, dbg-TL1 `audio.rpf` `c7d21510…5d19`).
+- Примечание: `--keep` принимает пути **от корня репозитория** (`work/session108`), а не имена
+  внутри `work/` — иначе инструмент печатает `SKIP keep outside work`.

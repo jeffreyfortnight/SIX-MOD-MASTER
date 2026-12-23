@@ -55,17 +55,18 @@
 - **VISE v0.8.0** (платформа модов): `C:\unreal_project\VODKA\vise_core.dll`, `ViceHook.dll`, прокси
   `xinput1_4.dll` (VISE). Трейсер выключен (`vise.ini`: `[tracer] enabled=false`), опциональные
   плагины — в `plugins\.disabled`.
-- **Наши read-only плагины VISE** — `konchelga_runtime_hooks.asi` **v0.11.0** (`7b539c81…a318`,
-  **21 хук**, включая `detour20 voice_start FUN_14007fc70` + бридж `Local\KonchelgaVoiceBridge.v1`)
+- **Наши read-only плагины VISE** — `konchelga_runtime_hooks.asi` **v0.12.0** (`44783a5d…df3a`,
+  **22 хука**, включая `detour20 voice_start FUN_14007fc70` + бридж `Local\KonchelgaVoiceBridge.v1`
+  и `detour21 v_writer FUN_140035c50` + бридж `Local\KonchelgaVWriterBridge.v1`)
   и `konchelga_c208_hook.asi` v0.1.0 (`68cb67ce…`, конструкторы class-208 `0x11746D0`/`0x807D40`).
-  Для run52 оба **активны** в `VODKA\plugins` (после `finish` прогона 51 они были в `.disabled`).
+  Для run54 оба **активны** в `VODKA\plugins`.
 - **vicerpf mod loader** `C:\unreal_project\VODKA\mods\vicerpf_mods.dll` v0.1.1 (`0d09b392…`, active)
-  и read-only probe `C:\unreal_project\VODKA\mods\konchelga_probe.dll` — **v0.36.0** (`068d1646…abab`,
-  27/27 Rust-тестов), активна для run52; исходник/сборка — `mods/konchelga_radio/probe/` и
-  `work/probe/konchelga_probe_v0.36.0.dll`.
+  и read-only probe `C:\unreal_project\VODKA\mods\konchelga_probe.dll` — **v0.40.0** (`c7b3ec42…44ef`,
+  33/33 Rust-тестов), активна для run54; исходник/сборка — `mods/konchelga_radio/probe/` и
+  `work/probe/konchelga_probe_v0.40.0.dll`.
 - **Наш нативный мод** «Konchelga FM native demo» **v0.40.0** (21 файл) в
   `VODKA\mods\vicerpf\packages\` и развёрнутые архивы `VODKA\mods\rpf\{audio.rpf, data.rpf,
-  data\ttdb\ui\ttdb_ui.ttpf}`; для run52 установлен стейджинг **dbg-TL1** (`audio.rpf` SHA
+  data\ttdb\ui\ttdb_ui.ttpf}`; для run54 установлен стейджинг **dbg-TL1** (`audio.rpf` SHA
   `c7d21510…5d19`: в нашем TL только наш трек, сток не тронут; `vicerpf mod list` → `0.40.0`;
   исходный `work/session92/staging-v0.40.0` не менялся).
 - **Старые не нативные компоненты удалены** 18.12.2026 по требованию владельца: сторонний рантайм

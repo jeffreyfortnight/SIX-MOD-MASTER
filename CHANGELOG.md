@@ -1,5 +1,37 @@
 # Changelog
 
+## Сессия 108 · офлайн-RE A1/A2 (причинные модели), гейт надёжности пробы, проба v0.40.0 + хуки v0.12.0, run54 READY (23.12.2026, игра не запускалась)
+
+- **Шаг 0, база:** `main=origin/main=5755e25`, `session.py check` → `STATUS: NOT READY` (loader
+  .disabled после finish 107 — норма), Python 147 OK/4 skip, Rust 28/28; `work/session108/baseline.txt`.
+- **Шаг 1, A1 (`evidence/run54/RE/A1_TRANSFER.md`):** помпа `FUN_144e641f0` встаёт на **гейте размера
+  пакета** `FUN_144e64710` (`local_34==1 && bytes-2 < 0x281` → len ≤ 640 Б = XApu-слот 0x280);
+  при отказе `block+0x10` не сдвигается → вечный стоп. Наши VBR-пакеты до **796 Б** (310/9818 > 640),
+  сток 8451×320 Б — точное совпадение с логом run53 (стоп на стр. 83/88/45, `seek0=713/682/705`).
+  Потребитель blkq — кадровый `FUN_144f20630 → FUN_144f20950/990 → FUN_144f20a60/20ad0` (`blkq≈0` —
+  норма); `loadq` — другая очередь; `blk_st` пишут только помпа и `stream_setup`. Это **data-рычаг**
+  (перекодировать ≤ 640 Б), v0.41.0 в этой сессии не ставится (D45/D58).
+- **Шаг 2, A2 (`evidence/run54/RE/A2_VINIT.md`) + D63:** `DAT_14a924088` — **указатель** на кучный dev
+  (0x3DD90 Б), `mgr=dev+0x1660`, `limit=u32[dev+0x1548]` (счётчик кадров); проба v0.37–v0.39 читала BSS
+  без deref → **все `v/w/r1/r2/limit/g1/g2` run52–53 невалидны (D63)**. Гейт `FUN_144da4540` =
+  `(w&0x7fff)!=0x7fff && v<=limit`; `v` пишет только `FUN_140035c50` при `r1→0` и `param_4>=limit`
+  (дедлайн); при `r1>0` `v/w` не пишутся; sweep `FUN_144ecea30` освобождает при `r2=0 && r1=0` три
+  визита. Общего корня с A1 нет.
+- **Шаг 3, гейт надёжности пробы (анти-INVALID):** каждый `*_fields` парсит через `Mem` (`ProcessMem`/
+  `FakeMem`), синтетические unit-тесты на все читаемые поля (ловят ×8, deref-vs-static, ASLR low24,
+  `parent+0x7C`); офлайн-аудит `tools/probe_offset_audit.py` (константы + `+ 0x...` против RE-доков);
+  правило зафиксировано в `probe/README.md`, `docs/WORK_HYGIENE.md`, `AI_CONTEXT.md` п. 11.
+- **Шаг 4, проба v0.40.0 + хуки v0.12.0:** `decseek` + `ring_cap/fill/free`, `blkq`, `free_xapu`,
+  `len_ok`, `stop_branch`; `handle`/`s4_gate` — D63 deref; `handle` + `vw_*`, строки `v_writer` из
+  бриджа `Local\KonchelgaVWriterBridge.v1`; `detour21 v_writer` (4 арг., пролог 21 Б, cold).
+  Проба `c7b3ec422e3e8acff98b82a23697c03b0ca97ba9afa968b0971aa80bb5a144ef` (**33/33** Rust),
+  хуки `44783a5d3e813ce98365a9e3110ec14fd48743b3c76058f6c21bf9da0dcedf3a` (22 read-only),
+  аудит **89 PASS**, arity 22/22 PASS, `prerun_verify --profile dbg-tl1` PASS; `radio81.py` schema
+  `run54-radio81/6` (**148 OK / 4 skip**).
+- **Шаг 5, run54:** `evidence/run54/PROTOCOL.md` (fail-fast, решающая таблица); `session.py prepare
+  --closed --id 108 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.40.0.dll`
+  → **READY**, `session.py check` → `STATUS: OK`. Записи D63/D64 в `docs/KONCHELGA_ROADMAP.md`.
+
 ## Сессия 107 (завершение) · повтор run53 VALID: ветки A1 (a)/(b)/(c) опровергнуты, A2 хендл не закрепляется (23.12.2026)
 
 - Владелец провёл **3 запуска** повтора (v0.39.0): слух ~3 с / ~1 с / ~1 с + перебивка на 25 с

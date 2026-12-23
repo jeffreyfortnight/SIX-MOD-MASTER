@@ -165,6 +165,8 @@ BankSizes v0.40.0); стоп-бит `0x10` на нашем провайдере 
 | D60 | «`VOICE_MGR_PTR_RVA=0x1A924088`; `mgr = *(usize*)(base+RVA)+0x1660` (s4_gate `g1`/`gate_*`)» | прогоны 44–52 (`run52/ANALYSIS.md`): `0x1A924088 > SizeOfImage 0xB06D000` (выход за образ); по Ghidra `FUN_144da4590() = DAT_14a924088 + 0x1660`, `FUN_144da4540` читает `u32[DAT_14a924088+0x1548]` → `DAT_14a924088` — статическая структура в `.data` по **RVA `0xA924088`**, без разыменования; в run52 `gate_mgr=0x0` во всех 446 `s4_gate`, `g1=0` | ❌ все замеры `g1`/`gate_*` в прогонах 44–52 невалидны (в т.ч. «g1=1» run44/49/51); исправлено в v0.37.0 (`VOICE_MGR_RVA=0x0A924088`, без deref), перепроверка — повтор run52 сессией 105 |
 | D61 | «Проба v0.38.0 пишет `cache`-снимок для `song=4990`» | прогон 53 (сессия 106, `run53/ANALYSIS.md`): `emit_cache_row` брал wave-хендл из `deck+0x7C`, а он лежит в `parent+0x7C` (`parent = provider_ptr(base, deck+0x340)`, путь `leafwatch_wave`) → `song=4990` не найден, **`cache`-строк 0**, ветки A1 (a)/(b) не измерены | ❌ инструментальный отказ: исправлено в пробе **v0.39.0** (`parent+0x7C` + `note=wave_not_found`), повтор run53 сессией 107 |
 | D62 | «Проба v0.38.0 `decseek` измеряет blk_st/blk_cnt/blk_lim/seek0» | прогон 53 (`run53/ANALYSIS.md`): `FUN_144e641f0` использует `longlong *plVar1 = param_1 + act*0xc + 2` → байтовое смещение `act*0x60 + 0x10`; проба брала `dec + act*0xC + 2` (без ×8) → `blk_cnt=65535/40959999`, `seek0=?`, `blk_st≈3.1e7` (мусор); валидны только гейты `gate=4`, `gate_b8=1`, `gate_c0=0`, `vta8_ok=1` | ❌ инструментальный отказ: ветка (c) не разделена; исправлено в v0.39.0 (`decseek_block_off(act)=act*0x60+0x10`), повтор сессией 107 |
+| D63 | «`DAT_14a924088` — статическая структура `.data` (RVA `0xA924088`, D60-«фикс»); `handle`/`s4_gate` v0.37–v0.39 читают mgr/limit верно» | офлайн-RE сессии 108 (`run54/RE/A2_VINIT.md`): `DAT_14a924088` — **qword-указатель** на кучный dev (0x3DD90 Б, `FUN_141e73fb0`); `FUN_144da4590` = `*(u64*)(base+0xA924088)+0x1660`, `FUN_144da4540` читает `u32[*(u64*)(base+0xA924088)+0x1548]`; 218 xref — все `MOV reg,[0x14a924088]` | ❌ инструментальный отказ: все `v/w/r1/r2/ep/limit/g1/g2/gate_*` в повторе run52 и run53 (оба) — из BSS, невалидны; исправлено в пробе **v0.40.0** (deref в `handle` и `s4_gate`) |
+| D64 | «A1 = H-DECODE: декодер перестаёт забирать данные из кольца (рантайм-голодание подачи)» | офлайн-RE сессии 108 (`run54/RE/A1_TRANSFER.md`, дизассемблер `0x4E641F0..0x4E643A2`): помпа встаёт на гейте размера пакета `FUN_144e64710` (`local_34==1 && bytes-2 < 0x281` → len ≤ 640 Б = XApu-слот 0x280), при отказе `block+0x10` не сдвигается → вечный стоп; наши AWC: 310/9818 пакетов > 640 (max 796, 299/2095 страниц), сток 8451×320 Б; лог run53 совпадает постранично (стоп на стр. 83/88/45, `seek0=713/682/705`) | ⚠️ причина — **data-рычаг** (фрейминг не влезает в лимит движка), не рантайм-гонка; перекодировать оба трека ≤ 640 Б (CBR 128k/20 мс = 320 Б) и оформить `AWC_DEFECT.md`; v0.41.0 в сессии 108 не ставится (D45/D58); run54 валидирует `stop_branch=vta8_len` |
 
 ## Текущая стена (11): что известно и следующий шаг
 
@@ -235,20 +237,33 @@ BankSizes v0.40.0); стоп-бит `0x10` на нашем провайдере 
     станция ~1–2 мин → закрыть и fail-fast; запуски 2–3 (15–30 с Flash FM → 60–90 с наша), всего 2–3.
     **Контроль в run52 — только стоковая станция** (2 PHONES убран из нашего TL в dbg-TL1).
   - **PLAN B** — только документ [`docs/PLAN_B_DECODER.md`](../docs/PLAN_B_DECODER.md), решение владельца.
-- **Что исключено:** см. D1–D62; RE сессии 106 зафиксировал RVA кэша и писателя `v`; отдельно D45 (count без данных), D46 (f88-предикат), D48/D49
+- **Состояние на сессию 108 (run 54 READY, игра не запускалась; `evidence/run54/`):** слой v0.40.0 не
+  менялся (исходный staging `4ba23743…01c4`); установлен **dbg-TL1** (`c7d21510…5d19`), хуки
+  **v0.12.0** (`44783a5d…df3a`, 22 read-only; новый `detour21 v_writer` на `FUN_140035c50` + бридж
+  `Local\KonchelgaVWriterBridge.v1`), проба **v0.40.0** (`c7b3ec42…44ef`, 33/33 Rust: D63 deref,
+  `decseek` + `ring_cap/fill/free`/`blkq`/`free_xapu`/`len_ok`/`stop_branch`, `handle` + `vw_*`, строки
+  `v_writer`), `radio81.py` schema `run54-radio81/6` (148 OK / 4 skip), аудит offset'ов 89 PASS, arity
+  22/22 PASS, `prerun_verify --profile dbg-tl1` PASS. **RE:** `A1_TRANSFER.md` (гейт размера пакета
+  `FUN_144e64710`, len ≤ 640 Б; потребитель blkq — кадровый `FUN_144f20630`; data-рычаг — перекодировать
+  ≤ 640 Б) и `A2_VINIT.md` (D63: `DAT_14a924088` указатель; `v` пишет только `FUN_140035c50` при `r1→0`;
+  sweep `FUN_144ecea30`; общего корня с A1 нет). Гейт надёжности пробы (анти-INVALID): `probe/README.md`,
+  `docs/WORK_HYGIENE.md`, `AI_CONTEXT.md` п. 11. Протокол run54 и решающая таблица — `run54/PROTOCOL.md`.
+- **Что исключено:** см. D1–D64; RE сессии 106 зафиксировал RVA кэша и писателя `v`; отдельно D45 (count без данных), D46 (f88-предикат), D48/D49
   («4 условия листа», H-BLOCK), D50 (стоп-бит `+0x1F` и caller run49), D51 (упакованный регион
   `0x60645A0`), D52 (расхождение `f8`/`pf8` — артефакт join-а), D53 (`FUN_144e38600 [ptr+4]`),
-  D54/D55 (R1/R1′), D56 (`vtbl+0x48`/R2), D57 (`FUN_144d9fb90`), D58 (дефект данных), D59 (`dec_vt_ok` low24), D60 (`VOICE_MGR_PTR_RVA`), D61 (`cache` wave-хендл), D62 (`decseek` ×8).
-- **Открыто (два неизвестных):** (A1) почему `s1`/позиция замирает при валидных wave-полях — нужен
-  `ring`-замер из повтора run52 (сессия 105) (`fill→0`/`free<=0` → H-DECODE; `fill>0` → ниже кольца); (A2) какая из
-  A2-a..d держит `state=4` (дискриминаторы пробы v0.36.0 в run52).
-- **Следующий шаг:** владелец запускает run52 по [`run52/PROTOCOL.md`](../mods/konchelga_radio/evidence/run52/PROTOCOL.md)
-  (fail-fast после запуска 1; затем finish/разбор `radio81.py` schema `run52-radio81/4`); hot-хуки
-  не ставить; правка **данных** (v0.41.0) — только под байт-доказательство дефекта (D45), сейчас его
-  нет. Артефакты: [`run52/RE/`](../mods/konchelga_radio/evidence/run52/RE/),
-  [`run52/DBG_TL1.md`](../mods/konchelga_radio/evidence/run52/DBG_TL1.md),
-  [`run52/VOICE_BRIDGE_DESIGN.md`](../mods/konchelga_radio/evidence/run52/VOICE_BRIDGE_DESIGN.md),
-  [`run51/ANALYSIS.md`](../mods/konchelga_radio/evidence/run51/ANALYSIS.md).
+  D54/D55 (R1/R1′), D56 (`vtbl+0x48`/R2), D57 (`FUN_144d9fb90`), D58 (дефект данных), D59 (`dec_vt_ok` low24), D60 (`VOICE_MGR_PTR_RVA`), D61 (`cache` wave-хендл), D62 (`decseek` ×8), D63 (`DAT_14a924088` — указатель, не BSS), D64 (A1 = гейт размера пакета `len <= 640 Б`, data-рычаг).
+- **Открыто (сессия 108 → run54):** (A1) подтвердить рантаймом `stop_branch=vta8_len` (`FUN_144e64710`,
+  len > 640 Б) — при подтверждении data-рычаг: перекодировать оба трека ≤ 640 Б (CBR 128k/20 мс = 320 Б)
+  и оформить `AWC_DEFECT.md` (решение о v0.41.0 — за владельцем); (A2) по первым валидным `handle`
+  (`dev/mgr/limit/v/w/r1/r2/gate_ok`) и `v_writer` (`h/param_3/param_4/r1/caller RVA`) понять, кто и когда
+  пишет `v` нашему `h` и почему `state=4` не растёт. Если корень чисто рантаймовый без data-рычага —
+  честно зафиксировать (информация к решению по PLAN B на run100).
+- **Следующий шаг:** владелец запускает run54 по [`run54/PROTOCOL.md`](../mods/konchelga_radio/evidence/run54/PROTOCOL.md)
+  (2–3 запуска по 60–90 с на POSHLAYA MOLLY; fail-fast после запуска 1; затем `session.py finish --closed
+  --id 108` и разбор `radio81.py` schema `run54-radio81/6`); hot-хуки не ставить; правка **данных**
+  (v0.41.0) — только по решению владельца после подтверждения (D45/D58). Артефакты:
+  [`run54/RE/`](../mods/konchelga_radio/evidence/run54/RE/), [`run54/PROTOCOL.md`](../mods/konchelga_radio/evidence/run54/PROTOCOL.md),
+  [`run53/ANALYSIS.md`](../mods/konchelga_radio/evidence/run53/ANALYSIS.md).
 
 ## Страховка от хождения по кругу
 

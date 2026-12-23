@@ -1,45 +1,37 @@
 # Состояние проекта
 
-Обновлено: 2026-12-23 (**сессия 107 CLOSED — повтор run53 (3 запуска) VALID: все ветки
-A1 (a)/(b)/(c) опровергнуты, A2 = хендл не закрепляется; первый прогон 53 INVALID D61/D62**).
+Обновлено: 2026-12-23 (**сессия 108: офлайн-RE A1/A2 → причинные модели, гейт надёжности пробы
+(анти-INVALID), проба v0.40.0 + хуки v0.12.0, прогон 54 READY; игра не запускалась**).
 Базовый слой **v0.40.0** (`4ba23743…01c4`, исходный staging не менялся); установлен
 **dbg-TL1** (`c7d21510…5d19`: у нашей станции в TL только наш трек, сток не тронут), хуки
-**v0.11.0** (`7b539c81…`, 21 read-only, новый `detour20 voice_start`), проба **v0.39.0**
-(`3df7eae7…2714f`, **28/28** Rust-тестов: D61/D62 fixed `cache`/`decseek`/`handle`), c208 `68cb67ce…`.
-Python-тесты **147 OK / 4 skip** (`radio81.py` schema `run53-radio81/5`). `session.py finish --closed --id 107` → **CLOSED**, логи в `work/session107/logs/` и
-`run53/logs_repeat/`; диагностика отключена, loader active. `session.py check` → `STATUS: OK`.
-AWC/метаданные проверены openRAGE v0.9.0 и data-кроссчек сессии 106 — **данные валидны**,
-дефекта данных нет; v0.41.0 не ставится (D45/D58); PLAN B отложен до прогона 100 (решение владельца).
+**v0.12.0** (`44783a5d…df3a`, **22 read-only**, новый `detour21 v_writer` на `FUN_140035c50` +
+бридж `Local\KonchelgaVWriterBridge.v1`), проба **v0.40.0** (`c7b3ec42…44ef`, **33/33** Rust-тестов:
+D63 deref + `blk_st`/`ring`/`stop_branch` + `vw_*`/`v_writer`), c208 `68cb67ce…`.
+Python-тесты **148 OK / 4 skip** (`radio81.py` schema `run54-radio81/6`). `session.py prepare --closed
+--id 108 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.40.0.dll`
+→ **READY**, `session.py check` → `STATUS: OK`; прогон 54 ждёт владельца.
+v0.41.0 не ставится (D45/D58); PLAN B отложен до прогона 100 (решение владельца).
 
-**RE сессии 106 (`evidence/run53/RE/`, прочитано в коде):** кэш блоков — per-wave
-`cache = *(u64*)(wave+0xC8)` (не глобал `DAT_149ab8110`, тот мьютекс), запись `0xB0`,
-`count=u16[cache+8]`, `key=block<<32|song`, `state 0/1/4/5`, `refcount +0x8C`, `data +0xA0`;
-load-триггер `FUN_141437620 → FUN_1443a6340` (очередь `DAT_149ab8170..88`); помпа
-`FUN_144e641f0` (гейты `vtable+0xb8` `FUN_144e64420`/`0xc0` `FUN_144e644c0`/`0xa8`
-`FUN_144e64710→FUN_144e64860`, space-гейт исключён). **Писатель `v` (`mgr+0x608+h*8`) =
-`FUN_140035c50` (`0x35C50`)** при `refcount#1→0` и `param_4>=limit`; аллокатор хендла
-`FUN_140c40d40` (`0xC40D40`), освободитель `FUN_14006ff90` (`0x6FF90`) ← sweep `FUN_144ecea30`.
-`FUN_14080eac0` привязывает существующий `h` к пулу (`+0x62a`), но не аллоцирует его.
-Data-кроссчек (`DATA_XCHECK.md`): `0xA3`/`0x48` и packlist хост-пака `flash_fm` идентичны стоку,
-байтового дефекта нет → гипотеза «хостинг в чужом паке» для активного трека не подтверждена.
+**RE сессии 108 (`evidence/run54/RE/`, прочитано в коде + сверено с логами run53; запуском не
+проверялось):**
+- **A1 — `A1_TRANSFER.md`:** помпа `FUN_144e641f0` встаёт на **гейте размера пакета**
+  `FUN_144e64710` (`0x4E64710`): `local_34==1 && bytes-2 < 0x281` (len ≤ 640 Б = размер
+  XApu-слота `0x280`), иначе return 0 и `block+0x10` не сдвигается → **вечный стоп декодера**.
+  Наши Opus-пакеты VBR до **796 Б** (310/9818 > 640; 299/2095 страниц), у стока ровно 320 Б
+  (CBR 128k, 20 мс) — совпадение с логом run53 точное (стоп на стр. 83/88/45 с `seek0=713/682/705`).
+  `blk_st` пишут только помпа (`0/1`) и `stream_setup` (`0`); потребитель blkq —
+  `FUN_144f20630 → FUN_144f20950/990 → FUN_144f20a60/20ad0` (кадровый менеджер, поэтому `blkq≈0`
+  — норма); `loadq` — другая очередь. Это **data-рычаг** (перекодировать ≤ 640 Б), не рантайм-баг.
+- **A2 — `A2_VINIT.md` + D63:** `DAT_14a924088` — **указатель** на кучный dev (0x3DD90 Б),
+  `mgr = dev+0x1660`, `limit = u32[dev+0x1548]` (счётчик кадров); проба v0.37–v0.39 читала BSS
+  без deref → **все `v/w/r1/r2/limit/g1/g2` в run52–53 невалидны (D63)**. Гейт `FUN_144da4540` =
+  `(w&0x7fff)!=0x7fff && v<=limit` (u32). `v` пишет только `FUN_140035c50` при `r1→0` и
+  `param_4>=limit` (дедлайн); при жизни хендла (`r1>0`) `v/w` не пишутся (свежий слот v=0 → гейт
+  проходит); sweep `FUN_144ecea30` освобождает при `r2=0 && r1=0` три визита. Общего корня с A1 нет.
 
-**Итог повтора run52 (`run52/ANALYSIS.md` §5, VALID):** **A1 — H-DECODE подтверждён**: у нашего
-декодера (`song=0x137e`, `total=18848696`) `fill→0`, `write=0`, `free=cap=23040`, `pos` замер
-(1024 / 15221172) при `fill=8720..21280`, `pos_stuck=False` у 156–223 стоковых декодеров;
-**space-гейт исключён** (место полностью свободно) → причина в подаче/кэше A1_CACHE, не в данных.
-**A2:** с валидным `gate_mgr` `g1=0` уже на входе в 42/47 тиков (`gate_v=0x7fffffff`,
-`gate_r2=-1` = хендл не выдан, `g2=0`) → промоушен не доходит до `vtable+0x48` (A2-a).
-Точная правка — под новое ТЗ владельца; hot-хуки не ставить.
-
-**Разбор первого прогона 52 (`run52/ANALYSIS.md`):** 3 запуска, хуки/bridge отработали штатно
-(21/21 `ok(0)`, 36546 `voice_start`, без крашей, Flash FM в порядке), но **два бага пробы v0.36.0
-обнулили оба решающих замера**: D59 `dec_vt_ok` сравнивал low24 абсолютного адреса (при ASLR
-`0x7ffd73eb0000` → `0x4a4730` вместо `0x5f4730`) → `dec_ok=0` во всех 32079 `voice`, `ring`-строк 0;
-D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref → `gate_mgr=0`/`g1=0`
-во всех 446 `s4_gate` (все замеры `g1`/`gate_*` в прогонах 44–52 невалидны). Исправлено в v0.37.0;
-повтор run52 (`run52/PROTOCOL.md` §0) владелец проводит только на нашей станции (stock-smoke
-`detour20` уже пройден; контроль внутренний: `song=4990` vs стоковый декодер), fail-fast по
-`dec_ok=1`/`ring`/`gate_mgr≠0`.
+**Итог повтора run53 (сессия 107, VALID, `run53/ANALYSIS.md` §5):** A1 все ветки (a)/(b)/(c)
+опровергнуты (кэш `state=4`/`refcount=1..2`, гейты помпы открыты, помпа пишет 1–3 с затем
+`fill→0`); A2 — хендл не закрепляется (числа A2 из run53 сняты D63). Данные валидны (D58).
 
 Живой снимок «сейчас» (без истории); история по сессиям — [CHANGELOG.md](CHANGELOG.md), стены и
 реестр опровергнутого — [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md), индекс прогонов —
@@ -51,6 +43,28 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
   «Райские цветы») через нативный аудиодвижок игры. Наша станция — отдельная (не копия Flash FM);
   стоковые станции не трогаем, рантайм-подмену PCM и внешние плееры не используем. Пакет
   `core.radiostation.flash_fm.rpf` в v0.35.0 — лишь временный хост для нашего AWC (не финальная схема).
+- **Состояние на сессию 108 (прогон 54 READY, 23.12.2026; игра не запускалась):**
+  - **RE A1 (`run54/RE/A1_TRANSFER.md`):** помпа встаёт на гейте размера пакета `FUN_144e64710`
+    (`len ≤ 640 Б`; наши VBR-пакеты до 796 Б, у стока 320 Б) — **data-рычаг**: перекодировать
+    оба трека ≤ 640 Б (CBR 128k/20 мс = 320 Б) и оформить `AWC_DEFECT.md`; v0.41.0 **не ставится**
+    в этой сессии (решение владельца). Ветки `blk_st`/`space`/`gate_c0`/`vta8_custom` — маловероятны,
+    но проба v0.40.0 их различает (`stop_branch`).
+  - **RE A2 (`run54/RE/A2_VINIT.md`) + D63:** `DAT_14a924088` — указатель (dev), `mgr=dev+0x1660`,
+    `limit=u32[dev+0x1548]`; проба v0.37–v0.39 читала BSS → **числа A2 run52–53 сняты**. `v` пишет
+    только `FUN_140035c50` при `r1→0`; гейт `(w&0x7fff)!=0x7fff && v<=limit`; sweep `FUN_144ecea30`
+    освобождает при `r2=0 && r1=0` три визита.
+  - **Инструментация run54 (сессия 108):** стейджинг **dbg-TL1** (`work/session104/staging-dbg-TL1`,
+    не менялся), хуки **v0.12.0** (`44783a5d…df3a`, **22 read-only**, `detour21 v_writer` на
+    `FUN_140035c50` + бридж `Local\KonchelgaVWriterBridge.v1`), проба **v0.40.0** (`c7b3ec42…44ef`,
+    **33/33** Rust: D63 deref в `handle` и `s4_gate`, `decseek` + `ring_cap/fill/free`/`blkq`/
+    `free_xapu`/`len_ok`/`stop_branch`, `v_writer` + `vw_*` в `handle`), `radio81.py` schema
+    `run54-radio81/6` (**148 OK / 4 skip**). Гейты: аудит offset’ов **89 PASS**, arity 22/22 PASS,
+    `prerun_verify --profile dbg-tl1` PASS, `session.py check` OK.
+  - **Протокол run54:** [`run54/PROTOCOL.md`](mods/konchelga_radio/evidence/run54/PROTOCOL.md) —
+    2–3 запуска по 60–90 с на POSHLAYA MOLLY, fail-fast после запуска 1 (`version=0.40.0`,
+    `stop_branch=`, `v_writer`/`vw_*`, 22/22 `ok(0)`); решающая таблица — в протоколе.
+  - **Гейт надёжности пробы (анти-INVALID):** `probe/README.md`, `docs/WORK_HYGIENE.md`, `AI_CONTEXT.md`
+    п. 11 — `prepare` запрещён, пока синтетические unit-тесты и `probe_offset_audit.py` не зелёные.
 - **Состояние на сессию 107 (повтор run53 CLOSED, VALID, 23.12.2026):**
   - **Данные (офлайн, openRAGE v0.9.0):** наши AWC декодированы независимым инструментом целиком
     (196.341 с / 138.513 с, 0 обрывов, RMS совпадает с исходными opus; 9/6 блоков Opus 48 кГц),
@@ -125,6 +139,8 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
 
 | Прогон 53 (сессия 106, dbg-TL1 + хуки v0.11.0 + проба v0.38.0) | 3 запуска, только наша станция (тишина / ~1 с / тишина), **INVALID (D61/D62)**: `cache`-строк 0, `decseek` blk_* мусор; хуки/bridge/ring/handle/s4_gate валидны (21/21 `ok(0)`, 19070 `voice_start`), H-DECODE 3-й раз, A2: хендл `0x0114` выдан `r1=r2=1`, но `v=0x80000001 > limit` → `g1=0`, `g2=0x0100` → kill(3) | прогон 53, `run53/ANALYSIS.md`, `run53/logs/`, `work/session106/` |
 | Прогон 53 повтор (сессия 107, dbg-TL1 + хуки v0.11.0 + проба v0.39.0) | 3 запуска, только наша станция (слух ~3 с / ~1 с / ~1 с + перебивка на 25 с), **VALID**: fail-fast PASS (`cache` 935/527 `owns=1`, `decseek` валиден, `handle` 1532, `ring` 10043). **A1 все ветки (a)/(b)/(c) опровергнуты:** кэш `state=4`/`refcount=1..2`/`evicted=0`/`free=0`, гейты помпы открыты, помпа пишет 1–3 с (`fill` до 20568) затем `fill→0` → подача встаёт после старта, не голодание кэша. **A2:** хендл не закрепляется (`v=0x7fffffff`/`0x80000001`, `r2=-1`/`-32768`, `g1=0`, `g2=0x0100/0x0101` → kill(3)) | прогон 53, `run53/ANALYSIS.md` §5, `run53/logs_repeat/`, `work/session107/` |
+
+| Прогон 54 (сессия 108, dbg-TL1 + хуки **v0.12.0** + проба **v0.40.0**) | **READY — ждёт владельца** (игра не запускалась). RE: `run54/RE/{A1_TRANSFER,A2_VINIT}.md`; проба v0.40.0 (`c7b3ec42…`, 33/33 Rust, D63 fix + `stop_branch` + `v_writer`), хуки v0.12.0 (22 read-only, `detour21`), аудит 89 PASS, arity 22/22 PASS. Цель: подтвердить `vta8_len` (A1) и получить первые валидные A2 (`v_writer`/`vw_*`) | `run54/PROTOCOL.md`, `run54/RE/A1_TRANSFER.md`, `run54/RE/A2_VINIT.md` |
 
 **Повтор run52 (сессия 105) CLOSED; полного звучания нет; точечная правка — по новому ТЗ владельца.**
 
@@ -230,23 +246,39 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
   `mgr+0x608+h*8`, `limit` (`mgr+0x1548`), `state` (`deck+0x54`) → R2 в прежней формулировке
   опровергнута кодом; менеджер голосов `mgr = DAT_14a924088+0x1660`: `+0x608+h*8` `{v u32, w u16,
   b u8}`, `+0x1e08+h*2` refcount#1, `+0x2408+h*2` refcount#2, `+0x2a08+h*2` epoch, `+0x1548` limit.
+- **Передача блока, помпа, `v`-инициализация (сессия 108, `run54/RE/A1_TRANSFER.md`,
+  `run54/RE/A2_VINIT.md`; сверено с дизассемблером `0x4E641F0..0x4E643A2`):**
+  помпа `FUN_144e641f0` порядок ветвей return 0: `gate_b8` (`FUN_144e64420`) → `blk_st==1`
+  (`gate_c0=FUN_144e644c0`; иначе consume `FUN_144e64b10`+`FUN_144e64570`, `blk_st=0`) → `blk_st∉{0,1}`
+  → `block_fill FUN_144e644e0` → `FUN_144e64480` (len=0 → `blk_cnt++`, `>=blk_lim` → EOF
+  `FUN_144e65070`, иначе `FUN_144e64af0` стр. +0x800) → space-гейт `cap-fill <= 2*local_34*d4`
+  → `FUN_144e64710` (`local_34==1 && bytes-2 < 0x281`, т.е. **len ≤ 640 Б**) → иначе return 0,
+  `block+0x10` не сдвигается (вечный стоп). Потребитель blkq (`0x9AE8C70/80`) — кадровый
+  `FUN_144f20630 → FUN_144f20950/990 → FUN_144f20a60/20ad0` (слот XApu `0x280` Б); `loadq`
+  (`0x9AB8170`) — отдельная очередь. `blk_st` пишут только помпа (`0/1`) и `stream_setup`
+  (`block[dec+0xf0]+0x20=0`); значений `∉{0,1}` не пишет никто. Наш AWC: 310/9818 пакетов > 640
+  (max 796), сток 8451×320 Б. **`v` (A2):** `DAT_14a924088` — указатель на dev; `FUN_144da4540(v,w)`
+  = `(w&0x7fff)!=0x7fff && v<=limit` (u32, `limit` — счётчик кадров `dev+0x1548`); `v` пишет только
+  `FUN_140035c50` при `r1→0` и `param_4>=limit`; при `r1>0` `v/w` не пишутся; sweep `FUN_144ecea30`
+  освобождает при `r2==0 && r1==0` три визита (`FUN_14006ff90`).
 
 ## Гипотезы и открытые вопросы
 
 - **Закрытые гипотезы** (H-TABLE1, H-CODEX, H-BLOCK, «4 условия листа», H-DURATION и др.) — см.
   реестр D в [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md); повторно не проверять.
-- **H-DECODE (рабочая):** звук пропадает, потому что декодер перестаёт забирать данные из волны
-  (позиция `s1`/`u120` замирает при валидных полях wave, `f94=2`, провайдер жив; смерть — позже,
-  через `vtable+0x70==0`). Путь `voice_start → decoder+0x100` теперь есть (хук `detour20` + бридж),
-  `ring` измеряется в run52; **данные (AWC/метаданные) независимо проверены openRAGE v0.9.0 —
-  валидны** (`run52/RE/AWC_VALIDATION.md`), дефекта данных нет (D45/D58).
+- **A1 (сессия 108, прочитано в коде; run54 проверяет):** помпа встаёт на `FUN_144e64710`
+  (`len > 640 Б`, `vta8_len`) → у нашего AWC VBR-пакеты до 796 Б; data-рычаг — перекодировать
+  ≤ 640 Б (CBR 128k/20 мс = 320 Б). Прежняя H-DECODE (декодер не забирает) снята как объяснение
+  причины: `ring`/`pos` замирают потому, что помпа уже не ставит запросы; **данные валидны
+  контейнерно (D58)**, но фрейминг не влезает в XApu-слот 0x280. Проба v0.40.0 различает ветки
+  (`stop_branch`: `vta8_len`/`space`/`gate_c0`/`blk_st`/`eof`/`vta8_custom`/`pass`).
 - **Писатель `s1`:** в `.text` не идентифицирован (D53); кандидат — методы wave-объекта, но
   vtable `0x60645A0` не в упакованном регионе (D51).
-- **Ветка `4→5` (A2):** R1′ опровергнута (D55), R2 в прежней формулировке (`FUN_144f22a30`) —
-  опровергнута кодом (D56); остаются гипотезы **A2-a** (`g1==0` уже на входе / `b&1` / refcount#1==0),
-  **A2-b** (`state=6` транзиент), **A2-c** (`FUN_14080ea80` ret≠1: `deck+0x94 != 2`, `deck+0x9c==-1`,
-  провайдер `deck+0x340/0x348` пуст, `pool_rec+0x62a != h`), **A2-d** (дека не в тике);
-  дискриминаторы — в пробе v0.37.0 (`gate_r1/r2/ep`, `b`, refcounts, поля деки), проверка — повтор run52 (VALID, A2-a).
+- **Ветка `4→5` (A2):** R1′ (D55), R2 (D56) опровергнуты; числа A2 прогонов 52–53 сняты (D63:
+  BSS без deref). По коду (A2_VINIT): `v` — дедлайн освобождения, пишется только при `r1→0`;
+  свежий слот `v=0,w=0` проходит гейт; sweep освобождает при `r2=0 && r1=0` три визита. run54
+  (проба v0.40.0: `dev/mgr/limit/v/w/b/r1/r2/ep/gate_ok` + `v_writer`/`vw_*` из `detour21`)
+  даёт первые валидные значения и ответ, кто/когда пишет `v` нашему `h`.
 - **H-CLASS8:** даже при разрешённом банке отказ может быть в `0x45F6E0`/`0x16BB6C0` для нашего
   class-8 (прогон 26: class-8 побайтно = good_4_u, но сырой sref из-за отсутствия релокации).
 - **D44:** почему строка 5955 в массиве rows в памяти имеет `{0x803e392c, 1}` вместо файловых
@@ -258,26 +290,27 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
 
 ## Артефакты и откат
 
-- Активный стейджинг (повтор run53 READY): `work/session104/staging-dbg-TL1` (dbg-TL1 на базе v0.40.0,
+- Активный стейджинг (run54 READY, сессия 108): `work/session104/staging-dbg-TL1` (dbg-TL1 на базе v0.40.0,
   `audio.rpf` SHA `c7d21510…5d19`, 21 файл; в нашем TL только наш трек — `count 2→1`).
 - Исходный слой v0.40.0: `work/session92/staging-v0.40.0` (`audio.rpf` SHA `4ba23743…01c4`,
   21 файл; не менялся; единственный staging в `work/` кроме активного). Цепочка пересборки:
   `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (AWC v0.39.0: make_awc +
   scale_section_markers) → build_v0400`; dbg-TL1 — `tools/build_dbg_tl1.py` (`run52/DBG_TL1.md`).
-  - Проба: `work/probe/konchelga_probe_v0.39.0.dll`
-    (`3df7eae7cb66851dd1c2a9c95496a31d437bf3a8826e0a9f838b88ca2012714f`, 28/28 Rust-тестов),
-    исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.39.0); активна в VODKA.
-    v0.38.0 (`f942d444…466e24`) — INVALID (D61/D62), логи прогона 53 в `work/session106/logs/`.
-    v0.37.0 (`c86cba8c…e8c9c`) — логи повтора run52 в `work/session105/logs/`;
-    v0.36.0 (`068d1646…abab`) — INVALID (D59/D60), логи первого прогона 52 в `work/session104/logs/`.
-- Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.11.0**, 21 read-only, новый
-  `detour20 voice_start FUN_14007fc70`, `.asi` `7b539c81…a318`), `konchelga_c208_hook.c`
-  (`.asi` `68cb67ce…7f24`), сборка `vise/build-runtime-hooks.cmd`. Для run52 оба активны в VODKA.
+  - Проба: `work/probe/konchelga_probe_v0.40.0.dll`
+    (`c7b3ec422e3e8acff98b82a23697c03b0ca97ba9afa968b0971aa80bb5a144ef`, 33/33 Rust-тестов),
+    исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.40.0); активна в VODKA.
+    v0.39.0 (`3df7eae7…2714f`, 28/28) — логи повтора run53 в `work/session107/logs/` (и `run53/logs_repeat/`).
+    v0.38.0 (`f942d444…466e24`) — INVALID (D61/D62); v0.37.0 (`c86cba8c…e8c9c`) — повтор run52 VALID;
+    v0.36.0 (`068d1646…abab`) — INVALID (D59/D60).
+- Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.12.0**, 22 read-only, новый
+  `detour21 v_writer` на `FUN_140035c50` + бридж `Local\KonchelgaVWriterBridge.v1`, `.asi`
+  `44783a5d…df3a`), `konchelga_c208_hook.c` (`.asi` `68cb67ce…7f24`), сборка
+  `vise/build-runtime-hooks.cmd`. Для run54 оба активны в VODKA.
 - Откат: `session.py prepare --closed --id <NN> --staging work\session92\staging-v0.40.0 ...`;
-  бинарники хуков v0.10.0 / пробы v0.35.0 — `work/session104/backup/` (текущий бэкап перед
-  prepare), архивный rollback — `work/session102/backup/` (хуки v0.10.0 `1ad9caca…`, c208
-  `68cb67ce…`, `xinput1_4.dll` `75fbb1ac…`, `vicerpf_mods.dll` `0d09b392…`, проба v0.34.0
-  `f366eba9…`).
+  бинарники хуков v0.11.0 (`7b539c81…`) и пробы v0.39.0 (`3df7eae7…`) — `work/session104/backup/`
+  (и `work/session108/backup/disabled_konchelga_runtime_hooks.asi`), архивный rollback —
+  `work/session102/backup/` (хуки v0.10.0 `1ad9caca…`, c208 `68cb67ce…`, `xinput1_4.dll`
+  `75fbb1ac…`, `vicerpf_mods.dll` `0d09b392…`, проба v0.34.0 `f366eba9…`).
 - Патченный `vicerpf`: `work/vicerpf-src/target/release/vicerpf.exe` (поддерживает `.patch.json` и
   сортировку TOC; исходник — `work/vicerpf-src`, патч — `mods/konchelga_radio/tools/patches/vicerpf-core-toc-sort.patch`).
 - Откат данных: `python mods/konchelga_radio/tools/session.py prepare --closed --staging <staging> [--no-hooks]`;
@@ -300,18 +333,17 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
 
 ## Следующий шаг
 
-1. **Новое ТЗ владельца** — точечная правка под уточнённые корни повтора run53 (VALID):
-   - **A1 (все ветки (a)/(b)/(c) опровергнуты):** кэш-запись `song=4990` loaded (`state=4`,
-     `refcount=1..2`, `evicted=0`, `block=0xffffffff`), `decseek` гейты открыты (`gate_b8=1`,
-     `vta8_ok=1`, `seek0=705/762`, `blk_cnt<254`); помпа **пишет 1–3 с** (`fill` до 20568/1004/716),
-     затем **подача встаёт** (`fill→0`, `pos` замер ~16.6М) → RE передачи блока из загруженной
-     записи в помпу (`FUN_144e64860` ↔ `FUN_144e64710` / `vtable+0xa0` `FUN_144e64b10`,
-     `FUN_144e64570`), `loadq` растёт, `blkq≈0/0`.
-   - **A2:** хендл не закрепляется (`v=0x7fffffff`/`0x80000001`, `r2=-1`/`-32768`, `g1=0`,
-     `g2=0x0100/0x0101` → kill(3)) при `d94=2`, `st61c=3`, `d9c=3`, `p340` жив.
-   - Конвергентная гипотеза (не факт): один рантайм-путь удержания активного голоса/блока после старта.
-2. **Откат** на `work/session92/staging-v0.40.0` — `session.py prepare --closed --id <NN> --staging
-   work\session92\staging-v0.40.0`; бинарники — `work/session104/backup/`.
-3. **Точечная правка** — только под доказанный корень; без байт-доказательства дефекта данных
-   v0.41.0 не ставить (D45/D58). PLAN B отложен до прогона 100 (решение владельца). Hot-хуки
-   (`0x127220`/`0x4FD4020`/`0x4F22A30`/`0x80EA80`/помпа `0x4E641F0`) не ставить (правило 2).
+1. **Владелец запускает run54** по [`run54/PROTOCOL.md`](mods/konchelga_radio/evidence/run54/PROTOCOL.md):
+   2–3 запуска по 60–90 с на POSHLAYA MOLLY; fail-fast после запуска 1 (`version=0.40.0`,
+   `stop_branch=`, `v_writer`/`vw_*`, 22/22 `ok(0)`); затем `session.py finish --closed --id 108`,
+   `radio81.py` (schema `run54-radio81/6`), вердикт по решающей таблице.
+2. **Ожидание (прочитано в коде, не проверено запуском):** A1 → `stop_branch=vta8_len` (гейт
+   `FUN_144e64710`, len > 640 Б) — тогда data-рычаг: перекодировать оба трека ≤ 640 Б (CBR 128k/
+   20 мс = 320 Б) и оформить `AWC_DEFECT.md`; решение о v0.41.0 — за владельцем (D45/D58).
+   A2 → первые валидные `handle` (`dev/mgr/limit/v/w/r1/r2/gate_ok`) + `v_writer` (`h, param_3,
+   param_4, r1_before/after, caller RVA`): кто и когда пишет `v` нашему `h`.
+3. **Если корень окажется чисто рантаймовым без data-рычага** — честно зафиксировать (информация
+   к решению по PLAN B на run100); data-рычаг искать до конца. PLAN B не трогать.
+4. Откат на `work/session92/staging-v0.40.0` — `session.py prepare --closed --id <NN> --staging
+   work\session92\staging-v0.40.0`; бинарники — `work/session104/backup/` / `work/session108/backup/`.
+   Hot-хуки (`0x127220`/`0x4FD4020`/`0x4F22A30`/`0x80EA80`/помпа `0x4E641F0`) не ставить (правило 2).

@@ -10,25 +10,24 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
-**Run 53 VALID (сессия 107, 23.12.2026; повтор, 3 запуска).** Повтор run 52 (сессия 105,
-3 запуска) **VALID: H-DECODE подтверждён, A2-a** (`run52/ANALYSIS.md` §5); первый прогон 52
-(сессия 104) **INVALID (D59/D60)**. Первый прогон 53 (сессия 106, v0.38.0) **INVALID (D61/D62)**; повтор (v0.39.0)
-**VALID**: все ветки A1 (a)/(b)/(c) опровергнуты — кэш-запись `song=4990` loaded (`state=4`,
-`evicted=0`), помпа пишет 1–3 с затем `fill→0`; A2 — хендл не закрепляется (`v=0x7fffffff`,
-`r2=-1`, kill(3)). Офлайн-RE: `run53/RE/{A1_LOAD,A2_ISSUER,DATA_XCHECK}.md`; разбор —
-`run53/ANALYSIS.md` §5, логи — `run53/logs_repeat/`. Базовый слой **v0.40.0** (`4ba23743…01c4`),
-**dbg-TL1** (`c7d21510…5d19`), хуки **v0.11.0** (21 read-only), проба **v0.39.0** `3df7eae7…2714f`
-(**28/28** Rust: `cache`/`decseek`/`handle` + всё v0.37.0), Python-тесты **147 OK / 4 skip**.
-**Слух: цепочка данных работает, но полного звучания нет** — наш трек слышен 1–15 с, затем тишина.
-**Итог RE:** данные валидны (openRAGE v0.9.0: наши AWC декодированы целиком, метаданные
-согласованы → дефекта данных нет, v0.41.0 не ставится, D45); **A1** — найден hookable
-`voice_start FUN_14007fc70` (`voice+0x60` = декодер, кольцо `decoder+0x100`), мост до `ring` измеряется
-в повторе run52: **H-DECODE подтверждён** (`fill→0`/`write=0`/`free=cap` у нас при `fill>0` у контроля, space-гейт исключён → A1_CACHE);
-**A2** — `vtbl+0x48 = FUN_14080ea80` (D56), с валидным `gate_mgr` подтверждена **A2-a** (`g1=0` на входе,
-`gate_v=0x7fffffff`, `gate_r2=-1`). Протокол run53 и решающая таблица —
-[`run53/PROTOCOL.md`](mods/konchelga_radio/evidence/run53/PROTOCOL.md); PLAN B отложен до
-прогона 100 ([`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)). Живой снимок — [`PROJECT_STATE.md`](PROJECT_STATE.md);
-история — [`CHANGELOG.md`](CHANGELOG.md).
+**Прогон 54 READY (сессия 108, 23.12.2026; игра не запускалась).** Офлайн-RE закрыл два вопроса
+run53: **A1** — помпа встаёт на гейте размера пакета `FUN_144e64710` (`len ≤ 640 Б`; наши
+VBR-пакеты до 796 Б, у стока 320 Б → data-рычаг: перекодировать ≤ 640 Б, `AWC_DEFECT.md`);
+**A2** — `DAT_14a924088` оказался указателем (D63: проба v0.37–v0.39 читала BSS → числа A2
+run52–53 сняты), `v` пишет только `FUN_140035c50` при `r1→0`. RE:
+`run54/RE/{A1_TRANSFER,A2_VINIT}.md`. Инструментация: слой **v0.40.0** (`4ba23743…01c4`),
+**dbg-TL1** (`c7d21510…5d19`), хуки **v0.12.0** (`44783a5d…df3a`, 22 read-only, новый
+`detour21 v_writer` + бридж `Local\KonchelgaVWriterBridge.v1`), проба **v0.40.0**
+`c7b3ec42…44ef` (**33/33** Rust: D63 fix, `blk_st`/`ring`/`stop_branch`, `vw_*`/`v_writer`),
+`radio81.py` schema `run54-radio81/6`, Python-тесты **148 OK / 4 skip**, аудит offset’ов **89 PASS**.
+Гейт надёжности пробы (анти-INVALID D59–D63): `prepare` запрещён без зелёных синтетических
+тестов и аудита (`probe/README.md`, `docs/WORK_HYGIENE.md`).
+**Слух (run53, VALID):** наш трек слышен 1–15 с, затем тишина; полного звучания нет.
+**Итог RE:** данные валидны контейнерно (openRAGE v0.9.0, D58), но фрейминг не влезает в лимит
+движка; v0.41.0 не ставится (D45/D58); PLAN B отложен до прогона 100
+([`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)). Протокол run54 и решающая таблица —
+[`run54/PROTOCOL.md`](mods/konchelga_radio/evidence/run54/PROTOCOL.md); живой снимок —
+[`PROJECT_STATE.md`](PROJECT_STATE.md); история — [`CHANGELOG.md`](CHANGELOG.md).
 
 ## ROADMAP · POSHLAYA MOLLY
 
@@ -90,8 +89,8 @@ SIX MOD MASTER/
 │  ├─ README.md           список модов
 │  └─ konchelga_radio/    ★ мод «POSHLAYA MOLLY» (нативная радиостанция)
 │     ├─ tools/           генератор, сборки, гейты, session.py, тесты
-│     ├─ vise/            read-only хуки VISE (runtime hooks v0.11.0, c208)
-│     ├─ probe/           read-only проба (Rust, v0.39.0)
+│     ├─ vise/            read-only хуки VISE (runtime hooks v0.12.0, c208)
+│     ├─ probe/           read-only проба (Rust, v0.40.0)
 │     ├─ evidence/        отчёты, JSON, протоколы и логи прогонов
 │     ├─ assets/          ассеты владельца (AWC, opus/mp3, иконки)
 │     └─ templates/       шаблоны патчей
@@ -103,7 +102,7 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 147 OK / 4 skip; Rust 28/28 отдельно
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 148 OK / 4 skip; Rust 33/33 отдельно
 python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> --staging work\session92\staging-v0.40.0
 python mods\konchelga_radio\tools\session.py finish --closed --id <NN>
 ```
