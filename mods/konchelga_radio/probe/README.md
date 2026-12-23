@@ -127,17 +127,24 @@ Read-only: не пишет файлы игры/архивы/ресурсы/ау�
   A2-c `d94/d9c/d340/d348/p62a`, `st61c`.
 Тесты **28/28** (добавлен `v0380_cache_summary_and_constants`), `radio81.py` schema `run53-radio81/5`.
 
+**v0.39.0 (сессия 107, D61/D62):** исправлены два бага пробы v0.38.0, обнуливших `cache` и
+исказивших `decseek` в первом прогоне 53 (`evidence/run53/ANALYSIS.md`): `emit_cache_row`
+теперь берёт wave-хендл из `parent+0x7C` (`parent = provider_ptr(base, deck+0x340)`), а не
+`deck+0x7C`; база активного блока `decseek_block_off(act) = act*0x60 + 0x10` (pointer-арифметика
+`longlong*` ×8 в `FUN_144e641f0`), а не `act*0xC + 2`. Тесты **28/28**.
+
 Сборка и тесты (локально, у владельца):
 ```powershell
 $Mod  = "C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio"
 $Work = "C:\unreal_project\SIX MOD MASTER\work\probe"
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o "$Work\konchelga_probe_v0.38.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
-rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0380.exe"
-& "$Work\probe_tests_v0380.exe"   # 28/28
+  -o "$Work\konchelga_probe_v0.39.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
+rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0390.exe"
+& "$Work\probe_tests_v0390.exe"   # 28/28
 ```
-DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 106 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.38.0.dll`
-(никогда в папку игры). SHA-256 v0.38.0: `f942d444295e2e2fefa3f0bc4c44ed484f5f44927a492e8e5dc91fa611466e24`
+DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 107 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.39.0.dll`
+(никогда в папку игры). SHA-256 v0.39.0: `3df7eae7cb66851dd1c2a9c95496a31d437bf3a8826e0a9f838b88ca2012714f`
+(v0.38.0: `f942d444…466e24` — INVALID, D61/D62;
 (v0.37.0: `c86cba8c…e8c9c`; v0.36.0: `068d1646…abab` — INVALID, D59/D60; v0.35.0: `dedd6fe7…2594`,
 v0.34.0: `f366eba9…f887fb0`, v0.33.0: `a3ae0312…44895e7`, v0.32.0: `7678a193…e02d4b1`,
 v0.31.0: `0cc02784…5719f`, v0.30.0: `6a47750a…ac642`, v0.29.0: `588e4d18…2e0d`, v0.27.0: `8bd1f7a9…b9d9`).

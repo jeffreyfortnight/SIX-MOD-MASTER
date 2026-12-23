@@ -1,5 +1,28 @@
 # Changelog
 
+## Сессия 107 · прогон 53 INVALID (D61/D62), проба v0.39.0, повтор READY (23.12.2026)
+
+- Владелец провёл **3 запуска** прогона 53 (v0.38.0): тишина / ~1 с / тишина
+  (`run53/RUN53_OBSERVATION.md`).
+- **Вердикт: INVALID для решающей таблицы A1 — инструментальный отказ (D61/D62)**,
+  `run53/ANALYSIS.md`: хуки/bridge/ring/handle/s4_gate валидны (21/21 `ok(0)`, 19070
+  `voice_start`, `dec_ok=1` 19209, `ring` 11780, `gate_mgr=0x7ffd7e7d56e8`), но:
+  - **D61:** `emit_cache_row` брал wave-хендл из `deck+0x7C` вместо `parent+0x7C`
+    (`provider_ptr(base, deck+0x340)`) → **`cache`-строк 0**, ветки A1 (a)/(b) не измерены.
+  - **D62:** `decseek` база блока `dec + act*0xC + 2` без ×8 (`longlong*` в `FUN_144e641f0`
+    → `act*0x60 + 0x10`) → `blk_st/blk_cnt/blk_lim/seek0` мусор; валидны только гейты
+    (`gate=4`, `gate_b8=1`, `gate_c0=0`, `vta8_ok=1`), ветка (c) не разделена.
+- **Валидный побочный факт по A2:** зап.1 хендл `0x0114` **выдан** (`r1=r2=1`, `ep=1`,
+  `d94=2`), но `v=0x80000001 > limit` в 80/98 тиков → `g1=0`, `g2=0x0100` → `kill(3)`,
+  а не «молчаливый return» как в run52. H-DECODE подтверждён 3-й раз (`ring`).
+- **Проба v0.39.0** `3df7eae7cb66851dd1c2a9c95496a31d437bf3a8826e0a9f838b88ca2012714f`
+  (28/28 Rust): D61/D62 исправлены; `session.py finish --closed --id 106`, логи в
+  `work/session106/logs/` и `run53/logs/` (hooks.log.gz, SHA256SUMS, README).
+- **Повтор READY:** `session.py prepare --closed --id 107 --staging work\session104\staging-dbg-TL1
+  --probe work\probe\konchelga_probe_v0.39.0.dll` → READY, `session.py check` → `STATUS: OK`.
+  Записи D61/D62 в `docs/KONCHELGA_ROADMAP.md`.
+
+
 ## Сессия 106 · офлайн-RE корней A1/A2, проба v0.38.0, run53 READY (23.12.2026, игра не запускалась)
 
 - **Решение владельца:** PLAN B отложен до прогона 100; идём старым путём (data-level + read-only).

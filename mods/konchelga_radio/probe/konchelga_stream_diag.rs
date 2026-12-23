@@ -176,7 +176,7 @@ const CONT_VT: u32 = 0x065F_9010;
 // total/flags, song = u32[[slot+0xC0]+4] and the header samples; wave rows add w+0xc0 / c0+4 /
 // c0+0xc; parent rows add A2 discriminators d9c/d318/d330/d2f0/d2f8/d328/d350/d358/d80/d88;
 // s4_gate rows add handle refcounts r1/r2 and epoch.
-const PROBE_VERSION: &str = "0.38.0";
+const PROBE_VERSION: &str = "0.39.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -2183,10 +2183,18 @@ unsafe fn emit_cache_row(base: usize, t_abs: u64, wave: usize, song: u32) {
     ));
 }
 
+/// Pure: byte offset of active block base from decoder (FUN_144e641f0 `longlong*` arithmetic).
+fn decseek_block_off(act: usize) -> usize {
+    act * 0x60 + 0x10
+}
+
 /// One `decseek` row per watched decoder: pump gate / active block / seek counters.
 unsafe fn emit_decseek_row(base: usize, t_abs: u64, dec: usize, sid: u16, song: Option<u32>) {
+    // v0.39.0 fix (D62): FUN_144e641f0 uses `longlong *plVar1 = param_1 + act*0xc + 2`,
+    // so byte offset is (act*0xc + 2)*8 = act*0x60 + 0x10. v0.38.0 used act*0xc + 2
+    // (missing *8) -> blk_st/blk_cnt/blk_lim/seek0 were garbage.
     let act = read_u32(dec + 0xF4).unwrap_or(0) as usize;
-    let blk = dec + act * 0xC + 2;
+    let blk = dec + decseek_block_off(act);
     let blk_state = read_u32(blk + 0x20).unwrap_or(0);
     let blk_cnt = read_u32(blk + 0x4C).unwrap_or(0);
     let blk_limit = read_u32(blk + 0x50).unwrap_or(0);
@@ -3573,15 +3581,26 @@ unsafe fn leafwatch_tick(mgr: usize) {
                 }
             }
         }
-        // cache snapshot from our wave (parent +0x7C wave handle -> song=4990)
+        // cache snapshot from our wave (v0.39.0 fix, D61): wave handle is at parent+0x7C,
+        // where parent = provider_ptr(base, deck+0x340) -- same path as leafwatch_wave(pp).
+        // v0.38.0 wrongly read deck+0x7C, so song=4990 was never found and cache rows = 0.
         if label == "ours" {
             let table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
+            let mut emitted = false;
             for off in [0x020usize, 0x028usize] {
                 let deck = read_usize(st + off).unwrap_or(0);
                 if !is_readable_region(deck) {
                     continue;
                 }
-                let h = read_u16(deck + 0x7C).unwrap_or(0xffff);
+                let p340 = read_u64(deck + 0x340).unwrap_or(0);
+                let pp = match unsafe { provider_ptr(base, p340) } {
+                    Some((pp, _, _, _)) => pp,
+                    None => continue,
+                };
+                if pp == 0 || !is_readable_region(pp) {
+                    continue;
+                }
+                let h = read_u16(pp + 0x7C).unwrap_or(0xffff);
                 let wave = wave_obj_ptr(table, h).unwrap_or(0);
                 if wave == 0 || !is_readable_region(wave) {
                     continue;
@@ -3594,8 +3613,12 @@ unsafe fn leafwatch_tick(mgr: usize) {
                 };
                 if song == OUR_SONG {
                     unsafe { emit_cache_row(base, t_abs, wave, song) };
+                    emitted = true;
                     break;
                 }
+            }
+            if !emitted {
+                log_line(&format!("{t_abs}\tcache\tsong={OUR_SONG}\tnote=wave_not_found"));
             }
         }
     }
@@ -3856,7 +3879,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.38.0");
+        assert_eq!(PROBE_VERSION, "0.39.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -4080,7 +4103,7 @@ mod tests {
 
     #[test]
     fn v0350_ungated_pf8_p7f_and_version() {
-        assert_eq!(PROBE_VERSION, "0.38.0");
+        assert_eq!(PROBE_VERSION, "0.39.0");
         // pf8 = byte +0xF8 (stop/wait bit 0x10), p7f = byte +0x7F (timer index);
         // both are logged on every leafwatch row, gated only by readability.
         let snap = FlagSnap { f7: 0x02, f8: 0x32, f9: 0xea, f1f: 0x00 };
@@ -4215,5 +4238,9 @@ mod tests {
         assert!(CACHE_PTR_WAVE_OFF == 0xC8 && CACHE_ENTRY_BYTES == 0xB0);
         assert_eq!(GATE_TABLE_RVA, 0x09AE_8C90);
         assert_eq!(VOICE_MGR_RVA, 0x0A92_4088);
+        // D62: decseek block base = act*0x60 + 0x10 (longlong* (act*0xc + 2) * 8).
+        assert_eq!(decseek_block_off(0), 0x10);
+        assert_eq!(decseek_block_off(1), 0x70);
+        assert_eq!(decseek_block_off(3), 0x130);
     }
 }

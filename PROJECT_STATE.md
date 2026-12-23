@@ -1,13 +1,13 @@
 # Состояние проекта
 
-Обновлено: 2026-12-23 (**сессия 106 — офлайн-RE корней A1/A2, проба v0.38.0, run53 READY;
-игра в сессии 106 не запускалась**).
+Обновлено: 2026-12-23 (**сессия 107 — повтор run53 с пробой v0.39.0 READY; первый прогон 53
+(сессия 106, 3 запуска) INVALID по D61/D62**).
 Базовый слой **v0.40.0** (`4ba23743…01c4`, исходный staging не менялся); установлен
 **dbg-TL1** (`c7d21510…5d19`: у нашей станции в TL только наш трек, сток не тронут), хуки
-**v0.11.0** (`7b539c81…`, 21 read-only, новый `detour20 voice_start`), проба **v0.38.0**
-(`f942d444…466e24`, **28/28** Rust-тестов: `cache`/`decseek`/`handle` + всё v0.37.0), c208 `68cb67ce…`.
+**v0.11.0** (`7b539c81…`, 21 read-only, новый `detour20 voice_start`), проба **v0.39.0**
+(`3df7eae7…2714f`, **28/28** Rust-тестов: D61/D62 fixed `cache`/`decseek`/`handle`), c208 `68cb67ce…`.
 Python-тесты **147 OK / 4 skip** (`radio81.py` schema `run53-radio81/5`). `session.py prepare
---closed --id 106` → **READY** (`work/session106`), `session.py check` → `STATUS: OK`.
+--closed --id 107` → **READY** (`work/session107`), `session.py check` → `STATUS: OK`.
 AWC/метаданные проверены openRAGE v0.9.0 и data-кроссчек сессии 106 — **данные валидны**,
 дефекта данных нет; v0.41.0 не ставится (D45/D58); PLAN B отложен до прогона 100 (решение владельца).
 
@@ -51,7 +51,7 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
   «Райские цветы») через нативный аудиодвижок игры. Наша станция — отдельная (не копия Flash FM);
   стоковые станции не трогаем, рантайм-подмену PCM и внешние плееры не используем. Пакет
   `core.radiostation.flash_fm.rpf` в v0.35.0 — лишь временный хост для нашего AWC (не финальная схема).
-- **Состояние на сессию 106 (run53 READY, игра не запускалась, 23.12.2026):**
+- **Состояние на сессию 107 (повтор run53 READY, игра не запускалась в сессии 107, 23.12.2026):**
   - **Данные (офлайн, openRAGE v0.9.0):** наши AWC декодированы независимым инструментом целиком
     (196.341 с / 138.513 с, 0 обрывов, RMS совпадает с исходными opus; 9/6 блоков Opus 48 кГц),
     метаданные согласованы (`check_bank_sync` SYNC OK, `sref_range_check` — новые строки 198193/198194)
@@ -72,7 +72,7 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
     остаток — почему менеджер голосов не выдаёт handle `0x00d8` (`mgr+0x608+h*8`).
   - **Инструментация run53 (сессия 106):** стейджинг **dbg-TL1** (`work/session104/staging-dbg-TL1`),
     хуки **v0.11.0** (21 read-only, `detour20 voice_start` + бридж `Local\KonchelgaVoiceBridge.v1`),
-    проба **v0.38.0** (`f942d444…466e24`: `cache`/`decseek`/`handle` + всё v0.37.0; **28/28** Rust),
+    проба **v0.39.0** (`3df7eae7…2714f`: D61/D62 fixed `cache`/`decseek`/`handle`; **28/28** Rust),
     `radio81.py` schema `run53-radio81/5` (**147 OK / 4 skip**). Гейты: arity 21/21 PASS,
     `prerun_verify --profile dbg-tl1` PASS, `session.py check` OK.
   - **Протокол run53:** [`run53/PROTOCOL.md`](mods/konchelga_radio/evidence/run53/PROTOCOL.md) —
@@ -122,6 +122,8 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
 | Прогон 52 (сессия 104, dbg-TL1 + хуки v0.11.0 + проба v0.36.0) | 3 запуска, хуки/bridge штатно (21/21 `ok(0)`, 36546 `voice_start`, Flash FM в порядке, без крашей), но **INVALID — инструментальный отказ**: `ring`-строк 0 (D59), `gate_mgr=0`/`g1=0` во всех 446 `s4_gate` (D60). Наш трек 1 с / 10 с / 1 с; 2 PHONES не звучал (убран из TL) | прогон 52, `run52/ANALYSIS.md`, `work/session104/logs/` |
 
 | Прогон 52 повтор (сессия 105, dbg-TL1 + хуки v0.11.0 + проба v0.37.0) | 3 запуска, только наша станция (Flash FM не включался), **VALID**: fail-fast PASS (`version=0.37.0`, `dec_ok=1` 23265, `ring` 14573, `gate_mgr=0x7ffd7e7d56e8`), слух ~12 с / тишина / ~1 с. **A1 H-DECODE подтверждён:** у нашего `song=0x137e` `fill→0`/`write=0`/`free=cap=23040`/`pos` замер при `fill>0` у контроля → space-гейт исключён, причина A1_CACHE. **A2:** `g1=0` на входе в 42/47 (`gate_v=0x7fffffff`, `gate_r2=-1`, `g2=0`) → A2-a. | прогон 52, `run52/ANALYSIS.md` §5, `RUN52_OBSERVATION.md`, `run52/logs/`, `work/session105/` |
+
+| Прогон 53 (сессия 106, dbg-TL1 + хуки v0.11.0 + проба v0.38.0) | 3 запуска, только наша станция (тишина / ~1 с / тишина), **INVALID (D61/D62)**: `cache`-строк 0, `decseek` blk_* мусор; хуки/bridge/ring/handle/s4_gate валидны (21/21 `ok(0)`, 19070 `voice_start`), H-DECODE 3-й раз, A2: хендл `0x0114` выдан `r1=r2=1`, но `v=0x80000001 > limit` → `g1=0`, `g2=0x0100` → kill(3) | прогон 53, `run53/ANALYSIS.md`, `run53/logs/`, `work/session106/` |
 
 **Повтор run52 (сессия 105) CLOSED; полного звучания нет; точечная правка — по новому ТЗ владельца.**
 
@@ -255,15 +257,16 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
 
 ## Артефакты и откат
 
-- Активный стейджинг (run53 READY): `work/session104/staging-dbg-TL1` (dbg-TL1 на базе v0.40.0,
+- Активный стейджинг (повтор run53 READY): `work/session104/staging-dbg-TL1` (dbg-TL1 на базе v0.40.0,
   `audio.rpf` SHA `c7d21510…5d19`, 21 файл; в нашем TL только наш трек — `count 2→1`).
 - Исходный слой v0.40.0: `work/session92/staging-v0.40.0` (`audio.rpf` SHA `4ba23743…01c4`,
   21 файл; не менялся; единственный staging в `work/` кроме активного). Цепочка пересборки:
   `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (AWC v0.39.0: make_awc +
   scale_section_markers) → build_v0400`; dbg-TL1 — `tools/build_dbg_tl1.py` (`run52/DBG_TL1.md`).
-  - Проба: `work/probe/konchelga_probe_v0.38.0.dll`
-    (`f942d444295e2e2fefa3f0bc4c44ed484f5f44927a492e8e5dc91fa611466e24`, 28/28 Rust-тестов),
-    исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.38.0); активна в VODKA.
+  - Проба: `work/probe/konchelga_probe_v0.39.0.dll`
+    (`3df7eae7cb66851dd1c2a9c95496a31d437bf3a8826e0a9f838b88ca2012714f`, 28/28 Rust-тестов),
+    исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.39.0); активна в VODKA.
+    v0.38.0 (`f942d444…466e24`) — INVALID (D61/D62), логи прогона 53 в `work/session106/logs/`.
     v0.37.0 (`c86cba8c…e8c9c`) — логи повтора run52 в `work/session105/logs/`;
     v0.36.0 (`068d1646…abab`) — INVALID (D59/D60), логи первого прогона 52 в `work/session104/logs/`.
 - Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.11.0**, 21 read-only, новый
@@ -296,11 +299,11 @@ D60 `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage 0xB06D000` + лишний deref 
 
 ## Следующий шаг
 
-1. **Владелец запускает run53** по [`run53/PROTOCOL.md`](mods/konchelga_radio/evidence/run53/PROTOCOL.md):
+1. **Владелец повторяет run53** (сессия 107) по [`run53/PROTOCOL.md`](mods/konchelga_radio/evidence/run53/PROTOCOL.md):
    1–3 запуска по 60–90 с на POSHLAYA MOLLY (только наша станция; Flash FM не обязателен),
-   fail-fast после запуска 1 (`version=0.38.0`, строки `cache`/`decseek`/`handle`, 21/21 `ok(0)`).
+   fail-fast после запуска 1 (`version=0.39.0`, `cache` с `song=4990`, валидный `decseek`, `handle`, 21/21 `ok(0)`).
    Контроль внутренний: `song=4990` vs сток в том же логе.
-2. **После логов:** `session.py finish --closed --id 106`, `radio81.py` (schema `run53-radio81/5`),
+2. **После логов:** `session.py finish --closed --id 107`, `radio81.py` (schema `run53-radio81/5`),
    вердикт по решающей таблице протокола:
    - `cache`: вытеснение (`owns`/`free=0`) vs не загружено (`state!=4`, `loaded=0`) vs `decseek`
      seek-конец/гейт помпы → корень A1;

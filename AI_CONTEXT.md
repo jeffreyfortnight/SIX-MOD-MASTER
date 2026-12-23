@@ -92,7 +92,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `g1`/`gate_*` in runs 44–52 invalid). See `evidence/run52/ANALYSIS.md`.
 - Instrumentation for **run 53 (session 106, READY)**: hooks **v0.11.0**
   (`7b539c81…`, 21 read-only, new `detour20 voice_start FUN_14007fc70` + shared-memory bridge
-  `Local\KonchelgaVoiceBridge.v1`), probe **v0.38.0** (`f942d444…466e24`, **28/28** Rust tests;
+  `Local\KonchelgaVoiceBridge.v1`), probe **v0.39.0** (`3df7eae7…2714f`, **28/28** Rust tests;
   adds read-only `cache`/`decseek`/`handle` discriminators on top of v0.37.0 `voice`/`ring`/`gate`),
   c208 `68cb67ce…`, loader active.
   Parser `tools/radio81.py` (schema `run53-radio81/5`); Python tests **147 OK / 4 skip**.
@@ -149,7 +149,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 - Build chain: `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (make_awc +
   scale_section_markers) → build_v0400`; generator `native_author.py`, `author_track_meta.py`.
   `build_v0360.py` (pre-index table 1 count 4990 → 4991) **crashes the game at startup 6/6 (D45) — do not install.**
-- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.38.0**, 28/28 tests):
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.39.0**, 28/28 tests):
   leaf-watch 220 ms (`parent`/`cont`/`leaf`), `wave`, `slot16` (`s0..s3`), `bitflip`, `wavevt`,
   ungated `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`, `d60..d62`, plus `s4_gate`/`state_trace` with
   `gate_r1/r2/ep`, `trigger`, `readpath`, and new `voice`/`ring` rows fed from the shared bridge.
