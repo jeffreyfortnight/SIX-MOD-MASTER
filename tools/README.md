@@ -9,7 +9,7 @@
 |---|---|
 | `fetch-tools.ps1` | Скачивает **vicerpf v0.4.0** (Windows x64) в `tools/bin/vicerpf/`, сверяет SHA-256 (`6a3161df…86fa`) |
 | `awc_audit.py`, `bank_ref_check.py`, `chain_diff.py` | аудит AWC, адресации банков и диффа цепочек |
-| `run19_forensics.py`, `run19_structure.py` | форензика/структура логов прогона 19 |
+| `work_hygiene.py` | гигиена `work/` (dry-run по умолчанию, `--apply` с явным `--keep`; см. `docs/WORK_HYGIENE.md`) |
 | `mods/konchelga_radio/tools/patches/vicerpf-core-toc-sort.patch` | патч vicerpf: поддержка `.patch.json` и сортировки TOC (патченный бинарник — `work/vicerpf-src/target/release/vicerpf.exe`) |
 | `bin/` | Сюда ставятся сторонние бинарники (в git не попадает) |
 

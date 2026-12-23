@@ -34,7 +34,7 @@
 ## Лаунчер и слой
 
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe` (GUI, WebView2).
-- Слой: `C:\unreal_project\VODKA\vodka.exe` — **VODKA v0.7.7** (GPL-3.0, форк `larp`, автор skuza): трансляция Xbox-сборки на Windows/D3D12, DLSS/FSR/генерация кадров.
+- Слой: `C:\unreal_project\VODKA\vodka.exe` — **VODKA 0.9.0-rc.1** (GPL-3.0, форк `larp`, автор skuza; обновилась в ходе прогона 34): трансляция Xbox-сборки на Windows/D3D12, DLSS/FSR/генерация кадров.
 - Портативный режим: рядом лежит `vodka-portable.txt`.
 - Конфиг лаунчера: `C:\unreal_project\VODKA\launcher-config.json` (`paths.gameDir` = `C:\unreal_project\jeff_alpha_project`, `paths.larpExe` = `...\vodka.exe`).
 - Лог: `C:\unreal_project\VODKA\logs\launcher.log`.
@@ -50,20 +50,21 @@
 | Моды vicerpf (`vicerpf_mods.dll`) | `--layer vodka` + `--mods <папка>` (по умолчанию VODKA берёт `LARP_MODS_DIR`, иначе папку рядом с `vodka.exe`) | vicerpf docs/REFERENCE.md |
 | VISE | плагины `.asi` в `C:\unreal_project\VODKA\plugins\`; свои секции в лаунчере VODKA (лоадер, плагины, скрипты) | README VODKA |
 
-### Что сейчас установлено в VODKA (18.12.2026)
+### Что сейчас установлено в VODKA (23.12.2026, после прогона 51)
 
 - **VISE v0.8.0** (платформа модов): `C:\unreal_project\VODKA\vise_core.dll`, `ViceHook.dll`, прокси
   `xinput1_4.dll` (VISE). Трейсер выключен (`vise.ini`: `[tracer] enabled=false`), опциональные
   плагины — в `plugins\.disabled`.
-- **Наш read-only плагин VISE** `C:\unreal_project\VODKA\plugins\konchelga_c208_hook.asi` v0.1.0 —
-  наблюдает конструкторы class-208 (`0x11746D0`/`0x807D40`) с expected-байтами, пишет
-  `VODKA\konchelga_c208_hook.log`; игру не патчит.
+- **Наши read-only плагины VISE** — `konchelga_runtime_hooks.asi` **v0.10.0** (`1ad9caca…`, 20 хуков,
+  включая `detour19 state_set`) и `konchelga_c208_hook.asi` v0.1.0 (`68cb67ce…`, конструкторы
+  class-208 `0x11746D0`/`0x807D40`). После `finish` прогона 51 оба сняты в `VODKA\plugins\.disabled`.
 - **vicerpf mod loader** `C:\unreal_project\VODKA\mods\vicerpf_mods.dll` v0.1.1 и read-only probe
-  `C:\unreal_project\VODKA\mods\konchelga_probe.dll` (сессия 30).
-- **Наш нативный мод** «Konchelga FM native demo» **v0.11.0** (20 файлов) в
+  `C:\unreal_project\VODKA\mods\konchelga_probe.dll` — сейчас `.disabled` (диагностика снята после
+  прогона 51); активная сборка пробы — `work/probe/konchelga_probe_v0.35.0.dll`.
+- **Наш нативный мод** «Konchelga FM native demo» **v0.40.0** (21 файл) в
   `VODKA\mods\vicerpf\packages\` и развёрнутые архивы `VODKA\mods\rpf\{audio.rpf, data.rpf,
   data\ttdb\ui\ttdb_ui.ttpf}`; `vicerpf --exe <game.exe> --layer vodka mod list --game <game>
-  --mods C:\unreal_project\VODKA\mods` показывает `0.11.0`.
+  --mods C:\unreal_project\VODKA\mods` показывает `0.40.0`.
 - **Старые не нативные компоненты удалены** 18.12.2026 по требованию владельца: сторонний рантайм
   Custom Radio (bbc-mods), `custom-radios\`, `mods.ini`, WASAPI-плеер и студия пакетов. В репозитории
   и VODKA их больше нет; путь только нативный (аудиодвижок игры).

@@ -8,7 +8,7 @@ VODKA, RPF9). Оценки сложности — предварительные
 
 | Мод | Сложность старта | Первый шаг | Инструменты |
 |---|---|---|---|
-| **Konchelga Radio** (радиостанции) | высокая | прогон 31 (v0.35.0 + проба v0.22.0): установить, как runtime разрешает `leaf.bank`; см. `KONCHELGA_ROADMAP.md` | vicerpf, gta6-explorer, VISE, ViceHook |
+| **Konchelga Radio** (радиостанции) | высокая | прогон 51 (v0.40.0): провайдер создаётся, но полного звучания нет — открыты A1 (сталл `s1`, H-DECODE) и A2 (ветка `4→5`); см. `KONCHELGA_ROADMAP.md` | vicerpf, gta6-explorer, VISE, ViceHook |
 | **Пропсы** (новые объекты на карте) | низкая–средняя | правка `.zmap` (добавление/копирование entity) + сборка мода | vicerpf (`mod pack/install`, XML карт), SixNG (модели → glTF) |
 | **Одежда** | средняя | замена текстур существующей одежды → замена модели → новый предмет | vicerpf, SixNG, OpenRAGE Workbench, Blender + Sollumz (ветка GTA6), VISE/Modmee (референс) |
 | **Машины** | средняя–высокая | ливреи/текстуры → замена модели → новая машина (handling, метаданные, UI) | vicerpf, SixNG, OpenRAGE, Sollumz, ViceTuner/VIper (референсы) |

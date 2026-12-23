@@ -1,5 +1,39 @@
 # Changelog
 
+## Сессия 103 · уборка репозитория (23.12.2026, без запусков игры)
+
+- **Удалены мёртвые одноразовые инструменты (11 файлов):** `tools/run19_forensics.py`,
+  `tools/run19_structure.py`, `mods/konchelga_radio/tools/codec_attack.py`,
+  `mods/konchelga_radio/tools/build_v0240.py`, `build_v0250.py`, `build_v0260.py`, `build_v0270.py`,
+  `build_v0280.py`, `build_v0290.py`, `build_v0300.py`, `build_v0310.py`. Причина: билдеры v0.24–v0.31
+  собирали стейджинги, которых больше нет (текущая цепочка — `staging-v0.35.0 → build_v0360 →
+  build_v0370 → build_v0380 → make_awc + scale_section_markers → build_v0400`); `codec_attack.py`
+  устарел (кодек вскрыт, `codec_recovered.py`). Импортов из живого кода/тестов нет; инвентаризация —
+  `work/session103/cleanup/{inv.py,inventory.json,verdicts.md}`. Файлы остаются в истории git.
+- **Удалена неиспользуемая иконка** `mods/konchelga_radio/assets/icons/radio_konchelga_fm.png`
+  (старое имя v0.3.0, 256×256): ни `native_author.py`, ни `konchelga.json`, ни живые документы её
+  не называют; в паке v0.40.0 лежит 512×512 PNG, пиксельно совпадающий с `icon-poshlaya-molly.png`.
+- **Политика ассетов:** модовый `.gitignore` осознанно возвращает `assets/**` (`!assets/`,
+  `!assets/**`), `git check-ignore` не игнорирует 6 аудиофайлов владельца (~24 МБ) → файлы не
+  трогались, правило 2 в `README.md` и `AI_CONTEXT.md` приведено в соответствие с фактом.
+- **Сжаты холодные логи run8–43 (gzip -9):** 144 файла, **334.8 МБ → 19.4 МБ**; провенанс —
+  `SHA256SUMS.gz.txt` рядом с `.gz`, прежние `SHA256SUMS.txt` → `SHA256SUMS.uncompressed.txt`
+  (run39–43 `logs/`). **run28 остаётся сырым** (4 файла): его `SHA256SUMS.txt` и
+  `slices/{probe,hooks}.log` читают живые тесты `test_radio72`/`test_radio73`. Логи run44–51 не
+  тронуты (сырые). Отчёты `.md`/`.json`, `RE/`, `gates/`, `setup/` не трогались. Манифест —
+  `work/session103/cleanup/gzip_manifest.json`.
+- **Документы актуализированы к run51 / сессии 102:** `PROJECT_STATE.md` (удалены 5 блоков
+  `Previous state`, «Сейчас» переписан на run51, таблица «Проверено запуском» дополнена run44–51,
+  «Артефакты и откат» и «Окружение» — по факту `work/`, гипотезы свёрнуты), `README.md`,
+  `AI_CONTEXT.md` (один абзац текущего состояния + открытые вопросы A1/A2, правило контроля),
+  `mods/konchelga_radio/README.md`, `mods/konchelga_radio/probe/README.md` (v0.35.0, 26/26),
+  `mods/konchelga_radio/evidence/README.md` (run50 перед run51, цельная таблица, политика логов),
+  `docs/KONCHELGA_ROADMAP.md` (шапка, стена 11, «Текущая стена», опечатка D55), `docs/TOOLS.md`,
+  `docs/GAME_ENVIRONMENT.md`, `docs/WORK_HYGIENE.md`, `docs/RADIO_RESEARCH.md`, `docs/ROADMAP.md`,
+  `tools/README.md`, `mods/README.md`.
+- **Проверки:** Python-тесты **144 OK / 4 skip**, Rust **26/26**, `session.py check` → `STATUS: OK`;
+  запусков игры не было, слой v0.40.0 / хуки v0.10.0 / проба v0.35.0 не менялись.
+
 ## Сессия 102 · run 51 CLOSED (3 запуска, 23.12.2026)
 
 - **Владелец (слух):** зап.1 2 PHONES с 1 с, перебивка 2:05 → тишина; зап.2 2 PHONES,

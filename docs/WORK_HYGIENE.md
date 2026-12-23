@@ -18,9 +18,12 @@ work/re/ ТОЛЬКО пока RE-задача открыта       work/re/ п�
 ```
 
 **Правило одного бэкапа:** `session.py prepare` плодит `backup/` в каждой сессии. Оставляем
-рабочий `backup/` текущей сессии (нужен для `finish`) и **ровно один** архивный rollback
-(сейчас — `work/session92/staging-v0.40.0`; бинарники откатов — `work/session96/rollback/`,
-`work/session95/rollback/`, `work/session94/rollback/`). Остальные бэкапы удаляются инструментом.
+рабочий `backup/` текущей сессии (нужен для `finish`) и **ровно один** архивный rollback.
+Факт на сессию 103: в `work/` один стейджинг — `work/session92/staging-v0.40.0` (активный слой
+v0.40.0), отдельного rollback-стейджинга нет; архивный бэкап бинарников — `work/session102/backup/`
+(хуки v0.10.0 `1ad9caca…`, c208 `68cb67ce…`, `xinput1_4.dll` `75fbb1ac…`, `vicerpf_mods.dll`
+`0d09b392…`, проба v0.34.0 `f366eba9…`). Старые `session94/95/96/97/99` (включая их `rollback/`)
+удалены гигиеной. Остальные бэкапы удаляются инструментом.
 Нужное из старых логов уже перенесено в `mods/konchelga_radio/evidence/`.
 
 ## Инструмент
@@ -33,14 +36,12 @@ cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py finish --closed
 
 # 1) сначала DRY-RUN (он же режим по умолчанию) — проверить KEEP и список удаления
-python tools\work_hygiene.py --keep work\session96 --keep work\session95 `
-  --keep work\session94 --keep work\jdk `
-  --keep work\probe\konchelga_probe_v0.30.0.dll --keep-re --keep-vicerpf
+python tools\work_hygiene.py --keep work\session103 --keep work\jdk `
+  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 --keep-re --keep-vicerpf
 
 # 2) убедившись, что в KEEP весь рабочий набор, применить
-python tools\work_hygiene.py --keep work\session96 --keep work\session95 `
-  --keep work\session94 --keep work\jdk `
-  --keep work\probe\konchelga_probe_v0.30.0.dll --keep-re --keep-vicerpf --apply
+python tools\work_hygiene.py --keep work\session103 --keep work\jdk `
+  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 --keep-re --keep-vicerpf --apply
 
 python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужное не удалено
 ```
@@ -70,7 +71,9 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
 
 - **JDK 25 для Ghidra 12.2:** после сессии 91 `work/downloads/jdk25/` был удалён; с разрешения
   владельца JDK 25 установлен в `C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2` (вне `work/`, гигиеной не
-  трогается). Запуск headless: `JAVA_HOME=<этот путь> ...\ghidra_12.2_PUBLIC\support\analyzeHeadless`.
+  трогается). Рабочая копия для RE-сессий лежит в `work/jdk/jdk-25.0.5.1+2` — её держит
+  `--keep work\jdk`, пока RE-задача открыта. Запуск headless: `JAVA_HOME=<путь к JDK>
+  ...\ghidra_12.2_PUBLIC\support\analyzeHeadless`.
 - Базовые файлы гейтов (`work/konchelga-native/base/config`) и decoded table1 восстанавливаются
   read-only из стоковой игры/из `sounds_common`, если были удалены гигиеной.
 
