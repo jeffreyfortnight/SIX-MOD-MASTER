@@ -194,6 +194,12 @@ PROFILES = {
     "v37": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
                 leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
                 desc="v0.35/v0.37: our leaf -> container 0x4309e344 (id 4990 in table1)"),
+    # Session 104 run52: dbg-TL1 staging is v0.40.0 with OUR TL count 2 -> 1 (only our
+    # track 0x29C9079D; stock 2 PHONES row cleared + relocation dropped). Not a fix.
+    "dbg-tl1": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
+                    leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
+                    tl_count=1, tl_rows=[98219], tl_hashes=["0x29c9079d"], tl_row1_cleared=True,
+                    desc="run52 dbg-TL1: our TL count 2 -> 1, only our track (stock 2 PHONES row removed)"),
 }
 
 
@@ -201,6 +207,7 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
     spec = importlib.util.spec_from_file_location("na", HERE / "native_author.py")
     na = importlib.util.module_from_spec(spec); sys.modules["na"] = na; spec.loader.exec_module(na)
     m = na.Meta(music.read_bytes(), str(music)); ok = True
+    prof = PROFILES[profile]
     def fail(k, v):
         nonlocal ok; report["music"][k] = v; ok = False
     # class-14 registration
@@ -233,10 +240,13 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
     if OUR_TL in m.by_hash:
         o = m.objects[m.by_hash[OUR_TL]]; b = m.obj_bytes(o)
         b1 = b[1]; cnt = struct.unpack_from("<I", b, 0x48)[0]; p44 = struct.unpack_from("<I", b, 0x44)[0]
+        exp_count = prof.get("tl_count", 2)
+        exp_rows = prof.get("tl_rows", [98219, 9437])
+        exp_hashes = prof.get("tl_hashes", ["0x29c9079d", "0x3fde28e0"])
         report["music"]["our_tl"] = {"byte1": f"0x{b1:02x}", "eligible": (b1 & 3) != 1,
                                      "count": cnt, "plus44": f"0x{p44:08x}"}
         if (b1 & 3) == 1: fail("tl_byte1_excluded_by_wrapper_bit", f"0x{b1:02x}")
-        if cnt != 2: fail("tl_count_expected_2", cnt)
+        if cnt != exp_count: fail(f"tl_count_expected_{exp_count}", cnt)
         if p44 != 0xFFFFFFFF: fail("tl_plus44_expected_FFFFFFFF", f"0x{p44:08x}")
         # Session 62 (v0.27.0): entry 0 = OUR class-15 (row 98219, hash 0x29C9079d), entry 1 = STOCK class-15
         # row 9437 (0x3FDE28E0); RTT_852BF263 key == 0x1B65 (stock good_4_u trackid).
@@ -247,9 +257,16 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             eh, ek = m.ext[r]; eo = m.objects[m.by_hash[eh]] if eh in m.by_hash else None
             ents.append({"row": r, "hash": f"0x{eh:08x}", "class": eo.cls if eo else None})
             if eo is None or eo.cls != 15: fail("tl_entry_not_class15", r)
-        if rows != [98219, 9437]: fail("tl_rows_expected_98219_9437", rows)
-        if ents and (ents[0]["hash"] != "0x29c9079d" or ents[1]["hash"] != "0x3fde28e0"):
+        if rows != exp_rows: fail("tl_rows_expected_" + "_".join(str(x) for x in exp_rows), rows)
+        if [e["hash"] for e in ents] != exp_hashes:
             fail("tl_entry_hashes_unexpected", ents)
+        if prof.get("tl_row1_cleared"):
+            row1_val = struct.unpack_from("<I", b, 0x50)[0]
+            row1_rel = (8 + o.off + 0x50) in m.ext_rel
+            report["music"]["our_tl"]["row1_value"] = f"0x{row1_val:08x}"
+            report["music"]["our_tl"]["row1_relocated"] = row1_rel
+            if row1_val != 0: fail("tl_row1_not_cleared", f"0x{row1_val:08x}")
+            if row1_rel: fail("tl_row1_relocation_present", True)
         rtt = 0xA0DB2C35
         if rtt in m.by_hash:
             ro = m.objects[m.by_hash[rtt]]; rb = m.obj_bytes(ro)
