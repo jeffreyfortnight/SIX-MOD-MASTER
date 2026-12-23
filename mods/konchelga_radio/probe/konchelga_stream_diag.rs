@@ -176,7 +176,7 @@ const CONT_VT: u32 = 0x065F_9010;
 // total/flags, song = u32[[slot+0xC0]+4] and the header samples; wave rows add w+0xc0 / c0+4 /
 // c0+0xc; parent rows add A2 discriminators d9c/d318/d330/d2f0/d2f8/d328/d350/d358/d80/d88;
 // s4_gate rows add handle refcounts r1/r2 and epoch.
-const PROBE_VERSION: &str = "0.37.0";
+const PROBE_VERSION: &str = "0.38.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -199,6 +199,28 @@ const BUNDLE_DUMP_MIN_MS: u64 = 30_000;
 const VOICE_MGR_RVA: usize = 0x0A92_4088;
 const VOICE_MGR_BASE_OFF: usize = 0x1660;
 const VOICE_MGR_LIMIT_OFF: usize = 0x1548;
+
+// ---- Session 106 (probe v0.38.0, A1_LOAD.md / A2_ISSUER.md): read-only cache / decseek / handle ----
+// Cache (per-wave): cache = *(u64*)(wave + 0xC8) [from FUN_141488d00/1443b23b0/1443b2580 ->
+// FUN_1411ca840]; count = u16[cache+8], base = u64[cache+0], entry stride 0xB0:
+//   +4 u64 key = block<<32|song, +0xC i32 state (0 empty / 1 requested / 4 loaded / 5 evictable),
+//   +0x8C i32 refcount, +0xA0 u64 data_ptr.
+// Pump gate table: DAT_149ae8c90 (RVA 0x9AE8C90) + [dec+0x5b58]*0xC; queue counts
+// DAT_149ae8c74 / 0x9AE8C84; load-trigger queue DAT_149ab8170..0x9AB8188.
+// v writer: FUN_140035c50 (0x35C50) sets v = param_4 iff refcount#1 (+0x1e08+h*2) -> 0 and
+// param_4 >= limit; alloc_h FUN_140c40d40 (0xC40D40) sets refcount#2 (+0x2408+h*2) = 1 if -1;
+// free_h FUN_14006ff90 (0x6FF90) sets w |= 0x7fff, v = 0, refcount#2 = -1, epoch = 0.
+const CACHE_PTR_WAVE_OFF: usize = 0xC8;
+const CACHE_ENTRY_BYTES: usize = 0xB0;
+const CACHE_KEY_OFF: usize = 0x4;
+const CACHE_STATE_OFF: usize = 0xC;
+const CACHE_REF_OFF: usize = 0x8C;
+const CACHE_DATA_OFF: usize = 0xA0;
+const GATE_TABLE_RVA: usize = 0x09AE_8C90;
+const BLOCK_QUEUE_A_RVA: usize = 0x09AE_8C74;
+const BLOCK_QUEUE_B_RVA: usize = 0x09AE_8C84;
+const LOAD_QUEUE_BASE_RVA: usize = 0x09AB_8170;
+const OUR_SONG: u32 = 4990;
 const OUR_CLASS8_OFF: u32 = 0x0092_2E6F;    // our class-8 0x852BF263 offset in v0.30.0 sounds_common data
 const STOCK_GOOD4U_OFF: u32 = 0x0088_2C8F;  // stock good_4_u class-8 0x124EE6F9 offset in base
 const STOCK_2PHONES_OFF: u32 = 0x0089_3F59; // stock 2_PHONES class-8 0x9FDF8718 offset in base
@@ -2090,6 +2112,150 @@ unsafe fn poll_ring_rows(base: usize) {
     }
 }
 
+// ---- Session 106 (probe v0.38.0): cache / decseek / handle discriminators (read-only) ----
+/// Pure: cache entry state summary for our song key (block<<32 | song).
+/// Returns (total_entries, free_slots, our_entries, our_loaded, our_evicted, our_sample).
+fn cache_summary(entries: &[(u64, i32, i32, u64)], song: u32) -> (usize, usize, usize, usize, usize, String) {
+    let mut free = 0usize;
+    let mut ours = 0usize;
+    let mut loaded = 0usize;
+    let mut evicted = 0usize;
+    let mut sample = String::new();
+    for &(key, state, _refcnt, data) in entries {
+        let st = key as u32;
+        let blk = (key >> 32) as u32;
+        // free slot (FUN_1411ca900): state > 3 && (empty key 0xfffffffe/ffffffff || (state==5 && refcount==0))
+        if state > 3 && (st == 0xffff_fffe || st == 0xffff_ffff || (state == 5 && _refcnt == 0)) {
+            free += 1;
+        }
+        if (key & 0xffff_ffff) == song as u64 {
+            ours += 1;
+            if state == 4 {
+                loaded += 1;
+            }
+            if state == 5 || (state > 3 && _refcnt == 0) {
+                evicted += 1;
+            }
+            if sample.len() < 160 {
+                if !sample.is_empty() {
+                    sample.push(';');
+                }
+                sample.push_str(&format!("{blk}:{state}:{}:{data:#x}", _refcnt));
+            }
+        }
+    }
+    (entries.len(), free, ours, loaded, evicted, sample)
+}
+
+/// One `cache` row per leafwatch tick for our wave (`song == 4990`): per-wave cache table snapshot.
+unsafe fn emit_cache_row(base: usize, t_abs: u64, wave: usize, song: u32) {
+    let cache = read_usize(wave + CACHE_PTR_WAVE_OFF).unwrap_or(0);
+    if cache == 0 || !is_readable_region(cache) {
+        log_line(&format!(
+            "{t_abs}\tcache\twave={wave:#x}\tsong={song}\tcache=0\tnote=none_or_unreadable"
+        ));
+        return;
+    }
+    let count = read_u16(cache + 8).unwrap_or(0) as usize;
+    let cbase = read_usize(cache).unwrap_or(0);
+    let mut entries: Vec<(u64, i32, i32, u64)> = Vec::new();
+    if cbase != 0 && count <= 0x4000 && is_readable_region(cbase) {
+        for i in 0..count {
+            let e = cbase + i * CACHE_ENTRY_BYTES;
+            if !is_readable_region(e) {
+                break;
+            }
+            entries.push((
+                read_u64(e + CACHE_KEY_OFF).unwrap_or(0),
+                read_u32(e + CACHE_STATE_OFF).map(|v| v as i32).unwrap_or(-1),
+                read_u32(e + CACHE_REF_OFF).map(|v| v as i32).unwrap_or(-1),
+                read_u64(e + CACHE_DATA_OFF).unwrap_or(0),
+            ));
+        }
+    }
+    let (total, free, ours, loaded, evicted, sample) = cache_summary(&entries, song);
+    let qa = read_u32(base + BLOCK_QUEUE_A_RVA).unwrap_or(0);
+    let qb = read_u32(base + BLOCK_QUEUE_B_RVA).unwrap_or(0);
+    let lq_tail = read_u32(base + LOAD_QUEUE_BASE_RVA + 8).unwrap_or(0);
+    let lq_head = read_u32(base + LOAD_QUEUE_BASE_RVA + 4).unwrap_or(0);
+    log_line(&format!(
+        "{t_abs}\tcache\twave={wave:#x}\tsong={song}\tcache={cache:#x}\tcount={count}\tread={total}\tfree={free}\towns={ours}\tloaded={loaded}\tevicted={evicted}\tblkq={qa}/{qb}\tloadq={lq_tail}/{lq_head}\tours={sample}"
+    ));
+}
+
+/// One `decseek` row per watched decoder: pump gate / active block / seek counters.
+unsafe fn emit_decseek_row(base: usize, t_abs: u64, dec: usize, sid: u16, song: Option<u32>) {
+    let act = read_u32(dec + 0xF4).unwrap_or(0) as usize;
+    let blk = dec + act * 0xC + 2;
+    let blk_state = read_u32(blk + 0x20).unwrap_or(0);
+    let blk_cnt = read_u32(blk + 0x4C).unwrap_or(0);
+    let blk_limit = read_u32(blk + 0x50).unwrap_or(0);
+    let seek_ptr = read_usize(blk + 0x10).unwrap_or(0);
+    let seek0 = if seek_ptr != 0 && is_readable_region(seek_ptr) {
+        read_u16(seek_ptr).map(|v| v.to_string()).unwrap_or_else(|| "?".to_string())
+    } else {
+        "?".to_string()
+    };
+    let idx = read_u32(dec + 0x5B58).unwrap_or(0) as usize;
+    let gate = read_u32(base + GATE_TABLE_RVA + idx * 0xC).unwrap_or(0);
+    let gate_b8 = if gate < 7 && ((0x46u32 >> (gate & 0x1f)) & 1) != 0 {
+        0
+    } else {
+        let d0 = read_u32(dec + 0xD0).unwrap_or(0);
+        ((2u32 >> (d0 & 0xf)) | u32::from(3u32 < d0)) & 0xffff_ff01
+    };
+    let gate_c0 = if idx < 0x1000 && gate == 5 { 1 } else { 0 };
+    let vt = read_u64(dec).unwrap_or(0);
+    let vta8 = if vt != 0 && is_readable_region(vt as usize) {
+        read_u64(vt as usize + 0xA8).map(|v| v.wrapping_sub(base as u64)).unwrap_or(0)
+    } else {
+        0
+    };
+    let vta8_ok = if vta8 == 0x4E_64710 { 1 } else { 0 };
+    let d10 = read_u32(dec + 0x10).unwrap_or(0);
+    let d18 = read_u32(dec + 0x18).unwrap_or(0);
+    let d4 = read_u32(dec + 0xD4).unwrap_or(0);
+    let dc = read_u32(dec + 0xDC).unwrap_or(0);
+    let f4b = read_u8(dec + 0xF9).unwrap_or(0);
+    log_line(&format!(
+        "{t_abs}\tdecseek\tdec={dec:#x}\tsid=0x{sid:04x}\tsong={}\tact={act}\tblk_st={blk_state}\tblk_cnt={blk_cnt}\tblk_lim={blk_limit}\tseek0={seek0}\tgate={gate}\tgate_b8={gate_b8}\tgate_c0={gate_c0}\tvta8={vta8:#x}\tvta8_ok={vta8_ok}\td10={d10}\td18={d18}\td4={d4}\tdc={dc}\tf9={f4b:#04x}",
+        song.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string())
+    ));
+}
+
+/// One `handle` row per leafwatch tick for our deck: mgr+0x608+h*8 + refcounts + epoch + A2-c fields.
+unsafe fn emit_handle_row(base: usize, t_abs: u64, label: &'static str, deck: usize) {
+    let h = read_u16(deck + 0x50).unwrap_or(0xffff);
+    let mgr = base + VOICE_MGR_RVA + VOICE_MGR_BASE_OFF;
+    let limit = read_u32(base + VOICE_MGR_RVA + VOICE_MGR_LIMIT_OFF).unwrap_or(0);
+    let (v, w, b, r1, r2, ep, free_head) = if h < 0x300 && is_readable_region(mgr) {
+        let off = (h as usize) * 8;
+        let h2 = (h as usize) * 2;
+        (
+            read_u32(mgr + 0x608 + off).unwrap_or(0),
+            read_u16(mgr + 0x60C + off).unwrap_or(0),
+            read_u8(mgr + 0x60E + off).unwrap_or(0),
+            read_u16(mgr + 0x1E08 + h2).unwrap_or(0),
+            read_u16(mgr + 0x2408 + h2).map(|x| x as i16).unwrap_or(-1),
+            read_u16(mgr + 0x2A08 + h2).unwrap_or(0),
+            read_u32(mgr).unwrap_or(0),
+        )
+    } else {
+        (0, 0, 0, 0, -1, 0, 0)
+    };
+    let d94 = read_u32(deck + 0x94).unwrap_or(0);
+    let d9c = read_u32(deck + 0x9C).unwrap_or(0);
+    let d340 = read_usize(deck + 0x340).unwrap_or(0);
+    let d348 = read_usize(deck + 0x348).unwrap_or(0);
+    let p340 = if d340 != 0 { read_usize(d340 + 0x62A).unwrap_or(0) } else { 0 };
+    let p348 = if d348 != 0 { read_usize(d348 + 0x62A).unwrap_or(0) } else { 0 };
+    let state = read_u32(deck + 0x54).unwrap_or(0);
+    let st61c = read_u32(read_usize(deck + 0x78).unwrap_or(0) + 0x61C).unwrap_or(0) as i32;
+    log_line(&format!(
+        "{t_abs}\thandle\t{label}\tdeck={deck:#x}\tstate={state}\th=0x{h:04x}\tmgr={mgr:#x}\tlimit={limit}\tv=0x{v:08x}\tw=0x{w:04x}\tb={b:#04x}\tr1={r1}\tr2={r2}\tep={ep}\tfree_head={free_head}\td94={d94}\td9c={d9c}\td340={d340:#x}\td348={d348:#x}\tp62a={p340:#x}/{p348:#x}\tst61c={st61c}"
+    ));
+}
+
 /// Session 99 (probe v0.32.0): context shared by all leafwatch rows of one deck sample.
 /// v0.35.0 adds `prov_ptr` (parent pointer) and A2 R1 station/deck fields for join-by-pointer.
 struct LeafWatchCtx {
@@ -3375,6 +3541,24 @@ unsafe fn leafwatch_tick(mgr: usize) {
     }
     unsafe { poll_voice_bridge(base) };
     unsafe { poll_ring_rows(base) };
+    let t_abs = unsafe { GetTickCount64() };
+    // v0.38.0 (session 106): decseek for watched decoders, cache for our wave, handle for our deck.
+    let watch: Vec<VoiceWatch> = match VOICE_WATCH.lock() {
+        Ok(g) => g.clone(),
+        Err(p) => p.into_inner().clone(),
+    };
+    for w in watch.iter().take(RING_MAX_WATCH) {
+        let table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
+        let slot = wave_obj_ptr(table, w.sid).unwrap_or(0);
+        let song = if slot != 0 && is_readable_region(slot) {
+            read_usize(slot + 0xC0).unwrap_or(0)
+                .checked_add(4)
+                .and_then(|p| read_u32(p))
+        } else {
+            None
+        };
+        unsafe { emit_decseek_row(base, t_abs, w.dec, w.sid, song) };
+    }
     for (label, wanted) in [("ours", STATION_HASH), ("control", CONTROL_HASH)] {
         let st = find_station(mgr, wanted).unwrap_or(0);
         if !is_readable_region(st) {
@@ -3384,6 +3568,34 @@ unsafe fn leafwatch_tick(mgr: usize) {
             let deck = read_usize(st + off).unwrap_or(0);
             if is_readable_region(deck) {
                 unsafe { leafwatch_deck(base, label, deck, st) };
+                if label == "ours" {
+                    unsafe { emit_handle_row(base, t_abs, label, deck) };
+                }
+            }
+        }
+        // cache snapshot from our wave (parent +0x7C wave handle -> song=4990)
+        if label == "ours" {
+            let table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
+            for off in [0x020usize, 0x028usize] {
+                let deck = read_usize(st + off).unwrap_or(0);
+                if !is_readable_region(deck) {
+                    continue;
+                }
+                let h = read_u16(deck + 0x7C).unwrap_or(0xffff);
+                let wave = wave_obj_ptr(table, h).unwrap_or(0);
+                if wave == 0 || !is_readable_region(wave) {
+                    continue;
+                }
+                let hb = read_usize(wave + 0xC0).unwrap_or(0);
+                let song = if hb != 0 && is_readable_region(hb) {
+                    read_u32(hb + 4).unwrap_or(0)
+                } else {
+                    0
+                };
+                if song == OUR_SONG {
+                    unsafe { emit_cache_row(base, t_abs, wave, song) };
+                    break;
+                }
             }
         }
     }
@@ -3644,7 +3856,7 @@ mod tests {
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.37.0");
+        assert_eq!(PROBE_VERSION, "0.38.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -3868,7 +4080,7 @@ mod tests {
 
     #[test]
     fn v0350_ungated_pf8_p7f_and_version() {
-        assert_eq!(PROBE_VERSION, "0.37.0");
+        assert_eq!(PROBE_VERSION, "0.38.0");
         // pf8 = byte +0xF8 (stop/wait bit 0x10), p7f = byte +0x7F (timer index);
         // both are logged on every leafwatch row, gated only by readability.
         let snap = FlagSnap { f7: 0x02, f8: 0x32, f9: 0xea, f1f: 0x00 };
@@ -3979,5 +4191,29 @@ mod tests {
         assert!(!note_wave_vt(0x7ffd_7a4a_45a0));
         assert!(note_wave_vt(0x7ffd_7a4a_46a0));
         WAVE_VT_SEEN.lock().unwrap().clear();
+    }
+
+    #[test]
+    fn v0380_cache_summary_and_constants() {
+        // key = block<<32 | song; state 4=loaded, 5=evictable, 0=empty, refcount at +0x8C.
+        let entries = vec![
+            (0x0000_0000_0000_137e, 4, 1, 0x1000), // ours block 0 loaded
+            (0x0000_0001_0000_137e, 5, 0, 0),      // ours block 1 evicted
+            (0x0000_0002_0000_137e, 1, 1, 0),      // ours block 2 requested
+            (0x0000_0000_0000_137b, 4, 2, 0x2000), // control song
+            (0xffff_ffff_ffff_ffff, 0, 0, 0),      // free slot (empty key)
+        ];
+        let (total, free, ours, loaded, evicted, sample) = cache_summary(&entries, OUR_SONG);
+        assert_eq!(total, 5);
+        assert_eq!(free, 1);
+        assert_eq!(ours, 3);
+        assert_eq!(loaded, 1);
+        assert_eq!(evicted, 1);
+        assert!(sample.contains("0:4:1:0x1000"));
+        assert!(sample.contains("1:5:0:0x0"));
+        // RVA constants inside SizeOfImage 0xb06d000.
+        assert!(CACHE_PTR_WAVE_OFF == 0xC8 && CACHE_ENTRY_BYTES == 0xB0);
+        assert_eq!(GATE_TABLE_RVA, 0x09AE_8C90);
+        assert_eq!(VOICE_MGR_RVA, 0x0A92_4088);
     }
 }

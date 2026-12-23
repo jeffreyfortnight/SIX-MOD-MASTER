@@ -426,6 +426,70 @@ def parse_ring(lines):
     return out
 
 
+def parse_tagged_rows(lines, tag):
+    """Parse periodic rows of the shape `<t_abs>\\t<tag>\\t<k=v>...` (probe v0.38.0)."""
+    out = []
+    for line in lines:
+        parts = line.split('\t')
+        if len(parts) < 3 or parts[1] != tag:
+            continue
+        d = kv_fields(parts[2:])
+        # handle rows carry a bare label token (ours/control) before the k=v fields
+        if '=' not in parts[2]:
+            d['label'] = parts[2]
+        try:
+            d['t_abs'] = int(parts[0])
+        except ValueError:
+            continue
+        out.append(d)
+    return out
+
+
+def cache_summary(rows):
+    """Summary of our per-wave cache snapshots (song=4990)."""
+    ours = [r for r in rows if r.get('song') == '4990']
+    def _rng(key, src):
+        vals = [x for x in (_num(r.get(key)) for r in src) if x is not None]
+        return (min(vals), max(vals)) if vals else (None, None)
+    return {
+        'rows': len(rows), 'ours': len(ours),
+        'own_min': _rng('owns', ours), 'loaded_min': _rng('loaded', ours),
+        'evicted_max': _rng('evicted', ours), 'free_min': _rng('free', ours),
+        'last': ours[-1] if ours else (rows[-1] if rows else None),
+    }
+
+
+def decseek_summary(rows):
+    """Summary of pump gate / active block / seek counters per decoder."""
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r.get('dec'), r.get('sid'))].append(r)
+    out = []
+    for (dec, sid), rs in groups.items():
+        out.append({
+            'dec': dec, 'sid': sid, 'rows': len(rs), 'song': rs[0].get('song'),
+            'gate_b8': rs[0].get('gate_b8'), 'gate_c0': rs[0].get('gate_c0'),
+            'vta8_ok': rs[0].get('vta8_ok'),
+            'blk_cnt': (rs[0].get('blk_cnt'), rs[-1].get('blk_cnt')),
+            'blk_lim': rs[0].get('blk_lim'), 'blk_st': rs[0].get('blk_st'),
+            'seek0': rs[0].get('seek0'), 'gate': rs[0].get('gate'),
+            'act': rs[0].get('act'), 'f9': rs[0].get('f9'),
+        })
+    return out
+
+
+def handle_summary(rows):
+    """Time-series of voice handle gate v/w/b + refcounts + epoch for our deck."""
+    ours = [r for r in rows if r.get('label') == 'ours']
+    return {
+        'rows': len(ours),
+        'v_values': sorted({r.get('v') for r in ours}),
+        'r2_values': sorted({r.get('r2') for r in ours}),
+        'ep_max': max((x for x in (_num(r.get('ep')) for r in ours) if x is not None), default=None),
+        'last': ours[-1] if ours else None,
+    }
+
+
 def _num(v, default=None):
     try:
         return int(v)
@@ -545,6 +609,10 @@ def analyze(probe_lines, hooks_lines=None):
     ring_rows = parse_ring(probe_lines)
     res['ring_rows'] = len(ring_rows)
     res['ring'] = ring_summary(ring_rows)
+    # Session 106 (probe v0.38.0): cache / decseek / handle discriminators (A1/A2 root).
+    res['cache'] = cache_summary(parse_tagged_rows(probe_lines, 'cache'))
+    res['decseek'] = decseek_summary(parse_tagged_rows(probe_lines, 'decseek'))
+    res['handle'] = handle_summary(parse_tagged_rows(probe_lines, 'handle'))
     bf = parse_bitflip(probe_lines)
     res['bitflip'] = bitflip_summary(bf)
     res['bitflip_events'] = bf
@@ -582,7 +650,7 @@ def main():
         d['launch'] = i + 1
         launches.append(d)
     out = {
-        'schema': 'run52-radio81/4',
+        'schema': 'run53-radio81/5',
         'launches': len(launches),
         'by_launch': launches,
         'hooks_loaded': any(x['hooks_loaded'] for x in launches),

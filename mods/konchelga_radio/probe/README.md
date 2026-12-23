@@ -117,20 +117,30 @@ Read-only: не пишет файлы игры/архивы/ресурсы/ау�
 разыменования (вместо `0x1A924088` за пределом образа + deref); `RING_MAX_WATCH` 4→16 с
 приоритетом `song=4990` (наш контейнер). Тесты 27/27.
 
+**v0.38.0 (сессия 106, run53):** добавлены read-only дискриминаторы корней A1/A2 из
+`evidence/run53/RE/{A1_LOAD,A2_ISSUER}.md` (сохранено всё v0.37.0):
+- `cache` — снимок per-wave кэша `*(u64*)(wave+0xC8)` для `song=4990` (`count`, `read`, `free`,
+  `owns`, `loaded`, `evicted`, `blkq`, `loadq`, sample `{block}:{state}:{ref}:{data}`);
+- `decseek` — для каждого watched декодера: `[dec+0xf4]` активный блок, `blk_st/blk_cnt/blk_lim`,
+  `seek0`, `gate` (`DAT_149ae8c90+[dec+0x5b58]*0xc`), `gate_b8`, `gate_c0`, `vta8_ok`, `d10/d18/d4/dc`, `f9`;
+- `handle` — для нашей деки во времени: `h`, `v/w/b`, `limit`, `r1/r2`, `ep`, `free_head`,
+  A2-c `d94/d9c/d340/d348/p62a`, `st61c`.
+Тесты **28/28** (добавлен `v0380_cache_summary_and_constants`), `radio81.py` schema `run53-radio81/5`.
+
 Сборка и тесты (локально, у владельца):
 ```powershell
 $Mod  = "C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio"
 $Work = "C:\unreal_project\SIX MOD MASTER\work\probe"
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o "$Work\konchelga_probe_v0.37.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
-rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0370.exe"
-& "$Work\probe_tests_v0370.exe"   # 27/27
+  -o "$Work\konchelga_probe_v0.38.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
+rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0380.exe"
+& "$Work\probe_tests_v0380.exe"   # 28/28
 ```
-DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 105 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.37.0.dll`
-(никогда в папку игры). SHA-256 v0.37.0: `c86cba8c0d2c1bfc7cd5094e3afe9d932bb2e3a28dc0469852497a33397e8c9c`
-(v0.36.0: `068d1646…abab` — INVALID, D59/D60; v0.35.0: `dedd6fe7…2594`, v0.34.0: `f366eba9…f887fb0`,
-v0.33.0: `a3ae0312…44895e7`, v0.32.0: `7678a193…e02d4b1`, v0.31.0: `0cc02784…5719f`,
-v0.30.0: `6a47750a…ac642`, v0.29.0: `588e4d18…2e0d`, v0.27.0: `8bd1f7a9…b9d9`).
+DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 106 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.38.0.dll`
+(никогда в папку игры). SHA-256 v0.38.0: `f942d444295e2e2fefa3f0bc4c44ed484f5f44927a492e8e5dc91fa611466e24`
+(v0.37.0: `c86cba8c…e8c9c`; v0.36.0: `068d1646…abab` — INVALID, D59/D60; v0.35.0: `dedd6fe7…2594`,
+v0.34.0: `f366eba9…f887fb0`, v0.33.0: `a3ae0312…44895e7`, v0.32.0: `7678a193…e02d4b1`,
+v0.31.0: `0cc02784…5719f`, v0.30.0: `6a47750a…ac642`, v0.29.0: `588e4d18…2e0d`, v0.27.0: `8bd1f7a9…b9d9`).
 
 Исторические пробы и runtime-register удалены как superseded и остаются в git-истории. Разбор логов —
 `tools/radio81.py` (основной анализатор, schema `run52-radio81/4`), `tools/radio80.py` (скан),

@@ -261,6 +261,37 @@ class TestRadio81(unittest.TestCase):
         self.assertEqual(res['voice'], [])
         self.assertEqual(res['ring'], [])
         self.assertEqual(res['ring_rows'], 0)
+        self.assertEqual(res['cache'], {'rows': 0, 'ours': 0, 'own_min': (None, None),
+                                       'loaded_min': (None, None), 'evicted_max': (None, None),
+                                       'free_min': (None, None), 'last': None})
+        self.assertEqual(res['decseek'], [])
+        self.assertEqual(res['handle'], {'rows': 0, 'v_values': [], 'r2_values': [],
+                                         'ep_max': None, 'last': None})
+
+    def test_run53_cache_decseek_handle(self):
+        lines = (
+            "1000\tcache\twave=0x10bc042b8\tsong=4990\tcache=0x10a00000\tcount=64\tread=64\tfree=3\towns=2\tloaded=1\tevicted=1\tblkq=0/0\tloadq=0/0\tours=0:4:1:0x1000;1:5:0:0x0\n"
+            "1000\tdecseek\tdec=0x109d219b0\tsid=0x01bc\tsong=4990\tact=0\tblk_st=0\tblk_cnt=2\tblk_lim=9\tseek0=2284800\tgate=0\tgate_b8=0\tgate_c0=0\tvta8=0x4e64710\tvta8_ok=1\td10=0\td18=0\td4=2048\tdc=18848696\tf9=0x01\n"
+            "1000\thandle\tours\tdeck=0x293115090\tstate=4\th=0x00d8\tmgr=0x7ffd7e7d56e8\tlimit=269\tv=0x7fffffff\tw=0x0001\tb=0x00\tr1=1\tr2=-1\tep=65535\tfree_head=0\td94=2\td9c=-1\td340=0x10a5907e0\td348=0x0\tp62a=0x0/0x0\tst61c=7\n"
+        ).splitlines()
+        c = radio81.cache_summary(radio81.parse_tagged_rows(lines, 'cache'))
+        self.assertEqual(c['ours'], 1)
+        self.assertEqual(c['free_min'], (3, 3))
+        self.assertEqual(c['evicted_max'], (1, 1))
+        self.assertIn('ours', c['last'])
+        ds = radio81.decseek_summary(radio81.parse_tagged_rows(lines, 'decseek'))
+        self.assertEqual(len(ds), 1)
+        self.assertEqual(ds[0]['gate_b8'], '0')
+        self.assertEqual(ds[0]['vta8_ok'], '1')
+        self.assertEqual(ds[0]['blk_cnt'], ('2', '2'))
+        h = radio81.handle_summary(radio81.parse_tagged_rows(lines, 'handle'))
+        self.assertEqual(h['rows'], 1)
+        self.assertEqual(h['v_values'], ['0x7fffffff'])
+        self.assertEqual(h['r2_values'], ['-1'])
+        self.assertEqual(h['ep_max'], 65535)
+        res = radio81.analyze(lines)
+        self.assertEqual(res['decseek'][0]['song'], '4990')
+        self.assertEqual(res['handle']['rows'], 1)
 
 
 if __name__ == '__main__':
