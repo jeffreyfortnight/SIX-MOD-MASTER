@@ -1,11 +1,11 @@
-# Прогон 53 · ПРОТОКОЛ (сессия 107, повтор READY → ждём владельца)
+# Прогон 53 · ПРОТОКОЛ (сессия 107 CLOSED, повтор VALID)
 
 > **Статус (обновлено 23.12.2026):** первый прогон 53 (сессия 106, 3 запуска, v0.38.0)
 > **INVALID для решающей таблицы A1 — инструментальный отказ (D61/D62)**: `cache`-строк 0,
 > `decseek` blk_* мусор; хуки/bridge/ring/handle/s4_gate валидны (разбор — `ANALYSIS.md`).
 > Исправлено в пробе **v0.39.0** (`3df7eae7…2714f`, 28/28 Rust); повтор подготовлен сессией 107:
 > `session.py prepare --closed --id 107 --staging work\session104\staging-dbg-TL1
-> --probe work\probe\konchelga_probe_v0.39.0.dll` → **READY** (`work/session107`).
+> --probe work\probe\konchelga_probe_v0.39.0.dll` → **READY** → `session.py finish --closed --id 107` → **CLOSED** (повтор **VALID**, `ANALYSIS.md` §5).
 > **Единственная переменная повтора — проба v0.38.0 → v0.39.0 (read-only фикс D61/D62);
 > dbg-TL1 и хуки v0.11.0 не менялись. v0.41.0 не ставится (D45/D58); PLAN B отложен до прогона 100.**
 

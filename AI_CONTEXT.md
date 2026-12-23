@@ -167,7 +167,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current open questions (state after session 106, run 53 READY; see `PROJECT_STATE.md` and
+Current open questions (state after session 107 CLOSED, run 53 repeat VALID; see `PROJECT_STATE.md` and
 `evidence/run52/PROTOCOL.md`):
 
 - **(A1) The `s1` stall / H-DECODE.** Why does the position counter `s1` (slot16+4, `h12e`) freeze
