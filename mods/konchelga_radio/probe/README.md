@@ -1,5 +1,15 @@
 # Konchelga Radio — read-only runtime probe
 
+> **Гейт надёжности пробы (сессия 108, анти-INVALID, D59–D63):** ни один новый offset/поле пробы
+> не уходит в `prepare`/запуск без **синтетического unit-теста** на каждое читаемое поле и
+> **офлайн-аудита offset’ов**. Каждый `*_fields` parses только через абстракцию `Mem`
+> (`ProcessMem` = ReadProcessMemory в DLL, `FakeMem` = изолированный буфер в `#[cfg(test)]`);
+> тест строит фейковую память с известными значениями и проверяет все поля (ловит ×8
+> pointer-арифметику, deref-vs-static, ASLR low-24, wave-хендл через `parent+0x7C`).
+> Аудит: `python mods/konchelga_radio/tools/probe_offset_audit.py` (или `work/session108/probe_offset_audit.py`) — сверяет константы и все `+ 0x...`
+> в `*_fields` с таблицей из RE-доков (`A1_TRANSFER`/`A2_VINIT`/`A1_LOAD`/`A2_ISSUER`);
+> расхождения → FAIL. `prepare` запрещён, пока тесты и аудит не зелёные.
+
 Активная проба: `konchelga_stream_diag.rs` **v0.36.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
 Read-only: не пишет файлы игры/архивы/ресурсы/аудио, не содержит gameplay/playback-кода; в память
 игры не пишет, game-функции не вызывает.

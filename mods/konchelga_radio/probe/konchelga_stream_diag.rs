@@ -1254,6 +1254,30 @@ fn is_readable_region(addr: usize) -> bool {
     })
 }
 
+/// Session 108 (step 3, anti-INVALID gate): memory abstraction shared by every `*_fields` parse
+/// function. In the DLL `ProcessMem` reads the live process via ReadProcessMemory; in unit tests
+/// `FakeMem` serves known bytes from an isolated buffer, so every read field is verified offline
+/// (catches ×8 pointer arithmetic, deref-vs-static, RVA/ASLR and wave-handle class errors D59–D63).
+trait Mem {
+    fn u8(&self, addr: usize) -> Option<u8>;
+    fn u16(&self, addr: usize) -> Option<u16>;
+    fn u32(&self, addr: usize) -> Option<u32>;
+    fn u64(&self, addr: usize) -> Option<u64>;
+    fn usize(&self, addr: usize) -> Option<usize>;
+    fn readable(&self, addr: usize) -> bool;
+}
+
+struct ProcessMem;
+
+impl Mem for ProcessMem {
+    fn u8(&self, addr: usize) -> Option<u8> { read_u8(addr) }
+    fn u16(&self, addr: usize) -> Option<u16> { read_u16(addr) }
+    fn u32(&self, addr: usize) -> Option<u32> { read_u32(addr) }
+    fn u64(&self, addr: usize) -> Option<u64> { read_u64(addr) }
+    fn usize(&self, addr: usize) -> Option<usize> { read_usize(addr) }
+    fn readable(&self, addr: usize) -> bool { is_readable_region(addr) }
+}
+
 fn u64_at(bytes: &[u8], off: usize) -> u64 {
     u64::from_le_bytes(bytes[off..off + 8].try_into().unwrap())
 }
@@ -1962,6 +1986,99 @@ fn ring_fields_txt(
     ]
 }
 
+#[derive(Debug, Default, PartialEq)]
+struct VoiceEntryFields {
+    seq: u32,
+    sid: u16,
+    flags: u32,
+    pos: u32,
+    total: u32,
+    cap: u32,
+    fill: i32,
+    voice: usize,
+    dec: usize,
+    arr: u64,
+    caller: u64,
+    vt: u64,
+    dec_ok: bool,
+}
+
+/// Parse one 64-byte voice-bridge entry (hooks v0.11.0 detour20, VOICE_BRIDGE_DESIGN.md):
+/// +0 seq, +4 sid, +8 flags, +12 pos, +16 total, +20 cap, +24 fill, +32 voice, +40 dec,
+/// +48 arr, +56 caller; vt = u64[dec]; dec_ok = dec_vt_ok(vt, base) (ASLR-safe RVA check, D59).
+fn voice_entry_fields<M: Mem>(m: &M, e: usize, base: usize) -> VoiceEntryFields {
+    let mut f = VoiceEntryFields::default();
+    f.seq = m.u32(e).unwrap_or(0);
+    f.sid = m.u32(e + 4).unwrap_or(0) as u16;
+    f.flags = m.u32(e + 8).unwrap_or(0);
+    f.pos = m.u32(e + 12).unwrap_or(0);
+    f.total = m.u32(e + 16).unwrap_or(0);
+    f.cap = m.u32(e + 20).unwrap_or(0);
+    f.fill = m.u32(e + 24).map(|v| v as i32).unwrap_or(-1);
+    f.voice = m.u64(e + 32).unwrap_or(0) as usize;
+    f.dec = m.u64(e + 40).unwrap_or(0) as usize;
+    f.arr = m.u64(e + 48).unwrap_or(0);
+    f.caller = m.u64(e + 56).unwrap_or(0);
+    f.vt = if f.dec != 0 { m.u64(f.dec).unwrap_or(0) } else { 0 };
+    f.dec_ok = f.dec != 0 && dec_vt_ok(f.vt, base);
+    f
+}
+
+#[derive(Debug, Default, PartialEq)]
+struct RingFields {
+    dec_ok: bool,
+    cap: Option<u32>,
+    fill: Option<i32>,
+    wr: Option<i32>,
+    sections: Option<u32>,
+    arr: Option<u64>,
+    pos: Option<u32>,
+    total: Option<u32>,
+    vflags: Option<u32>,
+    song: Option<u32>,
+    hb: Option<u64>,
+    dsmp: Option<u32>,
+    hb_state: Option<u32>,
+}
+
+/// Parse one watched decoder's ring (voice_start RE): ring = dec+0x100, cap=u32[ring+0xc],
+/// sections=u32[ring+0x34], arr=u64[ring+0x38]; fill=i32[arr+8], write=i32[arr+4];
+/// voice pos=u32[voice+0xac], total=u32[voice+0xdc], flags=u32[voice+0x114];
+/// slot=wave_obj_ptr(table, sid); hb=u64[slot+0xc0]; song=u32[hb+4]; hb_state=u32[hb+0xc];
+/// hdr=u64[slot+0xd0]; dsmp=u32[hdr+0x10].
+fn ring_fields<M: Mem>(m: &M, base: usize, dec: usize, voice: usize, sid: u16, table: usize) -> RingFields {
+    let mut f = RingFields::default();
+    let ring = dec + RING_OFF;
+    f.cap = m.u32(ring + 0xC);
+    f.sections = m.u32(ring + 0x34);
+    let arr = m.u64(ring + 0x38).unwrap_or(0);
+    f.arr = if arr != 0 { Some(arr) } else { None };
+    let arr_us = arr as usize;
+    if arr_us != 0 && m.readable(arr_us) {
+        f.fill = m.u32(arr_us + 8).map(|v| v as i32);
+        f.wr = m.u32(arr_us + 4).map(|v| v as i32);
+    }
+    f.pos = m.u32(voice + 0xAC);
+    f.total = m.u32(voice + 0xDC);
+    f.vflags = m.u32(voice + 0x114);
+    let vt = m.u64(dec).unwrap_or(0);
+    f.dec_ok = dec != 0 && dec_vt_ok(vt, base);
+    let slot = wave_obj_ptr(table, sid).unwrap_or(0);
+    if slot != 0 && m.readable(slot) {
+        let hb = m.usize(slot + 0xC0).unwrap_or(0);
+        if hb != 0 && m.readable(hb) {
+            f.hb = Some(hb as u64);
+            f.song = m.u32(hb + 4);
+            f.hb_state = m.u32(hb + 0xC);
+        }
+        let hdr = m.usize(slot + 0xD0).unwrap_or(0);
+        if hdr != 0 && m.readable(hdr) {
+            f.dsmp = m.u32(hdr + 0x10);
+        }
+    }
+    f
+}
+
 unsafe fn bridge_ptr() -> usize {
     let p = BRIDGE_BASE.load(Ordering::SeqCst);
     if p != 0 {
@@ -1995,25 +2112,15 @@ unsafe fn poll_voice_bridge(base: usize) {
     };
     for i in 0..VOICE_BRIDGE_SLOTS {
         let e = b + VOICE_BRIDGE_HEADER + i * VOICE_BRIDGE_ENTRY;
-        let seq = read_u32(e).unwrap_or(0);
-        if seq == 0 || seen[i] == seq {
+        let f = voice_entry_fields(&ProcessMem, e, base);
+        if f.seq == 0 || seen[i] == f.seq {
             continue;
         }
-        seen[i] = seq;
-        let sid = read_u32(e + 4).unwrap_or(0) as u16;
-        let flags = read_u32(e + 8).unwrap_or(0);
-        let pos = read_u32(e + 12).unwrap_or(0);
-        let total = read_u32(e + 16).unwrap_or(0);
-        let cap = read_u32(e + 20).unwrap_or(0);
-        let fill = read_u32(e + 24).map(|v| v as i32).unwrap_or(-1);
-        let voice = read_u64(e + 32).unwrap_or(0) as usize;
-        let dec = read_u64(e + 40).unwrap_or(0) as usize;
-        let arr = read_u64(e + 48).unwrap_or(0);
-        let caller = read_u64(e + 56).unwrap_or(0);
-        let vt = if dec != 0 { read_u64(dec).unwrap_or(0) } else { 0 };
+        seen[i] = f.seq;
+        let VoiceEntryFields { seq, sid, flags, pos, total, cap, fill, voice, dec, arr, caller, vt, dec_ok } = f;
         log_line(&format!(
             "{t_abs}\tvoice\tseq={seq}\tvoice=0x{voice:x}\tdec=0x{dec:x}\tdec_ok={}\tdec_vt=0x{vt:x}\tsid=0x{sid:04x}\tflags=0x{flags:08x}\tpos={pos}\ttotal={total}\tcap={cap}\tfill={fill}\tarr=0x{arr:x}\tcaller=0x{:x}",
-            if dec_vt_ok(vt, base) { 1 } else { 0 },
+            if dec_ok { 1 } else { 0 },
             caller.wrapping_sub(base as u64)
         ));
         if dec != 0 && dec_vt_ok(vt, base) {
@@ -2059,48 +2166,16 @@ unsafe fn poll_ring_rows(base: usize) {
     let t_abs = GetTickCount64();
     let table = read_usize(base + WAVE_TABLE_RVA).unwrap_or(0);
     for w in list.iter().take(RING_MAX_WATCH) {
-        let ring = w.dec + RING_OFF;
-        let cap = read_u32(ring + 0xC);
-        let sections = read_u32(ring + 0x34);
-        let arr = read_u64(ring + 0x38).unwrap_or(0) as usize;
-        let (fill, wr) = if arr != 0 && is_readable_region(arr) {
-            (
-                read_u32(arr + 8).map(|v| v as i32),
-                read_u32(arr + 4).map(|v| v as i32),
-            )
-        } else {
-            (None, None)
-        };
-        let pos = read_u32(w.voice + 0xAC);
-        let total = read_u32(w.voice + 0xDC);
-        let vflags = read_u32(w.voice + 0x114);
-        let vt = read_u64(w.dec).unwrap_or(0);
-        let slot = wave_obj_ptr(table, w.sid).unwrap_or(0);
-        let (hb, song, hbstate) = if slot != 0 && is_readable_region(slot) {
-            let hb = read_usize(slot + 0xC0).unwrap_or(0);
-            if hb != 0 && is_readable_region(hb) {
-                (Some(hb as u64), read_u32(hb + 4), read_u32(hb + 0xC))
-            } else {
-                (None, None, None)
-            }
-        } else {
-            (None, None, None)
-        };
-        let hdr = if slot != 0 && is_readable_region(slot) {
-            read_usize(slot + 0xD0).unwrap_or(0)
-        } else {
-            0
-        };
-        let dsmp = if hdr != 0 && is_readable_region(hdr) { read_u32(hdr + 0x10) } else { None };
+        let rf = ring_fields(&ProcessMem, base, w.dec, w.voice, w.sid, table);
         let fields = ring_fields_txt(
-            w.sid, w.dec, dec_vt_ok(vt, base), cap, fill, wr, sections, pos, total, vflags, song, hb, dsmp,
-            if arr != 0 { Some(arr as u64) } else { None },
+            w.sid, w.dec, rf.dec_ok, rf.cap, rf.fill, rf.wr, rf.sections, rf.pos, rf.total, rf.vflags,
+            rf.song, rf.hb, rf.dsmp, rf.arr,
         );
         let mut line = format!(
             "{t_abs}\tring\tvoice=0x{:x}\tdec=0x{:x}\thb_state={}",
             w.voice,
             w.dec,
-            hbstate.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string())
+            rf.hb_state.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string())
         );
         for (k, v) in fields {
             line.push('\t');
@@ -2147,39 +2222,82 @@ fn cache_summary(entries: &[(u64, i32, i32, u64)], song: u32) -> (usize, usize, 
     (entries.len(), free, ours, loaded, evicted, sample)
 }
 
+// Session 108 (step 3, anti-INVALID gate): every row below is split into a pure *parse* function
+// (`*_fields`) that reads ONLY via read_u* (ReadProcessMemory on the current process) and a thin
+// formatter. Unit tests build a fake buffer with known values and assert each field (see mod tests),
+// so an offset/pointer-arithmetic/deref mistake (D59..D63) fails in `cargo`/rustc tests, not in a run.
+
+#[derive(Debug, Default, PartialEq)]
+struct CacheFields {
+    cache: usize,
+    count: usize,
+    total: usize,
+    free: usize,
+    ours: usize,
+    loaded: usize,
+    evicted: usize,
+    sample: String,
+    blkq_a: u32,
+    blkq_b: u32,
+    loadq_tail: u32,
+    loadq_head: u32,
+    unreadable: bool,
+}
+
+/// Parse: per-wave cache table `*(u64*)(wave + 0xC8)` (A1_LOAD: count u16[+8], base u64[+0],
+/// entry stride 0xB0, key +4, state +0xC, refcount +0x8C, data +0xA0) + blkq/loadq counters.
+fn cache_fields<M: Mem>(m: &M, base: usize, wave: usize, song: u32) -> CacheFields {
+    let mut f = CacheFields::default();
+    let cache = m.usize(wave + CACHE_PTR_WAVE_OFF).unwrap_or(0);
+    if cache == 0 || !m.readable(cache) {
+        f.unreadable = true;
+        return f;
+    }
+    f.cache = cache;
+    f.count = m.u16(cache + 8).unwrap_or(0) as usize;
+    let cbase = m.usize(cache).unwrap_or(0);
+    let mut entries: Vec<(u64, i32, i32, u64)> = Vec::new();
+    if cbase != 0 && f.count <= 0x4000 && m.readable(cbase) {
+        for i in 0..f.count {
+            let e = cbase + i * CACHE_ENTRY_BYTES;
+            if !m.readable(e) {
+                break;
+            }
+            entries.push((
+                m.u64(e + CACHE_KEY_OFF).unwrap_or(0),
+                m.u32(e + CACHE_STATE_OFF).map(|v| v as i32).unwrap_or(-1),
+                m.u32(e + CACHE_REF_OFF).map(|v| v as i32).unwrap_or(-1),
+                m.u64(e + CACHE_DATA_OFF).unwrap_or(0),
+            ));
+        }
+    }
+    let (total, free, ours, loaded, evicted, sample) = cache_summary(&entries, song);
+    f.total = total;
+    f.free = free;
+    f.ours = ours;
+    f.loaded = loaded;
+    f.evicted = evicted;
+    f.sample = sample;
+    f.blkq_a = m.u32(base + BLOCK_QUEUE_A_RVA).unwrap_or(0);
+    f.blkq_b = m.u32(base + BLOCK_QUEUE_B_RVA).unwrap_or(0);
+    f.loadq_tail = m.u32(base + LOAD_QUEUE_BASE_RVA + 8).unwrap_or(0);
+    f.loadq_head = m.u32(base + LOAD_QUEUE_BASE_RVA + 4).unwrap_or(0);
+    f
+}
+
 /// One `cache` row per leafwatch tick for our wave (`song == 4990`): per-wave cache table snapshot.
 unsafe fn emit_cache_row(base: usize, t_abs: u64, wave: usize, song: u32) {
-    let cache = read_usize(wave + CACHE_PTR_WAVE_OFF).unwrap_or(0);
-    if cache == 0 || !is_readable_region(cache) {
+    let f = cache_fields(&ProcessMem, base, wave, song);
+    if f.unreadable {
         log_line(&format!(
             "{t_abs}\tcache\twave={wave:#x}\tsong={song}\tcache=0\tnote=none_or_unreadable"
         ));
         return;
     }
-    let count = read_u16(cache + 8).unwrap_or(0) as usize;
-    let cbase = read_usize(cache).unwrap_or(0);
-    let mut entries: Vec<(u64, i32, i32, u64)> = Vec::new();
-    if cbase != 0 && count <= 0x4000 && is_readable_region(cbase) {
-        for i in 0..count {
-            let e = cbase + i * CACHE_ENTRY_BYTES;
-            if !is_readable_region(e) {
-                break;
-            }
-            entries.push((
-                read_u64(e + CACHE_KEY_OFF).unwrap_or(0),
-                read_u32(e + CACHE_STATE_OFF).map(|v| v as i32).unwrap_or(-1),
-                read_u32(e + CACHE_REF_OFF).map(|v| v as i32).unwrap_or(-1),
-                read_u64(e + CACHE_DATA_OFF).unwrap_or(0),
-            ));
-        }
-    }
-    let (total, free, ours, loaded, evicted, sample) = cache_summary(&entries, song);
-    let qa = read_u32(base + BLOCK_QUEUE_A_RVA).unwrap_or(0);
-    let qb = read_u32(base + BLOCK_QUEUE_B_RVA).unwrap_or(0);
-    let lq_tail = read_u32(base + LOAD_QUEUE_BASE_RVA + 8).unwrap_or(0);
-    let lq_head = read_u32(base + LOAD_QUEUE_BASE_RVA + 4).unwrap_or(0);
     log_line(&format!(
-        "{t_abs}\tcache\twave={wave:#x}\tsong={song}\tcache={cache:#x}\tcount={count}\tread={total}\tfree={free}\towns={ours}\tloaded={loaded}\tevicted={evicted}\tblkq={qa}/{qb}\tloadq={lq_tail}/{lq_head}\tours={sample}"
+        "{t_abs}\tcache\twave={wave:#x}\tsong={song}\tcache={:#x}\tcount={}\tread={}\tfree={}\towns={}\tloaded={}\tevicted={}\tblkq={}/{}\tloadq={}/{}\tours={}",
+        f.cache, f.count, f.total, f.free, f.ours, f.loaded, f.evicted,
+        f.blkq_a, f.blkq_b, f.loadq_tail, f.loadq_head, f.sample
     ));
 }
 
@@ -2188,80 +2306,178 @@ fn decseek_block_off(act: usize) -> usize {
     act * 0x60 + 0x10
 }
 
+#[derive(Debug, Default, PartialEq)]
+struct DecseekFields {
+    act: u32,
+    blk_st: u32,
+    blk_cnt: u32,
+    blk_lim: u32,
+    seek_ptr: usize,
+    seek0: Option<u16>,
+    gate_idx: u32,
+    gate: u32,
+    gate_b8: u32,
+    gate_c0: u32,
+    vta8: u64,
+    vta8_ok: u32,
+    d0: u32,
+    d10: u32,
+    d18: u32,
+    d4: u32,
+    dc: u32,
+    f9: u8,
+}
+
+/// Parse one decoder for the `decseek` row. Layout (A1_TRANSFER): act=u32[dec+0xf4];
+/// blk = dec + act*0x60 + 0x10; blk_st=+0x20, blk_cnt=+0x4c, blk_lim=+0x50, seek ptr=+0x10
+/// (u16 len at *ptr); gate idx = u32[dec+0x5b58], gate table base+0x9AE8C90 stride 0xC;
+/// vtable +0xa8 = FUN_144e64710 (RVA 0x4E64710); d0=u32[dec+0xd0], d10=u32[dec+0x10],
+/// d18=u32[dec+0x18], d4=u32[dec+0xd4], dc=u32[dec+0xdc], f9=u8[dec+0xf9].
+fn decseek_fields<M: Mem>(m: &M, base: usize, dec: usize) -> DecseekFields {
+    let mut f = DecseekFields::default();
+    f.act = m.u32(dec + 0xF4).unwrap_or(0);
+    let blk = dec + decseek_block_off(f.act as usize);
+    f.blk_st = m.u32(blk + 0x20).unwrap_or(0);
+    f.blk_cnt = m.u32(blk + 0x4C).unwrap_or(0);
+    f.blk_lim = m.u32(blk + 0x50).unwrap_or(0);
+    f.seek_ptr = m.usize(blk + 0x10).unwrap_or(0);
+    f.seek0 = if f.seek_ptr != 0 && m.readable(f.seek_ptr) {
+        m.u16(f.seek_ptr)
+    } else {
+        None
+    };
+    f.gate_idx = m.u32(dec + 0x5B58).unwrap_or(0);
+    f.gate = m.u32(base + GATE_TABLE_RVA + (f.gate_idx as usize) * 0xC).unwrap_or(0);
+    f.gate_b8 = if f.gate < 7 && ((0x46u32 >> (f.gate & 0x1f)) & 1) != 0 {
+        0
+    } else {
+        f.d0 = m.u32(dec + 0xD0).unwrap_or(0);
+        ((2u32 >> (f.d0 & 0xf)) | u32::from(3u32 < f.d0)) & 0xffff_ff01
+    };
+    f.gate_c0 = if f.gate_idx < 0x1000 && f.gate == 5 { 1 } else { 0 };
+    let vt = m.u64(dec).unwrap_or(0);
+    f.vta8 = if vt != 0 && m.readable(vt as usize) {
+        m.u64(vt as usize + 0xA8).map(|v| v.wrapping_sub(base as u64)).unwrap_or(0)
+    } else {
+        0
+    };
+    f.vta8_ok = if f.vta8 == 0x4E_64710 { 1 } else { 0 };
+    f.d10 = m.u32(dec + 0x10).unwrap_or(0);
+    f.d18 = m.u32(dec + 0x18).unwrap_or(0);
+    f.d4 = m.u32(dec + 0xD4).unwrap_or(0);
+    f.dc = m.u32(dec + 0xDC).unwrap_or(0);
+    f.f9 = m.u8(dec + 0xF9).unwrap_or(0);
+    f
+}
+
 /// One `decseek` row per watched decoder: pump gate / active block / seek counters.
 unsafe fn emit_decseek_row(base: usize, t_abs: u64, dec: usize, sid: u16, song: Option<u32>) {
-    // v0.39.0 fix (D62): FUN_144e641f0 uses `longlong *plVar1 = param_1 + act*0xc + 2`,
-    // so byte offset is (act*0xc + 2)*8 = act*0x60 + 0x10. v0.38.0 used act*0xc + 2
-    // (missing *8) -> blk_st/blk_cnt/blk_lim/seek0 were garbage.
-    let act = read_u32(dec + 0xF4).unwrap_or(0) as usize;
-    let blk = dec + decseek_block_off(act);
-    let blk_state = read_u32(blk + 0x20).unwrap_or(0);
-    let blk_cnt = read_u32(blk + 0x4C).unwrap_or(0);
-    let blk_limit = read_u32(blk + 0x50).unwrap_or(0);
-    let seek_ptr = read_usize(blk + 0x10).unwrap_or(0);
-    let seek0 = if seek_ptr != 0 && is_readable_region(seek_ptr) {
-        read_u16(seek_ptr).map(|v| v.to_string()).unwrap_or_else(|| "?".to_string())
-    } else {
-        "?".to_string()
-    };
-    let idx = read_u32(dec + 0x5B58).unwrap_or(0) as usize;
-    let gate = read_u32(base + GATE_TABLE_RVA + idx * 0xC).unwrap_or(0);
-    let gate_b8 = if gate < 7 && ((0x46u32 >> (gate & 0x1f)) & 1) != 0 {
-        0
-    } else {
-        let d0 = read_u32(dec + 0xD0).unwrap_or(0);
-        ((2u32 >> (d0 & 0xf)) | u32::from(3u32 < d0)) & 0xffff_ff01
-    };
-    let gate_c0 = if idx < 0x1000 && gate == 5 { 1 } else { 0 };
-    let vt = read_u64(dec).unwrap_or(0);
-    let vta8 = if vt != 0 && is_readable_region(vt as usize) {
-        read_u64(vt as usize + 0xA8).map(|v| v.wrapping_sub(base as u64)).unwrap_or(0)
-    } else {
-        0
-    };
-    let vta8_ok = if vta8 == 0x4E_64710 { 1 } else { 0 };
-    let d10 = read_u32(dec + 0x10).unwrap_or(0);
-    let d18 = read_u32(dec + 0x18).unwrap_or(0);
-    let d4 = read_u32(dec + 0xD4).unwrap_or(0);
-    let dc = read_u32(dec + 0xDC).unwrap_or(0);
-    let f4b = read_u8(dec + 0xF9).unwrap_or(0);
+    let f = decseek_fields(&ProcessMem, base, dec);
+    let seek0 = f.seek0.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string());
     log_line(&format!(
-        "{t_abs}\tdecseek\tdec={dec:#x}\tsid=0x{sid:04x}\tsong={}\tact={act}\tblk_st={blk_state}\tblk_cnt={blk_cnt}\tblk_lim={blk_limit}\tseek0={seek0}\tgate={gate}\tgate_b8={gate_b8}\tgate_c0={gate_c0}\tvta8={vta8:#x}\tvta8_ok={vta8_ok}\td10={d10}\td18={d18}\td4={d4}\tdc={dc}\tf9={f4b:#04x}",
-        song.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string())
+        "{t_abs}\tdecseek\tdec={dec:#x}\tsid=0x{sid:04x}\tsong={}\tact={}\tblk_st={}\tblk_cnt={}\tblk_lim={}\tseek0={seek0}\tgate={}\tgate_b8={}\tgate_c0={}\tvta8={:#x}\tvta8_ok={}\td10={}\td18={}\td4={}\tdc={}\tf9={:#04x}",
+        song.map(|v| v.to_string()).unwrap_or_else(|| "?".to_string()),
+        f.act, f.blk_st, f.blk_cnt, f.blk_lim, f.gate, f.gate_b8, f.gate_c0,
+        f.vta8, f.vta8_ok, f.d10, f.d18, f.d4, f.dc, f.f9
     ));
+}
+
+/// Session 108 (D63): `DAT_14a924088` is a POINTER to the heap audio device (0x3DD90 bytes,
+/// FUN_141e73fb0); `mgr = dev + 0x1660` (FUN_144da4590), `limit = u32[dev + 0x1548]`
+/// (frame counter, FUN_144da4540). v0.37.0..v0.39.0 read `base + 0xA924088 + ...` (static BSS).
+fn voice_mgr<M: Mem>(m: &M, base: usize) -> (usize, usize, u32) {
+    let dev = m.usize(base + VOICE_MGR_RVA).unwrap_or(0);
+    if dev == 0 {
+        return (0, 0, 0);
+    }
+    let mgr = dev + VOICE_MGR_BASE_OFF;
+    let limit = m.u32(dev + VOICE_MGR_LIMIT_OFF).unwrap_or(0);
+    (dev, mgr, limit)
+}
+
+#[derive(Debug, Default, PartialEq)]
+struct HandleFields {
+    dev: usize,
+    mgr: usize,
+    limit: u32,
+    h: u16,
+    v: u32,
+    w: u16,
+    b: u8,
+    r1: u16,
+    r2: i16,
+    ep: u16,
+    free_head: u32,
+    d94: u32,
+    d9c: u32,
+    d340: usize,
+    d348: usize,
+    p62a: usize,
+    p62b: usize,
+    state: u32,
+    st61c: i32,
+    gate_ok: bool,
+    g2: u32,
+}
+
+/// Parse the A2 handle row (A2_VINIT): h=u16[deck+0x50]; table {v u32,w u16,b u8} at mgr+0x608+h*8;
+/// r1=mgr+0x1e08+h*2, r2=mgr+0x2408+h*2, ep=mgr+0x2a08+h*2, free head u32[mgr]; gate = FUN_144da4540
+/// ((w&0x7fff)!=0x7fff && v<=limit); g2 = FUN_140279ff0 = ((h>>8)<<8)|(b&1).
+fn handle_fields<M: Mem>(m: &M, base: usize, deck: usize) -> HandleFields {
+    let mut f = HandleFields::default();
+    f.h = m.u16(deck + 0x50).unwrap_or(0xffff);
+    let (dev, mgr, limit) = voice_mgr(m, base);
+    f.dev = dev;
+    f.mgr = mgr;
+    f.limit = limit;
+    if mgr != 0 && (f.h as usize) < 0x300 && m.readable(mgr) {
+        let off = (f.h as usize) * 8;
+        let h2 = (f.h as usize) * 2;
+        f.v = m.u32(mgr + 0x608 + off).unwrap_or(0);
+        f.w = m.u16(mgr + 0x60C + off).unwrap_or(0);
+        f.b = m.u8(mgr + 0x60E + off).unwrap_or(0);
+        f.r1 = m.u16(mgr + 0x1E08 + h2).unwrap_or(0);
+        f.r2 = m.u16(mgr + 0x2408 + h2).map(|x| x as i16).unwrap_or(-1);
+        f.ep = m.u16(mgr + 0x2A08 + h2).unwrap_or(0);
+        f.free_head = m.u32(mgr).unwrap_or(0);
+    } else {
+        f.r2 = -1;
+    }
+    f.gate_ok = f.h != 0xffff && f.mgr != 0 && gate_voice_ok(f.v, f.w, f.limit);
+    f.g2 = gate_kill3_value(f.h, f.b);
+    f.d94 = m.u32(deck + 0x94).unwrap_or(0);
+    f.d9c = m.u32(deck + 0x9C).unwrap_or(0);
+    f.d340 = m.usize(deck + 0x340).unwrap_or(0);
+    f.d348 = m.usize(deck + 0x348).unwrap_or(0);
+    f.p62a = if f.d340 != 0 { m.usize(f.d340 + 0x62A).unwrap_or(0) } else { 0 };
+    f.p62b = if f.d348 != 0 { m.usize(f.d348 + 0x62A).unwrap_or(0) } else { 0 };
+    f.state = m.u32(deck + 0x54).unwrap_or(0);
+    let st = m.usize(deck + 0x78).unwrap_or(0);
+    f.st61c = if st != 0 { m.u32(st + 0x61C).unwrap_or(0) as i32 } else { -1 };
+    f
 }
 
 /// One `handle` row per leafwatch tick for our deck: mgr+0x608+h*8 + refcounts + epoch + A2-c fields.
 unsafe fn emit_handle_row(base: usize, t_abs: u64, label: &'static str, deck: usize) {
-    let h = read_u16(deck + 0x50).unwrap_or(0xffff);
-    let mgr = base + VOICE_MGR_RVA + VOICE_MGR_BASE_OFF;
-    let limit = read_u32(base + VOICE_MGR_RVA + VOICE_MGR_LIMIT_OFF).unwrap_or(0);
-    let (v, w, b, r1, r2, ep, free_head) = if h < 0x300 && is_readable_region(mgr) {
-        let off = (h as usize) * 8;
-        let h2 = (h as usize) * 2;
-        (
-            read_u32(mgr + 0x608 + off).unwrap_or(0),
-            read_u16(mgr + 0x60C + off).unwrap_or(0),
-            read_u8(mgr + 0x60E + off).unwrap_or(0),
-            read_u16(mgr + 0x1E08 + h2).unwrap_or(0),
-            read_u16(mgr + 0x2408 + h2).map(|x| x as i16).unwrap_or(-1),
-            read_u16(mgr + 0x2A08 + h2).unwrap_or(0),
-            read_u32(mgr).unwrap_or(0),
-        )
-    } else {
-        (0, 0, 0, 0, -1, 0, 0)
-    };
-    let d94 = read_u32(deck + 0x94).unwrap_or(0);
-    let d9c = read_u32(deck + 0x9C).unwrap_or(0);
-    let d340 = read_usize(deck + 0x340).unwrap_or(0);
-    let d348 = read_usize(deck + 0x348).unwrap_or(0);
-    let p340 = if d340 != 0 { read_usize(d340 + 0x62A).unwrap_or(0) } else { 0 };
-    let p348 = if d348 != 0 { read_usize(d348 + 0x62A).unwrap_or(0) } else { 0 };
-    let state = read_u32(deck + 0x54).unwrap_or(0);
-    let st61c = read_u32(read_usize(deck + 0x78).unwrap_or(0) + 0x61C).unwrap_or(0) as i32;
+    let f = handle_fields(&ProcessMem, base, deck);
     log_line(&format!(
-        "{t_abs}\thandle\t{label}\tdeck={deck:#x}\tstate={state}\th=0x{h:04x}\tmgr={mgr:#x}\tlimit={limit}\tv=0x{v:08x}\tw=0x{w:04x}\tb={b:#04x}\tr1={r1}\tr2={r2}\tep={ep}\tfree_head={free_head}\td94={d94}\td9c={d9c}\td340={d340:#x}\td348={d348:#x}\tp62a={p340:#x}/{p348:#x}\tst61c={st61c}"
+        "{t_abs}\thandle\t{label}\tdeck={deck:#x}\tstate={}\th=0x{:04x}\tdev={:#x}\tmgr={:#x}\tlimit={}\tv=0x{:08x}\tw=0x{:04x}\tb={:#04x}\tr1={}\tr2={}\tep={}\tfree_head={}\tgate_ok={}\tg2=0x{:04x}\td94={}\td9c={}\td340={:#x}\td348={:#x}\tp62a={:#x}/{:#x}\tst61c={}",
+        f.state, f.h, f.dev, f.mgr, f.limit, f.v, f.w, f.b, f.r1, f.r2, f.ep,
+        f.free_head, if f.gate_ok { 1 } else { 0 }, f.g2, f.d94, f.d9c, f.d340, f.d348,
+        f.p62a, f.p62b, f.st61c
     ));
+}
+
+/// D61 class helper: wave handle of a deck's provider is `u16[parent + 0x7C]` where
+/// `parent = provider_ptr(base, *(u64*)(deck + 0x340))`; `deck + 0x7C` is a decoy (never the
+/// wave handle). Returns (parent, wave handle) or None.
+unsafe fn parent_wave_handle(base: usize, deck: usize) -> Option<(usize, u16)> {
+    let p340 = read_u64(deck + 0x340)?;
+    let (pp, _, _, _) = unsafe { provider_ptr(base, p340) }?;
+    if pp == 0 || !is_readable_region(pp) {
+        return None;
+    }
+    Some((pp, read_u16(pp + 0x7C)?))
 }
 
 /// Session 99 (probe v0.32.0): context shared by all leafwatch rows of one deck sample.
@@ -3592,15 +3808,11 @@ unsafe fn leafwatch_tick(mgr: usize) {
                 if !is_readable_region(deck) {
                     continue;
                 }
-                let p340 = read_u64(deck + 0x340).unwrap_or(0);
-                let pp = match unsafe { provider_ptr(base, p340) } {
-                    Some((pp, _, _, _)) => pp,
+                // D61 class helper: wave handle = u16[parent + 0x7C] (parent via deck+0x340).
+                let h = match unsafe { parent_wave_handle(base, deck) } {
+                    Some((_, h)) => h,
                     None => continue,
                 };
-                if pp == 0 || !is_readable_region(pp) {
-                    continue;
-                }
-                let h = read_u16(pp + 0x7C).unwrap_or(0xffff);
                 let wave = wave_obj_ptr(table, h).unwrap_or(0);
                 if wave == 0 || !is_readable_region(wave) {
                     continue;
@@ -4214,6 +4426,321 @@ mod tests {
         assert!(!note_wave_vt(0x7ffd_7a4a_45a0));
         assert!(note_wave_vt(0x7ffd_7a4a_46a0));
         WAVE_VT_SEEN.lock().unwrap().clear();
+    }
+
+    /// Session 108 (step 3, anti-INVALID gate): isolated address space for synthetic parse tests.
+    /// Each `map` registers a virtual range backed by its own heap blob; no ReadProcessMemory,
+    /// no Windows APIs, no live game memory. Addresses are ASLR-like (0x7ffd_... base) so that
+    /// absolute-address mistakes (D59), deref-vs-static (D60/D63) and ×8 pointer arithmetic
+    /// (D62) fail deterministically in `cargo test`/`rustc --test`.
+    #[derive(Default)]
+    struct FakeMem {
+        regions: Vec<(usize, Box<[u8]>)>,
+    }
+
+    impl FakeMem {
+        fn new() -> Self { Self::default() }
+
+        fn map(&mut self, addr: usize, size: usize) -> usize {
+            assert!(addr >= 0x10000, "fake address must pass the >=0x10000 guard");
+            assert!(!self.regions.iter().any(|(s, b)| addr < *s + b.len() && *s < addr + size),
+                    "overlapping fake region at {addr:#x}");
+            self.regions.push((addr, vec![0u8; size].into_boxed_slice()));
+            addr
+        }
+
+        fn region(&self, addr: usize, len: usize) -> Option<&[u8]> {
+            self.regions.iter().find_map(|(start, buf)| {
+                (addr >= *start && addr + len <= *start + buf.len())
+                    .then(|| &buf[addr - *start..addr - *start + len])
+            })
+        }
+
+        fn region_mut(&mut self, addr: usize, len: usize) -> &mut [u8] {
+            for (start, buf) in self.regions.iter_mut() {
+                if addr >= *start && addr + len <= *start + buf.len() {
+                    let off = addr - *start;
+                    return &mut buf[off..off + len];
+                }
+            }
+            panic!("no fake region covering {addr:#x}..{:#x}", addr + len);
+        }
+
+        fn put_u8(&mut self, addr: usize, v: u8) { self.region_mut(addr, 1)[0] = v; }
+        fn put_u16(&mut self, addr: usize, v: u16) { self.region_mut(addr, 2).copy_from_slice(&v.to_le_bytes()); }
+        fn put_u32(&mut self, addr: usize, v: u32) { self.region_mut(addr, 4).copy_from_slice(&v.to_le_bytes()); }
+        fn put_u64(&mut self, addr: usize, v: u64) { self.region_mut(addr, 8).copy_from_slice(&v.to_le_bytes()); }
+        fn put_ptr(&mut self, addr: usize, v: usize) { self.put_u64(addr, v as u64); }
+    }
+
+    impl Mem for FakeMem {
+        fn u8(&self, addr: usize) -> Option<u8> {
+            self.region(addr, 1).map(|b| b[0])
+        }
+        fn u16(&self, addr: usize) -> Option<u16> {
+            self.region(addr, 2).map(|b| u16::from_le_bytes(b.try_into().unwrap()))
+        }
+        fn u32(&self, addr: usize) -> Option<u32> {
+            self.region(addr, 4).map(|b| u32::from_le_bytes(b.try_into().unwrap()))
+        }
+        fn u64(&self, addr: usize) -> Option<u64> {
+            self.region(addr, 8).map(|b| u64::from_le_bytes(b.try_into().unwrap()))
+        }
+        fn usize(&self, addr: usize) -> Option<usize> {
+            self.u64(addr).map(|v| v as usize)
+        }
+        fn readable(&self, addr: usize) -> bool {
+            addr >= 0x10000 && self.region(addr, 1).is_some()
+        }
+    }
+
+    #[test]
+    fn synthetic_voice_entry_and_ring_fields() {
+        // ASLR base (D59) — vtable check MUST be RVA-based, not low-24 absolute.
+        let base = 0x7ffd_73eb_0000usize;
+        let mut m = FakeMem::new();
+        let e = m.map(0x0000_0001_0000_0000, 0x40);
+        let dec = m.map(0x0000_0001_0000_1000, 0x400);
+        let voice = m.map(0x0000_0001_0000_2000, 0x200);
+        let arr = m.map(0x0000_0001_0000_3000, 0x40);
+        let table = m.map(0x0000_0001_0000_4000, 0x2000);
+        let slot = table + 2 * WAVE_STRIDE;
+        let hb = m.map(0x0000_0001_0000_6000, 0x40);
+        let hdr = m.map(0x0000_0001_0000_7000, 0x40);
+
+        // voice-bridge entry (64 B)
+        m.put_u32(e + 0, 77);
+        m.put_u32(e + 4, 0x010d);
+        m.put_u32(e + 8, 0x0020_0000);
+        m.put_u32(e + 12, 1_522_117);
+        m.put_u32(e + 16, 18_848_696);
+        m.put_u32(e + 20, 23_040);
+        m.put_u32(e + 24, 8_720);
+        m.put_ptr(e + 32, voice);
+        m.put_ptr(e + 40, dec);
+        m.put_u64(e + 48, arr as u64);
+        m.put_u64(e + 56, 0x1400_0000_0123_4567);
+        m.put_u64(dec, (base as u64) + DECODER_VT_RVA);
+
+        let vf = voice_entry_fields(&m, e, base);
+        assert_eq!(vf.seq, 77);
+        assert_eq!(vf.sid, 0x010d);
+        assert_eq!(vf.flags, 0x0020_0000);
+        assert_eq!(vf.pos, 1_522_117);
+        assert_eq!(vf.total, 18_848_696);
+        assert_eq!(vf.cap, 23_040);
+        assert_eq!(vf.fill, 8_720);
+        assert_eq!(vf.voice, voice);
+        assert_eq!(vf.dec, dec);
+        assert_eq!(vf.arr, arr as u64);
+        assert_eq!(vf.caller, 0x1400_0000_0123_4567);
+        assert!(vf.dec_ok, "ASLR RVA check must pass (D59)");
+
+        // ring = dec + 0x100: cap +0xC, sections +0x34, arr +0x38; arr fill +8, wr +4
+        let ring = dec + RING_OFF;
+        m.put_u32(ring + 0xC, 23_040);
+        m.put_u32(ring + 0x34, 3);
+        m.put_ptr(ring + 0x38, arr);
+        m.put_u32(arr + 4, 8_724);
+        m.put_u32(arr + 8, 20_568);
+        // voice pos +0xAC, total +0xDC, flags +0x114
+        m.put_u32(voice + 0xAC, 5_471_204);
+        m.put_u32(voice + 0xDC, 18_848_696);
+        m.put_u32(voice + 0x114, 0x0020_0000);
+        // slot = table + sid*0x868; hb = u64[slot+0xC0], song=u32[hb+4], hb_state=u32[hb+0xC]
+        // hdr = u64[slot+0xD0], dsmp = u32[hdr+0x10]
+        m.put_ptr(slot + 0xC0, hb);
+        m.put_u32(hb + 4, OUR_SONG);
+        m.put_u32(hb + 0xC, 4);
+        m.put_ptr(slot + 0xD0, hdr);
+        m.put_u32(hdr + 0x10, 196_341);
+
+        let rf = ring_fields(&m, base, dec, voice, 2, table);
+        assert!(rf.dec_ok);
+        assert_eq!(rf.cap, Some(23_040));
+        assert_eq!(rf.sections, Some(3));
+        assert_eq!(rf.arr, Some(arr as u64));
+        assert_eq!(rf.wr, Some(8_724));
+        assert_eq!(rf.fill, Some(20_568));
+        assert_eq!(rf.pos, Some(5_471_204));
+        assert_eq!(rf.total, Some(18_848_696));
+        assert_eq!(rf.vflags, Some(0x0020_0000));
+        assert_eq!(rf.hb, Some(hb as u64));
+        assert_eq!(rf.song, Some(OUR_SONG));
+        assert_eq!(rf.hb_state, Some(4));
+        assert_eq!(rf.dsmp, Some(196_341));
+        // Unreadable arr -> fill/wr None, never fabricated.
+        m.put_ptr(ring + 0x38, 0x0000_0001_9999_0000);
+        let rf2 = ring_fields(&m, base, dec, voice, 2, table);
+        assert_eq!(rf2.fill, None);
+        assert_eq!(rf2.wr, None);
+    }
+
+    #[test]
+    fn synthetic_cache_fields_reads_per_wave_table_and_queues() {
+        let base = 0x7ffd_73eb_0000usize;
+        let mut m = FakeMem::new();
+        let wave = m.map(0x0000_0001_0000_0000, 0x200);
+        let cache = m.map(0x0000_0001_0000_1000, 0x40);
+        let cbase = m.map(0x0000_0001_0000_2000, 3 * CACHE_ENTRY_BYTES);
+        m.map(base + BLOCK_QUEUE_A_RVA, 0x20);
+        m.map(base + LOAD_QUEUE_BASE_RVA, 0x20);
+
+        m.put_ptr(wave + CACHE_PTR_WAVE_OFF, cache);
+        m.put_ptr(cache + 0, cbase);
+        m.put_u16(cache + 8, 3);
+        // entry 0: ours block 0 loaded, ref 2, data 0x7000
+        m.put_u64(cbase + 0 * CACHE_ENTRY_BYTES + CACHE_KEY_OFF, OUR_SONG as u64);
+        m.put_u32(cbase + 0 * CACHE_ENTRY_BYTES + CACHE_STATE_OFF, 4);
+        m.put_u32(cbase + 0 * CACHE_ENTRY_BYTES + CACHE_REF_OFF, 2);
+        m.put_u64(cbase + 0 * CACHE_ENTRY_BYTES + CACHE_DATA_OFF, 0x7000);
+        // entry 1: ours block 1 evicted
+        m.put_u64(cbase + 1 * CACHE_ENTRY_BYTES + CACHE_KEY_OFF, (1u64 << 32) | OUR_SONG as u64);
+        m.put_u32(cbase + 1 * CACHE_ENTRY_BYTES + CACHE_STATE_OFF, 5);
+        m.put_u32(cbase + 1 * CACHE_ENTRY_BYTES + CACHE_REF_OFF, 0);
+        // entry 2: free slot
+        m.put_u64(cbase + 2 * CACHE_ENTRY_BYTES + CACHE_KEY_OFF, u64::MAX);
+        m.put_u32(cbase + 2 * CACHE_ENTRY_BYTES + CACHE_STATE_OFF, 0);
+        m.put_u32(base + BLOCK_QUEUE_A_RVA, 2);
+        m.put_u32(base + BLOCK_QUEUE_B_RVA, 3);
+        m.put_u32(base + LOAD_QUEUE_BASE_RVA + 4, 119);
+        m.put_u32(base + LOAD_QUEUE_BASE_RVA + 8, 123);
+
+        let f = cache_fields(&m, base, wave, OUR_SONG);
+        assert!(!f.unreadable);
+        assert_eq!(f.cache, cache);
+        assert_eq!(f.count, 3);
+        assert_eq!(f.total, 3);
+        assert_eq!(f.free, 1);
+        assert_eq!(f.ours, 2);
+        assert_eq!(f.loaded, 1);
+        assert_eq!(f.evicted, 1);
+        assert!(f.sample.contains("0:4:2:0x7000"));
+        assert_eq!(f.blkq_a, 2);
+        assert_eq!(f.blkq_b, 3);
+        assert_eq!(f.loadq_head, 119);
+        assert_eq!(f.loadq_tail, 123);
+        // Missing cache pointer -> unreadable, no panic.
+        m.put_ptr(wave + CACHE_PTR_WAVE_OFF, 0);
+        assert!(cache_fields(&m, base, wave, OUR_SONG).unreadable);
+    }
+
+    #[test]
+    fn synthetic_decseek_fields_reads_active_block_and_gate_table() {
+        let base = 0x7ffd_73eb_0000usize;
+        let mut m = FakeMem::new();
+        let dec = m.map(0x0000_0001_0000_0000, 0x6000);
+        let vt = m.map(0x0000_0001_0000_7000, 0x200);
+        let seek = m.map(0x0000_0001_0000_8000, 0x20);
+        m.map(base + GATE_TABLE_RVA, 0x100);
+
+        // act=2 -> blk = dec + 2*0x60 + 0x10 = dec + 0xD0 (D62 ×8 check)
+        let act = 2usize;
+        let blk = dec + decseek_block_off(act);
+        assert_eq!(blk, dec + 0xD0);
+        m.put_u32(dec + 0xF4, act as u32);
+        m.put_u32(blk + 0x20, 1);        // blk_st
+        m.put_u32(blk + 0x4C, 83);       // blk_cnt
+        m.put_u32(blk + 0x50, 254);      // blk_lim
+        m.put_ptr(blk + 0x10, seek);     // packet pointer
+        m.put_u16(seek, 713);            // >640 -> vta8_len (A1_TRANSFER)
+        m.put_u32(dec + 0x5B58, 4);      // gate idx
+        m.put_u32(base + GATE_TABLE_RVA + 4 * 0xC, 4); // gate table stride 0xC
+        m.put_u32(dec + 0xD0, 1);        // d0 feeds gate_b8: (2>>1)|(3<1)=1
+        m.put_u64(dec, (base as u64) + DECODER_VT_RVA);
+        m.put_u64(vt + 0xA8, (base as u64) + 0x4E_64710);
+        m.put_ptr(dec, vt);
+        m.put_u32(dec + 0x10, 0x10);
+        m.put_u32(dec + 0x18, 0x800);
+        m.put_u32(dec + 0xD4, 1920);
+        m.put_u32(dec + 0xDC, 48_000);
+        m.put_u8(dec + 0xF9, 0xea);
+
+        let f = decseek_fields(&m, base, dec);
+        assert_eq!(f.act, 2);
+        assert_eq!(f.blk_st, 1);
+        assert_eq!(f.blk_cnt, 83);
+        assert_eq!(f.blk_lim, 254);
+        assert_eq!(f.seek_ptr, seek);
+        assert_eq!(f.seek0, Some(713));
+        assert_eq!(f.gate_idx, 4);
+        assert_eq!(f.gate, 4);
+        assert_eq!(f.gate_b8, 1);   // (2>>(1&0xf)) | (3<1) = 1
+        assert_eq!(f.gate_c0, 0);
+        assert_eq!(f.vta8, 0x4E_64710);
+        assert_eq!(f.vta8_ok, 1);
+        assert_eq!(f.d10, 0x10);
+        assert_eq!(f.d18, 0x800);
+        assert_eq!(f.d4, 1920);
+        assert_eq!(f.dc, 48_000);
+        assert_eq!(f.f9, 0xea);
+    }
+
+    #[test]
+    fn synthetic_handle_fields_reads_dereferenced_voice_mgr() {
+        // D63: DAT_14a924088 is a POINTER to the heap device; mgr = dev + 0x1660,
+        // limit = u32[dev + 0x1548], NOT static BSS at base + 0xA924088 (+0x1660).
+        let base = 0x7ffd_73eb_0000usize;
+        let mut m = FakeMem::new();
+        let dev = m.map(0x0000_0001_0000_0000, 0x5000);
+        let deck = m.map(0x0000_0001_0000_6000, 0x400);
+        let p340 = m.map(0x0000_0001_0000_7000, 0x700);
+        let p348 = m.map(0x0000_0001_0000_8000, 0x700);
+        let st = m.map(0x0000_0001_0000_9000, 0x700);
+        let mgr = dev + VOICE_MGR_BASE_OFF;
+        m.map(base + VOICE_MGR_RVA, 8);
+
+        let h = 0x0114u16;
+        let off = (h as usize) * 8;
+        let h2 = (h as usize) * 2;
+        m.put_ptr(base + VOICE_MGR_RVA, dev);
+        m.put_u32(dev + VOICE_MGR_LIMIT_OFF, 123_456);
+        m.put_u32(mgr + 0x608 + off, 120_000); // v <= limit
+        m.put_u16(mgr + 0x60C + off, 0x0080);  // w not sentinel
+        m.put_u8(mgr + 0x60E + off, 1);        // b
+        m.put_u16(mgr + 0x1E08 + h2, 1);       // r1
+        m.put_u16(mgr + 0x2408 + h2, 1);       // r2
+        m.put_u16(mgr + 0x2A08 + h2, 0);       // ep
+        m.put_u32(mgr + 0, 0x0115);            // free_head
+        m.put_u16(deck + 0x50, h);
+        m.put_u32(deck + 0x54, 4);
+        m.put_u32(deck + 0x94, 2);
+        m.put_u32(deck + 0x9C, 3);
+        m.put_ptr(deck + 0x340, p340);
+        m.put_ptr(deck + 0x348, p348);
+        m.put_ptr(deck + 0x78, st);
+        m.put_ptr(p340 + 0x62A, 0xdead_0001);
+        m.put_ptr(p348 + 0x62A, 0xdead_0002);
+        m.put_u32(st + 0x61C, 3);
+
+        let f = handle_fields(&m, base, deck);
+        assert_eq!(f.dev, dev);
+        assert_eq!(f.mgr, mgr);
+        assert_eq!(f.limit, 123_456);
+        assert_eq!(f.h, h);
+        assert_eq!(f.v, 120_000);
+        assert_eq!(f.w, 0x0080);
+        assert_eq!(f.b, 1);
+        assert_eq!(f.r1, 1);
+        assert_eq!(f.r2, 1);
+        assert_eq!(f.ep, 0);
+        assert_eq!(f.free_head, 0x0115);
+        assert!(f.gate_ok);
+        assert_eq!(f.g2, gate_kill3_value(h, 1));
+        assert_eq!(f.d94, 2);
+        assert_eq!(f.d9c, 3);
+        assert_eq!(f.d340, p340);
+        assert_eq!(f.d348, p348);
+        assert_eq!(f.p62a, 0xdead_0001);
+        assert_eq!(f.p62b, 0xdead_0002);
+        assert_eq!(f.state, 4);
+        assert_eq!(f.st61c, 3);
+        // dev == 0 -> mgr=0, gate_ok=false, r2=-1 (never reads BSS).
+        m.put_ptr(base + VOICE_MGR_RVA, 0);
+        let f0 = handle_fields(&m, base, deck);
+        assert_eq!((f0.dev, f0.mgr, f0.limit), (0, 0, 0));
+        assert_eq!(f0.r2, -1);
+        assert!(!f0.gate_ok);
     }
 
     #[test]

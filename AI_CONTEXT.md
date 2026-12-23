@@ -61,7 +61,12 @@ Facts about the game folder (verified by listing):
    (Flash FM). A run where the control is silent is `INVALID (control failed)`.
 10. **Hook safety:** no per-station per-tick detours (`0x2199c0`, `0x4f22990` caused a 1 fps incident);
     hooks with >4 args need arity proof and a 2-minute stock smoke test; prefer read-only dumps over new detours.
-11. **work/ must not accumulate.** Keep only the working set: the current session + its active
+11. **Probe reliability gate (session 108, anti-INVALID, D59–D63):** no new probe offset/field may
+    reach `prepare` or a game run without (a) synthetic unit tests on EVERY read field (`FakeMem`
+    via the `Mem` trait; `rustc --test` on `konchelga_stream_diag.rs`) and (b) an offline offset
+    audit (`python work/session108/probe_offset_audit.py`) cross-checking `.rs` constants and
+    `+ 0x...` arithmetic against the RE docs. `prepare` is forbidden until both are green.
+12. **work/ must not accumulate.** Keep only the working set: the current session + its active
     staging, ONE rollback backup (staging + its session), the active probe, the patched vicerpf,
     and an RE project only while its task is open. Prune everything else (superseded stagings,
     old sessions, prior/, old backups, downloads, prep, extracted files) at the end of every

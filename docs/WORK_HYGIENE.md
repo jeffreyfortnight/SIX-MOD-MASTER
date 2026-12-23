@@ -55,6 +55,15 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
 пока открыта RE-задача и пока используется патченный `vicerpf`. Если RE-задача закрыта —
 убери `--keep-re` и удали `work/re/` (копия exe и Ghidra-проект тоже мёртвый груз).
 
+## Гейт надёжности пробы (сессия 108, анти-INVALID)
+
+Перед `session.py prepare` и запуском игры обязательны два зелёных гейта (D59–D63 стоили 4 лишних
+прогона): (1) синтетические unit-тесты на **каждое** читаемое поле пробы — `rustc --edition=2021
+--test mods/konchelga_radio/probe/konchelga_stream_diag.rs -o work/probe_tests.exe && work/probe_tests.exe`
+(`FakeMem` + `Mem`, без чтения живой игры); (2) офлайн-аудит offset’ов
+`python work/session108/probe_offset_audit.py` — сверка всех констант и `+ 0x...` в `*_fields`
+с таблицей из RE-доков, расхождения → FAIL. `prepare` запрещён, пока оба не зелёные.
+
 ## Безопасность
 
 - Инструмент трогает **только** пути внутри `--work`. Путь вне `work/` в `--keep` он пропускает
