@@ -95,7 +95,23 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `dec_vt_ok` checked abs low24 (ASLR base `0x7ffd73eb0000` → `ring`-rows 0, D59) and
   `VOICE_MGR_PTR_RVA=0x1A924088 > SizeOfImage` + extra deref (`gate_mgr=0`/`g1=0`, D60; all
   `g1`/`gate_*` in runs 44–52 invalid). See `evidence/run52/ANALYSIS.md`.
-- Instrumentation for **run 54 (session 108, READY)**: hooks **v0.12.0**
+- **Run 54 (session 108, CLOSED — VALID, 3 launches, `evidence/run54/ANALYSIS.md`):** owner heard
+  ~5 s / ~3 s / silence with a break at 25 s. **A1 = D65 (confirmed by run):** our decoder's
+  `decseek` shows `stop_branch=vta8_len`, `seek0=762 > 640`, `len_ok=0` (launch 1: 13 rows
+  `song=4990` + 12 `song=?` on our decks; launch 2: 126/126 `vta8_len`); pages starting with a
+  packet <= 640 B (`seek0=73/68`) pass (`space`/`pass`) and the ring fills (`fill` up to 9954,
+  `pos` grows) — exact match to `FUN_144e64710`. Stock: `seek0 max=320`, 0 rows > 640
+  (1660/2581/1594 rows). Launch 3 is a probe coverage gap (16-slot voice bridge ring, bursts up
+  to 61 `voice_start`/ms), but `leafwatch`/`cache` confirm our wave (`song=4990`, `loaded=1`,
+  `prov=0x2551` from 25 s = the audible break). **Data lever:** re-encode both tracks to CBR
+  128k/20 ms (320 B), rebuild AWC, write `AWC_DEFECT.md`, build v0.41.0. **A2 = D66:** the normal
+  path works (all 17 our-deck `4→5` transitions had a preceding `v_writer r1 1→0` writing
+  `v=param_4`, `w=param_3`; launch 1 ran 13 provider cycles ~10 s → `state5_eval ret=1` →
+  `kill(7)`); intermittent hang: release with `r1_before=2` on a fresh slot carrying freed
+  sentinel `w=0x7fff, v=0` (launch 2 `h=0x00c3`, launch 3 `h=0x0115`) → `FUN_140035c50` writes
+  nothing (`r1_after=1`), gate closed, sweep skips (`r1=1`) → deck stuck in `state=4` forever.
+  Source of the extra ref unknown (hypothesis: duplicate `take_ref` in the ~16–23 ms window).
+  Instrumentation for run 54: hooks **v0.12.0**
   (`44783a5d…df3a`, **22** read-only, new `detour21 v_writer` on `FUN_140035c50` `0x35C50` +
   shared-memory bridge `Local\KonchelgaVWriterBridge.v1`), probe **v0.40.0** (`c7b3ec42…44ef`,
   **33/33** Rust tests: D63 deref of `DAT_14a924088` in `handle`/`s4_gate`, `decseek` adds
@@ -114,27 +130,15 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   three visits. Protocol/decision table: `evidence/run54/PROTOCOL.md`; staging recipe:
   `evidence/run52/DBG_TL1.md`. Option B (decoder replacement) is a document only:
   [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md) — owner's decision, not implemented.
-- **Last run: 51 CLOSED** (session 102, 3 launches, 23.12.2026; `evidence/run51/ANALYSIS.md`).
-  Owner (heard): launches 1–2 2 PHONES from 1 s (A2); launch 3 **our track 1 s → 10 s silence →
-  2 PHONES**. No crashes. Flash FM was not used by the owner's choice; control valid via 2 PHONES.
-  Results: (1) ungated `pf8` on all our parents is only `0x00`/`0x22` — the stop bit `+0xF8 & 0x10`
-  never rose on our provider (its only writer `FUN_144de2a30` was confirmed on a stock voice); our
-  provider still dies only via `vtable+0x70==0`. (2) `s1` froze after 265 ms at `u120=183350`
-  (not EOF 196.341 s) with valid wave fields → H-DECODE remains the working hypothesis. (3) A2 R1′
-  **disproved** (D55): our `state=4` deck is in the station deck array (`st28`), `state_wr` logs
-  `3→4` but not `4→5` (branch `FUN_140127220`).
-  **Session 104 offline RE:** `voice_start FUN_14007fc70` is hookable (vtable `0x65F4F10[0]`, 1 arg
-  `rcx=voice`; after it `voice+0x60` = decoder, vtable `0x65F4730`, `+0x68` sid, `+0xAC` pos, `+0xDC`
-  total, `+0x114` flags); ring `decoder+0x100` (`cap=u32[+0xC]`, `sections=u32[+0x34]`, `arr=u64[+0x38]`,
-  `fill=i32[*(arr)+8]`, `write=i32[*(arr)+4]`); block-cache get `FUN_1411ca840 → FUN_1411ca900`
-  (`0xB0` entries, key `block<<32|song`, song=`u32[[slot+0xC0]+4]`, slot=`0xA9246E8+sid*0x868`);
-  `FUN_144d9fb90` is the ring section accessor, not a cache get (D57). A2 branch `4→5`:
-  `(*vtbl+0x48)(deck) = FUN_14080ea80` (vtable `0x61DA120`), not `FUN_144f22a30` — that is a 4-arg
-  provider method not called in the branch (D56); `FUN_14080ea80 → FUN_14080ebb0/FUN_14080eac0`;
-  between `g1` and `g2` nothing writes `h`, `v/w`, `limit` or `state`, so old R2 is disproved by code;
-  hypotheses A2-a..d remain (probe v0.37.0 discriminators: `b` at `mgr+0x60E+h*8`, refcounts
-  `+0x1e08/+0x2408+h*2`, `state=6`, `deck+0x94`/`+0x9c`/provider handles/`pool_rec+0x62a`).
-  Full audibility is **not** achieved; v0.41.0 is **not** installed (no `AWC_DEFECT.md`, D45).
+- **Last run: 54 CLOSED — VALID** (session 108, 3 launches, 23.12.2026; `evidence/run54/ANALYSIS.md`).
+  Owner (heard): launch 1 our track ~5 s → silence; launch 2 ~3 s → silence; launch 3 silence,
+  a station break at 25 s → silence. No crashes; 22/22 hooks `ok(0)` ×3; 3 probe attaches.
+  A1 = D65 (gate `FUN_144e64710`, `stop_branch=vta8_len`, `seek0=762`; stock max 320; launch 3 =
+  bridge-ring coverage gap) → data lever. A2 = D66 (17/17 `4→5` after `v_writer r1 1→0`; launch 2
+  `h=0x00c3` and launch 3 `h=0x0115` stuck in `state=4` because the release came with
+  `r1_before=2` on a fresh slot with freed sentinel `w=0x7fff, v=0`). Full audibility is **not**
+  achieved; `AWC_DEFECT.md` + v0.41.0 are next (D65 is the framing-defect basis; container
+  integrity holds, D58).
 - Key artifacts: `evidence/run52/{PROTOCOL.md,ANALYSIS.md,RUN52_OBSERVATION.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md,logs/}`,
   `evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,PROTOCOL.md,RE/*.md,logs/}`,
   `evidence/run50/RE/{BIT1F_WRITERS,SLOT16_WRITER,DECODER_CONTRACT,GATE2_PLAN}.md`,
@@ -179,25 +183,27 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current open questions (state after session 108, run 54 READY; see `PROJECT_STATE.md` and
-`evidence/run54/PROTOCOL.md`):
+Current open questions (state after session 108, run 54 CLOSED — VALID; see `PROJECT_STATE.md`,
+`evidence/run54/ANALYSIS.md` and `evidence/run54/PROTOCOL.md`):
 
-- **(A1) Packet-size gate vs ring starvation.** Session 108 RE (`run54/RE/A1_TRANSFER.md`) shows the
-  pump `FUN_144e641f0` returns 0 at `FUN_144e64710` whenever `bytes-2 >= 0x281` (len > 640 B, the
-  XApu slot is `0x280` B) and never advances `block+0x10`, so a single large packet stops the
-  decoder forever. Our Opus VBR AWC has 310/9818 packets > 640 B (max 796), stock is 320 B — the
-  run 53 stop points match exact pages (`seek0=713/682/705`). Run 54 validates this at runtime via
-  `decseek.stop_branch=vta8_len`; the data lever is re-encoding both tracks to <= 640 B (CBR 128k /
-  20 ms = 320 B) and filing `AWC_DEFECT.md` (owner's decision; v0.41.0 is NOT installed in session 108).
-  The old H-DECODE ("decoder stops draining") is superseded as the cause: the ring drains because
-  the pump no longer enqueues requests.
-- **(A2) `4→5` branch / voice handle `v`.** D63: `DAT_14a924088` is a pointer to the heap device;
-  probe v0.37–v0.39 read static BSS so all A2 numbers of runs 52–53 are void. Per `A2_VINIT.md`,
-  `v` is a release deadline written only by `FUN_140035c50` when refcount#1 drops to 0
-  (`param_4 >= limit`); while `r1 > 0` nothing writes `v/w` (fresh slot `v=0,w=0` passes the gate);
-  sweep `FUN_144ecea30` frees a handle after three visits with `r2=0 && r1=0`. Run 54 gives the
-  first valid `handle` values (`dev/mgr/limit/v/w/b/r1/r2/ep/gate_ok`) and `v_writer` rows
-  (`h, param_3, param_4, r1_before/after, caller RVA`) from `detour21`.
+- **(A1) Packet-size gate — confirmed at runtime (D65).** The pump `FUN_144e641f0` returns 0 at
+  `FUN_144e64710` whenever `bytes-2 >= 0x281` (len > 640 B, XApu slot `0x280` B) and never advances
+  `block+0x10`, so a single large packet stops the decoder forever. Run 54: our decoder shows
+  `stop_branch=vta8_len`, `seek0=762`, `len_ok=0`; pages starting with a packet <= 640 B (`seek0=73/68`)
+  pass and the ring fills; stock never exceeds 320 B (control 1660/2581/1594 rows, 0 > 640). The
+  data lever (in progress): re-encode both tracks to <= 640 B (CBR 128k / 20 ms = 320 B), rebuild AWC,
+  file `AWC_DEFECT.md`, build layer v0.41.0. The old H-DECODE ("decoder stops draining") is
+  superseded as the cause: the ring drains because the pump no longer enqueues requests.
+- **(A2) `4→5` branch / voice handle — intermittent hang (D66).** Normal path confirmed by run 54:
+  all 17 our-deck `4→5` transitions had a preceding `v_writer` with `r1 1→0` writing `v=param_4`,
+  `w=param_3`; launch 1 ran 13 provider cycles ~10 s each → `state5_eval ret=1` → `kill(7)`.
+  Intermittent blocker: when the release arrives with `r1_before=2` on a freshly allocated slot
+  still carrying freed sentinel `w=0x7fff, v=0` (launch 2 `h=0x00c3` @76422, launch 3 `h=0x0115`
+  @86344), `FUN_140035c50` writes nothing (`r1_after=1`), the gate `(w&0x7fff)!=0x7fff` stays
+  closed, sweep skips (`r1=1`) and the deck stays in `state=4` forever (`r2` 5↔6, `ep=0`). Open:
+  who takes the extra ref (`r1` 1→2) in the ~16–23 ms window after `state 3→4` (hypothesis:
+  duplicate `take_ref` via `FUN_14007b2c0`/`FUN_14007b300`; a read-only detour needs a non-hot
+  function, arity/prologue PASS and a 2-min stock smoke).
 - Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only;
   v0.41.0 is not installed without a byte-level defect proof (D45; `AWC_DEFECT.md` requires code +
   bytes + predicted lifetime). Option B decoder replacement: [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)
