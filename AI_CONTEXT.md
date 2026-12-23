@@ -96,19 +96,23 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   196.341 s to the end, 3 plays in a row, `evidence/run55/ANALYSIS.md`). Control = any audible stock
   station (2 PHONES is enough; Flash FM is optional).
 - Data-level chain (v0.37.0+): our 4991st container name makes `keys[4990]=0x4309E344`, `leaf.bank=0x137e`,
-  the provider is created; v0.39.0 adds 10 AWC section markers; v0.40.0 syncs BankSizes size/loaded to
-  4325856 bytes for our AWC (`0398e53e…`). **Layer v0.41.0 is the baseline (session 108 data lever, D67):**
-  both owner AWCs rebuilt from Opus CBR 128k / 20 ms / 48 kHz stereo (`-application audio`, `pre_skip=312`,
-  320 B per packet; budu 3 379 664 B `965e0d93…2161a`, 7 blocks / 1637 pages / 9818 packets; rayskiye
-  2 384 336 B `a4c9e447…2751e`, 5 blocks / 1155 pages / 6926 packets; 0 packets > 640 B; cid/ns/markers(21)/
-  durations 196341/138513 ms identical to v0.40.0); BankSizes `0x4309e344` size/loaded 4325856 → 3379664
-  (note: the rayskiye row in BankSizes actually exists under its container key `0x7ca79c8f` with the
-  stale v0.40.0 value 2879776; v0.41.0 did not update it because it looked for `0x5ad782c9` — to fix
-  together with track 2); manifest `0.41.0`. Clean staging
-  `work/session108/staging-v0.41.0`; **debug staging `dbg-TL1-v0.41.0`** (`audio.rpf` SHA `a37cadbf…52de`)
-  is installed for run 55 (same dbg-TL1: our TL `0x0F1BFFD1` count 2→1, 2 PHONES removed from our station
-  only, music `395982c0…3e72` = run 54; stock untouched; rollback staging `work/session92/staging-v0.40.0`,
-  SHA `4ba23743…01c4`). Evidence: `evidence/AWC_DEFECT.md`, `evidence/run55/build-v0.41.0.json`.
+  the provider is created; v0.39.0 adds 10 AWC section markers; v0.40.0 syncs BankSizes size/loaded;
+  v0.41.0 (run 55, D67): both owner AWCs rebuilt from Opus CBR 128k / 20 ms (320 B packets <= 640 B gate),
+  bank 3 379 664 B, full track verified.
+  **Layer v0.42.0 is the current staging for run 56 (session 110, clean — not dbg-TL1):**
+  (1) own station program (D68): class-16 `0xEC536D31` — all 19 slots -> our TL row 98221, all 10 category
+  pairs -> (music row 178, music wrapper row 10361), so stock `dj_banter`/`ident`/`advert`/`news` are not
+  available to our station (run 55 aired stock `dj_banter` 6.869 s and `ident` 10.693 s, weight 9.5 vs
+  music 1.0); (2) second track (D69): `TL 0x0F1BFFD1 = [98219 budu, 98220 rayskiye]`, sounds table1
+  4991 -> 4992 (`Core.RadioStation.konchelga_fm\\rayskiye_tsvety`, key `0x7CA79C8F`), BankSizes
+  `0x7CA79C8F` 2879776 -> 4768224; (3) quality: both AWCs rebuilt from Opus CBR 256k / 20 ms / 48 kHz
+  stereo = 640 B payload (gate `len < 0x281` passes; XApu slot 0x280 = 640 B): budu 6 754 800 B
+  `807850bf…b52e`, rayskiye 4 768 224 B `17cbfffc…134b`, BankSizes `0x4309E344` -> 6754800; source mp3s
+  are ~254-267 kbps. Staging `work/session110/staging-v0.42.0` (`audio.rpf` `47685345…a6fe9`), 6 changed
+  files (music 31 u32, sounds table1 +52 B, BankSizes 12 B, both AWCs, manifest). Gates: Python 171 OK /
+  4 skip, `prerun_verify --profile v42` PASS (22/22), `vicerpf mod check` 0 errors / 3 warnings, deployed
+  AWCs match assets; run 56 READY (`work/session110`). Evidence: `evidence/run56/{PROTOCOL.md,build-v0.42.0.json}`
+  + `evidence/run55/ANALYSIS.md`, `evidence/AWC_DEFECT.md`, `docs/RADIO_FULL_PICTURE.md`.
 - **Container integrity vs framing defect:** openRAGE v0.9.0 decoded the v0.40.0 AWC banks completely
   (196.341 s / 138.513 s, 0 breaks, RMS matches source Opus; 9/6 blocks 48 kHz) and metadata are consistent
   → no container/data defect (D58). The A1 root cause was **framing** (D65): VBR packets up to 796 B exceed
@@ -156,40 +160,29 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   three visits. Protocol/decision table: `evidence/run55/PROTOCOL.md` (run 54: `evidence/run54/PROTOCOL.md`);
   staging recipe: `evidence/run52/DBG_TL1.md`. Option B (decoder replacement) is a document only:
   [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md) — owner's decision, not implemented.
-- **Last run: 55 CLOSED — VALID** (session 109, 1 launch, 23.12.2026, ~7 min 51 s; `evidence/run55/ANALYSIS.md`,
-  `RUN55_OBSERVATION.md`, `logs/`). Owner heard: our track from s 1 (not from the start) ~2.5 min →
-  DJ break → full track from 0 to the end (196.341 s) → break → third play (cut at 74.4 s). One probe
-  attach, hooks 22/22 `ok(0)`, no crashes. **A1 is fixed by the data lever (D67 confirmed):** `decseek`
-  5525 stock-decoder rows — **0 `vta8_len`**, `seek0 max=320` (`len_ok=1` 4790 / `0` 735; `vta8_custom`
-  = decoders with another `vtable+0xa8`). Our 3 voices (`total=18848696`: dec `0x109e97520` sid `0x01c5`
-  @68.157 s pos 6991846, `0x109ecab80` sid `0x01c7` @187.422 s pos 0, `0x109d3af40` sid `0x01c4`
-  @396.875 s pos 0) were not in `VOICE_WATCH` (16-slot bridge ring overwritten by 59k `voice_start`),
-  so 0 `decseek`/`ring` rows for our decks and 459 `cache` rows `wave_not_found` — a probe coverage gap.
-  **A2 (D66) did not hang:** 4 release windows `r1_before=2→1` (`h=0x00be`, `0x0113`, `0x00cb`, `0x00f2`)
-  stayed 4.4–5.6 s in `state=4` (`v=0, w=0x7fff`) and each was closed by a later `v_writer r1 1→0`
-  write (`v=param_4`, `w=param_3`, `gate_ok=1`) → `4→5`; in run 54 the follow-up write never came.
-  **New (DJ breaks):** they are **stock program categories** — program `0x002000b2` has 6 categories
-  (music `0x2be42a81`, advert `0x949f37d0`, news `0xf2e0deb8`, dj_banter `0x68dcf72c`, ident `0xaca2a0c4`,
-  dj_banter_story `0x2bcbae7c` unavailable); our class-16 descriptor (408 B, clone of Flash FM `0x89290e4e`)
-  keeps 10 category→wrapper pairs at `+0x124`, 9 of them point to stock Flash FM TLs. `weighted_list`
-  weights: music 1.0 vs advert 3.0, news 1.0, dj_banter 4.5, ident 1.0 → ~90 % chance of a non-music
-  pick after each track. Run 55 aired `dj_banter` (`q1c0=0x00000a1f`, 2591, `d350=6.8690` s, prov `0x5110b`,
-  picked t=192.375) and `ident` (`q1c0=0x00000a51`, 2641, `d350=10.6930` s, prov `0x52842`, picked t=388.750).
-  `decseek` for our own decks and the 2nd track: see `docs/RADIO_FULL_PICTURE.md`.
-- **Next: v0.42.0 — own station program (only our content):** in the class-16 tail set all 10 category
-  pairs to music (and/or clear the class-30 ref `+0x18`; `native_author.patch_class14_register_and_content`
-  has the TZ2 logic, not proven in the v0.37+ architecture); then **v0.43.0 — second track** (`rayskiye_tsvety`:
-  TL count 1→2 + ref 98220, table1 4992nd name `Core.RadioStation.konchelga_fm\rayskiye_tsvety` →
-  key `0x7ca79c8f`, BankSizes row `0x7ca79c8f` 2879776 → 2384336); **v0.44.0 — quality:** Opus CBR
-  256k/20 ms = 640 B payload (gate allows `<= 640`; source mp3s are ~254–267 kbps, current 128k is
-  a lossy re-encode like stock); **v0.45.0 — track title in UI:** on-screen title comes from
-  `trackid`/RTT key → title table (D26), our id is placeholder `0x3EB`; the table is not found yet.
-  Second station: station list 142 (141 stock + ours), wheel UI table 25/25 full (`ui_cap=25`) — needs
-  a capacity check. UI prototype: `C://unreal_project//UI//arcane-style-radio-builder (2)` (SIX Radio
-  Editor 0.1.0, `station.json` schema `six.radio.source/1`). Full picture + open questions:
-  [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md). A2 (D66) — RE `FUN_14007b2c0`/`0x7b300`
-  if it recurs; probe coverage debt — enlarge the `detour20` bridge ring.
-- Key artifacts: `evidence/run55/{PROTOCOL.md,ANALYSIS.md,RUN55_OBSERVATION.md,logs/,build-v0.41.0.json}`,
+- **Last run: 55 CLOSED — VALID** (session 109, 1 launch, 23.12.2026; `evidence/run55/ANALYSIS.md`).
+  Owner heard: our track from s 1 (not from the start) ~2.5 min → DJ break → full track from 0 to the
+  end (196.341 s) → break → third play (cut at 74.4 s). 1 attach, 22/22 `ok(0)`, no crashes. **A1 fixed
+  by the data lever (D67 confirmed):** `decseek` 5525 stock rows — 0 `vta8_len`, `seek0 max=320`.
+  **A2 (D66) did not hang:** 4 windows `r1_before=2` (4.4–5.6 s) closed by a later `v_writer r1 1→0`.
+  Probe coverage gap: our 3 decoders were not in `VOICE_WATCH` (0 `decseek`/`ring`, 459 `cache`
+  `wave_not_found`). **DJ breaks = stock program categories:** program `0x002000b2` has 6 categories;
+  our class-16 keeps 10 category→wrapper pairs (9 stock Flash FM TLs); run 55 aired `dj_banter`
+  (`q1c0=0x00000a1f`, 6.869 s) and `ident` (`q1c0=0x00000a51`, 10.693 s). `docs/RADIO_FULL_PICTURE.md`.
+- **Next run: 56 READY** (session 110, 23.12.2026; `work/session110/session.json`; game not started).
+  Layer v0.42.0 (three data changes, owner's decision): own program (D68), second track (D69), Opus
+  CBR 256k (640 B). Same hooks v0.12.0 + probe v0.40.0. Expected in logs: `weighted_list station=0xec536d31`
+  `list_count=1` (music only), `track_select entries=2`, `leafwatch ours` `q1c0` 0x137e (budu,
+  196.3410 s) / 0x137f (rayskiye, 138.5130 s), `voice_start` `total` 18848696 / 13297216; no
+  `dj_banter`/`ident` picks. Owner: listen 4–8 min, 2 screenshots (stock radio + our station), then
+  `finish --closed --id 110`. Decision table in `evidence/run56/PROTOCOL.md` §5.
+- **Open next (after run 56):** v0.45.0 track title in UI (D26: on-screen title comes from
+  `trackid`/RTT key → title table; our id is placeholder `0x3EB`; the table is not found yet — the
+  screenshots from run 56 help); own jingles/idents; second station (station list count is a byte →
+  max 255 stations, 142 now; wheel UI table 25/25 full, `ui_cap=25` — needs a capacity check);
+  probe coverage (enlarge the `detour20` bridge ring); A2 (D66) if it recurs. Limits summary:
+  `docs/RADIO_FULL_PICTURE.md` §3–4.
+- Key artifacts: `evidence/run56/{PROTOCOL.md,build-v0.42.0.json}`, `evidence/run55/{PROTOCOL.md,ANALYSIS.md,RUN55_OBSERVATION.md,logs/,build-v0.41.0.json}`,
   `docs/RADIO_FULL_PICTURE.md`, `evidence/AWC_DEFECT.md`,
   `evidence/run54/{PROTOCOL.md,ANALYSIS.md,RUN54_OBSERVATION.md,RE/*.md,logs/}`,
   `evidence/run52/{PROTOCOL.md,ANALYSIS.md,RUN52_OBSERVATION.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md,logs/}`,
@@ -253,16 +246,18 @@ track title in UI v0.45.0 — see `docs/RADIO_FULL_PICTURE.md`; evidence: `evide
   were each closed by a later `v_writer r1 1→0` write → `4→5`; run 54 never got the follow-up write
   (deck stuck in `state=4` forever). Open: who takes the extra ref (`r1` 1→2) and what decides whether
   the follow-up write arrives (hypothesis: `FUN_14007b2c0`/`FUN_14007b300`; read-only detour, arity/prologue PASS).
-- **(New, v0.42.0) Own station program.** DJ breaks/idents/ads are stock categories of program
-  `0x002000b2`: our class-16 tail `+0x124` has 10 category→wrapper pairs, 9 point to stock Flash FM TLs
-  (`dj_banter` weight 4.5, `advert` 3.0, `news` 1.0, `ident` 1.0 vs music 1.0 → ~90 % insert). Data lever:
-  set pairs to music / our TL. See `docs/RADIO_FULL_PICTURE.md` §2.
-- **(New, v0.43.0) Second track.** `rayskiye_tsvety` objects/AWC exist but: not in TL (count 1 → 2, ref 98220),
-  its container name is missing in sounds table1 (4992nd name → key `0x7ca79c8f`), and its BankSizes row
-  `0x7ca79c8f` is stale (2879776 → 2384336). `docs/RADIO_FULL_PICTURE.md` §3.
-- **(New, v0.44.0/v0.45.0)** Quality: current 128k CBR is a lossy re-encode like stock; gate allows
-  640 B = CBR 256k (≈ source mp3 254–267 kbps). Track title in UI: comes from `trackid`/RTT key → title
-  table (D26); our id `0x3EB` is a placeholder, the table is not found yet.
+- **(v0.42.0, built — awaiting run 56) Own station program.** DJ breaks/idents/ads were stock categories
+  of program `0x002000b2`: our class-16 tail `+0x124` had 10 category→wrapper pairs, 9 pointed to stock
+  Flash FM TLs (`dj_banter` 4.5, `advert` 3.0, `news` 1.0, `ident` 1.0 vs music 1.0). v0.42.0 sets all 19
+  slots to our TL and all 10 pairs to music (`docs/RADIO_FULL_PICTURE.md` §2). Risk: `weighted_list=1`
+  was silent in v0.24 (before the native provider) — fallback v0.42.1 keeps two categories pointing to
+  our content.
+- **(v0.42.0, built — awaiting run 56) Second track + quality.** `rayskiye_tsvety` now in TL (row 98220),
+  container name `0x7CA79C8F` appended to sounds table1 (4992 names), BankSizes rows 6754800/4768224;
+  both AWCs rebuilt from Opus CBR 256k/20 ms (640 B payload; gate `len < 0x281` allows 640; source mp3s
+  ~254–267 kbps). `docs/RADIO_FULL_PICTURE.md` §3, §6.
+- **(Next, v0.45.0)** Track title in UI: comes from `trackid`/RTT key → title table (D26); our id `0x3EB`
+  is a placeholder, the table is not found yet (the class-12 ASCII title is not used, D26).
 - Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only.
   v0.41.0 was built only after `AWC_DEFECT.md` (code + bytes + predicted lifetime, D45/D67) — the
   gate is satisfied for the framing fix; the container integrity note (D58) still holds.

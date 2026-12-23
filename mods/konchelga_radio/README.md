@@ -22,6 +22,7 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 | Откат v0.35.0 после краша v0.36.0 | **Проверено запуском:** 1 запуск ~3 мин, контроль 2 PHONES с валидным провайдером; наш дек state 5 с пустым провайдером (прогон 35). Краш v0.36.0 (D45) больше не воспроизводится |
 | **run 54 (CLOSED, VALID, сессия 108)** — dbg-TL1 + хуки **v0.12.0** + проба **v0.40.0** | **3 запуска, слух ~5 с / ~3 с / тишина + перебивка на 25 с; 22/22 `ok(0)` ×3, крашей нет.** A1 = D65 (`stop_branch=vta8_len`, `seek0=762`, `len_ok=0`; сток max 320; зап.3 — пробел покрытия бридж-кольца), A2 = D66 (17/17 `4→5` штатно после `v_writer r1 1→0`; залипание `state=4` при `r1_before=2`). Логи — [`evidence/run54/logs/`](evidence/run54/logs/), разбор — [`evidence/run54/ANALYSIS.md`](evidence/run54/ANALYSIS.md), наблюдение — [`evidence/run54/RUN54_OBSERVATION.md`](evidence/run54/RUN54_OBSERVATION.md). run 53 повтор (сессия 107) — **VALID**, ветки A1 (a)/(b)/(c) опровергнуты; run 52 повтор (сессия 105) — VALID, H-DECODE |
 | **run 55 (CLOSED, VALID, сессия 109, 23.12.2026, 1 запуск ~7 мин 51 с)** — dbg-TL1-**v0.41.0** (`a37cadbf…52de`) + хуки v0.12.0 + проба v0.40.0 | **A1 снят data-рычагом D67 — трек впервые доигран до конца:** слух — трек с 1-й с (не с начала) ~2.5 мин → перебивка → полный трек с 0 до конца (196.341 с) → перебивка → третий круг (прерван на 74.4 с); 1 attach, 22/22 `ok(0)`, крашей нет; `decseek` 5525 — 0 `vta8_len`, `seek0 max=320`; `d170` 49.70→196.26 / 0.31→195.11 / 0.976→74.358. **A2 (D66)** не залип: 4 окна `r1_before=2` (4.4–5.6 с; `h=0x00be/0x0113/0x00cb/0x00f2`) закрыты записью `v_writer r1 1→0` → `gate_ok=1` → `4→5`. **Перебивки = стоковые категории программы** `0x002000b2`: `dj_banter` `q1c0=0xa1f` (2591, 6.869 с, cat `0x68dcf72c`) и `ident` `q1c0=0xa51` (2641, 10.693 с, cat `0xaca2a0c4`); 9 из 10 пар class-16 ведут на стоковые TL Flash FM; вес музыки 1.0 против 9.5 (`D68`). Пробел покрытия: наши 3 декодера не в `VOICE_WATCH` → 0 `decseek`/`ring` по ним, `cache` 459× `wave_not_found` | [`evidence/run55/ANALYSIS.md`](evidence/run55/ANALYSIS.md), [`run55/RUN55_OBSERVATION.md`](evidence/run55/RUN55_OBSERVATION.md), [`run55/logs/`](evidence/run55/logs/), [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md) |
+| **run 56 (READY, сессия 110, 23.12.2026, игра не запускалась)** — чистый слой **v0.42.0** (`work/session110/staging-v0.42.0`, `audio.rpf` `47685345…a6fe9`) + хуки v0.12.0 + проба v0.40.0 | Три data-правки: **(1) своя программа (D68):** class-16 `0xEC536D31` — 19/19 слотов → наш TL `98221`, 10/10 пар → `(178, 10361)`; стоковые `dj_banter`/`ident`/`advert`/`news` отключены; **(2) второй трек (D69):** `TL 0x0F1BFFD1 = [98219 budu, 98220 rayskiye]`, table1 4992 (`0x7CA79C8F`), `BankSizes 0x7CA79C8F` 2879776→4768224; **(3) качество:** оба AWC — Opus CBR **256k/20 мс = 640 Б** (budu 6 754 800 Б, rayskiye 4 768 224 Б; 0 > 640; гейт `len < 0x281` проходит), `BankSizes 0x4309E344` 3379664→6754800. Гейты: Python 171 OK / 4 skip (`test_build_v0420.py` +15), `prerun_verify --profile v42` PASS (22/22), `mod check` 21 файл 0 ошибок / 3 предупреждения, развёрнутые AWC = SHA ассетов, `session.py check` OK / READY | [`evidence/run56/PROTOCOL.md`](evidence/run56/PROTOCOL.md), [`run56/build-v0.42.0.json`](evidence/run56/build-v0.42.0.json), [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md) |
 
 Подробности — [`evidence/run55/PROTOCOL.md`](evidence/run55/PROTOCOL.md),
 [`evidence/AWC_DEFECT.md`](evidence/AWC_DEFECT.md),
@@ -38,16 +39,13 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 
 ## После run 55 — что дальше (полная картина — [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md))
 
-- **v0.42.0 — своя программа эфира:** убрать стоковые перебивки/рекламу (`dj_banter`, `ident`, `advert`,
-  `news`): 10 пар категорий class-16 нашей станции → музыка/наш TL (D68).
-- **v0.43.0 — второй трек в TL:** `TL 0x0F1BFFD1` count 1→2 (ref 98220), table1 4992-е имя
-  `Core.RadioStation.konchelga_fm\rayskiye_tsvety` (ключ `0x7ca79c8f`), `BankSizes` `0x7ca79c8f`
-  2879776 → 2384336 (D69).
-- **v0.44.0 — качество 256k:** Opus CBR 256k/20 мс = 640 Б/пакет (гейт `< 0x281` проходит; исходные
-  mp3 ~254–267 кбит/с; сейчас 128k — как сток, не lossless).
-- **v0.45.0 — название трека в UI:** найти таблицу «title_id → строка» и добавить свою запись (D26).
-- Вторая станция — проверить ёмкость UI-таблицы (25/25, `ui_cap=25`); адаптер SIX Radio Editor 0.1.0
-  (`C://unreal_project//UI//arcane-style-radio-builder (2)`, `station.json` `six.radio.source/1`).
+- **v0.42.0 собрана (сессия 110) и установлена для прогона 56 (READY):** своя программа эфира (D68),
+  второй трек в TL (D69), оба AWC в Opus CBR 256k/20 мс = 640 Б. Критерии приёмки —
+  [`evidence/run56/PROTOCOL.md`](evidence/run56/PROTOCOL.md) §5.
+- **v0.45.0 — название трека в UI:** `trackid`/RTT-ключ → таблица названий (D26); наш `0x3EB` —
+  заглушка; нужны скриншоты стока и нашей станции из run56.
+- Свои джинглы/перебивки (свои TL в категориях); вторая станция — список class-14 до 255, но UI
+  колеса 25/25 (проверять рост); адаптер SIX Radio Editor 0.1.0 (`C://unreal_project//UI//arcane-style-radio-builder (2)`).
 - A2 (D66) — при рецидиве RE `FUN_14007b2c0`/`FUN_14007b300`; покрытие `VOICE_WATCH` (кольцо бриджа 16 слотов).
 
 ## Цепочка звука (что известно)
@@ -177,15 +175,19 @@ copy work\build\hooks\konchelga_runtime_hooks.asi C:\unreal_project\VODKA\plugin
 
 ## Установленные версии и откат
 
-- Текущее состояние (после run 55, сессия 109, 23.12.2026): прогон **CLOSED, VALID**, диагностика
-  снята (`finish`), загрузчик активен, `mod list` → `0.41.0`; установлен слой **v0.41.0**
-  (`audio.rpf` `a37cadbf…52de` — dbg-TL1-v0.41.0: в нашем TL только наш трек; `session.json` —
-  `work/session109/session.json`, состояние CLOSED). Хуки v0.12.0 (`44783a5d…df3a`, 22 read-only),
-  проба v0.40.0 (`c7b3ec42…44ef`), c208 `68cb67ce…` — сняты в `.disabled` после прогона.
-- Данные v0.41.0 (D67, [`evidence/AWC_DEFECT.md`](evidence/AWC_DEFECT.md)): оба AWC — Opus CBR
+- Текущее состояние (после сборки v0.42.0, сессия 110, 23.12.2026): установлен чистый слой
+  **v0.42.0** (`work/session110/staging-v0.42.0`, `audio.rpf` SHA `47685345…a6fe9`), `session.py check`
+  → OK, `prepare --closed --id 110` → **READY** (`work/session110/session.json`); хуки v0.12.0
+  (`44783a5d…df3a`, 22 read-only) и проба v0.40.0 (`c7b3ec42…44ef`) включены; протокол —
+  [`evidence/run56/PROTOCOL.md`](evidence/run56/PROTOCOL.md). Игра не запускалась.
+- Данные v0.42.0: своя программа (class-16 — 31 u32), 2-й трек (TL/table1/BankSizes), AWC CBR 256k
+  (budu 6 754 800 Б `807850bf…`, rayskiye 4 768 224 Б `17cbfffc…`), `BankSizes` 6754800 / 4768224;
+  отчёт — [`evidence/run56/build-v0.42.0.json`](evidence/run56/build-v0.42.0.json). Ассеты v0.41.0
+  (128k) — `work/session110/backup_audio_v0410/`; чистый v0.41.0 — `work/session108/staging-v0.41.0`.
+- Данные v0.41.0 (D67,- Данные v0.41.0 (D67, [`evidence/AWC_DEFECT.md`](evidence/AWC_DEFECT.md)): оба AWC — Opus CBR
   128k/20 мс (320 Б/пакет, 0 > 640, гейт `FUN_144e64710`): `budu_tvoim_pesikom.awc` 3 379 664 Б
   `965e0d93…2161a`, `rayskiye_tsvety.awc` 2 384 336 Б `a4c9e447…2751e`; BankSizes `0x4309e344`
-  size/loaded `4325856 → 3379664`; чистый слой — `work/session108/staging-v0.41.0` (не устанавливался).
+  size/loaded `4325856 → 3379664` (история; в v0.42.0 заменено на 256k).
 - Rollback-слой v0.40.0 не менялся: `work/session92/staging-v0.40.0` (`audio.rpf` SHA
   `4ba23743…01c4`); старые ассеты AWC v0.40.0 — `work/session108/backup_audio/`.
 - Прогон 54 (сессия 108) — CLOSED, VALID: `work/session108/session.json`.

@@ -1,5 +1,49 @@
 # Changelog
 
+## Сессия 110 · v0.42.0: своя программа эфира + второй трек + Opus CBR 256k; прогон 56 READY (23.12.2026, игра не запускалась)
+
+- **Решение владельца:** убрать стоковые перебивки/рекламу и добавить второй трек; качество — как у
+  исходника (если можно); лимиты — выяснить реальные; в следующем прогоне — 2 скриншота (сток и наша).
+- **Перекодирование 256k:** оба mp3 (~254–267 кбит/с) → Opus CBR 256 кбит/с / 20 мс / 48 кГц стерео
+  (`-application audio -b:a 256k -vbr off -frame_duration 20 -compression_level 10`, `pre_skip=312`,
+  9818 / 6926 пакетов × **640 Б** ровно, 0 > 640); AWC (`make_awc.py`): budu **6 754 800 Б**
+  `807850bf…b52e` (13 блоков, 3273 страницы), rayskiye **4 768 224 Б** `17cbfffc…134b` (10 блоков,
+  2309 страниц); `cid/ns/маркеры (21)/длительности (196341/138513)` = v0.41.0. Гейт `FUN_144e64710`:
+  `payload < 0x281` → 640 проходит (слот XApu `0x280` = 640 Б). Ассеты заменены; v0.41.0 (128k) —
+  `work/session110/backup_audio_v0410/`; `check_owner_audio.py`/`test_radio77.py` обновлены.
+- **Своя программа эфира (D68, `build_v0420.py:patch_music`):** class-16 `0xEC536D31` — 12 стоковых
+  TL-слотов → наш TL (`row 98221`), 9 стоковых пар категорий → `(music row 178, music wrapper row 10361)`;
+  все 19 слотов = наш TL, все 10 пар = музыка; class-30 `+0x18` оставлен; 31 u32 (67 байт), ext/reloc/
+  объекты стока не тронуты. В run55 вставки давали `dj_banter` `q1c0=0xa1f` (6.869 с) и `ident`
+  `q1c0=0xa51` (10.693 с) (вес музыки 1.0 против 9.5 у остальных категорий).
+- **Второй трек (D69):** `TL 0x0F1BFFD1` row1 `9437` (сток 2 PHONES) → `98220` (class-15 `0x8F405242`,
+  rayskiye); `sounds_common` table1 4991 → 4992 (+52 Б; имя `Core.RadioStation.konchelga_fm\rayskiye_tsvety`,
+  joaat с «/» = `0x7CA79C8F`; XTEA-like roundtrip PASS; 4991 старых имён не изменены); `BankSizes`
+  строка `0x7CA79C8F` 2879776 → **4768224** (строка существовала, v0.41.0 её не обновил — искали `0x5ad782c9`);
+  `BankSizes 0x4309E344` 3379664 → **6754800**.
+- **Сборка:** `tools/build_v0420.py` → `work/session110/staging-v0.42.0` (`audio.rpf` `47685345…a6fe9`;
+  music `80ec42d3…` → `f27bfa8a…`; sounds `b084d5e3…` → `5774b560…`; BankSizes `738a8b6b…` → `cf7d4ec5…`);
+  изменено ровно 6 файлов (music, sounds, BankSizes, оба AWC, манифест `0.42.0`), отчёт
+  `evidence/run56/build-v0.42.0.json`; `test_build_v0420.py` (+15 тестов); `test_build_v0410.py` —
+  ассетные тесты читают архив v0.41.0 (`work/session110/backup_audio_v0410`), иначе skip.
+- **Гейты:** Python **171 OK / 4 skip**; `prerun_verify.py --profile v42` (новый профиль: TL
+  `[98219,98220]`, 19/19 слотов=`98221`, 10/10 пар=`(178,10361)`, `table1_count=4992`, `bank_sizes`
+  6754800/4768224, `rayskiye_chain` sref 198194 → leaf `0x70AF47E1` → `0x7CA79C8F`/`0x08DE8DA2`,
+  138513 мс) → **PASS** (22/22 хука, `arity_errors=[]`); `vicerpf mod check` → 21 файл, 0 ошибок /
+  3 предупреждения; развёрнутые AWC в `VODKA\mods\rpf\audio.rpf` = SHA новых ассетов (`vicerpf cat`);
+  `session.py check` → OK.
+- **Run 56 READY (сессия 110):** `prepare --closed --id 110 --staging work\session110\staging-v0.42.0
+  --probe work\probe\konchelga_probe_v0.40.0.dll` → READY, `version 0.42.0`, audio `47685345…a6fe9`;
+  хуки v0.12.0, проба v0.40.0. Протокол — `evidence/run56/PROTOCOL.md` (ожидания логов, сценарий
+  владельца с 2 скриншотами, fail-fast, решающая таблица §5, обратимость §6).
+- **Лимиты (для владельца, `docs/RADIO_FULL_PICTURE.md` §3–4):** станции — список class-14 считает
+  байтом (`+5`) → максимум **255** (сейчас 142; ещё 113); UI колеса 25/25 полон (`ui_cap=25`) — вторая
+  станция требует проверки роста UI; треки — счётчик TL `word +0x48` → до **65 535** в одном TL;
+  жёстких лимитов пайплайна нет (table1/BankSizes/ext/sref — u32-счётчики, растут дописыванием);
+  практика: 3:16 при 128k = 3.4 МБ, при 256k = 6.8 МБ (диск/память/время сборки).
+- **Документы:** обновлены README, PROJECT_STATE, AI_CONTEXT, ROADMAP, RADIO_FULL_PICTURE, mod README,
+  evidence README; память-индекс актуализирован (≤ 3000 символов).
+
 ## Сессия 109 · прогон 55 CLOSED (VALID): трек доигран до конца — A1 снят (D67), перебивки = стоковые категории программы; полная картина и план (23.12.2026)
 
 - **Прогон 55 (1 запуск ~7 мин 51 с, POSHLAYA MOLLY, dbg-TL1-v0.41.0 + хуки v0.12.0 + проба v0.40.0):**
