@@ -55,9 +55,10 @@ Facts about the game folder (verified by listing):
 8. **Native path only.** The owner requires the game's own audio engine (world emitter, `audRadioStation`,
    AWC/audio-config). External players, WASAPI emulation and third-party radio runtimes were removed and
    must not be reintroduced.
-9. **Stock stations stay untouched.** Control = any audible stock station: 2 PHONES is the built-in
-   control entry on our station and is enough; Flash FM is optional (run 51 decision). A run where the
-   control is silent is `INVALID (control failed)`.
+9. **Stock stations stay untouched.** Control = any audible stock station (2 PHONES is the built-in
+   control entry on our station and is enough; Flash FM is optional — run 51 decision). In run 52 the
+   debug staging dbg-TL1 removes 2 PHONES from our TL, so the control there is a stock station
+   (Flash FM). A run where the control is silent is `INVALID (control failed)`.
 10. **Hook safety:** no per-station per-tick detours (`0x2199c0`, `0x4f22990` caused a 1 fps incident);
     hooks with >4 args need arity proof and a 2-minute stock smoke test; prefer read-only dumps over new detours.
 11. **work/ must not accumulate.** Keep only the working set: the current session + its active
@@ -78,26 +79,47 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   runs 37–51). Control = any audible stock station (2 PHONES is enough; Flash FM is optional).
 - Data-level chain (v0.37.0+): our 4991st container name makes `keys[4990]=0x4309E344`, `leaf.bank=0x137e`,
   the provider is created; v0.39.0 adds 10 AWC section markers; v0.40.0 syncs BankSizes size/loaded to
-  4325856 bytes for our AWC (`0398e53e…`). **Layer v0.40.0 is the current, unchanged baseline.**
-- Instrumentation: hooks **v0.10.0** (20 read-only hooks, `.asi` `1ad9caca…`; `detour19 state_set` on
-  `FUN_144de1600`, `bundle_dtor`, `release_eval v2`, `state_wr`, …) and probe **v0.35.0**
-  (`dedd6fe7…2594`, 26/26 Rust tests; leaf-watch 220 ms with ungated `pf8`/`p7f`, `prov_ptr`,
-  `st20`/`st28`, `d60..d62`, `wave`, `bitflip`, `wavevt`). Parser `tools/radio81.py` (schema
-  `run51-radio81/3`); Python tests 144 OK / 4 skip.
+  4325856 bytes for our AWC (`0398e53e…`). **Layer v0.40.0 is the baseline; run 52 uses debug staging
+  `dbg-TL1` built from it** (our TL only: `count 2→1`, 2 PHONES row removed; stock untouched; `audio.rpf`
+  SHA `c7d21510…5d19`; source staging stays `4ba23743…01c4`).
+- **Data validated offline:** openRAGE v0.9.0 decoded our AWC banks completely (196.341 s / 138.513 s,
+  0 breaks, RMS matches source Opus; 9/6 blocks 48 kHz) and metadata are consistent → **no data defect**;
+  `AWC_DEFECT.md` is not written, v0.41.0 is not installed (D45).
+- Instrumentation for run 52 (**READY**, game not launched in session 104): hooks **v0.11.0**
+  (`7b539c81…`, 21 read-only, new `detour20 voice_start FUN_14007fc70` + shared-memory bridge
+  `Local\KonchelgaVoiceBridge.v1`), probe **v0.36.0** (`068d1646…`, **27/27** Rust tests; `voice`/`ring`
+  rows + A2 discriminators `gate_r1/r2/ep`, `b`/refcounts/deck fields), c208 `68cb67ce…`, loader active.
+  Parser `tools/radio81.py` (schema `run52-radio81/4`); Python tests **146 OK / 4 skip**.
+  Protocol and decision table: `evidence/run52/PROTOCOL.md`; RE notes: `evidence/run52/RE/*.md`;
+  bridge design: `evidence/run52/VOICE_BRIDGE_DESIGN.md`; staging recipe: `evidence/run52/DBG_TL1.md`.
+  Option B (decoder replacement) is a document only: [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md) —
+  owner's decision, not implemented.
 - **Last run: 51 CLOSED** (session 102, 3 launches, 23.12.2026; `evidence/run51/ANALYSIS.md`).
   Owner (heard): launches 1–2 2 PHONES from 1 s (A2); launch 3 **our track 1 s → 10 s silence →
   2 PHONES**. No crashes. Flash FM was not used by the owner's choice; control valid via 2 PHONES.
   Results: (1) ungated `pf8` on all our parents is only `0x00`/`0x22` — the stop bit `+0xF8 & 0x10`
   never rose on our provider (its only writer `FUN_144de2a30` was confirmed on a stock voice); our
   provider still dies only via `vtable+0x70==0`. (2) `s1` froze after 265 ms at `u120=183350`
-  (not EOF 196.341 s) with valid wave fields → H-DECODE remains the working hypothesis; the writer
-  of `s1` is not identified in `.text` (D53). (3) A2 R1′ **disproved** (D55): our `state=4` deck is
-  in the station deck array (`st28`), `state_wr` logs `3→4` but not `4→5` → the cause is inside the
-  `4→5` branch (`FUN_140127220`, `g2=FUN_1451cca70` after `vtable+0x48`, R4 `FUN_140279ff0`).
+  (not EOF 196.341 s) with valid wave fields → H-DECODE remains the working hypothesis. (3) A2 R1′
+  **disproved** (D55): our `state=4` deck is in the station deck array (`st28`), `state_wr` logs
+  `3→4` but not `4→5` (branch `FUN_140127220`).
+  **Session 104 offline RE:** `voice_start FUN_14007fc70` is hookable (vtable `0x65F4F10[0]`, 1 arg
+  `rcx=voice`; after it `voice+0x60` = decoder, vtable `0x65F4730`, `+0x68` sid, `+0xAC` pos, `+0xDC`
+  total, `+0x114` flags); ring `decoder+0x100` (`cap=u32[+0xC]`, `sections=u32[+0x34]`, `arr=u64[+0x38]`,
+  `fill=i32[*(arr)+8]`, `write=i32[*(arr)+4]`); block-cache get `FUN_1411ca840 → FUN_1411ca900`
+  (`0xB0` entries, key `block<<32|song`, song=`u32[[slot+0xC0]+4]`, slot=`0xA9246E8+sid*0x868`);
+  `FUN_144d9fb90` is the ring section accessor, not a cache get (D57). A2 branch `4→5`:
+  `(*vtbl+0x48)(deck) = FUN_14080ea80` (vtable `0x61DA120`), not `FUN_144f22a30` — that is a 4-arg
+  provider method not called in the branch (D56); `FUN_14080ea80 → FUN_14080ebb0/FUN_14080eac0`;
+  between `g1` and `g2` nothing writes `h`, `v/w`, `limit` or `state`, so old R2 is disproved by code;
+  hypotheses A2-a..d remain (probe v0.36.0 discriminators: `b` at `mgr+0x60E+h*8`, refcounts
+  `+0x1e08/+0x2408+h*2`, `state=6`, `deck+0x94`/`+0x9c`/provider handles/`pool_rec+0x62a`).
   Full audibility is **not** achieved; v0.41.0 is **not** installed (no `AWC_DEFECT.md`, D45).
-- Key artifacts: `evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,PROTOCOL.md,RE/*.md,logs/}`,
+- Key artifacts: `evidence/run52/{PROTOCOL.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md}`,
+  `evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,PROTOCOL.md,RE/*.md,logs/}`,
   `evidence/run50/RE/{BIT1F_WRITERS,SLOT16_WRITER,DECODER_CONTRACT,GATE2_PLAN}.md`,
-  `evidence/run46/RE/{BUNDLE_ANATOMY,RELEASE_CHAIN}.md`, `evidence/run44/RE/`, `evidence/README.md`.
+  `evidence/run46/RE/{BUNDLE_ANATOMY,RELEASE_CHAIN}.md`, `evidence/run44/RE/`, `evidence/README.md`,
+  `docs/PLAN_B_DECODER.md`.
 - Rules: native audio engine only; never write into the game folder; stock stations untouched; one
   behaviour variable per run; read-only hooks (no per-station per-tick detours); caller/arity proof for
   every new hook; keep «verified by running» separate from «read in code» and «hypothesis».
@@ -110,43 +132,52 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `mod list|install|check|verify|reads`, `ls -r -l`, `extract`, `cat`, `verify --deep`.
 - `mods/konchelga_radio/tools/session.py` — run lifecycle: `check`, `tests`, `prepare --closed`, `finish --closed`.
 - `mods/konchelga_radio/tools/radio81.py` — main run analysis (leafwatch / wave / state_set / bitflip /
-  `join_by_pointer`, schema `run51-radio81/3`, 144 OK / 4 skip with the rest of the suite);
+  `voice` / `ring` / A2 discriminators / `join_by_pointer`, schema `run52-radio81/4`,
+  146 OK / 4 skip with the rest of the suite);
   `radio80.py` — memory-scan analysis (`keys[]` / pair map / rows / raw leaf classification);
   `radio78.py` — legacy report: its inner `radio73.py` expects hooks v0.5.5 / one launch and honestly
   prints `HOOKS_UNAVAILABLE` (known debt, not fixed in the cleanup session).
 - Build chain: `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (make_awc +
   scale_section_markers) → build_v0400`; generator `native_author.py`, `author_track_meta.py`.
   `build_v0360.py` (pre-index table 1 count 4990 → 4991) **crashes the game at startup 6/6 (D45) — do not install.**
-- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.35.0**, 26/26 tests):
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.36.0**, 27/27 tests):
   leaf-watch 220 ms (`parent`/`cont`/`leaf`), `wave`, `slot16` (`s0..s3`), `bitflip`, `wavevt`,
-  ungated `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`, `d60..d62`, plus `s4_gate`, `state_trace`, `trigger`,
-  `readpath`. Built with `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`.
-- `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks **v0.10.0** (20 read-only hooks,
-  `/W4 /WX`; `detour19 state_set` on `FUN_144de1600`, `bundle_dtor`, `release_eval v2`, `state_wr`).
+  ungated `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`, `d60..d62`, plus `s4_gate`/`state_trace` with
+  `gate_r1/r2/ep`, `trigger`, `readpath`, and new `voice`/`ring` rows fed from the shared bridge.
+  Built with `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`.
+- `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks **v0.11.0** (21 read-only hooks,
+  `/W4 /WX`; new `detour20` on `voice_start FUN_14007fc70` publishing `Local\KonchelgaVoiceBridge.v1`).
 - RE tooling: Ghidra 12.2 headless (`C:\Users\ItcyP\Tools\mcp\ghidra_12.2_PUBLIC`), project
   `work/re/ghidra_projects/game87`, read-only copy `work/re/game_scarlett_master.exe`, JDK 25 in
-  `work/jdk/jdk-25.0.5.1+2`. Latest RE scripts/outputs are in `work/session102/re/` (earlier:
-  `session96/re`, `session97/re`). Knowledge: `f88` is the provider's start offset; `FUN_144f1e610` computes the
-  remaining time (leaf providers); `FUN_144dde700` nulls the pool-slot tables; `vtable+0x48` =
-  `FUN_144f22a30`; the music provider is a parent container (type 8) owning leaf/container children.
+  `work/jdk/jdk-25.0.5.1+2`. Latest RE scripts/outputs are in `work/session104/re/` (earlier:
+  `session102/re`, `session96/re`, `session97/re`). Knowledge: `f88` is the provider's start offset;
+  `FUN_144f1e610` computes the remaining time (leaf providers); `FUN_144dde700` nulls the pool-slot
+  tables; deck vtable is `0x61DA120` and `vtable+0x48` there = `FUN_14080ea80` (provider vtables
+  `+0x48` = `FUN_144f22a30`, 4 args); the music provider is a parent container (type 8) owning
+  leaf/container children.
 
 ## What we want from an external AI
 
-Current open questions (state after run 51, see `PROJECT_STATE.md`):
+Current open questions (state after session 104, run 52 READY; see `PROJECT_STATE.md` and
+`evidence/run52/PROTOCOL.md`):
 
 - **(A1) The `s1` stall / H-DECODE.** Why does the position counter `s1` (slot16+4, `h12e`) freeze
   ~250–265 ms after `f94=2` while all wave fields stay valid and the provider is still alive? The stop
-  bit `+0xF8 & 0x10` never rises on our provider, and our provider dies later only through
-  `vtable+0x70==0`. The writer of `s1` is not identified in `.text` (D53; `FUN_144e38600` only writes
-  `s2.hi`). Needed: a read-only path from `deck+0x340` to the voice (`0x7fc70`, vtable `0x65F4F10`)
-  and decoder (`0x65F4730`) to the ring at `decoder+0x100` (`cap=u32[+0xC]`, `fill=i32[*(arr)+8]`)
-  so the ring can be measured directly (`run51/RE/VOICE_CHAIN.md`, `PUMP_STOP.md`).
-- **(A2) The `4→5` branch.** Our `state=4` deck is in the station deck array (`st28`) and is ticked
-  (R1′ disproved, D55), `g1=1`, `v=w=limit=0`, yet it never reaches state 5: inspect `FUN_140127220`
-  (second `g2=FUN_1451cca70` after `vtable+0x48` = `FUN_144f22a30`, and R4 `FUN_140279ff0`).
-- Optional owner-assisted check: openRAGE playback/export of our AWC bank — `evidence/run50/OPENRAGE_CHECK.md`.
-- Do not hook hot `0x127220` / `0x4FD4020` (D6); hooks stay read-only; v0.41.0 is not installed
-  without a byte-level defect proof (D45; `AWC_DEFECT.md` requires code + bytes + predicted lifetime).
+  bit `+0xF8 & 0x10` never rises on our provider and it dies only via `vtable+0x70==0`. Run 52 now
+  measures the ring directly via `voice_start` → `decoder+0x100` (`cap/fill/write/free`, `song`) for
+  our decoder vs stock control: `fill→0`/`free<=0` on ours while control has `fill>0` confirms
+  H-DECODE; `fill>0` with frozen `pos` points below the ring. Data are independently validated
+  (openRAGE v0.9.0 → no data defect; v0.41.0 is not justified).
+- **(A2) The `4→5` branch.** Our `state=4` deck is in the station deck array (`st28`, D55) and
+  `(*vtbl+0x48)(deck)` is `FUN_14080ea80`, not `FUN_144f22a30` (D56); between `g1` and `g2` nothing
+  writes `h/v/w/limit/state`. Remaining hypotheses A2-a..d (`g1==0` at entry / `b&1` / refcounts;
+  `state=6` transient; `FUN_14080ea80` ret != 1 with `deck+0x94`/`+0x9c`/provider handles;
+  deck not ticked). Probe v0.36.0 logs the discriminators (`gate_r1/r2/ep`, `b`, refcounts,
+  `deck+0x94/0x9c/0x318/0x330/0x340/0x348/...`, `pool_rec+0x62a`).
+- Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only;
+  v0.41.0 is not installed without a byte-level defect proof (D45; `AWC_DEFECT.md` requires code +
+  bytes + predicted lifetime). Option B decoder replacement: [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md)
+  (document only, owner's decision).
 - Prior art review is in [`docs/RADIO_PRIOR_ART.md`](docs/RADIO_PRIOR_ART.md); no data-level new-station
   project was found publicly.
 - Concrete artefacts: docs, log analysis, code patches and test plans — placed into the repo structure

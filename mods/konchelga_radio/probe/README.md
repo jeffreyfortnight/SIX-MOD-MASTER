@@ -1,6 +1,6 @@
 # Konchelga Radio — read-only runtime probe
 
-Активная проба: `konchelga_stream_diag.rs` **v0.35.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
+Активная проба: `konchelga_stream_diag.rs` **v0.36.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
 Read-only: не пишет файлы игры/архивы/ресурсы/аудио, не содержит gameplay/playback-кода; в память
 игры не пишет, game-функции не вызывает.
 
@@ -96,27 +96,38 @@ Read-only: не пишет файлы игры/архивы/ресурсы/ау�
   - **новое в v0.35.0 (сессия 102, прогон 51):** негейтованные `pf8`/`p7f` (`+0xF8`/`+0x7F`) и
     `prov_ptr` (указатель родителя) в **каждой** строке leafwatch — join `state_set` ↔ `leafwatch`
     по `(указатель, класс vtbl)`, а не по переиспользованному `pool/slot`; поля A2 R1 `st20`/`st28`
-    (указатели дек станции) и `deck+0x60..0x62` (`d60..d62`) в строках parent/cont/leaf. `ring` (3b)
-    **не добавлен**: `run51/RE/VOICE_CHAIN.md` показал, что цепочка `deck → voice → decoder+0x100`
-    read-only из статики не выводится.
+    (указатели дек станции) и `deck+0x60..0x62` (`d60..d62`) в строках parent/cont/leaf.
+  - **новое в v0.36.0 (сессия 104, прогон 52 READY):** строки **`voice`** и **`ring`** через
+    именованную разделяемую память `Local\KonchelgaVoiceBridge.v1` (4096 Б, read-only; пишет хук
+    `detour20 voice_start` v0.11.0, проба читает лениво; дизайн —
+    `evidence/run52/VOICE_BRIDGE_DESIGN.md`). `voice` — one-shot на захват (`seq, voice, dec,
+    dec_ok, dec_vt, sid, flags, pos, total, cap, fill, arr, caller`); `ring` — каждый тик 220 мс для
+    ≤4 захваченных декодеров (`sid, dec, dec_ok, cap, fill, write, free, sections, pos, total,
+    vflags, song, hb, dsmp, arr`; `free = cap - fill`; `song = u32[[slot+0xC0]+4]`,
+    `slot = 0xA9246E8+sid*0x868`; `hb_state`). В `s4_gate`/`state_trace` добавлены `gate_r1`
+    (`+0x1e08`), `gate_r2` (`+0x2408`), `gate_ep` (`+0x2a08`); в `wave` — `w+0xc0`, `[w+0xc0]+4`,
+    `+0xc`; в leaf-строках дек станции — A2-дискриминаторы полей деки (`+0x94/+0x9c/+0x318/+0x330/
+    +0x340/+0x348/...+0x350/+0x358`, `pool_rec+0x628/+0x62a/+0x62c/+0x3d6/+0x63a/...`, `b` из
+    `mgr+0x60E+h*8`). Тесты 27/27 (добавлены `bridge_slot`, `dec_vt_ok`, `ring_space`,
+    `ring_fields_txt`, `wave_fields_txt`).
 
 Сборка и тесты (локально, у владельца):
 ```powershell
 $Mod  = "C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio"
 $Work = "C:\unreal_project\SIX MOD MASTER\work\probe"
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o "$Work\konchelga_probe_v0.35.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
-rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0350.exe"
-& "$Work\probe_tests_v0350.exe"   # 26/26
+  -o "$Work\konchelga_probe_v0.36.0.dll" "$Mod\probe\konchelga_stream_diag.rs"
+rustc --edition=2021 --test "$Mod\probe\konchelga_stream_diag.rs" -o "$Work\probe_tests_v0360.exe"
+& "$Work\probe_tests_v0360.exe"   # 27/27
 ```
-DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --probe work\probe\konchelga_probe_v0.35.0.dll`
-(никогда в папку игры). SHA-256 v0.35.0: `dedd6fe74ef1f699e9f680c5cc0b089d661f2c87a42fbd67de5b6fe27a0e2594`
-(v0.34.0: `f366eba9…f887fb0`, v0.33.0: `a3ae0312…44895e7`, v0.32.0: `7678a193…e02d4b1`,
+DLL ставить через `python mods\konchelga_radio\tools\session.py prepare --closed --id 104 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.36.0.dll`
+(никогда в папку игры). SHA-256 v0.36.0: `068d16463e3621a03c79c0b7f89cd3aa811e8e339bb3f7226bbb5e2f3c5eabab`
+(v0.35.0: `dedd6fe7…2594`, v0.34.0: `f366eba9…f887fb0`, v0.33.0: `a3ae0312…44895e7`, v0.32.0: `7678a193…e02d4b1`,
 v0.31.0: `0cc02784…5719f`, v0.30.0: `6a47750a…ac642`, v0.29.0: `588e4d18…2e0d`, v0.27.0: `8bd1f7a9…b9d9`).
 
 Исторические пробы и runtime-register удалены как superseded и остаются в git-истории. Разбор логов —
-`tools/radio81.py` (основной анализатор), `tools/radio80.py` (скан), `tools/deck_timeline.py`,
-`work/session96/phase0.py`; протокол последнего прогона —
+`tools/radio81.py` (основной анализатор, schema `run52-radio81/4`), `tools/radio80.py` (скан),
+`tools/deck_timeline.py`, `work/session96/phase0.py`; протокол последнего прогона —
 [`../evidence/run51/PROTOCOL.md`](../evidence/run51/PROTOCOL.md), разбор —
 [`../evidence/run51/ANALYSIS.md`](../evidence/run51/ANALYSIS.md), анатомия бандла —
 [`../evidence/run46/RE/BUNDLE_ANATOMY.md`](../evidence/run46/RE/BUNDLE_ANATOMY.md).

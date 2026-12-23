@@ -10,19 +10,19 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
-**Run 51 разобран (сессия 102 CLOSED, 3 запуска, 23.12.2026; сессия 103 — уборка репозитория,
-без запусков игры).** Слой **v0.40.0** (`4ba23743…01c4`, не менялся), хуки **v0.10.0** (20 read-only,
-60/60 `ok(0)`), проба **v0.35.0** `dedd6fe7…2594` (26/26 Rust-тестов), Python-тесты 144 OK / 4 skip.
-Контроль — любой слышимый сток: 2 PHONES достаточно, Flash FM не обязателен (решение run51).
-Слух: зап.1–2 2 PHONES с 1 с (A2), зап.3 **наш трек 1 с → 10 с тишины → 2 PHONES**.
-**Итог:** цепочка данных работает (провайдер создаётся с v0.37.0), но открыты два неизвестных:
-(1) **сталл `s1`** — позиция замирает через ~250–265 мс при валидных полях wave, стоп-бит `0x10`
-на нашем провайдере не поднимается, наш провайдер умирает через `vtable+0x70==0` (H-DECODE —
-рабочая гипотеза); (2) **ветка `4→5`** — A2 R1′ опровергнута (D55): наша `state=4` дека в массиве
-deck станции (`st28`), но `4→5` не происходит (`FUN_140127220`, `g2=FUN_1451cca70`,
-R4 `FUN_140279ff0`). Полного звучания нет, v0.41.0 не ставится (D45).
-Живой снимок — [`PROJECT_STATE.md`](PROJECT_STATE.md); разбор —
-[`mods/konchelga_radio/evidence/run51/ANALYSIS.md`](mods/konchelga_radio/evidence/run51/ANALYSIS.md),
+**Run 52 READY (сессия 104, 23.12.2026; игра не запускалась — офлайн-RE A1/A2 + инструментация,
+ждёт владельца).** Базовый слой **v0.40.0** (`4ba23743…01c4`), для run52 установлен **dbg-TL1**
+(`c7d21510…5d19`: у нашей станции в TL только наш трек; сток не тронут), хуки **v0.11.0** (21 read-only,
+`detour20 voice_start` + бридж `Local\KonchelgaVoiceBridge.v1`), проба **v0.36.0** `068d1646…abab`
+(27/27 Rust-тестов, строки `voice`/`ring` + A2-дискриминаторы), Python-тесты 146 OK / 4 skip.
+**Слух: цепочка данных работает, но полного звучания нет** — наш трек слышен 1–15 с, затем тишина.
+**Итог RE сессии 104:** данные валидны (openRAGE v0.9.0: наши AWC декодированы целиком, метаданные
+согласованы → дефекта данных нет, v0.41.0 не ставится, D45); **A1** — найден hookable
+`voice_start FUN_14007fc70` (`voice+0x60` = декодер, кольцо `decoder+0x100`), мост до `ring` измеряется
+в run52; **A2** — `vtbl+0x48 = FUN_14080ea80` (не `FUN_144f22a30`, D56), ветка `4→5` не пишет
+`h/v/w/limit/state`, остаются гипотезы A2-a..d (дискриминаторы в пробе v0.36.0). Сценарий и таблица
+вердикта — [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md); PLAN B — только
+документ [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md). Живой снимок — [`PROJECT_STATE.md`](PROJECT_STATE.md);
 история — [`CHANGELOG.md`](CHANGELOG.md).
 
 ## ROADMAP · POSHLAYA MOLLY
@@ -32,10 +32,11 @@ R4 `FUN_140279ff0`). Полного звучания нет, v0.41.0 не ста
 - [x] Закрыть релокации хвоста `sounds_common` (v0.33.0): `sref`/`defA`/`defB` переписываются.
 - [x] Runtime разрешает `leaf.bank`: 4991-е имя контейнера (v0.37.0) + BankSizes (v0.40.0) дают
   валидного провайдера; `0xffffffff` больше не наблюдается.
-- [ ] **Текущая стена — полное звучание «Буду твоим пёсиком»:** A1 (сталл `s1`: позиция замирает
-  при валидных wave-полях, провайдер умирает не по EOF — H-DECODE, нужен путь до `decoder+0x100`)
-  и A2 (наша `state=4` дека в массиве станции `st28`, но `4→5` не происходит — ветка
-  `FUN_140127220`). Реестр опровергнутого — `docs/KONCHELGA_ROADMAP.md`; v0.41.0 не ставится (D45).
+- [ ] **Текущая стена — полное звучание «Буду твоим пёсиком»:** A1 (сталл `s1`; найден путь
+  `voice_start FUN_14007fc70 → decoder+0x100`, `ring` измеряется в run52) и A2 (ветка
+  `FUN_140127220` → `FUN_14080ea80`; `4→5` не происходит, гипотезы A2-a..d — run52).
+  Данные валидны (openRAGE v0.9.0); реестр опровергнутого — `docs/KONCHELGA_ROADMAP.md`;
+  v0.41.0 не ставится (D45).
 - [ ] Добавить второй трек («Райские цветы») в TL и проверить ротацию.
 - [ ] Перенести проверенную правку в генератор с тестами; две полные ротации, затухание/возврат, другие станции.
 - [ ] Собственные джинглы, реклама, нагрузка и выпуск только после слуховой приёмки.
@@ -84,8 +85,8 @@ SIX MOD MASTER/
 │  ├─ README.md           список модов
 │  └─ konchelga_radio/    ★ мод «POSHLAYA MOLLY» (нативная радиостанция)
 │     ├─ tools/           генератор, сборки, гейты, session.py, тесты
-│     ├─ vise/            read-only хуки VISE (runtime hooks v0.10.0, c208)
-│     ├─ probe/           read-only проба (Rust, v0.35.0)
+│     ├─ vise/            read-only хуки VISE (runtime hooks v0.11.0, c208)
+│     ├─ probe/           read-only проба (Rust, v0.36.0)
 │     ├─ evidence/        отчёты, JSON, протоколы и логи прогонов
 │     ├─ assets/          ассеты владельца (AWC, opus/mp3, иконки)
 │     └─ templates/       шаблоны патчей
@@ -97,9 +98,9 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 144 OK / 4 skip; Rust 26/26 отдельно
-python mods\konchelga_radio\tools\session.py prepare --closed --id 103 --probe work\probe\konchelga_probe_v0.35.0.dll   # перед запуском
-python mods\konchelga_radio\tools\session.py finish --closed --id 103                                                  # после закрытия игры
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты: 146 OK / 4 skip; Rust 27/27 отдельно
+python mods\konchelga_radio\tools\session.py prepare --closed --id 104 --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.36.0.dll
+python mods\konchelga_radio\tools\session.py finish --closed --id 104
 ```
 
 Подробности — [`mods/konchelga_radio/README.md`](mods/konchelga_radio/README.md).

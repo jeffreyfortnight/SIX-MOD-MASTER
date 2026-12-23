@@ -1,10 +1,12 @@
 # Состояние проекта
 
-Обновлено: 2026-12-23 (**сессия 103 — уборка репозитория; последний прогон — 51, сессия 102 CLOSED**).
-Слой **v0.40.0** (`4ba23743…01c4`, не менялся), хуки **v0.10.0** `1ad9caca…` (20 read-only,
-**60/60 `ok(0)`** в run51), проба **v0.35.0** `dedd6fe7…2594` (**26/26** Rust-тестов), c208
-`68cb67ce…`. Python-тесты **144 OK / 4 skip**. Контроль — любой слышимый сток (2 PHONES достаточно,
-Flash FM не обязателен — решение run51). Полного звучания нет; v0.41.0 не ставится (D45).
+Обновлено: 2026-12-23 (**сессия 104 — офлайн-RE A1/A2 + run 52 READY; последний прогон — 51, сессия 102 CLOSED**).
+Базовый слой **v0.40.0** (`4ba23743…01c4`, исходный staging не менялся); для run52 установлен
+**dbg-TL1** (`c7d21510…5d19`: у нашей станции в TL только наш трек, сток не тронут), хуки
+**v0.11.0** (`7b539c81…`, 21 read-only, новый `detour20 voice_start`), проба **v0.36.0**
+(`068d1646…`, **27/27** Rust-тестов, `voice`/`ring` + A2-дискриминаторы), c208 `68cb67ce…`.
+Python-тесты **146 OK / 4 skip**. Игра в сессии 104 **не запускалась**; run52 **READY**, ждёт владельца.
+AWC/метаданные проверены openRAGE v0.9.0 — **данные валидны**, дефекта данных нет; v0.41.0 не ставится (D45).
 
 Живой снимок «сейчас» (без истории); история по сессиям — [CHANGELOG.md](CHANGELOG.md), стены и
 реестр опровергнутого — [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md), индекс прогонов —
@@ -16,24 +18,36 @@ Flash FM не обязателен — решение run51). Полного з�
   «Райские цветы») через нативный аудиодвижок игры. Наша станция — отдельная (не копия Flash FM);
   стоковые станции не трогаем, рантайм-подмену PCM и внешние плееры не используем. Пакет
   `core.radiostation.flash_fm.rpf` в v0.35.0 — лишь временный хост для нашего AWC (не финальная схема).
-- **Состояние на прогон 51 (сессия 102 CLOSED, 3 запуска, 23.12.2026):** слой v0.40.0 не менялся
-  (`archive_unchanged=true`), сток и AWC не тронуты. Владелец (слух): зап.1 2 PHONES с 1 с →
-  перебивка 2:05 → тишина; зап.2 2 PHONES; зап.3 **наш трек 1 с → 10 с тишины → 2 PHONES**.
-  Flash FM не запускался по сознательному выбору владельца — контроль валиден по 2 PHONES.
-  - Цепочка данных работает: `keys[4990]=0x4309e344` (v0.37.0), `leaf.bank=0x137e`,
-    `BankSizes size=loaded=4325856` (v0.40.0), `sect_count=10`, провайдер создаётся.
-  - **A1 (почему звук пропадает раньше EOF):** стоп-бит `provider+0xF8 & 0x10` на нашем провайдере
-    не поднимался ни разу; наш провайдер умирает только через `vtable+0x70==0`; в зап.3 `s1` замер
-    через 265 мс на `u120=183350` (183.35 с, не EOF 196.341 с) при валидном wave → **H-DECODE —
-    рабочая гипотеза** (декодер перестаёт забирать данные). Писатель `s1` в `.text` не
-    идентифицирован (D53); путь до `decoder+0x100` (ring) read-only не выведен (`VOICE_CHAIN.md`).
-  - **A2 (дека в `state=4` без промоушена `4→5`):** R1′ опровергнута (D55) — наша `state=4` дека
-    в массиве deck станции (`st28`), `state_wr` даёт `3→4`, но не `4→5` → причина в ветке `4→5`
-    (`FUN_140127220`: `g2=FUN_1451cca70` после `vtable+0x48`, R4 `FUN_140279ff0`).
-  - **Инструментация:** хуки v0.10.0 (20 read-only, 60/60 `ok(0)`), проба v0.35.0 (26/26:
-    негейтованные `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`, `d60..d62`), парсер `radio81.py`
-    (schema `run51-radio81/3`).
-  - Разбор — `mods/konchelga_radio/evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,radio81.json,logs/,RE/}`.
+- **Состояние на сессию 104 (run 52 READY, игра не запускалась, 23.12.2026):**
+  - **Данные (офлайн, openRAGE v0.9.0):** наши AWC декодированы независимым инструментом целиком
+    (196.341 с / 138.513 с, 0 обрывов, RMS совпадает с исходными opus; 9/6 блоков Opus 48 кГц),
+    метаданные согласованы (`check_bank_sync` SYNC OK, `sref_range_check` — новые строки 198193/198194)
+    → **дефекта данных нет**, `AWC_DEFECT.md` не пишется, v0.41.0 не ставится (D45); H-DECODE усилена.
+  - **A1 (голос → кольцо):** найден hookable `voice_start FUN_14007fc70` (vtable `0x65F4F10[0]`,
+    1 арг `rcx=voice`; пролог 12+ Б без RIP-relative); после него `voice+0x60` = декодер
+    (vtable `0x65F4730`), `+0x68` sid, `+0xAC` pos, `+0xDC` total, `+0x114` flags (бит 27 streamed).
+    Кольцо `decoder+0x100`: `cap=u32[+0xC]`, `sections=u32[+0x34]`, `arr=u64[+0x38]`,
+    `fill=i32[*(arr)+8]`, `write=i32[*(arr)+4]`; block-cache get = `FUN_1411ca840 → FUN_1411ca900`
+    (запись `0xB0`, ключ `block<<32|song`); `FUN_144d9fb90` — аксессор секции кольца, не cache get.
+    Писатель `s1` в `.text` по-прежнему не идентифицирован (D53); H-DECODE — рабочая гипотеза;
+    run52 измеряет `voice`/`ring` напрямую через мост из `detour20`.
+  - **A2 (ветка `4→5`):** `FUN_140127220`, vtable деки `0x61DA120`, **`vtbl+0x48 = FUN_14080ea80`**
+    (не `FUN_144f22a30` — тот 4-арг метод провайдеров, D56); `FUN_14080ea80` вызывает
+    `FUN_14080ebb0`/`FUN_14080eac0` и **не пишет** `h`, `v`, `w`, `limit`, `deck+0x54`; R1′ опровергнута
+    ранее (D55). Остаются гипотезы A2-a..d (b/refcounts, `state=6`, `FUN_14080ea80` ret≠1, дека не в
+    тике); дискриминаторы — в пробе v0.36.0 (`gate_r1/r2/ep`, `b`, refcounts, поля деки).
+  - **Инструментация run52:** стейджинг **dbg-TL1** (`work/session104/staging-dbg-TL1`: в нашем TL
+    count 2→1, row1 2 PHONES→0; сток не тронут), хуки **v0.11.0** (21 read-only, `detour20 voice_start`
+    + общий бридж `Local\KonchelgaVoiceBridge.v1`), проба **v0.36.0** (строки `voice`/`ring`,
+    A2-дискриминаторы; 27/27 Rust), `radio81.py` schema `run52-radio81/4`. Гейты: arity 21/21 PASS,
+    `prerun_verify --profile dbg-tl1` PASS (негатив `--profile v37` FAIL), `session.py check` OK.
+  - **Протокол run52:** [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md) —
+    запуск 1: Flash FM ~2 мин (2-мин stock-smoke для `detour20` + слышимый контроль) → POSHLAYA MOLLY
+    ~1–2 мин → закрыть и отчитаться (fail-fast); запуски 2–3 (15–30 с Flash FM → 60–90 с наша), всего
+    2–3 запуска. Решающая таблица — в протоколе.
+  - **PLAN B:** [`docs/PLAN_B_DECODER.md`](docs/PLAN_B_DECODER.md) — только документ (clean-room факты
+    kunaiss, trade-offs, решение владельца), **не реализуется** в сессии 104.
+  - Разбор run51 — `mods/konchelga_radio/evidence/run51/{ANALYSIS.md,RUN51_OBSERVATION.md,radio81.json,logs/,RE/}`.
   - Полного звучания нет; v0.41.0 не ставится (D45).
 
 ## Проверено запуском в игре
@@ -70,6 +84,9 @@ Flash FM не обязателен — решение run51). Полного з�
 | Прогон 49 (v0.40.0 + хуки v0.10.0 80/80 `ok(0)` + проба v0.33.0) | 4 запуска, контроль валиден: зап.2 наш трек **1 с** → 10 с тишины → 2 PHONES; `s1`/`u120` замерли через 250 мс после `f94=2` на 74 290 мс при валидных wave-полях; `state_set 2→3 caller=0x4ddafd9` (errata run50: это `vtable+0x70==0`, не бит), затем `bundle_dtor`, `kill(7)` ~6 с позже; A2: `state=4`, `g1=1`, `4→5` нет у конкретных дек | прогон 49, `run49/ANALYSIS.md`, `run49/logs/`, `run49/RE/` |
 | Прогон 50 (v0.40.0 + хуки v0.10.0 + проба v0.34.0: `bitflip`, `t48/nowtbl`, `wavevt`) | 3 запуска, контроль валиден: зап.3 наш трек **1 с** → 10 с тишины → 2 PHONES. `bitflip` 0/40 `bit10 0→1` → порядок «сталл `s1` → бит» не установлен; `wavevt` (3/3) опроверг упакованный регион `0x60645A0`; писатель `s1` в `.text` не идентифицирован; стоп-бит `+0xF8 & 0x10`, писатель `FUN_144de2a30` (прочитано в коде); errata caller-таблицы run49 | прогон 50, `run50/ANALYSIS.md`, `run50/RE/` |
 | Прогон 51 (v0.40.0 + хуки v0.10.0 60/60 `ok(0)` + проба v0.35.0) | 3 запуска, контроль валиден по 2 PHONES (Flash FM не запускался по выбору владельца): зап.3 наш трек **1 с** → 10 с тишины → 2 PHONES. Негейтованный `pf8` всех 6 наших parent = `0x00`/`0x22` → бит `0x10` на нашем провайдере не поднимался; `bit10 0→1` ×4 — только control → писатель `FUN_144de2a30` подтверждён на стоковом голосе; `s1` замер через 265 мс на `u120=183350` (не EOF); **A2 R1′ опровергнута** (`state=4` дека == `st28`, `3→4` но не `4→5`, D55) | прогон 51, `run51/ANALYSIS.md`, `run51/RE/` |
+
+**Сессия 104 и run 52 в игре не запускались** (таблица выше заканчивается прогоном 51); run 52 —
+инструментация READY, ожидает запусков владельца.
 
 ## Прочитано в коде и данных (офлайн, не проверено запуском)
 
@@ -146,19 +163,33 @@ Flash FM не обязателен — решение run51). Полного з�
   таблицы, slot=(prov-base)/stride, pool=prov+0x7e&0xf; provider==0 → сентинел `000F07FF00000000`);
   готовность `0x8404B0` (флаги `D+0x63a/0x630/0x618/0x639`, `D = *(pools+pool*0x8AD0+0x8AC0)+slot*0x8AD0`);
   `D+0x626`, `D+0x633`, `D+0x63b`, `D+0x3d6`.
-- **Стоп-бит, `s1`, помпа и ветка `4→5` (сессии 101–102, `run50/RE/BIT1F_WRITERS.md`,
-  `run51/RE/{S1_WRITER,PUMP_STOP,VOICE_CHAIN,A2_R1}.md`):** стоп-бит — `provider+0xF8 & 0x10`
-  (`test byte [rsi+0xf8],0x10`), единственный писатель `FUN_144de2a30`
+- **Стоп-бит, `s1`, помпа и ветка `4→5` (сессии 101–104, `run50/RE/BIT1F_WRITERS.md`,
+  `run51/RE/{S1_WRITER,PUMP_STOP,VOICE_CHAIN,A2_R1}.md`, `run52/RE/{A1_CACHE,A2_BRANCH,KUNAISS_CONTRACT}.md`):**
+  стоп-бит — `provider+0xF8 & 0x10` (`test byte [rsi+0xf8],0x10`), единственный писатель `FUN_144de2a30`
   (`p[+0x48] = DAT_14aa31a7c[(p[+0x7F]&0x1F)*0x20]; p[+0xF8] |= 0x10`) при `f7&0x40` и
   `FUN_144de1120()==0` и `(f9&8)==0` — маркер ожидания (таймаут `0xea61`, живой ребёнок
   `FUN_144de2290`); `caller=0x4ddafd9` = `vtable+0x70==0`, ветка бита — `0x4ddafc8`.
   `s1` (slot16+4): все 9 сайтов таблицы перечислены, `FUN_144e38600` пишет только `s2.hi`
-  (`inc word [rdx+0xa]`), после init `+4` никто не пишет → писатель не идентифицирован.
+  (`inc word [rdx+0xa]`), после init `+4` никто не пишет → писатель не идентифицирован (D53).
   Помпа `0x4e641f0` (`vtable[5]` `0x65F4730`) возвращает 0 по gate `vtable+0xb8`, space-гейту
-  `cap-fill <= 2*frames`, cache-miss; кольцо `decoder+0x100` (`cap=u32[+0xC]`, `fill=i32[*(arr)+8]`).
-  Голос `0x7fc70` (vtable `0x65F4F10`), `[voice+0x60]` = декодер `0x65F4730`; цепочка
-  `deck+0x340 → voice` не установлена. `FUN_144fd4020` — per-deck диспетчер; `FUN_140219b80`
-  итерирует `*(st+0x18)[0..count-1]` (`st+0x14` count, `st+0x20`/`st+0x28` — элементы массива).
+  `cap-fill <= 2*frames`, cache-miss; кольцо `decoder+0x100` (`cap=u32[+0xC]`, `sections=u32[+0x34]`,
+  `arr=u64[+0x38]`, `fill=i32[*(arr)+8]`, `write=i32[*(arr)+4]`), запись `FUN_144e64f00`.
+  `FUN_144d9fb90` — аксессор секции кольца (не cache get, D57); block-cache get =
+  `FUN_1411ca840 → FUN_1411ca900` (запись `0xB0`: `+4` u64 key=`block<<32|song`, `+0xC` state,
+  `+0x8C` refcount), `song=u32[[slot+0xC0]+4]`, `slot=0xA9246E8+sid*0x868`; заголовок `w+0xD0`.
+  **Голос `voice_start FUN_14007fc70`** (vtable `0x65F4F10[0]`, 1 арг `rcx=voice`, пролог 12 Б
+  без RIP-relative, hookable — `detour20`): `voice+0x60` = декодер, `+0x68` sid, `+0x78` channels,
+  `+0xAC` pos, `+0xDC` total, `+0x114` flags (бит 27 streamed); `FUN_14007fc70` вызывает
+  `FUN_144ee95f0` (ctor декодера) и `(*dec+0x20)(dec, desc)`; мост `detour20 → проба` —
+  `Local\KonchelgaVoiceBridge.v1` (read-only для игры). `FUN_144fd4020` — per-deck диспетчер;
+  `FUN_140219b80` итерирует `*(st+0x18)[0..count-1]` (`st+0x14` count, `st+0x20`/`st+0x28` — элементы).
+  **Ветка `4→5` (`FUN_140127220`):** `(*vtbl+0x48)(deck) = FUN_14080ea80` (vtable деки `0x61DA120`,
+  а не `FUN_144f22a30` — тот 4-арг метод провайдеров, D56); `FUN_14080ea80 → FUN_14080ebb0`
+  (`stream_ready` `0x14245ba80` + `0x144da31b0`), `FUN_14080eac0` (привязка хендла голоса:
+  `FUN_144ddb0e0` + `FUN_1404a7a60`); между `g1` и `g2` не пишутся `h` (`deck+0x50`), таблица
+  `mgr+0x608+h*8`, `limit` (`mgr+0x1548`), `state` (`deck+0x54`) → R2 в прежней формулировке
+  опровергнута кодом; менеджер голосов `mgr = DAT_14a924088+0x1660`: `+0x608+h*8` `{v u32, w u16,
+  b u8}`, `+0x1e08+h*2` refcount#1, `+0x2408+h*2` refcount#2, `+0x2a08+h*2` epoch, `+0x1548` limit.
 
 ## Гипотезы и открытые вопросы
 
@@ -166,12 +197,16 @@ Flash FM не обязателен — решение run51). Полного з�
   реестр D в [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md); повторно не проверять.
 - **H-DECODE (рабочая):** звук пропадает, потому что декодер перестаёт забирать данные из волны
   (позиция `s1`/`u120` замирает при валидных полях wave, `f94=2`, провайдер жив; смерть — позже,
-  через `vtable+0x70==0`). Не доказано: путь `deck+0x340 → voice → decoder+0x100` read-only не
-  выведен, `ring` не измерялся.
+  через `vtable+0x70==0`). Путь `voice_start → decoder+0x100` теперь есть (хук `detour20` + бридж),
+  `ring` измеряется в run52; **данные (AWC/метаданные) независимо проверены openRAGE v0.9.0 —
+  валидны** (`run52/RE/AWC_VALIDATION.md`), дефекта данных нет (D45/D58).
 - **Писатель `s1`:** в `.text` не идентифицирован (D53); кандидат — методы wave-объекта, но
   vtable `0x60645A0` не в упакованном регионе (D51).
-- **Ветка `4→5` (A2):** причина в `FUN_140127220` — второй `g2=FUN_1451cca70` после `vtable+0x48`
-  (`FUN_144f22a30`) или R4 `FUN_140279ff0`; R1′ опровергнута (D55).
+- **Ветка `4→5` (A2):** R1′ опровергнута (D55), R2 в прежней формулировке (`FUN_144f22a30`) —
+  опровергнута кодом (D56); остаются гипотезы **A2-a** (`g1==0` уже на входе / `b&1` / refcount#1==0),
+  **A2-b** (`state=6` транзиент), **A2-c** (`FUN_14080ea80` ret≠1: `deck+0x94 != 2`, `deck+0x9c==-1`,
+  провайдер `deck+0x340/0x348` пуст, `pool_rec+0x62a != h`), **A2-d** (дека не в тике);
+  дискриминаторы — в пробе v0.36.0 (`gate_r1/r2/ep`, `b`, refcounts, поля деки), проверка — run52.
 - **H-CLASS8:** даже при разрешённом банке отказ может быть в `0x45F6E0`/`0x16BB6C0` для нашего
   class-8 (прогон 26: class-8 побайтно = good_4_u, но сырой sref из-за отсутствия релокации).
 - **D44:** почему строка 5955 в массиве rows в памяти имеет `{0x803e392c, 1}` вместо файловых
@@ -183,23 +218,30 @@ Flash FM не обязателен — решение run51). Полного з�
 
 ## Артефакты и откат
 
-- Активный стейджинг: `work/session92/staging-v0.40.0` (v0.40.0, audio SHA `4ba23743…01c4`,
-  21 файл; единственный staging в `work/`; `session.py check` → `Konchelga FM native demo 0.40.0`).
-  Цепочка пересборки: `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 →
-  (AWC v0.39.0: make_awc + scale_section_markers) → build_v0400`.
-- Проба: `work/probe/konchelga_probe_v0.35.0.dll`
-  (`dedd6fe74ef1f699e9f680c5cc0b089d661f2c87a42fbd67de5b6fe27a0e2594`, 26/26 Rust-тестов),
-  исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.35.0).
-- Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.10.0**, 20 read-only, `.asi`
-  `1ad9caca…`), `konchelga_c208_hook.c` (`.asi` `68cb67ce…`), сборка `vise/build-runtime-hooks.cmd`.
-  После `finish` прогона 51 диагностика снята: в `VODKA\plugins` оба `.asi` лежат в `.disabled`.
-- Откат: `work/session102/backup/` — единственный архивный бэкап бинарников (хуки v0.10.0
-  `1ad9caca…`, c208 `68cb67ce…`, `xinput1_4.dll` `75fbb1ac…`, `vicerpf_mods.dll` `0d09b392…`,
-  проба v0.34.0 `f366eba9…`); отдельного rollback-стейджинга нет — в `work/` только staging v0.40.0.
+- Активный стейджинг (run52 READY): `work/session104/staging-dbg-TL1` (dbg-TL1 на базе v0.40.0,
+  `audio.rpf` SHA `c7d21510…5d19`, 21 файл; в нашем TL только наш трек — `count 2→1`).
+- Исходный слой v0.40.0: `work/session92/staging-v0.40.0` (`audio.rpf` SHA `4ba23743…01c4`,
+  21 файл; не менялся; единственный staging в `work/` кроме активного). Цепочка пересборки:
+  `staging-v0.35.0 → build_v0360 → build_v0370 → build_v0380 → (AWC v0.39.0: make_awc +
+  scale_section_markers) → build_v0400`; dbg-TL1 — `tools/build_dbg_tl1.py` (`run52/DBG_TL1.md`).
+- Проба: `work/probe/konchelga_probe_v0.36.0.dll`
+  (`068d16463e3621a03c79c0b7f89cd3aa811e8e339bb3f7226bbb5e2f3c5eabab`, 27/27 Rust-тестов),
+  исходник `mods/konchelga_radio/probe/konchelga_stream_diag.rs` (v0.36.0); активна в VODKA.
+- Хуки: `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` (**v0.11.0**, 21 read-only, новый
+  `detour20 voice_start FUN_14007fc70`, `.asi` `7b539c81…a318`), `konchelga_c208_hook.c`
+  (`.asi` `68cb67ce…7f24`), сборка `vise/build-runtime-hooks.cmd`. Для run52 оба активны в VODKA.
+- Откат: `session.py prepare --closed --id <NN> --staging work\session92\staging-v0.40.0 ...`;
+  бинарники хуков v0.10.0 / пробы v0.35.0 — `work/session104/backup/` (текущий бэкап перед
+  prepare), архивный rollback — `work/session102/backup/` (хуки v0.10.0 `1ad9caca…`, c208
+  `68cb67ce…`, `xinput1_4.dll` `75fbb1ac…`, `vicerpf_mods.dll` `0d09b392…`, проба v0.34.0
+  `f366eba9…`).
 - Патченный `vicerpf`: `work/vicerpf-src/target/release/vicerpf.exe` (поддерживает `.patch.json` и
   сортировку TOC; исходник — `work/vicerpf-src`, патч — `mods/konchelga_radio/tools/patches/vicerpf-core-toc-sort.patch`).
 - Откат данных: `python mods/konchelga_radio/tools/session.py prepare --closed --staging <staging> [--no-hooks]`;
   снятие мода полностью — `vicerpf mod uninstall "Konchelga FM native demo" --mods C:/unreal_project/VODKA/mods --layer vodka`.
+- Сценарий run52 и таблица вердикта — `mods/konchelga_radio/evidence/run52/PROTOCOL.md`;
+  дизайн бриджа — `run52/VOICE_BRIDGE_DESIGN.md`; RE — `run52/RE/*.md`; PLAN B (только документ,
+  не реализуется) — `docs/PLAN_B_DECODER.md`.
 
 ## Окружение
 
@@ -215,12 +257,17 @@ Flash FM не обязателен — решение run51). Полного з�
 
 ## Следующий шаг
 
-1. **Офлайн (новая сессия, по ТЗ владельца):** RE ветки `4→5` (`FUN_140127220` /
-   `FUN_144f22a30` / `g2 = FUN_1451cca70` / `FUN_140279ff0`) — почему наша `state=4` дека
-   в массиве deck станции (`st28`) не промотируется при `v=w=limit=0, g1=1`; и /
-   или путь создания голоса (`0x7fc70`, vtable `0x65F4F10`) до `decoder+0x100` для прямого
-   `ring`-замера (`VOICE_CHAIN.md`). Hot-хуки не ставить.
-2. **Необязательно (owner-assisted):** проверка openRAGE по `evidence/run50/OPENRAGE_CHECK.md`.
-3. **Точечная правка** — только под доказанный корень; без байт-доказательства дефекта данных
-   v0.41.0 не ставить (D45). Калибровка: `state 5 ≠ звук`, эталон — слышимый контроль
-   (2 PHONES достаточно; Flash FM не обязателен).
+1. **Владелец запускает run52** по [`run52/PROTOCOL.md`](mods/konchelga_radio/evidence/run52/PROTOCOL.md):
+   запуск 1 — Flash FM ~2 мин (2-мин stock-smoke `detour20` + слышимый контроль) → POSHLAYA MOLLY
+   ~1–2 мин → закрыть и отчитаться; **fail-fast** проверка логов агентом до запусков 2–3 (2–3 запуска
+   всего, 1 переменная — инструментация dbg-TL1 + хуки v0.11.0 + проба v0.36.0, всё read-only).
+   Контроль в run52 — только стоковая станция (Flash FM); 2 PHONES убран из нашего TL в dbg-TL1.
+2. **После логов run52:** `session.py finish --closed --id 104`, `radio81.py` (schema
+   `run52-radio81/4`), `RUN52_OBSERVATION.md`/разбор/вердикт по таблице протокола: `voice`/`ring`
+   (`fill→0`/`free<=0` → H-DECODE; `fill>0` → ниже кольца), A2-дискриминаторы (`b`/refcounts/
+   `state=6`/поля деки).
+3. **Откат** на `work/session92/staging-v0.40.0` — `session.py prepare --closed --id <NN> --staging
+   work\session92\staging-v0.40.0`; бинарники — `work/session104/backup/`.
+4. **Точечная правка** — только под доказанный корень; без байт-доказательства дефекта данных
+   v0.41.0 не ставить (D45). Калибровка: `state 5 ≠ звук`, эталон — слышимый контроль в том же прогоне.
+   PLAN B (`docs/PLAN_B_DECODER.md`) — только документ, решение о переходе за владельцем.

@@ -1,5 +1,52 @@
 # Changelog
 
+## Сессия 104 · run 52 READY + офлайн-RE A1/A2 (23.12.2026, игра не запускалась)
+
+- **Шаг 0, baseline:** Python-тесты **144 OK / 4 skip**, Rust **26/26** (`work/session104/baseline.txt`).
+- **Шаг 1, контракт kunaiss (clean-room, GPL-3.0 код не копировался):** `evidence/run52/RE/KUNAISS_CONTRACT.md`
+  (факты/RVA из `kunaiss/GTA-6-Custom-Radio-Station` v2.0.1 + `evidence/run50/RE/DECODER_CONTRACT.md`):
+  точки хуков, класс декодера `0x65F4730`, кольцо `decoder+0x100`, маппинг на наш `s1`/стоп-бит.
+- **Шаг 2, валидация данных openRAGE v0.9.0:** `evidence/run52/RE/AWC_VALIDATION.md` +
+  `evidence/run50/OPENRAGE_CHECK.md` — наши AWC декодированы независимым инструментом целиком
+  (196.341 / 138.513 с, 0 обрывов, RMS совпадает с исходными opus; 9/6 блоков 48 кГц), метаданные
+  согласованы (`check_bank_sync` OK; новые строки 198193/198194) → **дефекта данных нет**,
+  `AWC_DEFECT.md` не пишется, v0.41.0 не ставится (D45/D58).
+- **Шаг 3, RE A2 (`evidence/run52/RE/A2_BRANCH.md`):** vtable деки `0x61DA120`, **`+0x48 = FUN_14080ea80`**
+  (не `FUN_144f22a30` — тот 4-арг метод провайдеров, D56); `FUN_14080ea80 → FUN_14080ebb0/eac0` не
+  пишут `h`/`v`/`w`/`limit`/`state`; старые R1′ (D55) и R2 опровергнуты; гипотезы A2-a..d и
+  дискриминаторы.
+- **Шаг 4, RE A1 (`evidence/run52/RE/A1_CACHE.md`):** `voice_start FUN_14007fc70` hookable
+  (vtable `0x65F4F10[0]`, 1 арг `rcx=voice`, пролог 12 Б без RIP-relative); `voice+0x60` декодер,
+  `+0x68` sid, `+0xAC` pos, `+0xDC` total, `+0x114` flags; кольцо `decoder+0x100` (`cap/fill/write/
+  arr/sections`); block-cache get `FUN_1411ca840 → FUN_1411ca900` (`0xB0`, `block<<32|song`);
+  `FUN_144d9fb90` — аксессор секции кольца, не cache get (D57).
+- **Шаг 5, инструментация:** хуки **v0.11.0** (21 read-only, новый `detour20 voice_start` + shared
+  bridge `Local\KonchelgaVoiceBridge.v1`; arity **21/21 PASS**; `.asi`
+  `7b539c81…a318`) + проба **v0.36.0** (строки `voice`/`ring`, `gate_r1/r2/ep`, `b`/refcounts/поля
+  деки; **27/27** Rust-тестов; SHA `068d1646…abab`) + `radio81.py` schema `run52-radio81/4`
+  (Python **146 OK / 4 skip**) + `VOICE_BRIDGE_DESIGN.md`.
+- **Шаг 6, dbg-TL1:** `tools/build_dbg_tl1.py`, профиль `dbg-tl1` в `prerun_verify.py`,
+  `evidence/run52/DBG_TL1.md`; стейджинг `work/session104/staging-dbg-TL1` (`audio.rpf`
+  `c7d21510…5d19`, в нашем TL только наш трек: `count 2→1`, 2 PHONES убран; сток не тронут;
+  исходный `work/session92/staging-v0.40.0` — `4ba23743…01c4`); read-back PASS;
+  `prerun_verify --profile dbg-tl1` PASS (негатив `--profile v37` FAIL, исходный PASS);
+  `vicerpf mod check` — 0 errors, 3 warnings.
+- **Шаг 7, протокол и READY:** `evidence/run52/PROTOCOL.md`; `session.py prepare --closed --id 104
+  --staging work\session104\staging-dbg-TL1 --probe work\probe\konchelga_probe_v0.36.0.dll` →
+  `state=READY` (dbg-TL1, хуки v0.11.0, проба v0.36.0, загрузчик/VISE active); `session.py check` →
+  `STATUS: OK`. Сценарий: запуск 1 — Flash FM ~2 мин (2-мин stock-smoke `detour20` + контроль) →
+  POSHLAYA MOLLY ~1–2 мин → fail-fast; запуски 2–3 (15–30 с Flash FM → 60–90 с наша), всего 2–3;
+  контроль — только стоковая станция.
+- **Шаг 8, PLAN B:** `docs/PLAN_B_DECODER.md` — только документ (clean-room факты, trade-offs, решение
+  владельца), **не реализуется** в сессии 104.
+- **Шаг 9, документы и гигиена:** обновлены `PROJECT_STATE.md`, `README.md`, `AI_CONTEXT.md`,
+  `mods/konchelga_radio/README.md`, `probe/README.md`, `evidence/README.md`, `docs/KONCHELGA_ROADMAP.md`
+  (D56–D58), `docs/GAME_ENVIRONMENT.md`, `docs/WORK_HYGIENE.md`; гигиена `work/` (dry-run → apply →
+  повторный dry-run 0 dead entries), `session.py check` → `STATUS: OK`, Python 146 OK / 4 skip,
+  Rust 27/27.
+- **Проверки:** игра в сессии 104 **не запускалась**; установлены dbg-TL1 + хуки v0.11.0 + проба
+  v0.36.0; v0.41.0 не ставится (D45). Логи/стейджинги/бэкапы — в `work/` (git-ignored).
+
 ## Сессия 103 · уборка репозитория (23.12.2026, без запусков игры)
 
 - **Удалены мёртвые одноразовые инструменты (11 файлов):** `tools/run19_forensics.py`,

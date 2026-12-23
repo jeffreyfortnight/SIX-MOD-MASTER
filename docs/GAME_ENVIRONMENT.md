@@ -50,21 +50,24 @@
 | Моды vicerpf (`vicerpf_mods.dll`) | `--layer vodka` + `--mods <папка>` (по умолчанию VODKA берёт `LARP_MODS_DIR`, иначе папку рядом с `vodka.exe`) | vicerpf docs/REFERENCE.md |
 | VISE | плагины `.asi` в `C:\unreal_project\VODKA\plugins\`; свои секции в лаунчере VODKA (лоадер, плагины, скрипты) | README VODKA |
 
-### Что сейчас установлено в VODKA (23.12.2026, после прогона 51)
+### Что сейчас установлено в VODKA (23.12.2026, сессия 104: run 52 READY)
 
 - **VISE v0.8.0** (платформа модов): `C:\unreal_project\VODKA\vise_core.dll`, `ViceHook.dll`, прокси
   `xinput1_4.dll` (VISE). Трейсер выключен (`vise.ini`: `[tracer] enabled=false`), опциональные
   плагины — в `plugins\.disabled`.
-- **Наши read-only плагины VISE** — `konchelga_runtime_hooks.asi` **v0.10.0** (`1ad9caca…`, 20 хуков,
-  включая `detour19 state_set`) и `konchelga_c208_hook.asi` v0.1.0 (`68cb67ce…`, конструкторы
-  class-208 `0x11746D0`/`0x807D40`). После `finish` прогона 51 оба сняты в `VODKA\plugins\.disabled`.
-- **vicerpf mod loader** `C:\unreal_project\VODKA\mods\vicerpf_mods.dll` v0.1.1 и read-only probe
-  `C:\unreal_project\VODKA\mods\konchelga_probe.dll` — сейчас `.disabled` (диагностика снята после
-  прогона 51); активная сборка пробы — `work/probe/konchelga_probe_v0.35.0.dll`.
+- **Наши read-only плагины VISE** — `konchelga_runtime_hooks.asi` **v0.11.0** (`7b539c81…a318`,
+  **21 хук**, включая `detour20 voice_start FUN_14007fc70` + бридж `Local\KonchelgaVoiceBridge.v1`)
+  и `konchelga_c208_hook.asi` v0.1.0 (`68cb67ce…`, конструкторы class-208 `0x11746D0`/`0x807D40`).
+  Для run52 оба **активны** в `VODKA\plugins` (после `finish` прогона 51 они были в `.disabled`).
+- **vicerpf mod loader** `C:\unreal_project\VODKA\mods\vicerpf_mods.dll` v0.1.1 (`0d09b392…`, active)
+  и read-only probe `C:\unreal_project\VODKA\mods\konchelga_probe.dll` — **v0.36.0** (`068d1646…abab`,
+  27/27 Rust-тестов), активна для run52; исходник/сборка — `mods/konchelga_radio/probe/` и
+  `work/probe/konchelga_probe_v0.36.0.dll`.
 - **Наш нативный мод** «Konchelga FM native demo» **v0.40.0** (21 файл) в
   `VODKA\mods\vicerpf\packages\` и развёрнутые архивы `VODKA\mods\rpf\{audio.rpf, data.rpf,
-  data\ttdb\ui\ttdb_ui.ttpf}`; `vicerpf --exe <game.exe> --layer vodka mod list --game <game>
-  --mods C:\unreal_project\VODKA\mods` показывает `0.40.0`.
+  data\ttdb\ui\ttdb_ui.ttpf}`; для run52 установлен стейджинг **dbg-TL1** (`audio.rpf` SHA
+  `c7d21510…5d19`: в нашем TL только наш трек, сток не тронут; `vicerpf mod list` → `0.40.0`;
+  исходный `work/session92/staging-v0.40.0` не менялся).
 - **Старые не нативные компоненты удалены** 18.12.2026 по требованию владельца: сторонний рантайм
   Custom Radio (bbc-mods), `custom-radios\`, `mods.ini`, WASAPI-плеер и студия пакетов. В репозитории
   и VODKA их больше нет; путь только нативный (аудиодвижок игры).

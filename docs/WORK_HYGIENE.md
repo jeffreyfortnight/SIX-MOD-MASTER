@@ -19,11 +19,12 @@ work/re/ ТОЛЬКО пока RE-задача открыта       work/re/ п�
 
 **Правило одного бэкапа:** `session.py prepare` плодит `backup/` в каждой сессии. Оставляем
 рабочий `backup/` текущей сессии (нужен для `finish`) и **ровно один** архивный rollback.
-Факт на сессию 103: в `work/` один стейджинг — `work/session92/staging-v0.40.0` (активный слой
-v0.40.0), отдельного rollback-стейджинга нет; архивный бэкап бинарников — `work/session102/backup/`
+Факт на сессию 104: в `work/` два стейджинга — активный `work/session104/staging-dbg-TL1`
+(слой dbg-TL1 для run52, `audio.rpf` `c7d21510…5d19`) и rollback `work/session92/staging-v0.40.0`
+(исходный v0.40.0, `4ba23743…01c4`); архивный бэкап бинарников — `work/session102/backup/`
 (хуки v0.10.0 `1ad9caca…`, c208 `68cb67ce…`, `xinput1_4.dll` `75fbb1ac…`, `vicerpf_mods.dll`
-`0d09b392…`, проба v0.34.0 `f366eba9…`). Старые `session94/95/96/97/99` (включая их `rollback/`)
-удалены гигиеной. Остальные бэкапы удаляются инструментом.
+`0d09b392…`, проба v0.34.0 `f366eba9…`). Старые `session94/95/96/97/99/100/101/103`, `kunaiss-ref`,
+`openrage`, `work/build` удалены гигиеной. Остальные бэкапы удаляются инструментом.
 Нужное из старых логов уже перенесено в `mods/konchelga_radio/evidence/`.
 
 ## Инструмент
@@ -36,14 +37,14 @@ cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py finish --closed
 
 # 1) сначала DRY-RUN (он же режим по умолчанию) — проверить KEEP и список удаления
-python tools\work_hygiene.py --keep work\session103 --keep work\jdk `
-  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 `
-  --keep work\session92\staging-v0.40.0 --keep-re --keep-vicerpf
+python tools\work_hygiene.py --keep work\session104 --keep work\session104\staging-dbg-TL1 `
+  --keep work\probe\konchelga_probe_v0.36.0.dll --keep work\session102 `
+  --keep work\session92\staging-v0.40.0 --keep work\jdk --keep-re --keep-vicerpf
 
 # 2) убедившись, что в KEEP весь рабочий набор, применить
-python tools\work_hygiene.py --keep work\session103 --keep work\jdk `
-  --keep work\probe\konchelga_probe_v0.35.0.dll --keep work\session102 `
-  --keep work\session92\staging-v0.40.0 --keep-re --keep-vicerpf --apply
+python tools\work_hygiene.py --keep work\session104 --keep work\session104\staging-dbg-TL1 `
+  --keep work\probe\konchelga_probe_v0.36.0.dll --keep work\session102 `
+  --keep work\session92\staging-v0.40.0 --keep work\jdk --keep-re --keep-vicerpf --apply
 
 python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужное не удалено
 ```
@@ -135,3 +136,17 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
   (RE-задача открыта), `work/vicerpf-src/`.
 - Dry-run → `--apply` с этим keep-набором: **0 dead entries, 0.00 GB** — `work/` уже был в рабочем
   состоянии (удалять было нечего). `session.py check` → `STATUS OK`.
+
+## Факт применения — сессия 104 (23.12.2026, run 52 READY)
+
+- Рабочий набор: `work/session104` (gates/re/prior/backup/логи + `staging-dbg-TL1`), `work/session102`
+  (CLOSED + `backup/` — архивный rollback бинарников), `work/session92/staging-v0.40.0` (исходный
+  слой v0.40.0), `work/probe/konchelga_probe_v0.36.0.dll`, `work/jdk`, `work/re/` (RE-задача открыта),
+  `work/vicerpf-src/`.
+- Dry-run: **8 мёртвых записей, 0.47 GB** (`build/`, `kunaiss-ref/`, `openrage/`, `session103/`,
+  `probe/konchelga_probe_v0.35.0.dll`, `.exp/.lib/.pdb` пробы v0.36.0). `--apply` удалил `build/`,
+  затем упал на read-only `.git/objects/info/commit-graphs/commit-graph-chain` в `kunaiss-ref/`
+  (`PermissionError: [WinError 5]`); остальные 7 записей удалены пофайлово (`os.remove` с
+  `os.chmod(S_IWRITE)` для read-only и `os.rmdir` для пустых каталогов), инструмент не менялся.
+- Повторный dry-run: **0 dead entries, 0.00 GB**; `session.py check` → `STATUS OK` (проба активна,
+  хуки v0.11.0 активны, dbg-TL1 `audio.rpf` `c7d21510…5d19`).
