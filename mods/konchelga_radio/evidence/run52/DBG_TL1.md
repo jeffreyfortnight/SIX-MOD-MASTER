@@ -62,9 +62,12 @@ debug instrumentation, NOT a fix); `version` остался `0.40.0`. Измен
 `data/`, sounds, BankSizes, конфиг) — байт-в-байт как в v0.40.0.
 
 - Новый SHA-256 музыки: `395982c0dfc8e1f0a475eb2a2af8527bde97983635b255a51dcb47f32ca53e72`.
-- Слой v0.40.0 в игре (`audio.rpf` SHA-256
-  `4ba237434535fd8667058be08e1ceef69d2f62acd37a3d73f439279014ea01c4`) не меняется:
-  меняется только устанавливаемый стейджинг; AWC/BankSizes/кодек не трогаются.
+- После установки dbg-TL1 (`session.py prepare`, шаг 7) пересобранный слой `VODKA\mods\rpf\audio.rpf`
+  имеет SHA-256 `c7d2151055719983cb111158446da003caa24c50d10a726533477c6810285d19` (это
+  ожидаемо: dbg-TL1 — отдельный стейджинг, слой отличается от v0.40.0 ровно одной переменной —
+  метаданными музыки; AWC/BankSizes/кодек не трогаются). Исходный слой v0.40.0
+  (`audio.rpf` SHA `4ba237434535fd8667058be08e1ceef69d2f62acd37a3d73f439279014ea01c4`)
+  восстанавливается обычным стейджингом `work/session92/staging-v0.40.0`.
 - Отчёт сборки: `work/session104/gates/dbg_tl1_build.json`
   (`status=STAGED_ONLY`, `readback=PASS`, `tree_readback=PASS`, `source_unchanged=PASS`).
 
@@ -100,8 +103,12 @@ A1/A2 и не является исправлением; контроль — с
 
 - Исходный `work/session92/staging-v0.40.0` остаётся нетронутым; dbg-TL1 —
   отдельная копия `work/session104/staging-dbg-TL1` (одна переменная, debug only).
+  Для run52 dbg-TL1 установлен `session.py prepare --closed --id 104` → READY
+  (`work/session104/session.json`; см. `PROTOCOL.md`), пересобранный `audio.rpf` SHA
+  `c7d21510…5d19`.
 - Откат: `session.py prepare --closed --id <NN> --staging work/session92/staging-v0.40.0`
-  (обычный стейджинг); `session.py finish --closed` выключает пробу/хуки и сверяет SHA слоя.
+  (обычный стейджинг, вернёт `audio.rpf` SHA `4ba23743…01c4`); `session.py finish --closed`
+  выключает пробу/хуки и сверяет SHA слоя.
 - Не коммитить `work/session104/staging-dbg-TL1` и отчёты `work/` в git; в репозитории
   только сборщик `tools/build_dbg_tl1.py` и этот рецепт.
 - dbg-TL1 сам по себе **не доказывает** A1/A2; выводы — только по протоколу
