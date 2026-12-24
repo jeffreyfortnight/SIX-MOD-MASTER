@@ -127,6 +127,23 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   (closed 2026-12-24T06:36:55+02:00). **All three fixes confirmed live by run 59.**
   Evidence: `evidence/run59/{PROTOCOL.md,ANALYSIS.md,summary.json,build-v0.45.0.json,post-install-verify.json}`,
   `evidence/run58/{ANALYSIS.md,RUN58_OBSERVATION.md,summary.json,logs/}`, `docs/RADIO_FULL_PICTURE.md` §15.
+  **Layer v0.46.0 is installed and READY for run 60 (session 116; game not launched after install):** built on
+  v0.45.0 (`tools/build_v0460.py` → `work/session116/staging-v0.46.0`, 34 manifest files): third track
+  `beamer_boy` (`trackid 1006`, RTT `0xC5EC0C89`, RTB `0x6CA04A1D`, class-8 `0x575808A4` + leaf `0x42B453EF`,
+  container `0xB1FA7D86` → bank ID **4992 = 0x1380**, BankSizes row 5957 6 195 696 B, table1 4993, AWC
+  6 195 696 B CBR 256k 640 B ×9006 / 180.094 s / −10.3 LUFS in `flash_fm.rpf` entry `25dfd3838644e746`), TL
+  order 1 budu → 2 rayskiye → 3 beamer (count 3, row3 `+0x54`), `flags_byte 2→3` at class-16 `+0x184`
+  (bit1 random first track, bit0 sequential `list[(i+1)%N]` in `0x245E880` bypassing `track_select`), class-7
+  tags split (`0x2EEBD017` budu / `0xE53E38CB` rayskiye / `0x95E3B5A7` beamer, text `POSHLAYA MOLLY`), labels
+  13 locales `trackid.zldbmt` 1707→1709 (`1006S` `0x3A9C04A7` «Beamer Boy», `1006A` `0x479B9EAA` `POSHLAYA MOLLY`)
+  + global `0xB417AB3E` «Beamer Boy». `music_common` `f3ab51b2…0213` (11 033 040 B, +464), `sounds_common`
+  `21b40066…fc32` (15 574 865 B, +130), `BankSizes` `8b720067…420c` (399 612 B, +24). Installed
+  `VODKA\mods\rpf\audio.rpf` SHA `f5960d59e7e8b655cad58a3458c2168b09ad88267444f0b485455bee44a5cac6`,
+  `work/session116/session.json` `state=READY`; post-install read-back **`ALL_PASS: true`**; gates: 16 new tests
+  OK, `session.py tests` 224 OK, `prerun_verify --profile v46` PASS (staging + installed), v45/v46 negatives FAIL,
+  `vicerpf mod check` 0 errors, `probe_offset_audit` 89/89, Rust probe 34/34. Protocol:
+  `evidence/run60/PROTOCOL.md`; report `evidence/run60/build-v0.46.0.json`; read-back
+  `evidence/run60/post-install-verify.json`; rollback `work/session113/staging-v0.45.0`.
 - **Container integrity vs framing defect:** openRAGE v0.9.0 decoded the v0.40.0 AWC banks completely
   (196.341 s / 138.513 s, 0 breaks, RMS matches source Opus; 9/6 blocks 48 kHz) and metadata are consistent
   → no container/data defect (D58). The A1 root cause was **framing** (D65): VBR packets up to 796 B exceed
@@ -280,23 +297,24 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   yet current (O2). `flags_byte = 3` stays the candidate for the 3–4 track pilot; without the flag, 2-track
   alternation relies on `0x1140970` current-track exclusion (`entries−2 = 0` history depth), which only works
   once a "current" stream exists.
-- **Open next (after run 59):**
-  - **RE O1 first (session 116, offline):** why the scheduler does not request the next stream after a healthy
-    `kill(7)` (tick `0x2199C0` / request condition; `stream_pick type=1` returns `ret=0` for the whole remaining
-    silence). No hot hooks; `bytes.find` + `.pdata` and targeted Ghidra headless only. Needed before large
-    playlists and the N-track pilot.
-  - **v0.46.0 pilot (3–4 tracks) → run 60:** add 3–4 tracks (AWC CBR 256k 640 B, bank/BankSizes/TL rows/unique
-    `trackid` + 2 keys × 13 locales + RTT/`MK_TRACKID`), enable `flags_byte = 3` (bit 1 random first track on
-    empty history, bit 0 strict cyclic `list[(i+1) % N]` in TL order), build/test gates, stop-by-fact protocol:
-    entry anywhere, then strict playlist order (#4 → #5), HUD names, no breaks.
+- **Open next (after v0.46.0 READY, session 116):**
+  - **Run 60 by the owner (by-fact protocol, `evidence/run60/PROTOCOL.md`):** 3 tracks (`budu` 196.341 s →
+    `rayskiye` 138.513 s → `beamer_boy` 180.094 s → `budu`), live entry on any track then strict cyclic order
+    via `flags_byte=3` (`0x245E880` sequential path without `track_select`), no stall after `kill(7)`, beamer
+    `p1c0=0x1380`, HUD «Beamer Boy» / `POSHLAYA MOLLY`, no breaks, program 100 % music. After close:
+    `session.py finish --closed --id 116`, analyse with `radio81.py`.
+  - **O1 closed by code (session 116):** `flags_byte=3` (bit 1 random first track via `0x1BE0D70`, bit 0
+    `0xF3D4F0` → sequential `list[(i+1)%N]` from `ring[head]` track, commit `0x1733E70` in `state5_eval`);
+    tags split so the pointer tag filter cannot reject our own tracks. Live confirmation = run 60.
   - **Second station → run 61:** own station record + its own class-16/TL/music-only program; measure wheel UI
     table growth (currently 25/25 full) and class-14 byte counter; gives the exact answer "how many stations".
   - **UI / SIX Radio Editor:** UI, `station.json` (`six.radio.source/1`) adapter and validator can start now;
-    "build a mod in the editor" only after RE O1 + N=3–4 pilot + second station.
+    "build a mod in the editor" only after run 60 (N=3 + rotation live) + second station.
   - Optional own jingles/idents; move AWC out of the temporary `flash_fm.rpf` host into a final own package;
-    probe `VOICE_WATCH` bridge ring coverage; A2 (D66) if it recurs; per-locale translation of our two title
-    strings (currently Russian strings in all 13 locales, Latin `POSHLAYA MOLLY` artist). Limits summary:
-    `docs/RADIO_FULL_PICTURE.md` §3–4, §10, §15.3–15.4.
+    probe `VOICE_WATCH` bridge ring coverage (note: probe v0.41.0 `BANKMAP_KEYS` has budu/rayskiye only, not
+    beamer `0xB1FA7D86`); A2 (D66) if it recurs; per-locale translation of our title strings (currently Russian
+    in all 13 locales, Latin `POSHLAYA MOLLY` artist). Limits summary: `docs/RADIO_FULL_PICTURE.md` §3–4, §10,
+    §15.3–15.4, §16.
 - Key artifacts: `evidence/run59/{PROTOCOL.md,ANALYSIS.md,summary.json,build-v0.45.0.json,post-install-verify.json}`,
   `evidence/run58/{PROTOCOL.md,ANALYSIS.md,RUN58_OBSERVATION.md,summary.json,build-v0.44.0.json,logs/}`,
   `evidence/run57/{ANALYSIS.md,RUN57_OBSERVATION.md,summary.json,PROTOCOL.md,build-v0.43.0.json,logs/,RE/BREAKS_TYPE3.md,RE/ghidra_scripts/}`,
@@ -321,8 +339,9 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 - `mods/konchelga_radio/tools/session.py` — run lifecycle: `check`, `tests`, `prepare --closed`, `finish --closed`.
 - `mods/konchelga_radio/tools/radio81.py` — main run analysis (leafwatch / wave / state_set / bitflip /
   `voice` / `ring` / A2 discriminators / `join_by_pointer` / `cache` / `decseek` / `handle` /
-  `v_writer`, schema `run54-radio81/6`); full Python suite: 208 tests, 0 fail (number of skips depends on
-  optional `work/` staging/audio archives; v0.45.0 build tests use `work/session112/staging-v0.44.0`, which is kept);
+  `v_writer`, schema `run54-radio81/6`); full Python suite: 224 tests, 0 fail (number of skips depends on
+  optional `work/` staging/audio archives; v0.46.0 build tests use `work/session113/staging-v0.45.0`, the rollback
+  staging, which is kept; older v0.35–v0.45 staging-dependent tests skip after hygiene);
   `radio80.py` — memory-scan analysis (`keys[]` / pair map / rows / raw leaf classification);
   `radio78.py` — legacy report: its inner `radio73.py` expects hooks v0.5.5 / one launch and honestly
   prints `HOOKS_UNAVAILABLE` (known debt, not fixed in the cleanup session).
@@ -356,10 +375,12 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current state (session 115: **run 59 CLOSED VALID on v0.45.0** — both tracks play fully, transition is clean,
-HUD titles/artist show; music-only program (D70), loudness (stock −10.3 LUFS) and bank loading (D71) remain
-proven; open observations O1–O3/D76 on continuous rotation — see `docs/RADIO_FULL_PICTURE.md` §15 and
-`evidence/run59/ANALYSIS.md`):
+Current state (session 116: **v0.46.0 built, gated and installed — `session 116 READY` for run 60**, game not
+launched after install: 3 tracks `budu` → `rayskiye` → `beamer_boy` (trackid 1006), tags split, `flags_byte=3`
+for live entry + cyclic `list[(i+1)%N]`; run 59 on v0.45.0 stays CLOSED VALID — both tracks played fully,
+transition clean, HUD titles/artist show, music-only program (D70), loudness (stock −10.3 LUFS) and bank loading
+(D71) proven; open: live confirmation of O1/flags=3 and beamer in run 60 — see `docs/RADIO_FULL_PICTURE.md`
+§15–§16, `evidence/run59/ANALYSIS.md`, `evidence/run60/PROTOCOL.md`):
 
 - **(A1) Packet-size gate — fixed and verified (D65 → D67, run 55).** The pump `FUN_144e641f0` returned 0
   at `FUN_144e64710` whenever the Opus payload exceeded 640 B (XApu slot `0x280`). Fix: both tracks

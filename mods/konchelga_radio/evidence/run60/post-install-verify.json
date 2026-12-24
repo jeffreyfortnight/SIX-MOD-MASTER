@@ -1,0 +1,204 @@
+{
+  "session_json": {
+    "id": 116,
+    "state": "READY",
+    "version": "0.46.0",
+    "audio_sha256": "f5960d59e7e8b655cad58a3458c2168b09ad88267444f0b485455bee44a5cac6",
+    "probe": "805f2ecb0cd9421a916ef6516b8298343bb1937d98f7f0d947442881a992513b",
+    "hooks": {
+      "konchelga_runtime_hooks.asi": "44783a5d3e813ce98365a9e3110ec14fd48743b3c76058f6c21bf9da0dcedf3a",
+      "konchelga_c208_hook.asi": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24"
+    }
+  },
+  "installed_audio_sha256": "f5960d59e7e8b655cad58a3458c2168b09ad88267444f0b485455bee44a5cac6",
+  "audio_sha_matches_session": true,
+  "packlist_rel_sha256": "2d39123d7ec9b01da15bfb958fbaf99132ed795122ef594db9b6f198fb77067c",
+  "packlist_matches_stock": true,
+  "top_level_installed": 103,
+  "top_level_stock": 103,
+  "top_level_added_vs_stock": [],
+  "top_level_removed_vs_stock": [],
+  "stray_e03bf3d2440c477d_present": false,
+  "flash_fm_entries_count": 172,
+  "beamer_entry_present": true,
+  "eea904bacae41bbe_sha256": "21b400664e91f5a838abb45685037e43e2ba6df387c21fed0dab0636f93efc32",
+  "eea904bacae41bbe_size": 15574865,
+  "eea904bacae41bbe_matches_staging": true,
+  "721304c4e3b39fd6_sha256": "f3ab51b2a1b785fed7bf1352c02f838b7ff9f222708dc0953ccc360a96e90213",
+  "721304c4e3b39fd6_size": 11033040,
+  "721304c4e3b39fd6_matches_staging": true,
+  "85428c98e5b4a8a6_sha256": "8b7200677dbb8e7416cd1a9cd46c22595cf94cf8b6174b152dcbb15a298d420c",
+  "85428c98e5b4a8a6_size": 399612,
+  "85428c98e5b4a8a6_matches_staging": true,
+  "beamer_boy.awc_sha256": "e4dc94a78af04b97e13988cc9c0c4df24940bb061844e0fa8a9ddc568393c519",
+  "beamer_boy.awc_size": 6195696,
+  "beamer_boy.awc_matches_staging": true,
+  "rayskiye_tsvety.awc_sha256": "3da2be11f2fab1b82d7212089e56ca818972ff32e7252b8191311c1a060d37f6",
+  "rayskiye_tsvety.awc_size": 4768224,
+  "rayskiye_tsvety.awc_matches_staging": true,
+  "budu_tvoim_pesikom.awc_sha256": "9eec87db86da98fce642180161b62457b23710eec88ca44d12e46f7c2f134152",
+  "budu_tvoim_pesikom.awc_size": 6754800,
+  "budu_tvoim_pesikom.awc_matches_staging": true,
+  "labels_installed_binary_readback": {
+    "american": {
+      "trackid_keys": 1709,
+      "global_keys": 36899,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "brazilian": {
+      "trackid_keys": 1709,
+      "global_keys": 36840,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "chinesesimp": {
+      "trackid_keys": 1709,
+      "global_keys": 36899,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "chinesetrad": {
+      "trackid_keys": 1709,
+      "global_keys": 36725,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "french": {
+      "trackid_keys": 1709,
+      "global_keys": 36645,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "german": {
+      "trackid_keys": 1709,
+      "global_keys": 36719,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "italian": {
+      "trackid_keys": 1709,
+      "global_keys": 36244,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "japanese": {
+      "trackid_keys": 1709,
+      "global_keys": 36839,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "korean": {
+      "trackid_keys": 1709,
+      "global_keys": 36828,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "mexican": {
+      "trackid_keys": 1709,
+      "global_keys": 36837,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "polish": {
+      "trackid_keys": 1709,
+      "global_keys": 36674,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "russian": {
+      "trackid_keys": 1709,
+      "global_keys": 36218,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    },
+    "spanish": {
+      "trackid_keys": 1709,
+      "global_keys": 36722,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "values": {
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY",
+        "global_beamer_title": "Beamer Boy"
+      },
+      "ok": true
+    }
+  },
+  "labels_all_locales_ok": true,
+  "prerun_v46_installed_archive_rc": 0,
+  "prerun_v46_installed_archive_PASS": true,
+  "ALL_PASS": true
+}

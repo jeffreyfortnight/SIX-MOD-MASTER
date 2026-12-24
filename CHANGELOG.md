@@ -1,3 +1,45 @@
+## Сессия 116 · СБОРКА v0.46.0 (вечер, 24.12.2026) — 3 трека (beamer_boy 1006), разведение тегов, flags_byte=3; гейты, prepare READY, протокол run 60
+
+- **Сделано (проверено инструментами; игра НЕ запускалась):** `tools/build_v0460.py` поверх `staging-v0.45.0` →
+  `work/session116/staging-v0.46.0` (34 файла манифеста, 35 в дереве; changed 30, added 1 — `beamer_boy.awc`);
+  отчёт `mods/konchelga_radio/evidence/run60/build-v0.46.0.json`.
+  - **music_common** (`f3ab51b2…0213`, 11 033 040 Б, +464): TL `0x0F1BFFD1` count 2→3, 3-я строка `+0x54` =
+    ext 98228 → class-15 `0x2852675A` (`konchelga_fm_track_beamer_boy`), порядок 1 budu → 2 rayskiye → 3 beamer;
+    новые объекты (368 Б): class-7 теги `0xE53E38CB` (rayskiye; строка ext 98213 перенаправлена с общего
+    `0x2EEBD017`) и `0x95E3B5A7` (beamer) — текст «POSHLAYA MOLLY» у всех; class-12 `0xB417AB3E` «BEAMER BOY»;
+    RTT `0xC5EC0C89` `{1,1,1006}`; RTB `0x6CA04A1D` (7 меток = `make_awc.cue_grid`, совпали с метками AWC);
+    `flags_byte +0x184` 2→3 (бит 1 — случайный первый трек, бит 0 — последовательный `list[(i+1)%N]` в `0x245E880`
+    без `track_select`); ext 98 225→98 229 (98225 sound/2, 98226 title/4, 98227 tag/4, 98228 track/4),
+    ext_rel 599 103→599 107; старые данные изменены ровно на 6 байт (флаги + count + строка 3), остальные
+    86 726 объектов/таблицы/секции побайтно те же.
+  - **sounds_common** (`21b40066…fc32`, 15 574 865 Б, +130): class-8 `0x575808A4` (25 Б, 180 094 мс, sref 198 195)
+    + leaf `0x42B453EF` (21 Б, container `0xB1FA7D86`, wave `0x1C520DDD`) в data `0x922ECB..0x922EF9`; sref
+    198 195→198 196; секция 1 51 815→51 816 (+`0x922EEE` → банк ID **4992 = 0x1380**); ext_rel 363 168→363 171
+    (`0x922EE8/0x922EF9/0x922EFD`); table1 4992→4993 (+`Core.RadioStation.flash_fm\beamer_boy`, payload
+    250 844→250 888).
+  - **BankSizes** (`8b720067…420c`, 399 612 Б, +24): строка 5957 `(0xB1FA7D86, 6195696, 6195696, 2048, 0x2DF83B87, 2)`,
+    count 5957→5958; 2 следующих объекта сдвинуты +24 Б.
+  - **AWC** `beamer_boy.awc` (6 195 696 Б, sha `e4dc94a7…c519`, CBR 256k 640 Б × 9006, 12 блоков, 21 маркер,
+    MK_TRACKID 1006.0, cid `0x1c520ddd`, LUFS −10.3 / peak −1.5 dBFS) → `flash_fm.rpf` (172 записи).
+  - **Метки** 13 локалей: trackid 1707→**1709** (`0x3A9C04A7` 1006S «Beamer Boy», `0x479B9EAA` 1006A `POSHLAYA MOLLY`),
+    global + `0xB417AB3E` «Beamer Boy» и те же 2 ключа; сток 1703 сохранён.
+- **Гейты:** `test_build_v0460.py` 16 тестов OK; `session.py tests` 224 OK (skipped=44; после гигиены skipped=56 —
+  исторические); `prerun_verify --profile v46` PASS на staging и на извлечённых из VODKA файлах; негативы
+  v45→v46 FAIL, v46→v45 FAIL; регрессия v45/v44 PASS; `vicerpf mod check` 34 files 0 errors 4 warnings;
+  `probe_offset_audit` 89/89; Rust-тесты пробы 34/34.
+- **Установлено:** `session.py prepare --closed --id 116 --staging work/session116/staging-v0.46.0 --probe
+  work/probe/konchelga_probe_v0.41.0.dll` → `work/session116/session.json` `state=READY`, `version=0.46.0`,
+  `audio_sha256=f5960d59e7e8b655cad58a3458c2168b09ad88267444f0b485455bee44a5cac6`; `session.py check` STATUS OK;
+  read-back `verify_installed.py` → **`ALL_PASS: true`** (`evidence/run60/post-install-verify.json`): 103 записи
+  корня = сток, `packlist_rel.txt` = сток, flash_fm 172, все 3 AWC/метаданные побайтно = staging, бинарные
+  trackid 13 локалей 1709 ключей. Игра НЕ запускалась (запуск — владелец, run 60).
+- **Протокол:** `mods/konchelga_radio/evidence/run60/PROTOCOL.md` — 3 трека, порядок 1→2→3→1 после случайного
+  входа, по факту, без 10–12 мин и без Flash FM; маркеры O1/flags=3, beamer `p1c0=0x1380`, HUD «Beamer Boy»;
+  откат на v0.45.0 (`work/session113/staging-v0.45.0`).
+- **Гигиена `work/`:** удалены `work/beamer_build` (578.5 МБ) и `work/session112` (80.7 МБ); rollback-слой —
+  `work/session113/staging-v0.45.0`; оставлены `work/session116`, `work/session113`, `work/re`, `work/probe`,
+  `work/vicerpf-src`.
+
 ## Сессия 116 · ПРОДОЛЖЕНИЕ ВЕЧЕРОМ (24.12.2026) — RE O1 дополнение 2, проверка ассетов Beamer Boy
 
 - Продолжение после промежуточного коммита `43c7c89`; **v0.46.0 не собран, VODKA = v0.45.0, игра не запускалась**. Документ: `docs/RE_O1_SESSION116_ADDENDUM2.md`; скрипты `evidence/re_session116/Session116O1ZQ..ZY.java`.

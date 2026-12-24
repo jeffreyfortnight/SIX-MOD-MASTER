@@ -286,6 +286,52 @@ PROFILES = {
                                      ray_id=4991, budu_key=0x4309E344, budu_id=4990, distinct_ids=4992),
                 trackid_labels=True,
                 desc="run59 v0.45.0: D72 sec1 0x922EC0 -> id 4991; D73 silent class-22 0xE8110925 pairs; D26 trackid 1003/1005 labels"),
+    # Session 116 run60: v0.46.0 = v0.45.0 + third track beamer_boy + flags_byte=3 (live entry, cyclic
+    # playlist 1 budu -> 2 rayskiye -> 3 beamer). music: TL count 2 -> 3 (row3 +0x54 = ext 98228 ->
+    # class-15 0x2852675A), new title 0xB417AB3E, class-7 tags 0xE53E38CB (rayskiye; ext 98213 repointed
+    # from shared 0x2EEBD017) and 0x95E3B5A7 (beamer; ext 98227), RTT_575808A4 0xC5EC0C89 {1,1,1006},
+    # RTB_575808A4 0x6CA04A1D (7 cue entries), flags_byte +0x184 2 -> 3. sounds: appended class-8
+    # 0x575808A4 (180094 ms, sref 198195) + leaf 0x42B453EF (container 0xB1FA7D86, wave 0x1C520DDD),
+    # sref 198195 -> 198196, section1 +0x922EEE (count 51815 -> 51816 -> bank id 4992), ext_rel
+    # +0x922EE8/0x922EF9/0x922EFD (363168 -> 363171), table1 count 4992 -> 4993 (+ beamer name).
+    # BankSizes +row 0xB1FA7D86 (6195696, +24 B); AWC beamer_boy.awc MK_TRACKID 1006.0; 13 locales
+    # trackid 1707 -> 1709 keys (+ 1006S/1006A) and global title 0xB417AB3E='Beamer Boy'.
+    "v46": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
+                tl_count=3, tl_rows=[98219, 98220, 98228],
+                tl_hashes=["0x29c9079d", "0x8f405242", "0x2852675a"],
+                all_slots_row=98221, all_pairs=[178, 10485],
+                cls30_hash=OUR_CLASS30, cls31_hash=OUR_CLASS31,
+                rayskiye_leaf=dict(hash=0x70AF47E1, container=0x5AD782C9, wave=0x08DE8DA2, sref_row=198194, kind=2),
+                beamer_leaf=dict(hash=0x42B453EF, container=0xB1FA7D86, wave=0x1C520DDD, sref_row=198195, kind=2,
+                                 duration=180094),
+                bank_sizes={"0x4309e344": 6754800, "0x5ad782c9": 4768224, "0xb1fa7d86": 6195696},
+                table1_count=4993,
+                table1_name4991=r"Core.RadioStation.flash_fm\rayskiye_tsvety",
+                table1_name4992=r"Core.RadioStation.flash_fm\beamer_boy",
+                forbid_old_ray_container=0x7CA79C8F,
+                sounds_ext_rel=dict(n_rel=363171, rayskiye_offsets=[0x922EBA, 0x922ECB, 0x922ECF],
+                                    budu_offsets=[0x922E8C, 0x922E9D, 0x922EA1],
+                                    beamer_offsets=[0x922EE8, 0x922EF9, 0x922EFD],
+                                    sref_count=198196, data_len=0x922EF9),
+                pair_second_rows_relocated=True,
+                silent_cat_check=dict(row=10485, hash=0xE8110925, kind=4, cls=22, sound=0xE38FCF16),
+                rayskiye_rtt=dict(hash=0x0A554F83, key=0x3ED, ms_pos=1),
+                beamer_rtt=dict(hash=0xC5EC0C89, key=0x3EE, ms_pos=1),
+                awc_trackids={"budu_tvoim_pesikom.awc": 1003.0, "rayskiye_tsvety.awc": 1005.0,
+                              "beamer_boy.awc": 1006.0},
+                sounds_section1=dict(count=51816, last_offset=0x922EEE, ray_key=0x5AD782C9, ray_id=4991,
+                                     budu_key=0x4309E344, budu_id=4990, beamer_key=0xB1FA7D86,
+                                     beamer_id=4992, distinct_ids=4993),
+                flags_byte=3,
+                title_tags={0x7D90A808: 0x2EEBD017, 0x3AB8B6E1: 0xE53E38CB, 0xB417AB3E: 0x95E3B5A7},
+                class12_hashes=(0x7D90A808, 0x3AB8B6E1, 0xB417AB3E),
+                trackid_labels=dict(trackid_keys=1709,
+                                    labels={"0x6AFEAE2D": "0x7D90A808", "0xF0FBBA4D": "0x2EEBD017",
+                                            "0x6EA6EDA0": "0x3AB8B6E1", "0xAEAAED9F": "0x2EEBD017",
+                                            "0x3A9C04A7": "0xB417AB3E", "0x479B9EAA": "0x2EEBD017"},
+                                    title_text={"0xB417AB3E": "Beamer Boy"}),
+                desc="run60 v0.46.0: 3 tracks (beamer_boy 1006), tags split, flags_byte=3, table1 4993, bank 0xb1fa7d86"),
 }
 
 # Session 113 D26: 13 locales and 4 new title/artist label keys (values sourced from staged global).
@@ -397,7 +443,7 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
         if p44 != 0xFFFFFFFF: fail("tl_plus44_expected_FFFFFFFF", f"0x{p44:08x}")
         # Session 62 (v0.27.0): entry 0 = OUR class-15 (row 98219, hash 0x29C9079d), entry 1 = STOCK class-15
         # row 9437 (0x3FDE28E0); RTT_852BF263 key == 0x1B65 (stock good_4_u trackid).
-        rows = [struct.unpack_from("<I", b, 0x4C + 4 * i)[0] for i in range(min(cnt, 2))]
+        rows = [struct.unpack_from("<I", b, 0x4C + 4 * i)[0] for i in range(min(cnt, 8))]
         ents = []
         for r in rows:
             if r >= len(m.ext): fail("tl_entry_row_out_of_range", r); continue
@@ -424,18 +470,22 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
         else:
             fail("rtt_852bf263_missing", True)
         # Session 113 D26: rayskiye RTT key must differ from budu and match profile (1005).
-        if prof.get("rayskiye_rtt"):
-            spec_rtt = prof["rayskiye_rtt"]
+        # Session 116 run60: beamer RTT (0xC5EC0C89, key 0x3EE = 1006) checked the same way.
+        for rtt_name in ("rayskiye_rtt", "beamer_rtt"):
+            spec_rtt = prof.get(rtt_name)
+            if not spec_rtt:
+                continue
             if spec_rtt["hash"] in m.by_hash:
                 rro = m.objects[m.by_hash[spec_rtt["hash"]]]
                 rrb = m.obj_bytes(rro)
                 rrk = struct.unpack_from("<I", rrb, 16)[0]
                 rmp = struct.unpack_from("<I", rrb, 12)[0]
-                report["music"]["rayskiye_rtt"] = {"hash": f"0x{spec_rtt['hash']:08x}", "key": rrk, "ms_pos": rmp}
-                if rrk != spec_rtt["key"] or rmp != spec_rtt["ms_pos"] or rrk == prof["rtt_key"]:
-                    fail("rayskiye_rtt_key_unexpected", report["music"]["rayskiye_rtt"])
+                report["music"][rtt_name] = {"hash": f"0x{spec_rtt['hash']:08x}", "key": rrk, "ms_pos": rmp}
+                if (rro.cls != 19 or len(rrb) != 20 or rrk != spec_rtt["key"]
+                        or rmp != spec_rtt["ms_pos"] or rrk == prof["rtt_key"]):
+                    fail(f"{rtt_name}_key_unexpected", report["music"][rtt_name])
             else:
-                fail("rayskiye_rtt_missing", f"0x{spec_rtt['hash']:08x}")
+                fail(f"{rtt_name}_missing", f"0x{spec_rtt['hash']:08x}")
         # Session 66: chain consistency in the sibling sounds resource (class-8 0x852BF263 -> sref row ->
         # our leaf 0x3A80D69F -> container/wave per profile). Skipped silently if the sibling is absent.
         sounds = music.parent / "eea904bacae41bbe"
@@ -477,13 +527,35 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 fail("chain_check_error", str(e))
         report["music"]["our_tl"]["entries"] = ents
         # Session 64 (v0.28.0): both our class-12 title objects must carry the FF sentinel at +0x50..+0x5F
-        for h in (0x7D90A808, 0x3AB8B6E1):
+        for h in prof.get("class12_hashes", (0x7D90A808, 0x3AB8B6E1)):
             if h in m.by_hash:
                 cb = m.obj_bytes(m.objects[m.by_hash[h]])
                 sent = cb[0x50:0x60]
                 if sent != b"\xff" * 16: fail("class12_sentinel_not_ff", f"0x{h:08x}:{sent.hex()}")
             else:
                 fail("class12_missing", f"0x{h:08x}")
+        # Session 116 run60: title class-12 tag pointers (+0x60 count=1, +0x64 ext row -> class-7 tag).
+        if prof.get("title_tags"):
+            tag_info = {}
+            for th, want_tag in prof["title_tags"].items():
+                if th not in m.by_hash:
+                    fail("title_tag_title_missing", f"0x{th:08x}"); continue
+                to = m.objects[m.by_hash[th]]
+                tb = m.obj_bytes(to)
+                row = struct.unpack_from("<I", tb, 0x64)[0]
+                cnt_tag = struct.unpack_from("<I", tb, 0x60)[0]
+                ok_tag = (cnt_tag == 1 and row < len(m.ext) and m.ext[row][0] == want_tag
+                          and m.ext[row][1] == 4 and want_tag in m.by_hash
+                          and m.objects[m.by_hash[want_tag]].cls == 7
+                          and (8 + to.off + 0x64) in relset)
+                tag_info[f"0x{th:08x}"] = {"tag_count": cnt_tag, "tag_row": row,
+                                           "tag_hash": f"0x{m.ext[row][0]:08x}" if row < len(m.ext) else None,
+                                           "tag_class": m.objects[m.by_hash[m.ext[row][0]]].cls
+                                           if row < len(m.ext) and m.ext[row][0] in m.by_hash else None,
+                                           "ok": ok_tag}
+                if not ok_tag:
+                    fail("title_tag_mismatch", {f"0x{th:08x}": tag_info[f"0x{th:08x}"]})
+            report["music"]["title_tags"] = tag_info
     else:
         fail("our_tl_missing", True)
     # gate 0x4f22990 / wrapper_enum 0x245f090 need at least one wrapper item whose bit is
@@ -528,6 +600,11 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             report["music"]["all_pairs"] = {"expected": want_pairs, "npairs": npairs, "bad": bad[:5]}
             if npairs != 10 or bad:
                 fail("station_pairs_not_all_music", bad[:5])
+        if prof.get("flags_byte") is not None:
+            fb = b[0x184]
+            report["music"]["flags_byte"] = {"value": fb, "expected": prof["flags_byte"]}
+            if fb != prof["flags_byte"]:
+                fail(f"flags_byte_expected_{prof['flags_byte']}", fb)
         # Session 113 D73: every patched pair second field must already be an ext_rel relocation.
         if prof.get("pair_second_rows_relocated"):
             npairs = struct.unpack_from("<I", b, 0x124)[0]
@@ -579,6 +656,22 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 fail("rayskiye_chain_unexpected", info)
             if info["class8_duration_ms"] != 138513:
                 fail("rayskiye_duration_expected_138513", info["class8_duration_ms"])
+            if prof.get("beamer_leaf"):
+                bl = prof["beamer_leaf"]
+                b8b = sm.obj_bytes(sm.objects[sm.by_hash[0x575808A4]])
+                brow = struct.unpack_from("<I", b8b, 0x15)[0]
+                brh, brk = srows[brow]
+                blf = sm.obj_bytes(sm.objects[sm.by_hash[brh]])
+                bcont, bwave = struct.unpack_from("<II", blf, 2)
+                binfo = {"class8_sref_row": brow, "leaf": f"0x{brh:08x}", "leaf_kind": brk,
+                         "leaf_container": f"0x{bcont:08x}", "leaf_wave": f"0x{bwave:08x}",
+                         "class8_duration_ms": struct.unpack_from("<I", b8b, 0x0F)[0]}
+                report["music"]["beamer_chain"] = binfo
+                if (brow, brh, brk, bcont, bwave) != (bl["sref_row"], bl["hash"], bl["kind"],
+                                                      bl["container"], bl["wave"]):
+                    fail("beamer_chain_unexpected", binfo)
+                if binfo["class8_duration_ms"] != bl.get("duration", 180094):
+                    fail("beamer_duration_unexpected", binfo["class8_duration_ms"])
             raw = sounds_p.read_bytes()
             dlen = struct.unpack_from("<I", raw, 4)[0]
             q = 8 + dlen
@@ -604,6 +697,14 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 report["music"]["table1_name4991"] = s4991
                 if s4991 != prof["table1_name4991"]:
                     fail("table1_name4991_unexpected", s4991)
+                if prof.get("table1_name4992"):
+                    if cnt <= 4992:
+                        fail("table1_name4992_missing", cnt)
+                    else:
+                        s4992 = strings[offs[4992]:].split(b"\x00", 1)[0].decode("ascii")
+                        report["music"]["table1_name4992"] = s4992
+                        if s4992 != prof["table1_name4992"]:
+                            fail("table1_name4992_unexpected", s4992)
         except Exception as e:  # noqa: BLE001
             fail("rayskiye_chain_check_error", str(e))
     bank_p = music.parent / "85428c98e5b4a8a6"
@@ -636,6 +737,7 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 "n_rel": n_rel, "n_rel_expected": spec_e["n_rel"],
                 "rayskiye_offsets_present": [x in relset for x in spec_e["rayskiye_offsets"]],
                 "budu_offsets_present": [x in relset for x in spec_e["budu_offsets"]],
+                "beamer_offsets_present": [x in relset for x in spec_e.get("beamer_offsets", [])],
                 "sref_count": len(srows), "data_len": len(sm.data),
                 "census_missing_class8": census["class8_missing_sref_reloc"],
                 "census_missing_leaf": census["leaf_missing_def_relocs"],
@@ -643,7 +745,8 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             report["music"]["sounds_ext_rel"] = info
             if n_rel != spec_e["n_rel"]:
                 fail("sounds_ext_rel_count_expected", info)
-            if not all(info["rayskiye_offsets_present"]) or not all(info["budu_offsets_present"]):
+            if (not all(info["rayskiye_offsets_present"]) or not all(info["budu_offsets_present"])
+                    or not all(info["beamer_offsets_present"])):
                 fail("sounds_ext_rel_offsets_missing", info)
             if len(srows) != spec_e["sref_count"] or len(sm.data) != spec_e["data_len"]:
                 fail("sounds_shape_changed_unexpectedly", info)
@@ -681,9 +784,14 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             if (cnt1 != spec_s1["count"] or not sorted_ok or s1_end > len(raw_s)
                     or not entries1 or entries1[-1] != spec_s1["last_offset"]):
                 fail("sounds_section1_layout_unexpected", info_s1)
+            if spec_s1.get("beamer_key") is not None:
+                info_s1["beamer_bank_id"] = ids.get(spec_s1["beamer_key"])
+                info_s1["beamer_bank_id_expected"] = spec_s1["beamer_id"]
             if (len(ids) != spec_s1["distinct_ids"]
                     or ids.get(spec_s1["ray_key"]) != spec_s1["ray_id"]
-                    or ids.get(spec_s1["budu_key"]) != spec_s1["budu_id"]):
+                    or ids.get(spec_s1["budu_key"]) != spec_s1["budu_id"]
+                    or (spec_s1.get("beamer_key") is not None
+                        and ids.get(spec_s1["beamer_key"]) != spec_s1["beamer_id"])):
                 fail("sounds_container_bank_ids_unexpected", info_s1)
         except Exception as e:  # noqa: BLE001
             fail("sounds_section1_check_error", str(e))
@@ -709,6 +817,11 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             fail("awc_trackids_check_error", str(e))
     if prof.get("trackid_labels"):
         try:
+            tl_spec = prof["trackid_labels"]
+            if tl_spec is True:
+                tl_spec = dict(trackid_keys=1707, labels={
+                    "0x6AFEAE2D": "0x7D90A808", "0xF0FBBA4D": "0x2EEBD017",
+                    "0x6EA6EDA0": "0x3AB8B6E1", "0xAEAAED9F": "0x2EEBD017"})
             staging_root = music.resolve().parents[2]
             loc_info = {}
             all_lok = True
@@ -721,15 +834,14 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                     continue
                 tj = json.loads(tpath.read_text(encoding="utf-8"))
                 gj = json.loads(gpath.read_text(encoding="utf-8"))
-                vals = {
-                    PRV_NEW_LABELS[0]: gj.get("0x7D90A808"),
-                    PRV_NEW_LABELS[1]: gj.get("0x2EEBD017"),
-                    PRV_NEW_LABELS[2]: gj.get("0x3AB8B6E1"),
-                    PRV_NEW_LABELS[3]: gj.get("0x2EEBD017"),
-                }
-                lok = (len(tj) == 1707 and "0xDE689594" in tj
+                vals = {k: gj.get(src) for k, src in tl_spec["labels"].items()}
+                lok = (len(tj) == tl_spec["trackid_keys"] and "0xDE689594" in tj
                        and "Good 4 U" in str(tj.get("0xDE689594"))
                        and all(tj.get(k) == v and gj.get(k) == v and v for k, v in vals.items()))
+                if tl_spec.get("title_text"):
+                    lok = lok and all(gj.get(k) == v for k, v in tl_spec["title_text"].items())
+                if tl_spec.get("global_keys") is not None:
+                    lok = lok and len(gj) == tl_spec["global_keys"]
                 loc_info[loc] = {"trackid_keys": len(tj), "global_keys": len(gj), "ok": lok}
                 if not lok:
                     all_lok = False

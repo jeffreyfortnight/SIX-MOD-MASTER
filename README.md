@@ -10,6 +10,26 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY
 
+**Слой v0.46.0 установлен — READY к прогону 60 (сессия 116, игра после установки не запускалась)**
+([`run60/PROTOCOL.md`](mods/konchelga_radio/evidence/run60/PROTOCOL.md),
+[`build-v0.46.0.json`](mods/konchelga_radio/evidence/run60/build-v0.46.0.json),
+[`post-install-verify.json`](mods/konchelga_radio/evidence/run60/post-install-verify.json)):
+- **3 трека в порядке TL:** 1 «Буду твоим пёсиком» (budu, `trackid 1003`) → 2 «Райские цветы» (rayskiye,
+  `trackid 1005`) → 3 **«Beamer Boy»** (`beamer_boy`, `trackid 1006`, AWC 6 195 696 Б, Opus CBR 256k/20 мс
+  9006×640 Б, 180.094 с, −10.3 LUFS, банк ID **4992 = 0x1380**).
+- **Циклический порядок и «живой эфир» (O1):** `flags_byte 2→3` в нашем `class-16` (`+0x184`): бит 1 —
+  случайный первый трек при пустой истории, бит 0 — штатный последовательный путь `0x245E880`
+  (`list[(i+1) % 3]` по кольцу истории, **без `track_select`**). Ожидается: вход на любой трек → строго
+  1→2→3→1, после здорового `kill(7)` новый трек приходит без длинной тишины.
+- **Теги исполнителя разведены:** у каждого трека свой class-7 объект (`0x2EEBD017` / `0xE53E38CB` /
+  `0x95E3B5A7`, текст «POSHLAYA MOLLY») — тег-фильтр (сравнивает указатели) не отклоняет наши треки.
+- **Гейты:** 16 новых тестов OK, `session.py tests` 224 OK (после гигиены skipped=56 — исторические),
+  `prerun_verify --profile v46` PASS на staging и на извлечённых из VODKA файлах, негативы v45/v46 FAIL,
+  `vicerpf mod check` 34 files / 0 errors / 4 известных warning, `probe_offset_audit` 89/89, Rust 34/34,
+  post-install read-back **`ALL_PASS: true`** (установленный `audio.rpf` SHA `f5960d59…5cac6`).
+- **Ждёт прогона 60 (владелец, по факту):** все 3 трека, порядок 1→2→3→1, HUD «Beamer Boy» / `POSHLAYA MOLLY`,
+  без перебивок, программа 100 % music. **Откат:** `work/session113/staging-v0.45.0` + проба v0.41.0.
+
 **Прогон 59 (сессия 113/115, слой v0.45.0) — CLOSED, VALID, повтор не нужен**
 ([`run59/ANALYSIS.md`](mods/konchelga_radio/evidence/run59/ANALYSIS.md),
 [`summary.json`](mods/konchelga_radio/evidence/run59/summary.json); сырые логи — в `work/session113/logs/`,
@@ -50,9 +70,9 @@ RAGE 9 / RPF9).
 пропуск `0x922EC0` в секции 1 `sounds_common`; D73 — пул джинглов Flash FM `type=3`; D26 — ключи
 `trackID`-меток в `trackid.zldbmt`), что привело к слою v0.45.0.
 
-**Слой v0.45.0** (`work/session113/staging-v0.45.0`, установлен в `VODKA\mods\rpf\audio.rpf` SHA
-`0916eca3…e97e9cd`, **33 файла** манифеста; `work/session113/session.json` = `CLOSED`, `id=113`;
-`session.py check` → `STATUS: OK`):
+**Слой v0.45.0** (`work/session113/staging-v0.45.0` — теперь **rollback-слой** для v0.46.0; был установлен в
+`VODKA\mods\rpf\audio.rpf` SHA `0916eca3…e97e9cd`, **33 файла** манифеста; `work/session113/session.json` =
+`CLOSED`, `id=113`):
 - **D72 (`sounds_common`):** `0x922EC0` добавлен последним в секцию 1 (`count` 51 814 → 51 815, `+4 Б`),
   ключ `0x5AD782C9` → ID **`4991` (`0x137F`)**, прежние ID `0..4990` неизменны; `ext_rel` из v0.44.0 сохранён.
 - **D73 (`music_common`):** 10 полей пар `+0x12C+8*i` нашего `class-16` изменены `10361 → 10485` — стоковый
@@ -63,7 +83,7 @@ RAGE 9 / RPF9).
 - **Гейты:** `post_install_verify` **`ALL_PASS: true`** на установленных архивах VODKA, `prerun_verify
   --profile v45` PASS, Python **208 тестов OK**, `mod check` 0 ошибок / 3 известных warning,
   `probe_offset_audit` 89/89, Rust 34/34.
-- **Откат:** `work/session112/staging-v0.44.0` + проба `work/probe/konchelga_probe_v0.41.0.dll`.
+- **Откат:** `work/session113/staging-v0.45.0` + проба `work/probe/konchelga_probe_v0.41.0.dll`.
 
 ## ROADMAP · POSHLAYA MOLLY
 
@@ -88,13 +108,19 @@ RAGE 9 / RPF9).
   экране (D26). [`run59/ANALYSIS.md`](mods/konchelga_radio/evidence/run59/ANALYSIS.md), [`summary.json`](mods/konchelga_radio/evidence/run59/summary.json).
   Открыты O1 (после здорового `kill(7)` новый поток не запрошен: 123/43/25 с тишины), O2 (дубль выбора на
   старте, пока станция не «текущая»), O3 (провайдер стартует в момент включения) — D76 в роадмапе.
-- [ ] **RE O1 — планировщик после здорового EOF:** почему после `kill(7)` последнего потока нет нового
-  `stream_pick`/`stream_setup` (тик `0x2199C0`, условие выдачи; run 57/58 повторялись только из-за `kill(2)`).
-  Без этого непрерывная ротация не доказана.
-- [ ] **Пилот N = 3–4 (v0.46.0) → прогон 60:** 3–4 трека в TL (у каждого свой `trackid` + 2 ключа × 13
-  локалей, AWC/банк/BankSizes), `flags_byte = 3` (бит 1 — случайный первый трек при пустой истории, бит 0 —
-  строгий циклический `list[(i+1) % N]` по порядку TL). Цель владельца: вход в любой момент эфира, дальше
-  строго по порядку плейлиста.
+- [x] **RE O1 — планировщик после здорового EOF (сессия 116, код):** найден штатный последовательный путь
+  `0x245E880` при `flags_byte & 1` (`list[(i+1) % N]` по кольцу истории, **без `track_select`**; коммит
+  истории `0x1733E70` из `state5_eval 0x126F60`), бит 1 (`0x1BE0D70`) — случайный первый трек; тег-фильтр
+  (`desc+0x38 = 6`) сравнивает указатели class-7 тегов. Детали — `docs/RE_O1_SESSION116_ADDENDUM2.md`,
+  `RADIO_FULL_PICTURE.md` §16.1.
+- [x] **Сборка v0.46.0 — пилот N = 3 (сессия 116):** собрана, гейты зелёные, установлена (`session 116
+  READY`): 3 трека [budu 1003, rayskiye 1005, beamer_boy 1006], теги разведены, `flags_byte = 3`,
+  `beamer_boy.awc` в `flash_fm.rpf`, банк ID 4992 (`0x1380`), `BankSizes` +строка, table1 4993, метки
+  13 локалей 1709 ключей (1006S/1006A, `0xB417AB3E` «Beamer Boy»). Отчёт — `evidence/run60/build-v0.46.0.json`,
+  read-back `ALL_PASS: true` — `evidence/run60/post-install-verify.json`.
+- [ ] **Прогон 60 (v0.46.0, владелец, по факту):** все 3 трека; вход на любой трек → строгий цикл 1→2→3→1;
+  после здорового `kill(7)` новый поток без длинной тишины; HUD «Beamer Boy» / `POSHLAYA MOLLY`; без
+  перебивок. Протокол — [`run60/PROTOCOL.md`](mods/konchelga_radio/evidence/run60/PROTOCOL.md).
 - [ ] **Плейлисты N > 2 — «живой эфир» с циклическим порядком плейлиста (принцип владельца):** точка входа
   любая (не обязательно первая песня и не обязательно с начала трека), но порядок дальше строго по плейлисту
   («после №4 идёт №5»). Механика найдена (`0x245E880`, `0x1140970`, `0xF3D4F0`, `0x1BE0D70`, `0x245F090`) —
@@ -146,7 +172,7 @@ SIX MOD MASTER/
 │  ├─ RADIO_RESEARCH.md   как устроено радио GTA VI и нативный путь
 │  ├─ RADIO_PRIOR_ART.md  обзор чужих радио-модов GTA VI (кто что сделал, что взять)
 │  ├─ KONCHELGA_ROADMAP.md стены, реестр опровергнутого, страховка от кругов
-│  ├─ RADIO_FULL_PICTURE.md полная картина по радио через run 59 / сессию 115 (§15): перебивки, треки, названия, эфир, лимиты
+│  ├─ RADIO_FULL_PICTURE.md полная картина по радио через v0.46.0 / сессию 116 (§15–§16): перебивки, треки, названия, эфир, лимиты
 │  └─ ROADMAP.md          будущие моды: пропсы, одежда, машины, город
 ├─ tools/                 общие скрипты (fetch-tools.ps1, аудит AWC/банков/цепочек)
 ├─ mods/
@@ -166,8 +192,8 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (после гигиены сессии 113: 208 OK, 0 fail/error, skipped=44; тесты v0.45.0 — 0 skip)
-# Run 59 закрыт (v0.45.0 CLOSED); prepare нужен только для новой сборки NN (например, пилота v0.46.0):
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (сессия 116: 224 OK, 0 fail/error; после гигиены skipped=56 — исторические, тесты v0.46.0 — 0 skip; нужен Python 3.10 с capstone)
+# v0.46.0 установлен (session 116 READY, ждёт прогона 60); prepare нужен только для новой сборки NN:
 python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> --staging work\session<NN>\staging-vX.Y.Z --probe work\probe\konchelga_probe_vX.Y.Z.dll
 python mods\konchelga_radio\tools\session.py finish --closed --id <NN>
 ```

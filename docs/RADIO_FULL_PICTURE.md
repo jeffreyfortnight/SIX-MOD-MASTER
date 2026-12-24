@@ -926,3 +926,91 @@ class-14 (141 → 142, максимум **255**, т.е. формально ещ�
 - После шагов 2–3 адаптер сможет собирать из манифеста гарантированно рабочий мод (1..N станций × 1..N
   треков) без ручных правок; до этого редактор можно готовить как UI/валидатор манифеста и генератор
   staging-заготовок.
+
+## §16 · Сессия 116: RE O1 (последовательный путь `flags_byte=3`), сборка и установка v0.46.0 — 3 трека, READY к прогону 60 (24.12.2026)
+
+### 16.1 RE O1 — доказано кодом и данными (без запуска) [код + данные]
+
+Источники: `docs/RE_O1_SESSION116_CHECKPOINT.md`, `docs/RE_O1_SESSION116_ADDENDUM2.md`, скрипты
+`mods/konchelga_radio/evidence/re_session116/Session116O1S..ZY.java`, выводы Ghidra в `work/re/scripts/out/`.
+
+- **Поправки к ранним выводам (важно):** `desc+0x38 = 6` (не 0) — парсер `0xF3D620` на сырых байтах нашего
+  `class-16` сходится точно (count1=19 @0x3C, cntB=10 @0x124, cntC=1 @0x178, запись C `{178, 64, flags}` @0x17C,
+  байт флагов **+0x184**), значит тег-фильтр (`0x1140C40/0x1140CB0/0x1140D60`, глубина 6) реально активен;
+  флаги 24-Б записей списка — биты младшей тетрады байта `u2` (`DAT_14615bbe0 = 08 04 02 01`), при `u2=0`
+  (все наши и 126 стоковых `class-16`) они 0 → `cand+0x10 = 0` (в логах `w46=0`), проверка 3 (`0x1140C40`) для
+  `cand+0x10=0` уходит в ext-строку 0 → class 68 (не 12) и по коду не срабатывает; `[stream+0x78] = S`, `[S] = S`
+  (`0x242ecb0 → 0x0f2130`) — «разные карты истории» закрыты; сырая и рантайм-раскладка TL совпадают
+  (`+0x44=-1`, `+0x48=count`, строки `+0x4c/+0x50`, 3-я строка = `+0x54`; объект TL 200 Б вмещает 3 строки без
+  сдвига данных); `0x808300` case 1: `out00 = stream.out00 + (duration − f88)` (сверено с логами run 57–59:
+  116.0356 / 80.58 / 141.80).
+- **Последовательный путь `0x245E880`:** при `flags_byte & 1` (`0xF3D4F0 = 1`) и непустой истории категории
+  (`0xD6AEB0(S, cat)` → `0x1CC3E0 = ring[head]`) если у узла есть трек (`+8 != 0`) и он найден в списке —
+  выбирается **`list[(i+1) % count]`** строго по порядку строк TL, циклически, **без вызова `track_select`**.
+  Если истории/трека нет — fallback `0x1BE0D70` (бит 1 `flags & 2` → «random») → `track_select`. Коммит
+  «последнего сыгранного трека» в голову кольца делает `0x1733E70` из `state5_eval 0x126F60` при `f94==2`,
+  `[S+0x61c] == [stream+0x9c]`, живом провайдере (`+0x340`). В run 59 коммит срабатывал до `kill(7)` — значит
+  при `flags_byte=3` после первого коммита ротация 1→2→3→1 идёт по кольцу и не зависит от отказов `track_select`
+  (при `flags_byte=2` стойло было именно из-за них). В run 59 у budu и rayskiye теги (`ext 98212/98213`)
+  указывали на **один** class-7 объект `0x2EEBD017` («POSHLAYA MOLLY»), а тег-фильтр сравнивает указатели —
+  поэтому в v0.46.0 теги разведены на разные объекты (текст тот же).
+
+### 16.2 Что собрано в v0.46.0 (data-only; стоковые станции и общие стоковые объекты не тронуты) [данные + гейты]
+
+`mods/konchelga_radio/tools/build_v0460.py` поверх `work/session113/staging-v0.45.0` →
+`work/session116/staging-v0.46.0` (34 файла манифеста, 35 в дереве; changed 30, added 1 — `beamer_boy.awc`).
+
+- **Порядок TL (1→2→3):** `budu` (`0x29C9079D`, trackid 1003) → `rayskiye` (`0x8F405242`, 1005) → `beamer_boy`
+  (`0x2852675A`, 1006). TL `0x0F1BFFD1`: `count 2→3`, строка 3 `+0x54` = ext 98228.
+- **`flags_byte 2→3`** в нашем `class-16 0xEC536D31` по смещению `+0x184` (3-я inline-таблица, запись
+  `{178, 64, 3}`): бит 1 — случайный первый трек при пустой истории (`0x1BE0D70`), бит 0 — последовательный
+  `list[(i+1)%N]` (`0xF3D4F0` → `0x245E880`). `N=64` и `desc+0x38=6` не менялись.
+- **Новые объекты music_common** (368 Б, data `0x6D13C8..0x6D1538`): class-7 теги `0xE53E38CB` (rayskiye; строка
+  ext 98213 перенаправлена с `0x2EEBD017` на него) и `0x95E3B5A7` (beamer) — текст «POSHLAYA MOLLY»; class-12
+  название `0xB417AB3E` = `joaat("BEAMER BOY")` (108 Б, +0x60=1, +0x64 → ext 98227); class-15 трек
+  `0x2852675A` (+0x0C → ext 98225 sound kind 2, +0x10 → ext 98226 title kind 4); class-19 RTT `0xC5EC0C89` =
+  `joaat("RTT_575808A4")` `{1, 1, 1006}`; class-19 RTB `0x6CA04A1D` = `joaat("RTB_575808A4")` — 7 меток
+  `(1810,0x20) (25938,0x50) (56643,0x20) (80773,0x70) (123748,0x10) (136044,0x71) (179416,0x2)` = `cue_grid`
+  (идентичны меткам AWC). ext 98 225→98 229 (98225 sound/2, 98226 title/4, 98227 tag/4, 98228 track/4),
+  ext_rel 599 103→599 107 (`0x6D109F`, `0x6D14CC`, `0x6D14E0`, `0x6D14E4`). В старых данных изменены ровно
+  6 байт (флаги, count TL, строка 3), остальные 86 726 объектов/таблицы/секции побайтно те же.
+  `music_common`: `f3ab51b2a1b785fed7bf1352c02f838b7ff9f222708dc0953ccc360a96e90213`, 11 033 040 Б (+464).
+- **Звук beamer_boy:** class-8 `0x575808A4` (`konchelga_fm_sound_beamer_boy`, 25 Б, 180 094 мс, sref 198 195) +
+  leaf `0x42B453EF` (`...__wave`, 21 Б, container `0xB1FA7D86` = `joaat("core.radiostation.flash_fm/beamer_boy")`,
+  wave `0x1C520DDD` = `joaat("beamer_boy")` = cid AWC) в `data 0x922ECB..0x922EF9` (+46 Б); sref 198 195→198 196;
+  секция 1 51 815→51 816 (+`0x922EEE` → банк ID **4992 = 0x1380**); ext_rel 363 168→363 171 (`0x922EE8/0x922EF9/
+  0x922EFD`); table1 4992→4993 (+`Core.RadioStation.flash_fm\beamer_boy`, payload 250 844→250 888).
+  `sounds_common`: `21b400664e91f5a838abb45685037e43e2ba6df387c21fed0dab0636f93efc32`, 15 574 865 Б (+130).
+- **BankSizes** (`0xDB84788C`, class 27): строка 5957 `(0xB1FA7D86, 6195696, 6195696, 2048, 0x2DF83B87, 2)`,
+  count 5957→5958, объект 142 980→143 004 Б; 2 следующих объекта сдвинуты +24 Б. SHA `8b720067…420c`, 399 612 Б.
+- **AWC** `beamer_boy.awc` (6 195 696 Б, sha `e4dc94a7…c519`, Opus CBR 256k / 20 мс = 9006×640 Б, 12 блоков,
+  21 маркер, MK_TRACKID 1006.0, LUFS −10.3 / peak −1.5 dBFS) → `flash_fm.rpf` (172 записи, entry `25dfd3838644e746`).
+- **Метки 13 локалей:** `trackid.zldbmt` 1707→**1709** (`0x3A9C04A7` = 1006S → «Beamer Boy», `0x479B9EAA` = 1006A →
+  `POSHLAYA MOLLY`), `global.zldbmt` + `0xB417AB3E` → «Beamer Boy» и те же 2 ключа; стоковые 1703 сохранены.
+
+### 16.3 Гейты и установка [инструменты]
+
+- `test_build_v0460.py` — 16 тестов OK; `session.py tests` — 224 OK (skipped 44; после гигиены `work/` 56 —
+  исторические v0.35–v0.45, тесты v0.46.0 — 0 пропусков).
+- `prerun_verify --profile v46` — PASS на staging и на извлечённых из установленного `audio.rpf` файлах;
+  негативы: v45 на v0.46.0 FAIL, v46 на v0.45.0 FAIL; регрессия v45/v44 PASS.
+- `vicerpf mod check` staging v0.46.0: 34 files, 0 errors, 4 warnings (3 AWC + иконка — известные added-entry).
+- `probe_offset_audit.py` 89/89 PASS; Rust-тесты пробы 34/34 OK (проба v0.41.0 и хуки v0.12.0 не менялись).
+- `session.py prepare --closed --id 116 --staging work/session116/staging-v0.46.0 --probe work/probe/konchelga_probe_v0.41.0.dll`
+  → `work/session116/session.json` `state=READY`, `version=0.46.0`, `audio_sha256=f5960d59…5cac6`,
+  `session.py check` STATUS OK. Post-install read-back `verify_installed.py` → **`ALL_PASS: true`**
+  (`evidence/run60/post-install-verify.json`): 103 записи корня = сток, `packlist_rel.txt` = сток, flash_fm 172,
+  метаданные и все 3 AWC побайтно = staging, бинарные `trackid.zldbmt` 13 локалей по 1709 ключей.
+- Гигиена `work/`: удалены `work/beamer_build` (578.5 МБ) и `work/session112` (80.7 МБ); rollback —
+  `work/session113/staging-v0.45.0`; оставлены `work/session116`, `work/session113`, `work/re`, `work/probe`,
+  `work/vicerpf-src`.
+
+### 16.4 Что проверяет прогон 60 (владелец; `evidence/run60/PROTOCOL.md`)
+
+- **O1/`flags_byte=3`:** после входа на любой трек порядок строго 1→2→3→1; после здорового `kill(7)` новый
+  `stream_pick`/`stream_setup` в пределах секунд (не 25–123 с тишины, как run 59); `track_select` с `entries>0` —
+  единицы (только первый выбор), `entries=0` не приводит к стойлу.
+- **Третий трек:** `beamer_boy` звучит (d350 `180.0940`), `p1c0=0x1380` в `bundle`, HUD «Beamer Boy» /
+  `POSHLAYA MOLLY`; `kill(2)` = 0.
+- **Без регресса:** программа 100 % music (`0x2be42a81`), `type=3` тихий (1 `cat`, без окон `state=5` 3–6.5 с),
+  громкость −10.3 LUFS.

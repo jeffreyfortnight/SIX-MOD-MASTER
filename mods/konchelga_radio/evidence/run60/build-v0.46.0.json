@@ -1,0 +1,445 @@
+{
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session113\\staging-v0.45.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session116\\staging-v0.46.0",
+  "version": "0.46.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/721304c4e3b39fd6",
+    "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6",
+    "audio.rpf/core.metadata.rpf/eea904bacae41bbe",
+    "data.rpf/data/lang/american_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/american_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/brazilian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/brazilian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/chinesesimp_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/chinesesimp_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/chinesetrad_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/chinesetrad_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/french_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/french_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/german_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/german_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/italian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/italian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/japanese_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/japanese_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/korean_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/korean_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/mexican_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/mexican_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/polish_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/polish_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/russian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/russian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/spanish_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/spanish_final.rpf/trackid.zldbmt.json",
+    "vicerpf-mod.json"
+  ],
+  "added": [
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/beamer_boy.awc"
+  ],
+  "removed": [],
+  "files": 35,
+  "manifest_files_count": 34,
+  "readback": "PASS",
+  "tree_readback": "PASS",
+  "source_sha256_verified": {
+    "sounds": "1ea57fa6897ddda46fcd52edbe21cd0a240b255358957b1ddd7bd56f7813d580",
+    "music": "5840656f3da802d37489c8e95253f005a236435f451874d1b599535026bf0a34",
+    "bank_sizes": "b939538debe98ea311272c27ded0be99cd35aef89f175571d29094b192d010a4",
+    "budu_awc": "9eec87db86da98fce642180161b62457b23710eec88ca44d12e46f7c2f134152",
+    "rayskiye_awc": "3da2be11f2fab1b82d7212089e56ca818972ff32e7252b8191311c1a060d37f6"
+  },
+  "budu_awc_unchanged": true,
+  "rayskiye_awc_unchanged": true,
+  "beamer_awc": {
+    "sha256": "e4dc94a78af04b97e13988cc9c0c4df24940bb061844e0fa8a9ddc568393c519",
+    "size": 6195696,
+    "cid": "0x1c520ddd",
+    "ns": 17289022,
+    "duration_ms": 180094,
+    "packets": 9006,
+    "packet_size": 640,
+    "blocks": 12,
+    "markers": 21,
+    "mk_trackid": 1006.0,
+    "beat_markers": [
+      [
+        1810,
+        32
+      ],
+      [
+        25938,
+        80
+      ],
+      [
+        56643,
+        32
+      ],
+      [
+        80773,
+        112
+      ],
+      [
+        123748,
+        16
+      ],
+      [
+        136044,
+        113
+      ],
+      [
+        179416,
+        2
+      ]
+    ],
+    "table_channels": 1,
+    "data_size": 6195200
+  },
+  "music": {
+    "sha256_before": "5840656f3da802d37489c8e95253f005a236435f451874d1b599535026bf0a34",
+    "sha256_after": "f3ab51b2a1b785fed7bf1352c02f838b7ff9f222708dc0953ccc360a96e90213",
+    "size_before": 11032576,
+    "size_after": 11033040,
+    "size_delta": 464,
+    "data_len_before": 7148488,
+    "data_len_after": 7148856,
+    "data_delta": 368,
+    "objects_before": 86728,
+    "objects_after": 86734,
+    "ext_before": 98225,
+    "ext_after": 98229,
+    "ext_rel_before": 599103,
+    "ext_rel_after": 599107,
+    "old_data_bytes_changed": 6,
+    "old_data_changed_offsets": [
+      7147659,
+      7147671,
+      7147672,
+      7147673,
+      7147674,
+      7148352
+    ],
+    "tl_count_before": 2,
+    "tl_count_after": 3,
+    "tl_rows_before": [
+      98219,
+      98220
+    ],
+    "tl_rows_after": [
+      98219,
+      98220,
+      98228
+    ],
+    "tl_track_hashes": [
+      "0x29c9079d",
+      "0x8f405242",
+      "0x2852675a"
+    ],
+    "flags_byte_before": 2,
+    "flags_byte_after": 3,
+    "tags": {
+      "budu": "0x2eebd017",
+      "rayskiye": "0xe53e38cb",
+      "beamer": "0x95e3b5a7",
+      "tag_text": "POSHLAYA MOLLY",
+      "rayskiye_ext_row_before": "0x2eebd017",
+      "rayskiye_ext_row_after": "0xe53e38cb",
+      "beamer_ext_row": 98227
+    },
+    "new_objects": [
+      {
+        "name": "tag_rayskiye",
+        "hash": "0xe53e38cb",
+        "data_off": 7148488,
+        "size": 76
+      },
+      {
+        "name": "tag_beamer",
+        "hash": "0x95e3b5a7",
+        "data_off": 7148564,
+        "size": 76
+      },
+      {
+        "name": "title_beamer",
+        "hash": "0xb417ab3e",
+        "data_off": 7148640,
+        "size": 108
+      },
+      {
+        "name": "track_beamer",
+        "hash": "0x2852675a",
+        "data_off": 7148748,
+        "size": 20
+      },
+      {
+        "name": "rtt_beamer",
+        "hash": "0xc5ec0c89",
+        "data_off": 7148768,
+        "size": 20
+      },
+      {
+        "name": "rtb_beamer",
+        "hash": "0x6ca04a1d",
+        "data_off": 7148788,
+        "size": 68
+      }
+    ],
+    "new_ext_rows": {
+      "sound": 98225,
+      "title": 98226,
+      "tag": 98227,
+      "track": 98228
+    },
+    "new_ext_rel_offsets": [
+      "0x6d109f",
+      "0x6d14cc",
+      "0x6d14e0",
+      "0x6d14e4"
+    ],
+    "beamer_rtt": {
+      "hash": "0xc5ec0c89",
+      "trackid": 1006,
+      "ms_pos": 1
+    },
+    "beamer_rtb": {
+      "hash": "0x6ca04a1d",
+      "entries": [
+        [
+          1810,
+          32
+        ],
+        [
+          25938,
+          80
+        ],
+        [
+          56643,
+          32
+        ],
+        [
+          80773,
+          112
+        ],
+        [
+          123748,
+          16
+        ],
+        [
+          136044,
+          113
+        ],
+        [
+          179416,
+          2
+        ]
+      ]
+    },
+    "index_tables_sections_other_objects_unchanged": true
+  },
+  "sounds": {
+    "sha256_before": "1ea57fa6897ddda46fcd52edbe21cd0a240b255358957b1ddd7bd56f7813d580",
+    "sha256_after": "21b400664e91f5a838abb45685037e43e2ba6df387c21fed0dab0636f93efc32",
+    "size_before": 15574735,
+    "size_after": 15574865,
+    "size_delta": 130,
+    "data_len_before": 9580235,
+    "data_len_after": 9580281,
+    "beamer_class8_off": 9580235,
+    "beamer_leaf_off": 9580260,
+    "beamer_class8_hash": "0x575808a4",
+    "beamer_leaf_hash": "0x42b453ef",
+    "beamer_duration_ms": 180094,
+    "beamer_container_key": "0xb1fa7d86",
+    "beamer_wave_key": "0x1c520ddd",
+    "sref_count_before": 198195,
+    "sref_count_after": 198196,
+    "beamer_sref_row": 198195,
+    "ext_rel_count_before": 363168,
+    "ext_rel_count_after": 363171,
+    "beamer_ext_rel_offsets": [
+      "0x922ee8",
+      "0x922ef9",
+      "0x922efd"
+    ],
+    "sec1_count_before": 51815,
+    "sec1_count_after": 51816,
+    "sec1_last_before_hex": "0x922ec0",
+    "sec1_added_hex": "0x922eee",
+    "sec1_new_last_hex": "0x922eee",
+    "distinct_bank_ids_before": 4992,
+    "distinct_bank_ids_after": 4993,
+    "beamer_bank_id": 4992,
+    "existing_bank_ids_unchanged": true,
+    "table1_count_before": 4992,
+    "table1_count_after": 4993,
+    "table1_name4992": "Core.RadioStation.flash_fm\\beamer_boy",
+    "table1_len1_before": 250848,
+    "table1_len1_after": 250892,
+    "table1_payload_before": 250844,
+    "table1_payload_after": 250888,
+    "table1_strings_before": 230876,
+    "table1_strings_after": 230916,
+    "table1_roundtrip": true,
+    "other_objects_unchanged": true
+  },
+  "bank": {
+    "sha256_before": "b939538debe98ea311272c27ded0be99cd35aef89f175571d29094b192d010a4",
+    "sha256_after": "8b7200677dbb8e7416cd1a9cd46c22595cf94cf8b6174b152dcbb15a298d420c",
+    "size_before": 399588,
+    "size_after": 399612,
+    "size_delta": 24,
+    "data_len_before": 325492,
+    "data_len_after": 325516,
+    "obj_off": 174200,
+    "obj_size_before": 142980,
+    "obj_size_after": 143004,
+    "insert_at": 317180,
+    "rows_before": 5957,
+    "rows_after": 5958,
+    "new_row": {
+      "key": "0xb1fa7d86",
+      "size": 6195696,
+      "loaded": 6195696,
+      "field3": 2048,
+      "field4": "0x2df83b87",
+      "field5": 2
+    },
+    "beamer_row_file_offset": 317188,
+    "budu_row_file_offset": 317140,
+    "rayskiye_row_file_offset": 317164,
+    "objects_shifted_after_insert": 2,
+    "index_rebuilt_shift_24": true,
+    "tables_tail_unchanged": true,
+    "other_objects_unchanged": true
+  },
+  "labels": {
+    "locales": [
+      "american",
+      "brazilian",
+      "chinesesimp",
+      "chinesetrad",
+      "french",
+      "german",
+      "italian",
+      "japanese",
+      "korean",
+      "mexican",
+      "polish",
+      "russian",
+      "spanish"
+    ],
+    "locale_count": 13,
+    "added_global_keys": {
+      "0xB417AB3E": "Beamer Boy",
+      "0x3A9C04A7": "Beamer Boy",
+      "0x479B9EAA": "POSHLAYA MOLLY"
+    },
+    "added_trackid_keys": {
+      "0x3A9C04A7": "Beamer Boy",
+      "0x479B9EAA": "POSHLAYA MOLLY"
+    },
+    "trackid_keys": 1709,
+    "trackid_keys_before": 1707,
+    "stock_trackid_keys_preserved": 1703,
+    "per_locale": {
+      "american": {
+        "trackid_keys": 1709,
+        "global_keys": 36899,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "brazilian": {
+        "trackid_keys": 1709,
+        "global_keys": 36840,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "chinesesimp": {
+        "trackid_keys": 1709,
+        "global_keys": 36899,
+        "stock_7013S_preserved": "~fo|FontName=$font7~Good 4 U~fo~",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "chinesetrad": {
+        "trackid_keys": 1709,
+        "global_keys": 36725,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "french": {
+        "trackid_keys": 1709,
+        "global_keys": 36645,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "german": {
+        "trackid_keys": 1709,
+        "global_keys": 36719,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "italian": {
+        "trackid_keys": 1709,
+        "global_keys": 36244,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "japanese": {
+        "trackid_keys": 1709,
+        "global_keys": 36839,
+        "stock_7013S_preserved": "~fo|FontName=$font7~Good 4 U~fo~",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "korean": {
+        "trackid_keys": 1709,
+        "global_keys": 36828,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "mexican": {
+        "trackid_keys": 1709,
+        "global_keys": 36837,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "polish": {
+        "trackid_keys": 1709,
+        "global_keys": 36674,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "russian": {
+        "trackid_keys": 1709,
+        "global_keys": 36218,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      },
+      "spanish": {
+        "trackid_keys": 1709,
+        "global_keys": 36722,
+        "stock_7013S_preserved": "Good 4 U",
+        "beamer_title": "Beamer Boy",
+        "beamer_artist": "POSHLAYA MOLLY"
+      }
+    }
+  },
+  "run60_observables": [
+    "O1/flags=3: after the first commit (0x1733E70) the engine takes the sequential path in 0x245E880 (no track_select for NEXT): 1 budu -> 2 rayskiye -> 3 beamer -> 1 budu, including after kill(7) EOF; no entries=0 stall (track_select entries=0 should not be needed for NEXT selection; only the first pick on empty history uses 0x1140970 via bit 1).",
+    "Tags: titles 0x7D90A808 / 0x3AB8B6E1 / 0xB417AB3E point to distinct class-7 objects 0x2EEBD017 / 0xE53E38CB / 0x95E3B5A7 (all text 'POSHLAYA MOLLY') -> pointer tag filter cannot reject our own tracks against each other.",
+    "Track 3: beamer_boy plays on Opus CBR 256k 640 B packets, 180.094 s, -10.3 LUFS; bank id 4992 (0x1380) in probe p1c0; HUD title 'Beamer Boy' + artist 'POSHLAYA MOLLY' (keys 0x3A9C04A7 / 0x479B9EAA), trackid 1006 in RTT 0xC5EC0C89 and AWC MK_TRACKID 1006.0.",
+    "No regression: program 100% music (0x2be42a81), type=3 silent, stock stations untouched."
+  ]
+}

@@ -1,6 +1,36 @@
 # Состояние проекта
 
-Обновлено: 2026-12-24, вечер (**сессия 116, вечернее продолжение: v0.46.0 НЕ собран и НЕ установлен;
+Обновлено: 2026-12-24, вечер (**сессия 116: v0.46.0 СОБРАН и УСТАНОВЛЕН — `work/session116/session.json`
+`state=READY`, `version=0.46.0`, `audio_sha256=f5960d59…5cac6`; игра после установки НЕ запускалась —
+прогон 60 за владельцем.** Сделано: 3 трека в порядке 1 budu (1003) → 2 rayskiye (1005) → 3 beamer_boy (1006),
+разведение class-7 тегов, `flags_byte=3` (`+0x184`) для последовательного `list[(i+1)%N]` без `track_select`,
+AWC `beamer_boy.awc` (6 195 696 Б, CBR 256k 640 Б ×9006, 180.094 с, −10.3 LUFS, MK_TRACKID 1006.0) в
+`flash_fm.rpf` (172 записи), банк ID **4992 (0x1380)**, `BankSizes` +строка, table1 4993, метки 13 локалей
+1709 ключей. Гейты: 16 новых тестов OK, `session.py tests` 224 OK, `prerun_verify v46` PASS (staging и
+извлечённые из VODKA), v45/v46 негативы FAIL, `vicerpf mod check` 0 errors, audit 89/89, Rust 34/34,
+post-install read-back **`ALL_PASS: true`**. Протокол — `mods/konchelga_radio/evidence/run60/PROTOCOL.md`,
+отчёт — `evidence/run60/build-v0.46.0.json`, read-back — `evidence/run60/post-install-verify.json`.
+Гигиена `work/`: удалены `beamer_build` и `session112`, rollback — `work/session113/staging-v0.45.0`.**)
+
+**Сессия 116 — сборка v0.46.0 (вечер, 24.12.2026):**
+- `build_v0460.py` → `work/session116/staging-v0.46.0` (34 файла манифеста): `music_common` `f3ab51b2…0213`
+  (+464 Б; TL count 3, строка 3 `+0x54` = ext 98228 → class-15 `0x2852675A`; новые class-7 теги `0xE53E38CB`
+  и `0x95E3B5A7`, title `0xB417AB3E` «BEAMER BOY», RTT `0xC5EC0C89` `{1,1,1006}`, RTB `0x6CA04A1D`, ext
+  98225–98228, ext_rel +4; `flags_byte 2→3`; старые данные изменены на 6 байт); `sounds_common` `21b40066…fc32`
+  (+130 Б; class-8 `0x575808A4` + leaf `0x42B453EF` в `0x922ECB..0x922EF9`, sref 198 196, секция 1 51 816
+  (`0x922EEE` → ID 4992), ext_rel 363 171, table1 4993 `Core.RadioStation.flash_fm\beamer_boy`);
+  `BankSizes` `8b720067…420c` (+24 Б, строка 5957 `0xB1FA7D86` 6 195 696 Б, count 5958); AWC в `flash_fm.rpf`;
+  метки 13 локалей: trackid 1709 (1006S/1006A), global + `0xB417AB3E` «Beamer Boy».
+- Гейты: `test_build_v0460.py` 16/16; `session.py tests` 224 OK (skipped 44 → после гигиены 56);
+  `prerun_verify --profile v46` PASS на staging и на извлечённых из установленного `audio.rpf` файлах;
+  v45 на v0.46.0 FAIL, v46 на v0.45.0 FAIL, v45/v44 регрессия PASS; `vicerpf mod check` 34 files, 0 errors,
+  4 warnings; `probe_offset_audit` 89/89; Rust-тесты пробы 34/34; `verify_installed.py` **`ALL_PASS: true`**.
+- Установка: `session.py prepare --closed --id 116` → READY (loader active, VISE active, проба v0.41.0 и хуки
+  v0.12.0 включены, `session.py check` STATUS OK); установленный `audio.rpf` SHA `f5960d59…5cac6`.
+- **Ждёт прогона 60 (владелец):** вход на любой трек → строгий цикл 1→2→3→1, отсутствие стойла после `kill(7)`,
+  звучание beamer (`p1c0=0x1380`), HUD «Beamer Boy» / `POSHLAYA MOLLY`, без перебивок.
+
+**Хронология сессии 116 (до сборки):** (**сессия 116, вечернее продолжение: v0.46.0 НЕ собран и НЕ установлен;
 в VODKA по-прежнему v0.45.0; игра не запускалась.** Новый документ — `docs/RE_O1_SESSION116_ADDENDUM2.md`
 (исправления к чекпоинту, разбор последовательного пути `0x245E880`, проверка ассетов Beamer Boy, план
 билдера). Ключевое: `desc+0x38 = 6` (не 0 — тег-фильтр реально активен; парсер `0xF3D620` сходится на
