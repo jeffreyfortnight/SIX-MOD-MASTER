@@ -2,7 +2,7 @@
 
 Brief for an external AI (reviewer, researcher or contributor) who gets this repository without the
 owner's machine. Read this file first, then the top of [`PROJECT_STATE.md`](PROJECT_STATE.md)
-("Сейчас"), [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md) (full picture through run 58 CLOSED VALID + session 113 v0.45.0 READY for run 59, §14),
+("Сейчас"), [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md) (full picture through run 59 CLOSED VALID + session 115, §15),
 the top of [`docs/KONCHELGA_ROADMAP.md`](docs/KONCHELGA_ROADMAP.md) (walls + D-registry) and
 [`mods/konchelga_radio/evidence/README.md`](mods/konchelga_radio/evidence/README.md) (evidence index).
 The repository is the single source of truth; the agent's own memory (`MEMORY.md`) is only a short
@@ -30,7 +30,7 @@ never ask for game files to be uploaded to the repo.
 | Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA **0.9.0-rc.1** (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
 | Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe` |
 | VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0; disabled ones in `.disabled` |
-| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 58; large `hooks.log`/`probe.log` gzipped as deterministic `.log.gz` with `SHA256SUMS*.txt`); fresh logs live in `VODKA` until analysed. Check `hooks.log` presence: in run 48 VISE did not load despite the .asi being installed (run 49 fixed it) |
+| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 59; run 59 raw logs stay in gitignored `work/session113/logs/`; earlier large `hooks.log`/`probe.log` gzipped as deterministic `.log.gz` with `SHA256SUMS*.txt`); fresh logs live in `VODKA` until analysed. Check `hooks.log` presence: in run 48 VISE did not load despite the .asi being installed (run 49 fixed it) |
 | Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, stagings, dumps |
 
 Facts about the game folder (verified by listing):
@@ -104,7 +104,7 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   the provider is created; v0.39.0 adds 10 AWC section markers; v0.40.0 syncs BankSizes size/loaded;
   v0.41.0 (run 55, D67): both owner AWCs rebuilt from Opus CBR 128k / 20 ms (320 B packets <= 640 B gate),
   bank 3 379 664 B, full track verified.
-  **Layer v0.45.0 is installed and READY for run 59 (session 113, clean — not dbg-TL1):** built on v0.44.0
+  **Layer v0.45.0 is installed and verified by run 59 (CLOSED VALID, session 115; clean — not dbg-TL1):** built on v0.44.0
   (music-only program via `cls16+0x18` → class-30 `0xEB1CEDD0` → class-31 `0x08316417`, 1 music entry 178 w=1.0,
   **confirmed live in runs 57 and 58**; rayskiye AWC inside `core.radiostation.flash_fm.rpf` `d72bb06613dfc763`
   with container key `0x5AD782C9`, **bank loaded**; both AWCs Opus CBR 256k/20 ms 640 B at **−10.3 LUFS = stock**).
@@ -123,9 +123,10 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `0x0A554F83` + AWC `MK_TRACKID` float; both free in stock in all 13 locales, 1004 is taken); 4 keys added to
   full stock `trackid.zldbmt.json` (1 703 + 4 = **1 707**) and backup `global.zldbmt.json` in all 13 locales.
   Staging `work/session113/staging-v0.45.0`, installed `VODKA\mods\rpf\audio.rpf` SHA
-  `0916eca3f1df402c6993d24235be8ea6b3ae03391aa29dcf81736dce3e97e9cd`, `work/session113/session.json` `state=READY`.
-  Evidence: `evidence/run59/{PROTOCOL.md,build-v0.45.0.json,post-install-verify.json}`,
-  `evidence/run58/{ANALYSIS.md,RUN58_OBSERVATION.md,summary.json,logs/}`, `docs/RADIO_FULL_PICTURE.md` §14.
+  `0916eca3f1df402c6993d24235be8ea6b3ae03391aa29dcf81736dce3e97e9cd`, `work/session113/session.json` `state=CLOSED`
+  (closed 2026-12-24T06:36:55+02:00). **All three fixes confirmed live by run 59.**
+  Evidence: `evidence/run59/{PROTOCOL.md,ANALYSIS.md,summary.json,build-v0.45.0.json,post-install-verify.json}`,
+  `evidence/run58/{ANALYSIS.md,RUN58_OBSERVATION.md,summary.json,logs/}`, `docs/RADIO_FULL_PICTURE.md` §15.
 - **Container integrity vs framing defect:** openRAGE v0.9.0 decoded the v0.40.0 AWC banks completely
   (196.341 s / 138.513 s, 0 breaks, RMS matches source Opus; 9/6 blocks 48 kHz) and metadata are consistent
   → no container/data defect (D58). The A1 root cause was **framing** (D65): VBR packets up to 796 B exceed
@@ -225,26 +226,43 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `0x6AFEAE2D` (`1003S`) / `0xF0FBBA4D` (`1003A`) were absent from `trackid.zldbmt` (1 703 stock keys/locale).
   Archive note: session 112 was interrupted by an OS hang caused by two parallel Python scripts linearly
   disassembling all of `.text` with Capstone (`detail=True`) — RAM/swap exhaustion; rule 10 now forbids this.
-- **Next run: 59 READY** (session 113, layer **v0.45.0**, `work/session113/session.json`, `audio.rpf`
-  `0916eca3f1df402c6993d24235be8ea6b3ae03391aa29dcf81736dce3e97e9cd`, 33 manifest files; **installed and game NOT
-  started** — owner must NOT run `prepare` manually). Three data fixes (D72 section 1, D73 silent class-22
-  `0xE8110925` via pair target 10485, D26 `trackid` 1003/1005 + `trackid.zldbmt` 1707 keys) are implemented.
-  Gates all green: `post_install_verify` **`ALL_PASS: true`** on installed VODKA archives (extracted `sounds_common`
-  `1ea57fa6…d580`, `music_common` `5840656f…0a34`, both AWCs byte-equal to staging; installed binary `trackid.zldbmt`
-  round-tripped via `vicerpf convert --exe` in all 13 locales → 1 707 keys each with all 1 703 stock preserved,
-  `labels_all_locales_ok: true`), `prerun_verify --profile v45` PASS on staging and installed-extracted files
-  (`v45` on v0.44.0 fails as expected, `v44` on v0.44.0 passes), Python **208 tests OK** (0 fail, historical skips
-  only), `mod check` 0 errors / 3 known warnings, `probe_offset_audit` 89/89, Rust probe tests 34/34. Instrumentation
-  unchanged: probe v0.41.0 (`805f2ecb…513b`), hooks v0.12.0 (`44783a5d…df3a`), c208 `68cb67ce…`.
-  Protocol `evidence/run59/PROTOCOL.md` — **new owner protocol (stop by fact, Flash FM NOT required):** owner
-  launches game normally and tunes to POSHLAYA MOLLY (may enter on either track mid-song, then tracks must
-  strictly alternate budu ↔ rayskiye for a 2-track playlist), listens until **both tracks** and **1–2 transitions**
-  are heard (roughly 3–6 min, decided by fact — no 10–12 min timer), checks HUD title/artist for each track
-  (1–2 optional screenshots or exact text in report), closes game normally and reports; agent runs
-  `session.py finish --closed --id 113`. Expected logs: `p1c0=0x137f` > 0, no `kill(2)` series, `state=5` windows
-  for both durations (`196.3410` and `138.5130`), `type=3` `distinct_cat <= 1` and no 3–6.5 s `state=5` windows on
-  `THIRD` (do NOT hardcode heap pointers from run 58 — identify tracks by `duration`/`d350` and `p1c0`). Rollback:
-  `work/session112/staging-v0.44.0` + probe `work/probe/konchelga_probe_v0.41.0.dll` (single kept rollback staging).
+- **Run 59 CLOSED — VALID** (layer **v0.45.0**, 3 launches by the owner under the stop-by-fact protocol, no Flash FM;
+  closed in session 115 via `finish --closed --id 113`, `evidence/run59/{ANALYSIS.md,summary.json}`; raw logs stay
+  in gitignored `work/session113/logs/`): no rerun needed. 3 clean launches/closes, hooks v0.12.0 **22/22 `ok(0)`**
+  each, probe v0.41.0 (3 attach, `bankmap_key: ray key=0x5ad782c9 … loaded=4768224` in every `INITIAL`), VISE
+  `loaded=2, failed=0`; our station only `kill(7)` (1/1/3), **`kill(2)` = 0**; program 100 % music
+  (584/609/616 `weighted_list`, all `prog_entries=1 list_count=1`). Owner report vs logs: L1 heard ~1 s of
+  rayskiye then silence (~2:00 close; rayskiye selected twice, provider only at 82656, `kill(7)` 84672 EOF, then
+  **123 s silence**); L2 budu from mid-track, title visible (screenshot `061953`), ended ~1:25, **43 s silence**
+  (provider 63678, `kill(7)` 157407); L3 budu → at ~1:20–1:25 **clean normal transition with no DJ break** into
+  rayskiye, which played **fully 0.18 → 138.73 s** (title/artist screenshot `062439`), closed ~4:00, then
+  **25 s silence** (budu `kill(7)` 149344; rayskiye on NEXT deck `0x93116A20`, `4→5` 149156, provider `0xE446`,
+  `kill(7)` 287875; `type=3` deck had `4→5` and `5→6` in one ms — no `state=5` window). **Fixes confirmed by
+  run:** D72 (rayskiye provider ok, full 138.5 s, no `kill(2)`), D73 (single silent type-3 cat, no break/ducking),
+  D26 (both HUD titles + `POSHLAYA MOLLY` visible). **Open observations (D76):** **O1** — after the healthy
+  `kill(7)` of the last scheduled stream the engine never requested a new stream until game close (L1 123 s,
+  L2 43 s, L3 25 s of silence; `stream_pick type=1` → `ret=0`, `category/program/weighted` keep polling, only
+  2/2/3 real `track_select` at start, the rest 82/86/86 logged calls are `entries=0` idle polls) → continuous
+  2-track rotation NOT demonstrated (run 57/58 loops happened only because rayskiye died instantly); **O2** — in
+  L1/L2 both start-time `track_select` calls picked the same track while the station was not yet "current" (code
+  `0x1140970` compares against `[current+0x2F8]+8`; no current → exclusion off; L3 alternated and created a NEXT
+  deck); **O3** — provider starts at actual tune-in (L1 82656 ≈ pos 136 s, L2 63678, L3 62109), not at the
+  preliminary `stream_setup`.
+- **RE session 115 (Ghidra; `work/re/scripts/out/s116_initstations.txt`, `s116_ui_table.txt`):**
+  `InitStations 0x1DFF060` reads `RADIO_STATIONS_%02u` 1..16 (`0x1984310` creates stations from a set, `0x242EA80`
+  adds categories to existing ones), `0x133A950` builds category/history maps (`station+0x848`; `+0x860` from the
+  class-34 list) for categories with `+0x18 & 2`; `0x242ECB0` per-station init; `track_select 0x1140970`
+  exclusion compares current stream `[0x740630(station)+0x2F8]+8` hash vs candidate, history depth
+  `min(entries−2, history_count)`; UI wheel table is `atArray {ptr, count u16, cap u16}` at `mgr+0x08/+0x10/+0x12`
+  = 25/25 (m_NumWheelStations 23, m_TotalStations 142), growth with station #26 untested; class-14 station
+  counter is a byte (max 255 → formally up to 113 more stations).
+- **Owner Q&A (session 115, full text `docs/RADIO_FULL_PICTURE.md` §15.3–15.4, §15.6):** (1) own stations — yes,
+  1 proven; formal max 255 (byte counter) but wheel UI table is full at 25/25, capacity must be measured by a
+  second-station pilot; (2) tracks per station — TL word counter ≤ 65 535; practical walls: AWC size (6.75 MB per
+  3:16 at 256k), 28.5 GB `audio.rpf` rebuild per install, memory/banks, one HUD `trackid` + 2 keys × 13 locales
+  per track; N > 2 ordering via `flags_byte = 3`; **UI timing:** UI/adapter/validator work can start now, but
+  "build a mod in the editor" needs (a) RE O1, (b) v0.46.0 pilot with 3–4 tracks + `flags_byte=3` → run 60,
+  (c) second station → run 61.
 - **Playlist order & live-air principle (owner decision 24.12.2026 — recorded in `docs/KONCHELGA_ROADMAP.md`):**
   tuning into our station joins an **already running live broadcast** (entry on any track, not necessarily at
   0:00, not forced track #1). **For playlists of N tracks (especially N > 2), cyclic playlist order must hold
@@ -257,19 +275,29 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `0xD6AEB0`/`0x1CC3E0` required); bit 1 (`& 2`, checked by `0x1BE0D70`) makes the **first track when history
   is empty chosen randomly** via `0x1140970` instead of `list[0]`. `list` is built in TL order without
   shuffling (skipping only bitmask-disabled slots). Setting **`flags_byte = 3`** (`2 | 1`, our `class-16` only,
-  no hot hooks) therefore gives free live entry + strict cyclic playlist order. Verify live on a 3–4 track
-  test TL before applying to a real large playlist. For the **current 2-track** playlist no flag change is
-  needed: `track_select` (`0x1140970`) forbids repeating the currently playing track and has recency depth
-  `entries−2 = 0` → strict alternation budu ↔ rayskiye once rayskiye plays.
+  no hot hooks) therefore gives free live entry + strict cyclic playlist order. **Run 59 note (O1/O2/D76):** the flag was NOT changed in run 59; continuous rotation did not occur (engine
+  did not request a new stream after healthy EOF, O1) and start-time picks duplicated while the station was not
+  yet current (O2). `flags_byte = 3` stays the candidate for the 3–4 track pilot; without the flag, 2-track
+  alternation relies on `0x1140970` current-track exclusion (`entries−2 = 0` history depth), which only works
+  once a "current" stream exists.
 - **Open next (after run 59):**
-  - Apply playlist `flags_byte = 3` plan for N > 2 playlists once a multi-track playlist is added.
-  - Optional own jingles/idents (only if the owner wants them back — stingers are currently muted); move AWC
-    out of the temporary `flash_fm.rpf` host into a final own package scheme when appropriate (stock stations
-    and their tracks must remain untouched); second station (wheel UI capacity 25/25, class-14 list ≤ 255);
-    SIX Radio Editor adapter; per-locale translation of our two title strings (currently Russian strings in
-    all 13 locales, Latin `POSHLAYA MOLLY` artist); probe `VOICE_WATCH` bridge ring coverage; A2 (D66) if it
-    recurs. Limits summary: `docs/RADIO_FULL_PICTURE.md` §3–4, §10.
-- Key artifacts: `evidence/run59/{PROTOCOL.md,build-v0.45.0.json,post-install-verify.json}`,
+  - **RE O1 first (session 116, offline):** why the scheduler does not request the next stream after a healthy
+    `kill(7)` (tick `0x2199C0` / request condition; `stream_pick type=1` returns `ret=0` for the whole remaining
+    silence). No hot hooks; `bytes.find` + `.pdata` and targeted Ghidra headless only. Needed before large
+    playlists and the N-track pilot.
+  - **v0.46.0 pilot (3–4 tracks) → run 60:** add 3–4 tracks (AWC CBR 256k 640 B, bank/BankSizes/TL rows/unique
+    `trackid` + 2 keys × 13 locales + RTT/`MK_TRACKID`), enable `flags_byte = 3` (bit 1 random first track on
+    empty history, bit 0 strict cyclic `list[(i+1) % N]` in TL order), build/test gates, stop-by-fact protocol:
+    entry anywhere, then strict playlist order (#4 → #5), HUD names, no breaks.
+  - **Second station → run 61:** own station record + its own class-16/TL/music-only program; measure wheel UI
+    table growth (currently 25/25 full) and class-14 byte counter; gives the exact answer "how many stations".
+  - **UI / SIX Radio Editor:** UI, `station.json` (`six.radio.source/1`) adapter and validator can start now;
+    "build a mod in the editor" only after RE O1 + N=3–4 pilot + second station.
+  - Optional own jingles/idents; move AWC out of the temporary `flash_fm.rpf` host into a final own package;
+    probe `VOICE_WATCH` bridge ring coverage; A2 (D66) if it recurs; per-locale translation of our two title
+    strings (currently Russian strings in all 13 locales, Latin `POSHLAYA MOLLY` artist). Limits summary:
+    `docs/RADIO_FULL_PICTURE.md` §3–4, §10, §15.3–15.4.
+- Key artifacts: `evidence/run59/{PROTOCOL.md,ANALYSIS.md,summary.json,build-v0.45.0.json,post-install-verify.json}`,
   `evidence/run58/{PROTOCOL.md,ANALYSIS.md,RUN58_OBSERVATION.md,summary.json,build-v0.44.0.json,logs/}`,
   `evidence/run57/{ANALYSIS.md,RUN57_OBSERVATION.md,summary.json,PROTOCOL.md,build-v0.43.0.json,logs/,RE/BREAKS_TYPE3.md,RE/ghidra_scripts/}`,
   `evidence/run56/{PROTOCOL.md,ANALYSIS.md,build-v0.42.0.json,logs/}`, `evidence/run55/{PROTOCOL.md,ANALYSIS.md,RUN55_OBSERVATION.md,logs/,build-v0.41.0.json}`,
@@ -328,9 +356,10 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current state (session 113: **run 58 CLOSED VALID; v0.45.0 installed and READY for run 59** — music-only
-program (D70), loudness (stock −10.3 LUFS) and bank loading (D71) proven live; v0.45.0 tests three data fixes
-in one run by explicit owner instruction — see `docs/RADIO_FULL_PICTURE.md` §14 and `evidence/run59/PROTOCOL.md`):
+Current state (session 115: **run 59 CLOSED VALID on v0.45.0** — both tracks play fully, transition is clean,
+HUD titles/artist show; music-only program (D70), loudness (stock −10.3 LUFS) and bank loading (D71) remain
+proven; open observations O1–O3/D76 on continuous rotation — see `docs/RADIO_FULL_PICTURE.md` §15 and
+`evidence/run59/ANALYSIS.md`):
 
 - **(A1) Packet-size gate — fixed and verified (D65 → D67, run 55).** The pump `FUN_144e641f0` returned 0
   at `FUN_144e64710` whenever the Opus payload exceeded 640 B (XApu slot `0x280`). Fix: both tracks
@@ -348,30 +377,30 @@ in one run by explicit owner instruction — see `docs/RADIO_FULL_PICTURE.md` §
   class-30 `0xEB1CEDD0` (row 98224) → class-31 `0x08316417` (row 98223, 1 music entry cat 178 weight 1.0f).
   Verified live in runs 57 and 58: 100% `0x2be42a81` selection (`48/48` category_select, `47/47` program_select
   in run 58), `prog_entries=1`, zero news/dj/advert airings.
-- **(Run 59 testing — D72) Second track `rayskiye_tsvety` — container ID relocation.** Run 58 proved bank
-  placement is not enough: its AWC was loaded and track selected 137 times, but class-8 offsets
-  `0x922EBA/0x922ECB/0x922ECF` (already in v0.44.0 `ext_rel`) were not sufficient — the `leaf.bank` hash
-  `0x5AD782C9` at **`0x922EC0`** also needs to be in **`sounds_common` section 1** (`leaf.bank` container-key
-  relocation list) so raw key `0x5AD782C9` relocates to container ID **4991 (`0x137F`)**. v0.45.0 inserts
-  `0x922EC0` right after `0x922E92` in section 1 (`count` 51814 → 51815, file `+4` B, existing IDs `0..4990`
-  and v0.44.0 `ext_rel` unchanged). Expected in run 59: rayskiye plays (`p1c0` `0x137f`, duration `138.513`),
-  alternating with budu (`p1c0` `0x137e`, duration `196.341`).
-- **(Run 59 testing — D73) Short transition breaks / ducking on `THIRD`.** Run 58 confirmed breaks are not
-  program entries (music-only holds): they are **Flash FM DJ stinger pool** reached via our `class-16` 10
-  `type=3` pair second fields `+0x12C+8*i` = `10361` (6 stock `class-22` descriptors), which also duck
-  music. v0.45.0 redirects only those 10 second fields `10361 → 10485` (stock silent `class-22` `0xE8110925`,
-  marker sound `0xE38FCF16`: no voice, all 7 envelope handle slots `0xFFFFFFFF` → no ducking/filters,
-  `+0x1C = 0` ms clock shift). Shared stock `class-16`/descriptors untouched. Expected in run 59:
-  `stream_setup type=3` lines may still appear, but `distinct_cat <= 1` and no 3–6.5 s `state=5` windows
-  on `THIRD`, no audible DJ voice/ducking.
-- **(Run 59 testing — D26) Track title / artist in HUD.** RE proved title/artist strings are looked up by
-  `joaat(f"{trackid}S")` and `joaat(f"{trackid}A")` from RTT `trackid` (`"RTT_%08X"`) in **`trackid.zldbmt`**
-  (not only `global.zldbmt.json`, which was D75-disproven). Both our tracks previously shared `trackid` `1003`
-  with no keys. v0.45.0 sets `trackid` budu = `1003` (unchanged), rayskiye = `1005` (both free; `1004` taken)
-  and adds 4 keys (`1003S`, `1003A`, `1005S`, `1005A`) to `trackid.zldbmt` across all 13 locales preserving
-  all 1,703 stock keys (1,707 per locale; also mirrored in `global.zldbmt.json`). Labels:
-  «Буду твоим пёсиком» / «Райские цветы», artist `POSHLAYA MOLLY` (Cyrillic values native — 47 in stock RU
-  `trackid.zldbmt`).
+- **(D72 — CLOSED by run 59) Second track `rayskiye_tsvety`.** Run 58 proved bank placement alone was not
+  enough: raw key `0x5AD782C9` at file offset `0x922EC0` had to be listed in `sounds_common` **section 1** so the
+  loader relocates it to container ID **4991 (`0x137F`)**. Run 59: bank loaded (`0x5ad782c9`, 4 768 224 B) in all
+  3 launches, rayskiye got its provider (`0xE446` in L3), played fully `0.18 → 138.73 s` in L3 and to EOF in L1,
+  zero `kill(2)`.
+- **(D73 — CLOSED by run 59) Transition breaks / ducking on `THIRD`.** Our `class-16` ten `type=3` pair targets
+  now point to stock silent `class-22` `0xE8110925` (marker `0xE38FCF16`: no voice, envelope slots `0xFFFFFFFF`,
+  `+0x1C=0` ms). Run 59 L3: engine still issued one `type=3` stream (single `cat` `0x0DE3B6F4`), but the deck went
+  `4→5` and `5→6` in the same millisecond with `kill(7)` at once — no `state=5` window, no audible break or
+  ducking; the budu → rayskiye transition was clean.
+- **(D26 — CLOSED by run 59) Track title / artist in HUD.** budu `trackid=1003`, rayskiye `trackid=1005`, 4 keys
+  (`1003S/A`, `1005S/A`) in full stock `trackid.zldbmt` + backup `global.zldbmt` of all 13 locales (1 707 keys
+  each). Run 59: owner saw «Буду твоим пёсиком» and «Райские цветы» with `POSHLAYA MOLLY` (screenshots `061953`,
+  `062439`).
+- **Open after run 59 (D76):** O1 — no new `stream_pick`/`stream_setup` after the final healthy `kill(7)`
+  (123/43/25 s silence) → scheduler RE needed before continuous rotation; O2 — start-time duplicate picks while
+  the station is not yet "current" (`0x1140970` exclusion needs a current stream); O3 — provider/audio starts at
+  actual tune-in. Next: RE O1; then v0.46.0 pilot with 3–4 tracks + `flags_byte=3` → run 60; second station →
+  run 61; UI/adapter/validator work may start in parallel.
+- **Open questions / limits for the owner:** own stations — 1 proven; formal counter byte ≤ 255, wheel UI table
+  full at 25/25 (growth untested until a second-station pilot). Tracks per station — TL word counter
+  ≤ 65 535; practical walls = AWC size (6.75 MB per 3:16 at 256k), 28.5 GB `audio.rpf` rebuild per install,
+  memory/banks, one HUD `trackid` + 2 keys × 13 locales per track. Full text `docs/RADIO_FULL_PICTURE.md`
+  §15.3–15.4, §15.6.
 - Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only.
   v0.41.0 was built only after `AWC_DEFECT.md` (code + bytes + predicted lifetime, D45/D67) — the
   gate is satisfied for the framing fix; the container integrity note (D58) still holds.

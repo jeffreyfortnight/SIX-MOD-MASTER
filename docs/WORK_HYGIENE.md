@@ -294,3 +294,23 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
     полного стейджинга, чьи исходные `staging-v0.42.0` / `staging-v0.43.0` (и рабочие подпапки `session112`) удалены
     по правилу «один rollback-staging». Это ожидаемо: актуальный слой для прогона 59 — v0.45.0, и его гейты
     проверяются полностью без пропусков.
+
+## Факт применения — сессия 115 (24.12.2026, run 59 CLOSED VALID)
+
+- **Новых сборок и стейджингов в сессии 115 не было:** установленный слой v0.45.0 остаётся на месте
+  (`work/session113/staging-v0.45.0`, `session.json` → `state="CLOSED"`), единственный rollback-стейджинг —
+  `work/session112/staging-v0.44.0` (он же `SRC_STAGING` в `test_build_v0450.py`), активная проба —
+  `work/probe/konchelga_probe_v0.41.0.dll`, `work/re` (Ghidra `game87`; RE-задача O1 открыта, новые скрипты
+  `work/re/scripts/Session116Ui.java` и выводы `out/s116_initstations.txt`, `out/s116_ui_table.txt`),
+  `work/vicerpf-src`. Сырые логи run 59 (`work/session113/logs/`, `hooks.log` 217 483 строки, `probe.log`,
+  `vise.log`) оставлены внутри `work/session113` для разбора (в git не коммитятся).
+- **Удалено:** временные копии скриншотов владельца `work/run59_shots/` (2 jpg; оригиналы — в OneDrive
+  владельца, ссылки в `evidence/run59/ANALYSIS.md` переписаны на оригиналы). Удаление — через PowerShell .NET
+  `[IO.File]::Delete` + `[IO.Directory]::Delete($p,$false)` (safe-delete shim Python не используется).
+  Других мёртвых записей нет: dry-run `work_hygiene.py` с keep-набором `work/session113`,
+  `work/session113/staging-v0.45.0`, `work/session112/staging-v0.44.0`, `work/probe/konchelga_probe_v0.41.0.dll`,
+  `--keep-re`, `--keep-vicerpf` → **`0 dead entries, 0.00 GB`** (вывод сохранён в
+  `work/session113/gates/work_hygiene_session115.txt`). В корне `work/` осталось: `probe`, `re`, `session112`,
+  `session113`, `vicerpf-src`.
+- **Проверки:** `session.py check` → `STATUS: OK`; в git — синхронизированные документы и новые
+  `mods/konchelga_radio/evidence/run59/{ANALYSIS.md,summary.json}`.
