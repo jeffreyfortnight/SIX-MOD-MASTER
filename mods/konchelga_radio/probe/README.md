@@ -6,11 +6,14 @@
 > (`ProcessMem` = ReadProcessMemory в DLL, `FakeMem` = изолированный буфер в `#[cfg(test)]`);
 > тест строит фейковую память с известными значениями и проверяет все поля (ловит ×8
 > pointer-арифметику, deref-vs-static, ASLR low-24, wave-хендл через `parent+0x7C`).
-> Аудит: `python mods/konchelga_radio/tools/probe_offset_audit.py` (или `work/session108/probe_offset_audit.py`) — сверяет константы и все `+ 0x...`
+> Аудит: `python mods/konchelga_radio/tools/probe_offset_audit.py` — сверяет константы и все `+ 0x...`
 > в `*_fields` с таблицей из RE-доков (`A1_TRANSFER`/`A2_VINIT`/`A1_LOAD`/`A2_ISSUER`);
 > расхождения → FAIL. `prepare` запрещён, пока тесты и аудит не зелёные.
 
-Активная проба: `konchelga_stream_diag.rs` **v0.40.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`).
+Активная проба: `konchelga_stream_diag.rs` **v0.41.0** (Rust, DllMain-only DLL для загрузчика `VODKA\mods\*.dll`;
+`PROBE_VERSION="0.41.0"`, sha256 DLL `805f2ecb…513b`, **34/34** Rust-тестов). Отличие v0.41.0 от v0.40.0 —
+в `BANKMAP_KEYS` добавлен ключ `("ray", 0x5AD782C9)` (rayskiye внутри `flash_fm.rpf`, 11 ключей), остальные
+читаемые поля/offset'ы без изменений. Ниже описание базовой функциональности (от v0.40.0, всё сохранено).
 Read-only: не пишет файлы игры/архивы/ресурсы/аудио, не содержит gameplay/playback-кода; в память
 игры не пишет, game-функции не вызывает.
 

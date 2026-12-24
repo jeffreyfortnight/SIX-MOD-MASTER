@@ -12,7 +12,7 @@ audit and the synthetic unit tests are green. Catches the D59–D63 class of err
 via parent+0x7C instead of deck+0x7C).
 
 Usage:
-    python work/session108/probe_offset_audit.py [--rs PATH] [--report PATH]
+    python mods/konchelga_radio/tools/probe_offset_audit.py [--rs PATH] [--report PATH]
 """
 from __future__ import annotations
 

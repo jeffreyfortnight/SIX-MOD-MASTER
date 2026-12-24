@@ -1,0 +1,312 @@
+{
+  "schema": "run57-summary/1",
+  "run": 57,
+  "session_id": 111,
+  "version": "0.43.0",
+  "status": "CLOSED_VALID",
+  "launch": {
+    "count": 1,
+    "hooks_image_bases": [
+      "0x7ff83fdf0000"
+    ],
+    "launcher_start_utc": "2026-12-23T16:44:17.003680Z",
+    "launcher_end_utc": "2026-12-23T16:57:35.119613Z",
+    "wall_seconds": 798.12,
+    "hooks_t_max_ms": 795782,
+    "probe_version": "0.41.0",
+    "hooks_version": "0.12.0",
+    "hooks_ok0_occurrences": 22,
+    "vise_loaded": 2,
+    "first_category_select_ours_ms": 39813
+  },
+  "program_music_only": {
+    "category_select_ours_result_counts": {
+      "0x2be42a81": 72
+    },
+    "program_select_ours_out_cat_counts": {
+      "0x2be42a81": 72
+    },
+    "weighted_list_ours_counts": {
+      "prog_entries=1,list_count=1": 81
+    },
+    "weighted_list_ours_non_music_or_multientry": 0,
+    "category_avail_ours_counts": {
+      "0x2be42a81:1": 11
+    },
+    "track_select_ours_track_ptr_suffix_counts": {
+      "ray(AA4F)": 191,
+      "0x0": 4,
+      "budu(AA3B)": 2
+    },
+    "stream_setup_type1_durations_seen_s": [
+      196.341,
+      138.513
+    ],
+    "flash_fm_0x89290e4e_program_select_out_cat": {
+      "0x8c521f20": 1,
+      "0x2be42a81": 5,
+      "0x68dcf72c": 2,
+      "0x3f7364c0": 1,
+      "0xa69cd028": 1
+    }
+  },
+  "station_class208_objects": {
+    "MAIN_0x2930F83A0": {
+      "stream_setup_type1_budu": 5,
+      "stream_setup_type1_rayskiye": 3,
+      "state_wr": {
+        "1->2": 8,
+        "2->3": 6,
+        "3->4": 6,
+        "4->5": 6,
+        "5->6": 4,
+        "2->6": 2
+      },
+      "kills": {
+        "0x2930f83a0 reason=7 caller=0x4fd405c": 4,
+        "0x2930f83a0 reason=2 caller=0x12775c": 2
+      },
+      "probe_bundle_p1c0_0x137e": 25,
+      "probe_bundle_p1c0_0x137f": 0,
+      "position_segments_ms_and_s": [
+        {
+          "t0_ms": 37047,
+          "ret0_s": 72.5109,
+          "t1_ms": 40875,
+          "ret1_s": 75.9829,
+          "samples": 4
+        },
+        {
+          "t0_ms": 42485,
+          "ret0_s": 59.8282,
+          "t1_ms": 42485,
+          "ret1_s": 59.8282,
+          "samples": 1
+        },
+        {
+          "t0_ms": 65672,
+          "ret0_s": 83.0176,
+          "t1_ms": 179125,
+          "ret1_s": 196.4682,
+          "samples": 395
+        },
+        {
+          "t0_ms": 179375,
+          "ret0_s": 0.144,
+          "t1_ms": 375578,
+          "ret1_s": 196.352,
+          "samples": 701
+        },
+        {
+          "t0_ms": 375828,
+          "ret0_s": 0.096,
+          "t1_ms": 572047,
+          "ret1_s": 196.2987,
+          "samples": 711
+        },
+        {
+          "t0_ms": 572563,
+          "ret0_s": 0.2453,
+          "t1_ms": 617782,
+          "ret1_s": 45.4667,
+          "samples": 171
+        },
+        {
+          "t0_ms": 622469,
+          "ret0_s": 50.1387,
+          "t1_ms": 622469,
+          "ret1_s": 50.1387,
+          "samples": 1
+        },
+        {
+          "t0_ms": 629813,
+          "ret0_s": 57.4933,
+          "t1_ms": 629813,
+          "ret1_s": 57.4933,
+          "samples": 1
+        },
+        {
+          "t0_ms": 633141,
+          "ret0_s": 60.8267,
+          "t1_ms": 633141,
+          "ret1_s": 60.8267,
+          "samples": 1
+        },
+        {
+          "t0_ms": 656750,
+          "ret0_s": 84.432,
+          "t1_ms": 656750,
+          "ret1_s": 84.432,
+          "samples": 1
+        },
+        {
+          "t0_ms": 665828,
+          "ret0_s": 93.504,
+          "t1_ms": 665828,
+          "ret1_s": 93.504,
+          "samples": 1
+        },
+        {
+          "t0_ms": 690375,
+          "ret0_s": 118.0373,
+          "t1_ms": 768610,
+          "ret1_s": 196.272,
+          "samples": 287
+        },
+        {
+          "t0_ms": 769141,
+          "ret0_s": 0.2667,
+          "t1_ms": 795547,
+          "ret1_s": 26.6827,
+          "samples": 98
+        }
+      ],
+      "budu_natural_kills_reason7_t_ms": [
+        179188,
+        375703,
+        572203,
+        768844
+      ],
+      "budu_next_play_state5_ms": [
+        179328,
+        375828,
+        572438,
+        768969
+      ],
+      "ray_failed_on_MAIN_kills_t_ms": [
+        572250,
+        572297
+      ]
+    },
+    "NEXT_0x293117570": {
+      "stream_setup_type1_total": 364,
+      "stream_setup_type1_rayskiye": 364,
+      "state_wr": {
+        "1->2": 363,
+        "2->6": 363
+      },
+      "kills": {
+        "0x293117570 reason=2 caller=0x12775c": 363
+      },
+      "probe_handle": {
+        "total": 627,
+        "h=0xffff": 627,
+        "state=1": 627
+      }
+    },
+    "THIRD_0x2931552A0": {
+      "stream_setup_type3_total": 5,
+      "state_wr": {
+        "1->2": 4,
+        "2->3": 4,
+        "3->4": 4,
+        "4->5": 4,
+        "5->6": 4
+      },
+      "kills": {
+        "0x2931552a0 reason=7 caller=0x4fd405c": 4
+      },
+      "type3_setups": [
+        {
+          "t": 42516,
+          "out00": 140.7601,
+          "cat": "000000010EB9AB18",
+          "track": "00000002930F83A0",
+          "out20": "0000000293117570",
+          "ret": "0x7ff845fca101"
+        },
+        {
+          "t": 182953,
+          "out00": 337.0123,
+          "cat": "000000010EB9A62C",
+          "track": "00000002930F83A0",
+          "out20": "0000000293117570",
+          "ret": "0x7ff845fca101"
+        },
+        {
+          "t": 380610,
+          "out00": 533.8637,
+          "cat": "000000010EB9A824",
+          "track": "00000002930F83A0",
+          "out20": "0000000293117570",
+          "ret": "0x7ff845fca101"
+        },
+        {
+          "t": 574485,
+          "out00": 730.407,
+          "cat": "000000010EB9AB18",
+          "track": "00000002930F83A0",
+          "out20": "0000000293117570",
+          "ret": "0x7ff845fca101"
+        },
+        {
+          "t": 772547,
+          "out00": 926.9837,
+          "cat": "000000010EB9AA1C",
+          "track": "00000002930F83A0",
+          "out20": "0000000293117570",
+          "ret": "0x7ff845fca101"
+        }
+      ],
+      "state5_windows_ms": [
+        [
+          177985,
+          182953
+        ],
+        [
+          374250,
+          380610
+        ],
+        [
+          571125,
+          574469
+        ],
+        [
+          767641,
+          772532
+        ]
+      ],
+      "probe_handle": {
+        "total": 41,
+        "state=4": 20,
+        "state=5": 21
+      }
+    }
+  },
+  "stream_pick_ours_by_type_and_ret": {
+    "type=1 ret=0": 21,
+    "type=1 ret=11057202080": 8,
+    "type=1 ret=11057329520": 364,
+    "type=2 ret=0": 10,
+    "type=3 ret=11057582752": 5
+  },
+  "rayskiye_bank_and_root_cause": {
+    "bankmap_ray_found_loaded_4768224_lines": 2,
+    "bankmap_new_budu_found": true,
+    "store0_scanned_rows": 112077,
+    "unrelocated_class8_sref_row_value": 198194,
+    "raw_id_store": 0,
+    "raw_id_dense_idx": 198194,
+    "out_of_bounds_proof": "198194 >= store0 rows 112077",
+    "missing_ext_rel_file_offsets": [
+      "0x922eba",
+      "0x922ecb",
+      "0x922ecf"
+    ],
+    "budu_present_ext_rel_file_offsets": [
+      "0x922e8c",
+      "0x922e9d",
+      "0x922ea1"
+    ],
+    "sounds_ext_rel_fix_profile": "v44",
+    "installed_audio_rpf_sha256": "4cca042e6e9a62c17716792a514170d53cb1c383e848087d09f7344fa39efbc7"
+  },
+  "logs_sha256_uncompressed": {
+    "5dd50b690ac8dd33f296e3973ad4ca605fc1a38ad5ff4ba30b4c1228b1a54fe8": "c208.log",
+    "e2f60afcd5b6411ace6430eb11c6d5ef61b28047d09ecc5117edaf08197f5ff3": "hooks.log",
+    "1656845bc0c36f1025f2a675cbcd6ff559779a89fde754f1c924ac2040effdb4": "launcher.log",
+    "500b72c8a1c56a2a36f14781bfe037401161ef5e86cc5c03e87e0949fe505ceb": "probe.log",
+    "46b6373044df14537aa770fffaa66c67d1fceb5f751e6fcb2668d7093e670355": "vicerpf_mods.log",
+    "24a650ac0befc91c230fe5b7a22db061020db28becb1659661a994c8ab6aa53b": "vise.log"
+  }
+}

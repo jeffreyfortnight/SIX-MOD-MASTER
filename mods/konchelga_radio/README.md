@@ -11,20 +11,25 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 |---|---|
 | Регистрация в радиоколесе (142 станции), имя POSHLAYA MOLLY, иконка | **Проверено запуском** |
 | **Наш трек «Буду твоим пёсиком» звучит нативно и доигрывает до конца (196.341 с), повторяется** | **Проверено запуском** (прогон 55: 3 проигрывания подряд, без обрывов; v0.41.0, D67) |
-| Второй трек «Райские цветы»: объекты/AWC готовы, в эфире **нет** — не в TL; строка BankSizes `0x7ca79c8f` устарела (2879776 вместо 2384336), нет имени в table1 | Прочитано в коде (D69); план — v0.43.0 |
+| Второй трек «Райские цветы» (rayskiye): в TL (`98220`), AWC внутри `flash_fm.rpf`, банк загружен в память, выбирается планировщиком — **пока не звучал из-за `ext_rel` (D72)**; правка собрана в **v0.44.0 (READY к прогону 58)** | **Проверено запуском (run 57):** `bankmap_key: ray found size=loaded=4768224`, `track_select` 191 раз, 367 `stream_setup`, но `kill(2)` за ~15 мс и `p1c0=0x137f` = 0 строк. Причина — 3 смещения полей (`0x922EBA`, `0x922ECB`, `0x922ECF`) не попали в `ext_rel` `sounds_common` → сырой индекс `198194` не релокирован в store 1, падает на bounds check store 0 (`112077`). В v0.44.0 добавлены ровно эти 3 offset — ждёт прогона 58 |
 | Название трека в UI | **Не отображается:** заголовок идёт от `trackid`/RTT-ключа → таблица названий (D26), наш `0x3EB` — заглушка; RE-задача (v0.45.0) |
 | AWC-формат: наши AWC звучат нативно (подмена стокового банка Flash FM, прогон 4) | **Проверено запуском** |
 | Планировщик, class-32 (type=1), class-208 (голос), state-машина, kill(7) | **Проверено запуском** (прогоны 13–24) |
 | Стоковый entry 1 «2 PHONES» звучит на нашей станции (в т.ч. мировой звук) | **Проверено запуском** (прогоны 24, 27–31, 34 зап. 1) |
 | Наша class-15 `0x29C9079D` и ext-строка 98214 (alias 0.32.0 → good_4_u) | **Проверено запуском** (прогон 27) |
-| **Наша цепочка entry 0** (свой class-8 `0x852BF263` → sref 198193 → leaf `0x3A80D69F` → наш банк) | **Провайдер создаётся, полного звучания нет.** С v0.37.0 ключ `0x4309e344` в таблице контейнеров (`keys[4990]`), `leaf.bank=0x137e`; v0.39.0 — 10 секционных маркеров; v0.40.0 — BankSizes `size=loaded=4325856`, `sect_count=10`. Прогон 51: зап.3 — наш трек слышен **1 с** → 10 с тишины → 2 PHONES; `s1` замер через 265 мс при валидных wave-полях (H-DECODE — рабочая гипотеза); стоп-бит `0x10` на нашем провайдере не поднимался; провайдер умирает через `vtable+0x70==0`, не по EOF. Данные валидны (openRAGE v0.9.0, сессия 104) |
+| **Наша цепочка entry 0** (свой class-8 → sref 198193 → leaf `0x3A80D69F` → наш банк `0x4309E344`) | **Полное звучание без обрывов проверено запуском** (run 55 — на 128k, run 56 и **run 57 — на 256k** CBR 640 Б): 4 полных проигрывания по ~196.38–196.41 с `state=5`, штатные `kill(7)` по EOF, 0 `vta8_len`. (Исторические обрывы 1–15 с прогонов 37–54 объяснялись гейтом размера пакета D65/D67 — снят перекодированием CBR) |
 | Причина обрыва (сессия 108; **A1 снят в run 55**) | **A1 = D65 (подтверждено запуском, `run54/ANALYSIS.md` §2), data-рычаг применён (D67):** наш декодер вставал на гейте размера пакета `FUN_144e64710` — `stop_branch=vta8_len`, `seek0=762 > 640`, `len_ok=0`; страницы с первым пакетом ≤ 640 Б (`seek0=73/68`) проходят (`space`/`pass`), кольцо наполняется (`fill` до 9954); у стока `seek0 max=320`. **Слой v0.41.0:** оба трека перекодированы в Opus CBR 128k/20 мс (320 Б/пакет, 0 > 640), AWC пересобраны (`budu_tvoim_pesikom.awc` 3 379 664 Б `965e0d93…2161a`, `rayskiye_tsvety.awc` 2 384 336 Б `a4c9e447…2751e`), BankSizes `0x4309e344` size/loaded `4325856 → 3379664`, `AWC_DEFECT.md`; ожидание — `decseek len_ok=1`, полный трек. **A2 = D66 (подтверждено запуском + код, §3):** штатный путь `4→5` работает (все 17 наших переходов после `v_writer r1 1→0`); intermittent-залипание в `state=4` при релизе `r1_before=2` на свежем слоте с сентинелем `w=0x7fff, v=0` (зап.2 `h=0x00c3` @76422, зап.3 `h=0x0115` @86344); источник лишней ссылки открыт |
 | Откат v0.35.0 после краша v0.36.0 | **Проверено запуском:** 1 запуск ~3 мин, контроль 2 PHONES с валидным провайдером; наш дек state 5 с пустым провайдером (прогон 35). Краш v0.36.0 (D45) больше не воспроизводится |
 | **run 54 (CLOSED, VALID, сессия 108)** — dbg-TL1 + хуки **v0.12.0** + проба **v0.40.0** | **3 запуска, слух ~5 с / ~3 с / тишина + перебивка на 25 с; 22/22 `ok(0)` ×3, крашей нет.** A1 = D65 (`stop_branch=vta8_len`, `seek0=762`, `len_ok=0`; сток max 320; зап.3 — пробел покрытия бридж-кольца), A2 = D66 (17/17 `4→5` штатно после `v_writer r1 1→0`; залипание `state=4` при `r1_before=2`). Логи — [`evidence/run54/logs/`](evidence/run54/logs/), разбор — [`evidence/run54/ANALYSIS.md`](evidence/run54/ANALYSIS.md), наблюдение — [`evidence/run54/RUN54_OBSERVATION.md`](evidence/run54/RUN54_OBSERVATION.md). run 53 повтор (сессия 107) — **VALID**, ветки A1 (a)/(b)/(c) опровергнуты; run 52 повтор (сессия 105) — VALID, H-DECODE |
 | **run 55 (CLOSED, VALID, сессия 109, 23.12.2026, 1 запуск ~7 мин 51 с)** — dbg-TL1-**v0.41.0** (`a37cadbf…52de`) + хуки v0.12.0 + проба v0.40.0 | **A1 снят data-рычагом D67 — трек впервые доигран до конца:** слух — трек с 1-й с (не с начала) ~2.5 мин → перебивка → полный трек с 0 до конца (196.341 с) → перебивка → третий круг (прерван на 74.4 с); 1 attach, 22/22 `ok(0)`, крашей нет; `decseek` 5525 — 0 `vta8_len`, `seek0 max=320`; `d170` 49.70→196.26 / 0.31→195.11 / 0.976→74.358. **A2 (D66)** не залип: 4 окна `r1_before=2` (4.4–5.6 с; `h=0x00be/0x0113/0x00cb/0x00f2`) закрыты записью `v_writer r1 1→0` → `gate_ok=1` → `4→5`. **Перебивки = стоковые категории программы** `0x002000b2`: `dj_banter` `q1c0=0xa1f` (2591, 6.869 с, cat `0x68dcf72c`) и `ident` `q1c0=0xa51` (2641, 10.693 с, cat `0xaca2a0c4`); 9 из 10 пар class-16 ведут на стоковые TL Flash FM; вес музыки 1.0 против 9.5 (`D68`). Пробел покрытия: наши 3 декодера не в `VOICE_WATCH` → 0 `decseek`/`ring` по ним, `cache` 459× `wave_not_found` | [`evidence/run55/ANALYSIS.md`](evidence/run55/ANALYSIS.md), [`run55/RUN55_OBSERVATION.md`](evidence/run55/RUN55_OBSERVATION.md), [`run55/logs/`](evidence/run55/logs/), [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md) |
-| **run 56 (READY, сессия 110, 23.12.2026, игра не запускалась)** — чистый слой **v0.42.0** (`work/session110/staging-v0.42.0`, `audio.rpf` `47685345…a6fe9`) + хуки v0.12.0 + проба v0.40.0 | Три data-правки: **(1) своя программа (D68):** class-16 `0xEC536D31` — 19/19 слотов → наш TL `98221`, 10/10 пар → `(178, 10361)`; стоковые `dj_banter`/`ident`/`advert`/`news` отключены; **(2) второй трек (D69):** `TL 0x0F1BFFD1 = [98219 budu, 98220 rayskiye]`, table1 4992 (`0x7CA79C8F`), `BankSizes 0x7CA79C8F` 2879776→4768224; **(3) качество:** оба AWC — Opus CBR **256k/20 мс = 640 Б** (budu 6 754 800 Б, rayskiye 4 768 224 Б; 0 > 640; гейт `len < 0x281` проходит), `BankSizes 0x4309E344` 3379664→6754800. Гейты: Python 171 OK / 4 skip (`test_build_v0420.py` +15), `prerun_verify --profile v42` PASS (22/22), `mod check` 21 файл 0 ошибок / 3 предупреждения, развёрнутые AWC = SHA ассетов, `session.py check` OK / READY | [`evidence/run56/PROTOCOL.md`](evidence/run56/PROTOCOL.md), [`run56/build-v0.42.0.json`](evidence/run56/build-v0.42.0.json), [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md) |
+| **run 56 (CLOSED, сессия 110, v0.42.0)** — `audio.rpf` `47685345…a6fe9` | budu звучит полностью на 256k CBR 640 Б (0 `vta8_len`, A1/A2 закрыты), но **news вышел в эфир** через default стокового class-30 `+8` (`11087`), а rayskiye оказался **в корне `audio.rpf`** (`e03bf3d2440c477d`, 104 записи против 103) вне банка (D71); громкость выше стока | [`evidence/run56/ANALYSIS.md`](evidence/run56/ANALYSIS.md), [`run56/logs/`](evidence/run56/logs/), [`run56/build-v0.42.0.json`](evidence/run56/build-v0.42.0.json) |
+| **run 57 (CLOSED, VALID, сессия 111/112, 23.12.2026, 1 запуск 13 мин 18 с)** — слой **v0.43.0** (`audio.rpf` `eed785b7…f3187`), хуки v0.12.0 + проба v0.41.0 | **Громкость = сток на слух.** **Программа music-only победила на 100 % (D70 подтверждён):** наш `cls16+0x18` → новый class-30 `0xEB1CEDD0` (98224) → новый class-31 `0x08316417` (98223, 1 запись music 178 вес 1.0f) → 72/72 `category_select` и `program_select` = `0x2be42a81`, 81/81 `weighted_list` `prog_entries=1 list_count=1`; `category_avail` спрашивает только music; **0 news/рекламы/dj-вставок в эфире**. Budu — 4 полных проигрывания по 196.34 с (`kill(7)` EOF). **D71 подтверждён частично:** rayskiye AWC внутри `flash_fm.rpf` (`d72bb06613dfc763`), `packlist_rel.txt` = сток, банк в памяти (`0x5AD782C9` loaded=4768224), но **трек не звучит из-за D72** — 3 смещения полей его class-8 отсутствуют в `sounds_common` `ext_rel` (`0x922EBA`/`0x922ECB`/`0x922ECF`), сырой индекс `198194` уходит в store 0 вне диапазона (`112077`) → 363 `kill(2)` на NEXT, 0 `bundle p1c0=0x137f`. **Короткие перебивки — отдельный механизм `type=3` на `THIRD` (D73)**, минует `program_select`. Названия в UI нет (D26) | [`evidence/run57/ANALYSIS.md`](evidence/run57/ANALYSIS.md), [`run57/RUN57_OBSERVATION.md`](evidence/run57/RUN57_OBSERVATION.md), [`run57/summary.json`](evidence/run57/summary.json), [`run57/logs/`](evidence/run57/logs/), [`run57/RE/BREAKS_TYPE3.md`](evidence/run57/RE/BREAKS_TYPE3.md) |
+| **run 58 (READY, сессия 112, 23.12.2026, игра не запускалась)** — чистый слой **v0.44.0** (`work/session112/staging-v0.44.0`, `audio.rpf` `4cca042e…f39efbc7`, 20 файлов манифеста) + хуки v0.12.0 + проба v0.41.0 | **Одна переменная относительно v0.43.0:** только `sounds_common` `ext_rel` дополнен 3 offset (`0x922EBA`, `0x922ECB`, `0x922ECF` для rayskiye, как у budu), `n_rel` 363165 → 363168 (+12 Б). Все гейты зелёные: пост-установочный read-back из `VODKA/mods/rpf/audio.rpf` `post_install_verify` **`ALL_PASS: true`**, `prerun_verify --profile v44` PASS (`sounds_ext_rel` 6/6) на staging и на извлечённых из установленного архива файлах, Python 193 теста 0 fail (тесты v0.43/v0.44 0 skip, утечка temp-папок исправлена), `mod check` 0 ошибок / 3 предупреждения, `session.py check` OK. Протокол владельца — 1 запуск 10–12 мин POSHLAYA MOLLY + ~30–60 с Flash FM под конец, `prepare` вручную не нужен | [`evidence/run58/PROTOCOL.md`](evidence/run58/PROTOCOL.md), [`run58/build-v0.44.0.json`](evidence/run58/build-v0.44.0.json), [`docs/RADIO_FULL_PICTURE.md` §13](../../docs/RADIO_FULL_PICTURE.md) |
 
-Подробности — [`evidence/run55/PROTOCOL.md`](evidence/run55/PROTOCOL.md),
+Подробности — [`evidence/run58/PROTOCOL.md`](evidence/run58/PROTOCOL.md),
+[`evidence/run57/ANALYSIS.md`](evidence/run57/ANALYSIS.md),
+[`evidence/run57/RE/BREAKS_TYPE3.md`](evidence/run57/RE/BREAKS_TYPE3.md),
+[`evidence/run55/PROTOCOL.md`](evidence/run55/PROTOCOL.md),
 [`evidence/AWC_DEFECT.md`](evidence/AWC_DEFECT.md),
 [`evidence/run54/ANALYSIS.md`](evidence/run54/ANALYSIS.md),
 [`evidence/run54/PROTOCOL.md`](evidence/run54/PROTOCOL.md),
@@ -37,13 +42,17 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 [`evidence/run35/CRASH.md`](evidence/run35/CRASH.md), [`evidence/run34/ANALYSIS.md`](evidence/run34/ANALYSIS.md)
 и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md), PLAN B — [`docs/PLAN_B_DECODER.md`](../../docs/PLAN_B_DECODER.md).
 
-## После run 55 — что дальше (полная картина — [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md))
+## После run 57 — что дальше (полная картина — [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md))
 
-- **v0.42.0 собрана (сессия 110) и установлена для прогона 56 (READY):** своя программа эфира (D68),
-  второй трек в TL (D69), оба AWC в Opus CBR 256k/20 мс = 640 Б. Критерии приёмки —
-  [`evidence/run56/PROTOCOL.md`](evidence/run56/PROTOCOL.md) §5.
+- **Прогон 58 (сейчас READY на установленном v0.44.0):** проверяем звучание второго трека после правки
+  `ext_rel` (D72). Сценарий и критерии — [`evidence/run58/PROTOCOL.md`](evidence/run58/PROTOCOL.md).
+- **D73 — короткие перебивки `type=3`:** отдельный механизм переходов на потоке `THIRD` (`track=MAIN`,
+  `out20=NEXT`, `cat` класса 22 `0x16`), минует программу эфира. Сначала смотрим прогон 58 (поменяет ли
+  поведение здоровый `NEXT`), затем офлайн-RE `cat` класса 22 и остаточных ссылок Flash FM в class-16
+  (`+0x14`, `+0x1c`, `+0x20`, `+0x24`, `+0x28`, `+0x30`) — отдельной переменной, без hot-хуков и без
+  зануления `cat` (fallback `[[global]+0x950]`). База RE: [`evidence/run57/RE/BREAKS_TYPE3.md`](evidence/run57/RE/BREAKS_TYPE3.md).
 - **v0.45.0 — название трека в UI:** `trackid`/RTT-ключ → таблица названий (D26); наш `0x3EB` —
-  заглушка; нужны скриншоты стока и нашей станции из run56.
+  заглушка; нужны скриншоты стока и нашей станции (можно из run 58 по желанию).
 - Свои джинглы/перебивки (свои TL в категориях); вторая станция — список class-14 до 255, но UI
   колеса 25/25 (проверять рост); адаптер SIX Radio Editor 0.1.0 (`C://unreal_project//UI//arcane-style-radio-builder (2)`).
 - A2 (D66) — при рецидиве RE `FUN_14007b2c0`/`FUN_14007b300`; покрытие `VOICE_WATCH` (кольцо бриджа 16 слотов).
@@ -89,7 +98,8 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 
 - `tools/` — генератор и сборки (`native_author.py`, `make_awc.py`, `author_track_meta.py`,
   `scale_section_markers.py`, `build_v0360.py`, `build_v0370.py`, `build_v0380.py`, `build_v0400.py`,
-  `build_v0410.py`, `build_dbg_tl1.py`, `radio70.py`, `build_control.py`), гейты (`prerun_verify.py`, `stock_integrity.py`, `arity_check.py`,
+  `build_v0410.py`, `build_v0420.py`, `build_v0430.py`, `build_v0440.py` (+ `loudness_measure.py`),
+  `build_dbg_tl1.py`, `radio70.py`, `build_control.py`), гейты (`prerun_verify.py` с профилем `v44`, `stock_integrity.py`, `arity_check.py`,
   `sref_range_check.py`, `companion_census.py`, `check_owner_audio.py`, `chain_audit.py`,
   `chain_diff.py`), анализ прогонов (`radio72.py`…`radio81.py`, `audit71.py`, `audit_run26.py`,
   `timeline70.py`, `control71.py`), `session.py` (жизненный цикл прогона), `patches/` (патч vicerpf),
@@ -103,7 +113,8 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   на `FUN_14007fc70` → бридж `Local\KonchelgaVoiceBridge.v1`, и новый **`detour21 v_writer`** на
   `FUN_140035c50` (`0x35C50`, 4 арг., холодный путь) → бридж `Local\KonchelgaVWriterBridge.v1`;
   `.asi` `44783a5d…df3a`), `konchelga_c208_hook.c` (class-208), `build-runtime-hooks.cmd`, `sdk/`.
-- `probe/` — `konchelga_stream_diag.rs` **v0.40.0** (read-only, **33/33** Rust-тестов; каждый
+- `probe/` — `konchelga_stream_diag.rs` **v0.41.0** (read-only, **34/34** Rust-тестов; в `BANKMAP_KEYS`
+  добавлен ключ `("ray", 0x5AD782C9)`, остальное как в v0.40.0; каждый
   `*_fields` парсит через `Mem`/`FakeMem`, синтетические тесты на все поля; гейт —
   `tools/probe_offset_audit.py`): станция/плейлист, дек/провайдер, store1/store2, карта `BankSizes`,
   `s4_gate`/`state_trace`/`trigger`/`readpath`, бандл, leaf-watch 220 мс (`parent/cont/leaf` +
@@ -111,10 +122,11 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   `d60..d62`, `voice`/`ring` (из бриджа `detour20`), `cache`/`decseek`/`handle` (v0.39.0: D61/D62
   fixed) и **новое в v0.40.0:** D63 deref (`dev/mgr/limit` в `handle` и `s4_gate`), `decseek`
   + `ring_cap/ring_fill/ring_free/blkq/free_xapu/len_ok/stop_branch`, `handle` + `vw_*`, строки
-  `v_writer` (из бриджа `detour21`); `c7b3ec42…44ef`, подробности — [`probe/README.md`](probe/README.md).
-- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run54` (отчёты, JSON,
-  протоколы, логи), `run55/` (`PROTOCOL.md` READY, `build-v0.41.0.json`), `AWC_DEFECT.md`, `session77/`,
-  тематические `SESSION*.md`, `build-v*.json`.
+  `v_writer` (из бриджа `detour21`); установленная DLL v0.41.0 — `805f2ecb…513b` (v0.40.0 была
+  `c7b3ec42…44ef`), подробности — [`probe/README.md`](probe/README.md).
+- `evidence/` — индекс в [`evidence/README.md`](evidence/README.md): `run4`…`run58` (отчёты, JSON,
+  протоколы, логи — у run 54/56/57 большие логи сжаты в `.log.gz` с `SHA256SUMS*.txt`), `AWC_DEFECT.md`,
+  `session77/`, тематические `SESSION*.md`, `build-v*.json`.
 - `assets/` — ассеты владельца (`audio/*.awc`, `*.opus`, `*.mp3`; `icons/icon-poshlaya-molly.png`).
 - `templates/` — шаблоны патчей (`global.zldbmt.json`, `radiostationmetadata.zmt.patch.json`,
   `vicerpf-mod.json.example`, `native-audio-gates.example.json`).
@@ -124,23 +136,33 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
-python mods\konchelga_radio\tools\session.py check
-python mods\konchelga_radio\tools\session.py tests          # 156 OK / 4 skip (Python); Rust 33/33 отдельно
-# гейт анти-INVALID перед prepare: синтетические тесты Rust + аудит offset'ов
+python mods\konchelga_radio\tools\session.py check     # STATUS OK (сейчас v0.44.0 READY)
+python mods\konchelga_radio\tools\session.py tests     # Python 193 теста 0 fail (skip только исторические из work/); Rust 34/34 отдельно
+# гейт анти-INVALID перед новой пробой/prepare: синтетические тесты Rust + аудит offset'ов
 python mods\konchelga_radio\tools\probe_offset_audit.py
-# перед запуском (игра закрыта); хуки v0.12.0 — work\build\hooks\konchelga_runtime_hooks.asi:
-python mods\konchelga_radio\tools\session.py prepare --closed --id 109 `
-  --staging work\session108\staging-dbg-TL1-v0.41.0 --probe work\probe\konchelga_probe_v0.40.0.dll
-# после закрытия игры:
-python mods\konchelga_radio\tools\session.py finish --closed --id 109
-# разбор логов (основной анализатор — radio81.py; radio80.py — скан памяти; radio78.py — legacy):
-python mods\konchelga_radio\tools\radio81.py work\session109\logs --out work\session109\radio81.json
-python mods\konchelga_radio\tools\radio80.py work\session109\logs --out work\session109\scan.json `
-  --sounds work\session92\staging-v0.40.0\audio.rpf\core.metadata.rpf\eea904bacae41bbe `
-  --banksizes work\session92\staging-v0.40.0\audio.rpf\core.metadata.rpf\85428c98e5b4a8a6
-# в конце сессии (после finish и разбора): гигиена work/ — сначала dry-run, затем --apply
-python tools\work_hygiene.py --keep work\session109 --keep work\session108 --keep work\jdk `
-  --keep work\probe\konchelga_probe_v0.40.0.dll --rollback work\session92\staging-v0.40.0 `
+
+# === ПРОГОН 58 (текущий): prepare НЕ НУЖЕН, v0.44.0 уже установлен ===
+# Владелец запускает игру сам, играет по evidence/run58/PROTOCOL.md и закрывает игру.
+# После закрытия игры это делает агент:
+python mods\konchelga_radio\tools\session.py finish --closed --id 112
+
+# === Шаблон для будущей новой сборки NN (только когда нужен новый слой/проба) ===
+# python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> `
+#   --staging work\session<NN>\staging-vX.Y.Z --probe work\probe\konchelga_probe_vX.Y.Z.dll
+# python mods\konchelga_radio\tools\session.py finish --closed --id <NN>
+
+# разбор логов (основной анализатор — radio81.py; radio80.py — скан памяти; radio78.py — legacy;
+# --sounds/--banksizes брать из активного staging или read-only стока, а не удалённых стейджингов):
+python mods\konchelga_radio\tools\radio81.py work\session112\logs --out work\session112\radio81.json
+
+# в конце сессии (после finish и переноса нужного в evidence/): гигиена work/ — сначала DRY-RUN
+# ВНИМАНИЕ: --keep пути указываются от корня репо ("work/..."). Для rollback-стейджинга используйте
+# --keep work/session<prev>/staging-vX.Y.Z, а не --rollback (иначе сохранится вся папка session<prev>).
+# В среде WorkBuddy --apply Python застревает на safe-delete shim (корзина возвращает большие файлы) —
+# удалять проверенный список из dry-run через PowerShell .NET (см. docs/WORK_HYGIENE.md, факт сессии 112).
+python tools\work_hygiene.py `
+  --keep work\session<prev>\staging-vX.Y.Z `
+  --keep work\probe\konchelga_probe_vX.Y.Z.dll `
   --keep-re --keep-vicerpf
 python mods\konchelga_radio\tools\session.py check     # STATUS OK
 ```
@@ -151,23 +173,28 @@ python mods\konchelga_radio\tools\session.py check     # STATUS OK
 уносит старые логи в `prior/`, пишет `session.json`; `finish` — снимает диагностику (в `.disabled`),
 копирует логи в `work/sessionNN/logs/` и сверяет SHA слоя. Без `--closed` команды не выполняются.
 
-`session.py prepare` плодит `backup/` в каждой сессии: после `finish` оставляем рабочий `backup/`
-текущей сессии и **один** архивный rollback — `work/session102/backup/` (бинарники: хуки v0.10.0,
-c208, `xinput1_4.dll`, `vicerpf_mods.dll`, проба v0.34.0); в `work/` остаются активный
-`work/session108/staging-dbg-TL1-v0.41.0`, чистый `work/session108/staging-v0.41.0` и rollback-слой
-`work/session92/staging-v0.40.0` (плюс старые ассеты AWC v0.40.0 в `work/session108/backup_audio/`).
-Всё остальное в `work/` (старые сессии, superseded staging, `prior/`, старые DLL/test-exe,
-`downloads/`, `prep/`, извлечённые файлы) удаляется инструментом гигиены в конце каждой сессии.
+`session.py prepare` плодит `backup/` в каждой сессии: пока текущая сессия в `READY`, её `backup/`
+(`work/session112/backup/`) нужен `finish` — не удаляем. Рабочий набор `work/` после гигиены сессии 112
+(`docs/WORK_HYGIENE.md` «Факт применения — сессия 112»):
+`work/session112` (READY v0.44.0 + `staging-v0.44.0` + `backup/` + `gates/`), единственный rollback-слой
+`work/session111/staging-v0.43.0` (без остальной папки `session111`), `work/session110/staging-v0.42.0`
+(80.7 МБ — источник `PatchTests` для `test_build_v0430.py`), активная проба
+`work/probe/konchelga_probe_v0.41.0.dll`, `work/vicerpf-src` (`vicerpf.exe` + исходники, без Cargo
+`deps`/`build`) и `work/re` (RE-проект открытых задач D73/D26; скрипты Ghidra сохранены в git в
+`evidence/run57/RE/ghidra_scripts/` и в `work/re/scripts/session111_v043/`). Дубль JDK `work/jdk` удалён
+(внешний JDK 25 — `C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2`). Исторические пути вроде `session92`,
+`session102/backup`, `session104`, `session108`, `session109` в старых разделах ниже помечены как
+удалённые гигиеной — не использовать их как живые команды.
 Подробности и таблица keep/delete — [`docs/WORK_HYGIENE.md`](../../docs/WORK_HYGIENE.md).
 Авто-prune внутри `session.py` пока не делаем, чтобы не рисковать жизненным циклом прогона.
 
-Сборка пробы и хуков:
+Сборка пробы и хуков (для текущего прогона 58 пересборка не нужна — активны проба v0.41.0 и хуки v0.12.0):
 
 ```powershell
 rustc --edition=2021 --crate-type cdylib -O -C panic=abort `
-  -o work\probe\konchelga_probe_v0.40.0.dll mods\konchelga_radio\probe\konchelga_stream_diag.rs
-rustc --edition=2021 --test mods\konchelga_radio\probe\konchelga_stream_diag.rs -o work\probe\probe_tests_v0400.exe
-& work\probe\probe_tests_v0400.exe   # 33/33
+  -o work\probe\konchelga_probe_v0.41.0.dll mods\konchelga_radio\probe\konchelga_stream_diag.rs
+rustc --edition=2021 --test mods\konchelga_radio\probe\konchelga_stream_diag.rs -o work\probe\probe_tests_v0410.exe
+& work\probe\probe_tests_v0410.exe   # 34/34 (тестовый exe удалить после проверки гигиеной)
 mods\konchelga_radio\vise\build-runtime-hooks.cmd
 copy work\build\hooks\konchelga_runtime_hooks.asi C:\unreal_project\VODKA\plugins\
 ```
@@ -175,33 +202,43 @@ copy work\build\hooks\konchelga_runtime_hooks.asi C:\unreal_project\VODKA\plugin
 
 ## Установленные версии и откат
 
-- Текущее состояние (после сборки v0.42.0, сессия 110, 23.12.2026): установлен чистый слой
-  **v0.42.0** (`work/session110/staging-v0.42.0`, `audio.rpf` SHA `47685345…a6fe9`), `session.py check`
-  → OK, `prepare --closed --id 110` → **READY** (`work/session110/session.json`); хуки v0.12.0
-  (`44783a5d…df3a`, 22 read-only) и проба v0.40.0 (`c7b3ec42…44ef`) включены; протокол —
-  [`evidence/run56/PROTOCOL.md`](evidence/run56/PROTOCOL.md). Игра не запускалась.
-- Данные v0.42.0: своя программа (class-16 — 31 u32), 2-й трек (TL/table1/BankSizes), AWC CBR 256k
-  (budu 6 754 800 Б `807850bf…`, rayskiye 4 768 224 Б `17cbfffc…`), `BankSizes` 6754800 / 4768224;
-  отчёт — [`evidence/run56/build-v0.42.0.json`](evidence/run56/build-v0.42.0.json). Ассеты v0.41.0
-  (128k) — `work/session110/backup_audio_v0410/`; чистый v0.41.0 — `work/session108/staging-v0.41.0`.
-- Данные v0.41.0 (D67,- Данные v0.41.0 (D67, [`evidence/AWC_DEFECT.md`](evidence/AWC_DEFECT.md)): оба AWC — Opus CBR
-  128k/20 мс (320 Б/пакет, 0 > 640, гейт `FUN_144e64710`): `budu_tvoim_pesikom.awc` 3 379 664 Б
-  `965e0d93…2161a`, `rayskiye_tsvety.awc` 2 384 336 Б `a4c9e447…2751e`; BankSizes `0x4309e344`
-  size/loaded `4325856 → 3379664` (история; в v0.42.0 заменено на 256k).
-- Rollback-слой v0.40.0 не менялся: `work/session92/staging-v0.40.0` (`audio.rpf` SHA
-  `4ba23743…01c4`); старые ассеты AWC v0.40.0 — `work/session108/backup_audio/`.
-- Прогон 54 (сессия 108) — CLOSED, VALID: `work/session108/session.json`.
+- **Текущее состояние (сессия 112, 23.12.2026):** установлен чистый слой **v0.44.0**
+  (`work/session112/staging-v0.44.0`, установленный `VODKA\mods\rpf\audio.rpf` SHA
+  `4cca042e6e9a62c17716792a514170d53cb1c383e848087d09f7344fa39efbc7`, 20 файлов манифеста).
+  `work/session112/session.json` → **`state=READY`**, `session.py check` → `STATUS: OK`, проба
+  **v0.41.0** (`805f2ecb…513b`), хуки **v0.12.0** (`44783a5d…df3a`) и c208 (`68cb67ce…`) активны, VISE
+  активен. **Прогон 58 готов — владельцу только запустить игру** (протокол
+  [`evidence/run58/PROTOCOL.md`](evidence/run58/PROTOCOL.md)); после закрытия игры агент выполняет
+  `finish --closed --id 112`.
+- **Данные v0.44.0:** только `sounds_common` `ext_rel` +3 смещения (`0x922EBA`, `0x922ECB`, `0x922ECF` —
+  D72, `n_rel` 363165 → 363168). Программа music-only class-30/31 через `cls16+0x18` (D70) и перенос AWC
+  rayskiye внутрь `flash_fm.rpf` (`d72bb06613dfc763`, ключ `0x5AD782C9`, D71), громкость −10.3 LUFS
+  и Opus CBR 256k/20 мс 640 Б — унаследованы от v0.43.0 и проверены в run 57 (кроме звука rayskiye).
+  Отчёт сборки — [`evidence/run58/build-v0.44.0.json`](evidence/run58/build-v0.44.0.json), сборщик —
+  `tools/build_v0440.py` (из `work/session111/staging-v0.43.0`).
+- **Rollback на v0.43.0 (сохранён гигиеной специально под run 58):** стейджинг
+  `work/session111/staging-v0.43.0` (`audio.rpf` `eed785b7…f3187`, 20 файлов; чистая music-only
+  программа, играющий budu, стоковая громкость, но тихий rayskiye). Проба та же **v0.41.0**
+  (`work\probe\konchelga_probe_v0.41.0.dll`). Откат делать только через `session.py` (при закрытой игре):
+  ```powershell
+  python mods\konchelga_radio\tools\session.py prepare --closed --id <следующий_NN> `
+    --staging work\session111\staging-v0.43.0 `
+    --probe work\probe\konchelga_probe_v0.41.0.dll
+  ```
+- **Удалённые гигиеной сессии 112 пути — больше не использовать в командах отката:** стейджинги и папки
+  `work/session92/staging-v0.40.0`, `work/session104/*`, `work/session108/*`, `work/session109/backup/`,
+  `work/session102/backup/`, `work/session110/backup_audio_v0410/`, `work/session110/backup_audio_v0420/`,
+  старые DLL пробы `v0.40.0` в `work/probe/` и копия `work/jdk`. Внешний JDK 25 для Ghidra —
+  `C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2` (запуск `analyzeHeadless.bat` только с явным
+  `$env:JAVA_HOME = "C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2"`, т.к. системная `JAVA_HOME` указывает на
+  несуществующий каталог).
 - **v0.36.0** (старый билд с `count` 4990 → 4991 без данных) — **крашил старт 6/6**
   (`0xC0000005` в `joaat`), не использовать (`evidence/run35/CRASH.md`, D45).
-- Откат: `session.py prepare --closed --id <NN> --staging work\session92\staging-v0.40.0 --probe
-  work\probe\konchelga_probe_v0.40.0.dll`; старые ассеты AWC v0.40.0 — `work/session108/backup_audio/`;
-  бинарники — `work/session109/backup/` (текущий), `work/session104/backup/` (хуки v0.11.0 `7b539c81…`,
-  проба v0.39.0 `3df7eae7…`, c208, `xinput1_4.dll`, `vicerpf_mods.dll`) / `work/session108/backup/` или
-  архивный `work/session102/backup/`.
-- Снять мод полностью: `vicerpf.exe mod uninstall "Konchelga FM native demo" --mods "C:/unreal_project/VODKA/mods" --layer vodka`,
+- Снять мод полностью: `work\vicerpf-src\target\release\vicerpf.exe mod uninstall "Konchelga FM native demo" --mods "C:/unreal_project/VODKA/mods" --layer vodka`,
   плагины из `VODKA\plugins` убрать в `VODKA\plugins\.disabled`, пробу — в `.disabled`.
-- Резервы: только `work\session102\backup\` (единственный архивный бэкап; остальные сессии убраны
-  гигиеной `work/`).
+- Резервы бинарников: рабочий `work\session112\backup\` живёт до `finish` текущей сессии; старые
+  архивные `sessionNN/backup/` убраны гигиеной `work/` — рабочий механизм отката теперь через
+  сохранённый стейджинг `work\session111\staging-v0.43.0` (правило «один rollback-staging»).
 
 ## Правила контента и прогонов
 

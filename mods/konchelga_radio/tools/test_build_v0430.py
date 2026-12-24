@@ -2,8 +2,12 @@
 """Tests for build_v0430 (music-only class-30/31 program, rayskiye bank move, loudness norm)."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
+import shutil
+import stat
 import struct
 import sys
 import tempfile
@@ -35,6 +39,43 @@ OPUS_SRC = {
 
 def _tools_present() -> bool:
     return lm.FFMPEG.is_file() and b.VICERPF.is_file() and b.GAME_EXE.is_file() and (b.GAME_EXE.parent / "appdata0.rpf").is_file()
+
+
+def _cleanup_temp_tree(tmp_root: Path) -> None:
+    """Remove a temp dir created directly under work/ without leaking through trash shims."""
+    path = tmp_root.resolve()
+    if path.parent != b.WORK.resolve() or not path.name.startswith("t_b43_"):
+        raise ValueError(f"refusing to remove unexpected path: {path}")
+    if not path.exists():
+        return
+
+    def _onerr(func, p, _exc):
+        try:
+            os.chmod(p, stat.S_IWRITE)
+        except OSError:
+            pass
+        func(p)
+
+    try:
+        target = Path(tempfile.gettempdir()) / (path.name + "_rm")
+        if target.exists():
+            shutil.rmtree(target, onerror=_onerr)
+        os.rename(path, target)
+        shutil.rmtree(target, onerror=_onerr)
+    except OSError:
+        shutil.rmtree(path, onerror=_onerr)
+    if path.exists():
+        raise AssertionError(f"temp dir still present after cleanup: {path}")
+
+
+@contextmanager
+def _work_tempdir():
+    tmp_root = Path(tempfile.mkdtemp(prefix="t_b43_", dir=b.WORK))
+    try:
+        yield tmp_root
+    finally:
+        _cleanup_temp_tree(tmp_root)
+    assert not tmp_root.exists(), f"temp dir leaked: {tmp_root}"
 
 
 class PureBuildTests(unittest.TestCase):
@@ -124,7 +165,7 @@ class PureBuildTests(unittest.TestCase):
 @unittest.skipUnless(_tools_present(), "ffmpeg / vicerpf / game exe not available")
 class LoudnessAssetTests(unittest.TestCase):
     def test_final_assets_match_stock_loudness(self):
-        with tempfile.TemporaryDirectory(dir=b.WORK / "session111") as tmp:
+        with _work_tempdir() as tmp:
             for rel in (b.AWC_BUDU, b.AWC_RAY):
                 m = lm.measure_awc_file(b.AWC_SRC[rel], Path(tmp), b.VICERPF, b.GAME_EXE)
                 self.assertTrue(m["wrapper_bytes_verified"])
@@ -239,7 +280,7 @@ class PatchTests(unittest.TestCase):
             b.patch_bank(bytes(bad))
 
     def test_build_source_gate_rejects_non_v0420(self):
-        with tempfile.TemporaryDirectory(dir=b.WORK / "session111") as tmp:
+        with _work_tempdir() as tmp:
             fake_src = Path(tmp) / "src"
             fake_dst = Path(tmp) / "dst"
             fake_src.mkdir()
@@ -251,7 +292,7 @@ class PatchTests(unittest.TestCase):
                 b.build(fake_src, fake_dst, run_loudness=False)
 
     def test_full_build_tree_and_manifest(self):
-        with tempfile.TemporaryDirectory(dir=b.WORK / "session111") as tmp:
+        with _work_tempdir() as tmp:
             dst = Path(tmp) / "staging-v0.43.0-test"
             info = b.build(SRC_STAGING, dst, run_loudness=False)
             self.assertEqual(info["status"], "STAGED_ONLY")

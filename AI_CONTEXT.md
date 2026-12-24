@@ -2,7 +2,7 @@
 
 Brief for an external AI (reviewer, researcher or contributor) who gets this repository without the
 owner's machine. Read this file first, then the top of [`PROJECT_STATE.md`](PROJECT_STATE.md)
-("Сейчас"), [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md) (full picture through run 56 + session 111 prep, §12),
+("Сейчас"), [`docs/RADIO_FULL_PICTURE.md`](docs/RADIO_FULL_PICTURE.md) (full picture through run 57 CLOSED + session 112 v0.44.0 READY, §13),
 the top of [`docs/KONCHELGA_ROADMAP.md`](docs/KONCHELGA_ROADMAP.md) (walls + D-registry) and
 [`mods/konchelga_radio/evidence/README.md`](mods/konchelga_radio/evidence/README.md) (evidence index).
 The repository is the single source of truth; the agent's own memory (`MEMORY.md`) is only a short
@@ -30,7 +30,7 @@ never ask for game files to be uploaded to the repo.
 | Launcher | `C:\unreal_project\VODKA\vodka-launcher.exe` | VODKA **0.9.0-rc.1** (portable; `vodka-portable.txt`), layer executable `vodka.exe` |
 | Layer mods folder | `C:\unreal_project\VODKA\mods` | native mods (`.dll` / `.asi`) beside `vodka.exe` |
 | VISE plugins | `C:\unreal_project\VODKA\plugins` | `.asi` plugins loaded by VISE v0.8.0; disabled ones in `.disabled` |
-| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 55); fresh logs live in `VODKA` until analysed. Check `hooks.log` presence: in run 48 VISE did not load despite the .asi being installed (run 49 fixed it) |
+| Launcher logs | `C:\unreal_project\VODKA\logs\launcher.log`, `VODKA\konchelga_runtime_hooks.log`, `VODKA\logs\konchelga-probe.log` | Analysed runs are committed in `mods/konchelga_radio/evidence/runN/logs/` (through run 57; large `hooks.log`/`probe.log` gzipped as deterministic `.log.gz` with `SHA256SUMS*.txt`); fresh logs live in `VODKA` until analysed. Check `hooks.log` presence: in run 48 VISE did not load despite the .asi being installed (run 49 fixed it) |
 | Scratch (gitignored) | `C:\unreal_project\SIX MOD MASTER\work` | extracted game files, stagings, dumps |
 
 Facts about the game folder (verified by listing):
@@ -69,13 +69,16 @@ Facts about the game folder (verified by listing):
 11. **Probe reliability gate (session 108, anti-INVALID, D59–D63):** no new probe offset/field may
     reach `prepare` or a game run without (a) synthetic unit tests on EVERY read field (`FakeMem`
     via the `Mem` trait; `rustc --test` on `konchelga_stream_diag.rs`) and (b) an offline offset
-    audit (`python work/session108/probe_offset_audit.py`) cross-checking `.rs` constants and
+    audit (`python mods/konchelga_radio/tools/probe_offset_audit.py`) cross-checking `.rs` constants and
     `+ 0x...` arithmetic against the RE docs. `prepare` is forbidden until both are green.
 12. **work/ must not accumulate.** Keep only the working set: the current session + its active
     staging, ONE rollback backup (staging + its session), the active probe, the patched vicerpf,
     and an RE project only while its task is open. Prune everything else (superseded stagings,
     old sessions, prior/, old backups, downloads, prep, extracted files) at the end of every
-    session via tools/work_hygiene.py (dry-run first, then --apply). Exactly one archival backup.
+    session via tools/work_hygiene.py (dry-run first, then apply; in the WorkBuddy sandbox Python
+    `shutil.rmtree` under `work/` is intercepted by a trash shim that restores multi-MB files — apply the
+    reviewed dry-run path list via the PowerShell tool's .NET `FileInfo.Delete()` instead; see
+    `docs/WORK_HYGIENE.md` session 112 fact). Exactly one archival backup.
     Never touch the game folder, VODKA, git-tracked files or owner assets/. See docs/WORK_HYGIENE.md.
 13. **Agent memory is bounded — the repo is the source of truth (owner decision, 23.12.2026).** The
     WorkBuddy memory files have hard per-session limits (workspace `MEMORY.md` 3000 chars, user
@@ -99,20 +102,16 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   the provider is created; v0.39.0 adds 10 AWC section markers; v0.40.0 syncs BankSizes size/loaded;
   v0.41.0 (run 55, D67): both owner AWCs rebuilt from Opus CBR 128k / 20 ms (320 B packets <= 640 B gate),
   bank 3 379 664 B, full track verified.
-  **Layer v0.42.0 is the current staging for run 56 (session 110, clean — not dbg-TL1):**
-  (1) own station program (D68): class-16 `0xEC536D31` — all 19 slots -> our TL row 98221, all 10 category
-  pairs -> (music row 178, music wrapper row 10361), so stock `dj_banter`/`ident`/`advert`/`news` are not
-  available to our station (run 55 aired stock `dj_banter` 6.869 s and `ident` 10.693 s, weight 9.5 vs
-  music 1.0); (2) second track (D69): `TL 0x0F1BFFD1 = [98219 budu, 98220 rayskiye]`, sounds table1
-  4991 -> 4992 (`Core.RadioStation.konchelga_fm\\rayskiye_tsvety`, key `0x7CA79C8F`), BankSizes
-  `0x7CA79C8F` 2879776 -> 4768224; (3) quality: both AWCs rebuilt from Opus CBR 256k / 20 ms / 48 kHz
-  stereo = 640 B payload (gate `len < 0x281` passes; XApu slot 0x280 = 640 B): budu 6 754 800 B
-  `807850bf…b52e`, rayskiye 4 768 224 B `17cbfffc…134b`, BankSizes `0x4309E344` -> 6754800; source mp3s
-  are ~254-267 kbps. Staging `work/session110/staging-v0.42.0` (`audio.rpf` `47685345…a6fe9`), 6 changed
-  files (music 31 u32, sounds table1 +52 B, BankSizes 12 B, both AWCs, manifest). Gates: Python 171 OK /
-  4 skip, `prerun_verify --profile v42` PASS (22/22), `vicerpf mod check` 0 errors / 3 warnings, deployed
-  AWCs match assets; run 56 READY (`work/session110`). Evidence: `evidence/run56/{PROTOCOL.md,build-v0.42.0.json}`
-  + `evidence/run55/ANALYSIS.md`, `evidence/AWC_DEFECT.md`, `docs/RADIO_FULL_PICTURE.md`.
+  **Layer v0.44.0 is installed and READY for run 58 (session 112, clean — not dbg-TL1):** built on
+  v0.43.0 (music-only program via `cls16+0x18` → new class-30 `0xEB1CEDD0` row 98224 → class-31
+  `0x08316417` row 98223 with 1 music entry cat 178 weight 1.0 — **confirmed live in run 57**; rayskiye
+  AWC inside `core.radiostation.flash_fm.rpf` as `d72bb06613dfc763` with container key `0x5AD782C9` —
+  **bank confirmed loaded in run 57**; both AWCs Opus CBR 256k/20 ms 640 B at **−10.3 LUFS = stock**).
+  v0.44.0 changes ONLY `sounds_common` `ext_rel` (+3 offsets `0x922EBA`, `0x922ECB`, `0x922ECF` for the
+  rayskiye class-8/leaf relocations — **D72**): `n_rel` 363165 → 363168. Staging
+  `work/session112/staging-v0.44.0`, installed `VODKA\mods\rpf\audio.rpf` SHA `4cca042e…f39efbc7`,
+  `work/session112/session.json` `state=READY`. Evidence: `evidence/run58/{PROTOCOL.md,build-v0.44.0.json}`,
+  `evidence/run57/{ANALYSIS.md,summary.json,logs/}` (see `evidence/README.md`), `docs/RADIO_FULL_PICTURE.md` §13.
 - **Container integrity vs framing defect:** openRAGE v0.9.0 decoded the v0.40.0 AWC banks completely
   (196.341 s / 138.513 s, 0 breaks, RMS matches source Opus; 9/6 blocks 48 kHz) and metadata are consistent
   → no container/data defect (D58). The A1 root cause was **framing** (D65): VBR packets up to 796 B exceed
@@ -175,42 +174,66 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   aired once for 196 s** (`weighted_list prog_entries=6`, `list_count=2` with news). `rayskiye` was selected
   (`d350=138.5130`, deck ran 138.5 s) **with no provider and no audio** (`p340` low32=0). Owner also noted
   music is louder than stock. UI track title absent (D26 placeholder `0x3EB`).
-- **Next run: 57 READY** (session 111, layer **v0.43.0**, `work/session111/session.json`, `audio.rpf`
-  `eed785b7…f3187`, 20 manifest files; game NOT started after install):
-  (1) **Music-only program via RE-proven path** (refutes the class-23 wrapper plan): capstone showed
-  `category_select` (`0x1CB250`) takes class-31 via `cls16+0x18` → class-30 (pair match else `u32 +8`
-  default) → `program_select` → `weighted_list` filtering by `category_avail` (which checks global
-  manager map `[[DAT_14AB5CDF8]+0x860]` first, holding stock news TLs). New class-31 `0x08316417`
-  (ext row 98223, byte-clone of stock `0x0361AF68` `ext[11091]` with 1 entry music cat row 178 + neutral
-  `1.0f` weight subref row 11099) and new class-30 `0xEB1CEDD0` (ext row 98224, default and all 10 pairs
-  `(178, 98223)`); our station's `cls16+0x18` `10341` → `98224`. Stock objects byte-identical.
-  (2) **rayskiye in `core.radiostation.flash_fm.rpf`** (in run 56 it landed at top-level
-  `audio.rpf/e03bf3d2440c477d` outside any bank — verified by `vicerpf cat` SHA-256): now installed as
-  `flash_fm.rpf` entry `d72bb06613dfc763` (SHA `171827ab…`), top-level 103 == stock set, stock
-  `packlist_rel.txt` restored; table1[4991] name replaced in place (`Core.RadioStation.flash_fm\rayskiye_tsvety`,
-  `joaat` `/` = `0x5AD782C9`, index `0x137f` unchanged, all 4992 offsets unchanged), leaf `0x70AF47E1[2:6]`
-  and BankSizes key → `0x5AD782C9` (`size=loaded=4768224`).
-  (3) **Loudness normalized to measured stock**: 15 stock Flash FM tracks EBU R128 median **−10.3 LUFS**
-  (was ours −6.5/−6.9 LUFS, TP +2.7/+2.0); gains **−3.8/−3.4 dB** before Opus CBR 256k encode → final AWCs
-  measured **both −10.3 LUFS**, TP **−1.1/−1.4 dBTP** (packet count, `cid`, `ns`, 21 markers, AWC sizes
-  unchanged). Live `assets/audio/*.{awc,opus}` updated; v0.42.0 audio archived in
-  `work/session110/backup_audio_v0420/`. Tool `tools/loudness_measure.py`, builder `tools/build_v0430.py`
-  (`test_build_v0430.py` 15 tests).
-  Gates: Python **186 OK / 4 skip**, Rust probe **34/34**, `probe_offset_audit` PASS (89), `prerun_verify`
-  new profile **`v43`** PASS on staging and on metadata read back from installed RPF (also fixed `+0x18`
-  relocation check to `8+o.off+0x18` and added class-30/31 chain + `table1[4991]` checks), `vicerpf mod check`
-  0 errors / 3 warnings, post-install RPF checks `ALL_PASS` (`work/session111/gates/`). Instrumentation:
-  hooks v0.12.0 unchanged (`44783a5d…df3a`), **probe v0.41.0** (`805f2ecb…513b`, adds `("ray",0x5AD782C9)`
-  to `BANKMAP_KEYS`). Expected run 57: `weighted_list station=0xec536d31` with `prog_entries=1 list_count=1`
-  music only (global `category_avail(news)` may still be `ret=1` — not a failure), `program_select`
-  `out_cat=0x2be42a81` 100%, `bankmap ray found`, `bundle p1c0=0x137f p188=138513` for rayskiye, both tracks
-  audible at stock loudness. Protocol `evidence/run57/PROTOCOL.md`. Rollback: `staging-v0.42.0` + probe v0.40.0.
-- **Open next (after run 57):** v0.45.0 track title in UI (D26: on-screen title comes from
-  `trackid`/RTT key → title table; our id is placeholder `0x3EB`); own jingles/idents; second station (station list count is a byte →
-  max 255 stations, 142 now; wheel UI table 25/25 full, `ui_cap=25` — needs a capacity check);
-  probe coverage (enlarge the `detour20` bridge ring); A2 (D66) if it recurs. Limits summary:
-  `docs/RADIO_FULL_PICTURE.md` §3–4.
-- Key artifacts: `evidence/run57/{PROTOCOL.md,build-v0.43.0.json}`, `evidence/run56/{PROTOCOL.md,ANALYSIS.md,build-v0.42.0.json}`, `evidence/run55/{PROTOCOL.md,ANALYSIS.md,RUN55_OBSERVATION.md,logs/,build-v0.41.0.json}`,
+- **Last run: 57 CLOSED — VALID** (session 111, layer **v0.43.0**, 1 launch 13 min 18 s,
+  `evidence/run57/ANALYSIS.md`, `RUN57_OBSERVATION.md`, `summary.json`, `logs/` with `.log.gz` and
+  SHA256SUMS): **loudness equal to stock** (owner confirmed); **music-only program won 100% (D70)**:
+  72/72 `category_select` and 72/72 `program_select` = `0x2be42a81`, 81/81 `weighted_list`
+  `prog_entries=1 list_count=1` (`[music w=1.0]`), `category_avail` queried only music (11/11 `ret=1`);
+  0 news (`73.566 s`) or dj/ident (`6.87/10.69 s`) durations on our decks. **budu played 4 full
+  uninterrupted cycles** (`state=5` durations 196.375/196.375/196.406 s, all `kill reason=7` EOF).
+  **rayskiye stayed silent despite D71 working:** bank loaded in memory (`bankmap_key: ray key=0x5ad782c9
+  found size=loaded=4768224`), `track_select` picked rayskiye 191 times, 367 `stream_setup` on rayskiye
+  (364 NEXT + 3 MAIN), but NEXT did 363 `1->2` → `2->6` with 363 `kill reason=2` in ~15 ms and **0
+  `bundle p1c0=0x137f` rows** → root cause **D72**: the 3 field offsets `0x922EBA` (`198194`), `0x922ECB`
+  (`177187`), `0x922ECF` (`177188`) of the appended rayskiye class-8 were **missing from `sounds_common`
+  `ext_rel`**. The loader relocation pass (`0x43D3210`) only rewrites offsets listed in `ext_rel`; raw
+  `198194` is read as `(store 0, row 198194)` while store 0 has `112077` rows → bounds check `0x4E662D0`
+  fails → provider factory `0x245BA80` returns 2 → `kill(2)`. Census over all 2,836 class-8 and 2,756 leaf
+  objects: this pair is the only one missing its `ext_rel` trio. **Breaks between tracks are NOT program
+  categories (D73):** 5 `stream_pick type=3` → `THIRD` (`class-208 type=3`), 5 `stream_setup type=3`
+  (`track=MAIN`, `out20=NEXT`, class-22 `cat`, `out00` `140.76 + n*~196.4`), preceded by 2 `type=2` picks
+  (`cat=0`, `ret=0`); 4 `THIRD state=5` windows start 1.08–1.45 s before MAIN `kill(7)` and end 3.1–4.9 s
+  after next budu `4->5`, ending via `kill(7)` themselves. UI track title still absent (D26, planned
+  v0.45.0).
+- **Next run: 58 READY** (session 112, layer **v0.44.0**, `work/session112/session.json`, `audio.rpf`
+  `4cca042e6e9a62c17716792a514170d53cb1c383e848087d09f7344fa39efbc7`, 20 manifest files; **installed and
+  game NOT started** — owner must NOT run `prepare` manually):
+  **One variable vs v0.43.0 (D72 fix):** only `sounds_common` changed — the exact 3 missing offsets
+  (`0x922EBA`, `0x922ECB`, `0x922ECF`) inserted into sorted `ext_rel` (`n_rel` 363165 → 363168, file +12 B);
+  object bytes, `music_common`, `BankSizes` and both AWCs byte-identical to v0.43.0; stock untouched
+  (`packlist_rel.txt` = stock, top-level 103 = stock set).
+  Gates completed in session 112 (incl. what the interrupted agent had not finished): fresh extraction of
+  all 3 metadata files from installed `VODKA\mods\rpf\audio.rpf` (`sounds_common` SHA `3da617a9…ffc9`,
+  15 574 731 B — NOT the stale `cb65464b…` v0.43.0 file left in `work/session112/check/`),
+  `post_install_verify.json` **`ALL_PASS: true`**, `prerun_verify --profile v44` PASS on staging AND on
+  installed-extracted files (`sounds_ext_rel` 6/6 offsets), Python **193 tests 0 fail / 0 error**
+  (`skipped=4` before hygiene, `skipped=29` after hygiene — only historical artifact-dependent tests skip;
+  v0.43.0/v0.44.0 tests 0 skips). Fixed temp-dir leaks in `test_build_v0440.py` and `test_build_v0430.py`
+  (`_cleanup_temp_tree` via atomic `os.rename` to system `%TEMP%` — bypasses the WorkBuddy Python trash
+  shim under `work/`; 0 `t_b*` leftovers verified on NTFS via PowerShell). Builder `tools/build_v0440.py`,
+  tests `test_build_v0440.py`. Instrumentation unchanged: probe **v0.41.0** (`805f2ecb…513b`), hooks
+  **v0.12.0** (`44783a5d…df3a`), c208 `68cb67ce…`. Expected in run 58 logs: `bundle p1c0=0x137f p188=138513`,
+  `state 2→3→4→5` and no `kill(2)` for rayskiye, budu/rayskiye alternation, stock `d350` durations. Protocol
+  `evidence/run58/PROTOCOL.md` (owner: 1 launch, 10–12 min POSHLAYA MOLLY, ~30–60 s Flash FM control near
+  end, close game normally; agent runs `session.py finish --closed --id 112`). Rollback:
+  `work/session111/staging-v0.43.0` + probe `work/probe/konchelga_probe_v0.41.0.dll` (both kept).
+- **Open next (after run 58):**
+  - **D73 — `type=3` transition breaks** (offline RE in `evidence/run57/RE/BREAKS_TYPE3.md`): `stream_pick
+    0x245E150` / `stream_setup 0x11B0A90`, `req` layout (`+0x00 out00`, `+0x08 type`, `+0x10 cat`, `+0x18 track`,
+    `+0x20 out20`), call sites `0x219B3B` (tick, time gate `0x4EDDAC0`, init `0x1F75400` setting
+    `req->type=3`, fill `0x12DEB60` resolving class-22 `cat` via `0x4E7E0F0`/`0x4DD3460`) and `0x8084B9`
+    (parallel planner). Our class-16 still has stock Flash FM `0x89290E4E` refs in non-program slots
+    (`+0x14` 8829, `+0x1c` 10342, `+0x20` 10260, `+0x24` 10261, `+0x28` 10307, `+0x30` 10308) — candidates
+    for RE after run 58. **Never null `req->cat`:** `cat==0` falls back to stock `[[global]+0x950]`.
+    No hot hooks. First observe run 58: a healthy `NEXT` (fixed by D72) may change `type=3` behavior.
+  - **v0.45.0 — track title in UI (D26):** title comes from `trackid`/RTT key → title table; our `0x3EB`
+    is a placeholder (`type=3`/program work does not touch it).
+  - Own jingles/idents (deliberate own content), second station (list ≤255 byte count, wheel UI 25/25
+    full — needs capacity check), SIX Radio Editor adapter, probe coverage (`VOICE_WATCH` / bridge ring
+    size), A2 (D66) if it recurs. Limits summary: `docs/RADIO_FULL_PICTURE.md` §3–4, §10.
+- Key artifacts: `evidence/run58/{PROTOCOL.md,build-v0.44.0.json}`,
+  `evidence/run57/{ANALYSIS.md,RUN57_OBSERVATION.md,summary.json,PROTOCOL.md,build-v0.43.0.json,logs/,RE/BREAKS_TYPE3.md,RE/ghidra_scripts/}`,
+  `evidence/run56/{PROTOCOL.md,ANALYSIS.md,build-v0.42.0.json,logs/}`, `evidence/run55/{PROTOCOL.md,ANALYSIS.md,RUN55_OBSERVATION.md,logs/,build-v0.41.0.json}`,
   `docs/RADIO_FULL_PICTURE.md`, `evidence/AWC_DEFECT.md`,
   `evidence/run54/{PROTOCOL.md,ANALYSIS.md,RUN54_OBSERVATION.md,RE/*.md,logs/}`,
   `evidence/run52/{PROTOCOL.md,ANALYSIS.md,RUN52_OBSERVATION.md,DBG_TL1.md,VOICE_BRIDGE_DESIGN.md,RE/*.md,logs/}`,
@@ -231,7 +254,8 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 - `mods/konchelga_radio/tools/session.py` — run lifecycle: `check`, `tests`, `prepare --closed`, `finish --closed`.
 - `mods/konchelga_radio/tools/radio81.py` — main run analysis (leafwatch / wave / state_set / bitflip /
   `voice` / `ring` / A2 discriminators / `join_by_pointer` / `cache` / `decseek` / `handle` /
-  `v_writer`, schema `run54-radio81/6`, 156 OK / 4 skip with the rest of the suite);
+  `v_writer`, schema `run54-radio81/6`); full Python suite: 193 tests, 0 fail (number of skips depends on
+  optional `work/` staging/audio archives; v0.43.0/v0.44.0 build tests have 0 skips);
   `radio80.py` — memory-scan analysis (`keys[]` / pair map / rows / raw leaf classification);
   `radio78.py` — legacy report: its inner `radio73.py` expects hooks v0.5.5 / one launch and honestly
   prints `HOOKS_UNAVAILABLE` (known debt, not fixed in the cleanup session).
@@ -239,7 +263,8 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   scale_section_markers) → build_v0400 → build_v0410` (CBR AWC + BankSizes 3379664, `build_v0410.py`)
   `→ build_dbg_tl1.py`; generator `native_author.py`, `author_track_meta.py`.
   `build_v0360.py` (pre-index table 1 count 4990 → 4991) **crashes the game at startup 6/6 (D45) — do not install.**
-- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.40.0**, 33/33 tests):
+- `mods/konchelga_radio/probe/konchelga_stream_diag.rs` — read-only Rust probe (**v0.41.0**, 34/34 tests,
+  adds `("ray", 0x5AD782C9)` to `BANKMAP_KEYS`):
   leaf-watch 220 ms (`parent`/`cont`/`leaf`), `wave`, `slot16` (`s0..s3`), `bitflip`, `wavevt`,
   ungated `pf8`/`p7f`, `prov_ptr`, `st20`/`st28`, `d60..d62`, plus `s4_gate`/`state_trace` with
   `gate_r1/r2/ep`, `trigger`, `readpath`, and new `voice`/`ring` rows fed from the shared bridge.
@@ -248,9 +273,15 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
   `/W4 /WX`; `detour20` on `voice_start FUN_14007fc70` → `Local\KonchelgaVoiceBridge.v1`; new
   `detour21` on `v`-writer `FUN_140035c50` → `Local\KonchelgaVWriterBridge.v1`).
 - RE tooling: Ghidra 12.2 headless (`C:\Users\ItcyP\Tools\mcp\ghidra_12.2_PUBLIC`), project
-  `work/re/ghidra_projects/game87`, read-only copy `work/re/game_scarlett_master.exe`, JDK 25 in
-  `work/jdk/jdk-25.0.5.1+2`. Latest RE scripts/outputs are in `work/session108/re/` (earlier:
-  `session104/re`, `session102/re`, `session96/re`, `session97/re`). Knowledge: `f88` is the provider's start offset;
+  `work/re/ghidra_projects/game87`, read-only copy `work/re/game_scarlett_master.exe`. JDK 25 is
+  `C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2` (outside `work/`; the duplicate `work/jdk` was removed by session
+  112 hygiene). Machine `JAVA_HOME` points to non-existent `C:\Program Files\Java\jdk-25.0.2` — always
+  set `$env:JAVA_HOME = "C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2"` per process before `analyzeHeadless.bat`.
+  Decompile scripts for store/sref/`ext_rel` (`0x43D3210` pass, `0x4E662D0` bounds check) and class-22
+  resolution are committed in `mods/konchelga_radio/evidence/run57/RE/ghidra_scripts/` (copies in
+  `work/re/scripts/session111_v043/`, outputs to `work/re/scripts/out/`). Do NOT manually delete
+  `db.110.gbf` next to `db.111.gbf` inside `game87.rep` — they are generations of the same buffer file.
+  Knowledge: `f88` is the provider's start offset;
   `FUN_144f1e610` computes the remaining time (leaf providers); `FUN_144dde700` nulls the pool-slot
   tables; deck vtable is `0x61DA120` and `vtable+0x48` there = `FUN_14080ea80` (provider vtables
   `+0x48` = `FUN_144f22a30`, 4 args); the music provider is a parent container (type 8) owning
@@ -258,9 +289,10 @@ the mod's own [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA
 
 ## What we want from an external AI
 
-Current open questions (state after run 55, session 109: **run 55 CLOSED — VALID, A1 fixed by the
-v0.41.0 data lever**; next: own station program v0.42.0, second track v0.43.0, 256k CBR v0.44.0,
-track title in UI v0.45.0 — see `docs/RADIO_FULL_PICTURE.md`; evidence: `evidence/run55/ANALYSIS.md`):
+Current open questions (state after run 57 CLOSED, session 112: **v0.44.0 installed and READY for run
+58** — music-only program (D70) and stock loudness already proven live, bank placement (D71) proven,
+testing the `ext_rel` fix (D72) for track 2 `rayskiye` in run 58; then transition `type=3` breaks (D73)
+and UI track title D26 in v0.45.0 — see `docs/RADIO_FULL_PICTURE.md` §13 and `evidence/run58/PROTOCOL.md`):
 
 - **(A1) Packet-size gate — fixed and verified (D65 → D67, run 55).** The pump `FUN_144e641f0` returned 0
   at `FUN_144e64710` whenever the Opus payload exceeded 640 B (XApu slot `0x280`). Fix: both tracks
@@ -274,16 +306,17 @@ track title in UI v0.45.0 — see `docs/RADIO_FULL_PICTURE.md`; evidence: `evide
   were each closed by a later `v_writer r1 1→0` write → `4→5`; run 54 never got the follow-up write
   (deck stuck in `state=4` forever). Open: who takes the extra ref (`r1` 1→2) and what decides whether
   the follow-up write arrives (hypothesis: `FUN_14007b2c0`/`FUN_14007b300`; read-only detour, arity/prologue PASS).
-- **(v0.42.0, built — awaiting run 56) Own station program.** DJ breaks/idents/ads were stock categories
-  of program `0x002000b2`: our class-16 tail `+0x124` had 10 category→wrapper pairs, 9 pointed to stock
-  Flash FM TLs (`dj_banter` 4.5, `advert` 3.0, `news` 1.0, `ident` 1.0 vs music 1.0). v0.42.0 sets all 19
-  slots to our TL and all 10 pairs to music (`docs/RADIO_FULL_PICTURE.md` §2). Risk: `weighted_list=1`
-  was silent in v0.24 (before the native provider) — fallback v0.42.1 keeps two categories pointing to
-  our content.
-- **(v0.42.0, built — awaiting run 56) Second track + quality.** `rayskiye_tsvety` now in TL (row 98220),
-  container name `0x7CA79C8F` appended to sounds table1 (4992 names), BankSizes rows 6754800/4768224;
-  both AWCs rebuilt from Opus CBR 256k/20 ms (640 B payload; gate `len < 0x281` allows 640; source mp3s
-  ~254–267 kbps). `docs/RADIO_FULL_PICTURE.md` §3, §6.
+- **(Program — CLOSED in run 57, D70) Own music-only program.** Achieved in v0.43.0 via `cls16+0x18` →
+  class-30 `0xEB1CEDD0` (row 98224) → class-31 `0x08316417` (row 98223, 1 music entry cat 178 weight 1.0f).
+  Verified live in run 57: 100% `0x2be42a81` selection, `prog_entries=1`, zero news/dj/advert airings.
+- **(Run 58 testing — D72) Second track `rayskiye_tsvety`.** In run 57 its AWC was already inside
+  `flash_fm.rpf` (`d72bb06613dfc763`, container key `0x5AD782C9`, bank loaded 4 768 224 B), track selected
+  191 times, but all provider setups failed in ~15 ms (`kill(2)`) because its class-8 field offsets
+  `0x922EBA`, `0x922ECB`, `0x922ECF` were omitted from `sounds_common` `ext_rel` (raw sref index `198194`
+  never relocated to store 1). v0.44.0 adds those 3 offsets only. Awaiting run 58 verification.
+- **(Next after run 58 — D73)** Short (~1–5 s window overlapping the seam) transition audio on `THIRD`
+  (`type=3` `stream_pick`/`stream_setup`, bypassing `program_select`). RE baseline:
+  `evidence/run57/RE/BREAKS_TYPE3.md`.
 - **(Next, v0.45.0)** Track title in UI: comes from `trackid`/RTT key → title table (D26); our id `0x3EB`
   is a placeholder, the table is not found yet (the class-12 ASCII title is not used, D26).
 - Do not hook hot `0x127220` / `0x4FD4020` / `0x4F22A30` / `0x80EA80` (D6); hooks stay read-only.

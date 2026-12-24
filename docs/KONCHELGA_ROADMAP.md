@@ -1,10 +1,16 @@
 # Konchelga Radio — дорожная карта, пройденные стены и страховка от хождения по кругу
 
-Обновлено: 2026-12-23 (сессия 111: **v0.43.0 установлен, READY к прогону 57** — RE-дизассемблером
-опровергнут путь через wrapper class 23 и найден настоящий путь `cls16+0x18` → class-30 → class-31
-(D70 исправлено двумя новыми объектами и одним u32 `+0x18` у нашей станции); rayskiye AWC перенесён
-внутрь `core.radiostation.flash_fm.rpf` с ключом `0x5AD782C9` (D71), проверено побайтно в установленном
-RPF; громкость нормирована к замеренной медиане стока −10.3 LUFS. Игра после установки не запускалась).
+Обновлено: 2026-12-23 (сессия 112: **прогон 57 CLOSED, VALID на v0.43.0; слой v0.44.0 установлен,
+READY к прогону 58, игра после установки не запускалась**). Итог run 57 (`evidence/run57/ANALYSIS.md`):
+громкость = сток; программа **100 % music-only** (`cls16+0x18` → class-30/31, D70 подтверждён вживую:
+0 новостей/рекламы/подкастов); budu играл 4 полных круга по 196.34 с. Второй трек не звучал не из-за
+банка (D71 сработал: `bankmap ray found size=loaded=4768224`), а из-за **D72**: 3 поля class-8 rayskiye
+(`0x922EBA/0x922ECB/0x922ECF`) не были в `sounds_common` **`ext_rel`** → загрузчик не релокировал
+сырой индекс `198194` → bounds check store 0 (`112077` строк) → `kill(2)` за 15 мс. Короткие «перебивки» —
+отдельный механизм **`type=3`** на потоке `THIRD` (**D73**, `evidence/run57/RE/BREAKS_TYPE3.md`).
+**v0.44.0** добавляет ровно эти 3 offset в `ext_rel` (`n_rel` 363165 → 363168) — одна переменная,
+post-install read-back `ALL_PASS: true`, `prerun_verify --profile v44` PASS. Протокол run 58 —
+`evidence/run58/PROTOCOL.md`.
 Провайдер создаётся с v0.37.0 (`keys[4990]=0x4309e344`, `leaf.bank=0x137e`), BankSizes v0.40.0;
 **A1 = D65/D67** (гейт `FUN_144e64710`, `len ≤ 640 Б`; Opus CBR 128k/20 мс = 320 Б, AWC
 3 379 664 / 2 384 336 Б, BankSizes `0x4309e344` 4325856 → 3379664, `AWC_DEFECT.md`). **A2 = D66**
@@ -45,7 +51,7 @@ RPF; громкость нормирована к замеренной меди�
       до конца (196.341 с), затем полный с 0 до конца, затем третий круг; `decseek` 5525 — 0 `vta8_len`,
       `seek0 max=320`; A1/D67 подтверждён. A2 (D66) не залип (4 окна закрыты повторной записью).
       [`run55/ANALYSIS.md`](../mods/konchelga_radio/evidence/run55/ANALYSIS.md).
-- [x] **Своя программа эфира + 2-й трек + 256k — собрано в v0.42.0 (сессия 110, ждёт прогон 56):**
+- [x] **Своя программа эфира + 2-й трек + 256k — собрано в v0.42.0 (сессия 110, прогон 56 CLOSED ниже):**
       class-16 `0xEC536D31` 19/19 слотов → наш TL (`98221`), 10/10 пар → `(178, 10361)` (D68);
       `TL 0x0F1BFFD1 = [98219 budu, 98220 rayskiye]`, table1 4992 (`0x7CA79C8F`), `BankSizes`
       `0x7CA79C8F` → 4768224, `0x4309E344` → 6754800 (D69); AWC CBR 256k/20 мс = 640 Б (budu 6 754 800 Б,
@@ -66,7 +72,31 @@ RPF; громкость нормирована к замеренной меди�
       (`0x5AD782C9`), leaf `0x70AF47E1` и `BankSizes` на `0x5AD782C9`, `packlist_rel.txt` восстановлен
       к стоку, фантомный путь удалён; (3) громкость обоих AWC −10.3 LUFS (медиана 15 стоковых −10.3 LUFS),
       TP −1.1/−1.4 dBTP, 640 Б CBR 256k; (4) проба v0.41.0 (`ray` в `bankmap`). Прогон 57 (игру запускает
-      владелец) — по `evidence/run57/PROTOCOL.md` (`bundle p1c0=0x137f p188=138513`, звук обоих треков).
+      владелец) — проведён, итог CLOSED в пункте ниже.
+- [x] **Прогон 57 (сессия 111, v0.43.0) — CLOSED, VALID, 1 запуск 13 мин 18 с** (`evidence/run57/ANALYSIS.md`,
+      `logs/` сжаты в `.log.gz` со сверенными SHA): громкость на слух = сток; D70 подтверждён (72/72
+      `category_select` и `program_select` = `0x2be42a81`, 81/81 `weighted_list` `prog_entries=1
+      list_count=1`, `category_avail` спрашивает только music); budu — 4 полных проигрывания по
+      196.375–196.406 с (`kill(7)` по EOF) + начальный фрагмент. D71 (банк) подтверждён: `bankmap_key:
+      ray key=0x5ad782c9 found handle=0x1ce20 size=4768224 loaded=4768224`. **Но rayskiye тихий:**
+      367 `stream_setup` (364 NEXT + 3 MAIN), все `kill(2)` через 15 мс, `p1c0=0x137f` = 0 строк →
+      найден **D72** (`ext_rel` пропущенные 3 offset). Названия в UI нет (D26).
+- [x] **v0.44.0 (сессия 112) — собран, гейты пройдены, установлен (READY к прогону 58):**
+      `sounds_common` `ext_rel` +3 offset (`0x922EBA`, `0x922ECB`, `0x922ECF`, `n_rel` 363165 → 363168,
+      файл +12 Б); остальные байты метаданных и оба AWC идентичны v0.43.0, сток не тронут
+      (`packlist_rel.txt` = сток, корень `audio.rpf` 103 = сток). Гейты: `post_install_verify`
+      `ALL_PASS: true` на установленном архиве, `prerun_verify --profile v44` PASS (на staging и на
+      извлечённых из установленного архива файлах), Python 193 теста 0 fail (0 skip для v0.43/v0.44;
+      утечка temp-копий в тестах исправлена), `mod check` 0/3, `session.py check` OK. `audio.rpf`
+      `4cca042e…f39efbc7`, `work/session112/session.json` = READY. Игра не запускалась.
+- [ ] **Прогон 58 (READY — ждёт запуска владельцем, `evidence/run58/PROTOCOL.md`):** проверить звук
+      rayskiye (`bundle p1c0=0x137f p188=138513`, `state 2→3→4→5` на NEXT, отсутствие `kill(2)` на
+      rayskiye) и чередование budu/rayskiye; попутно наблюдать `type=3` перебивки (может измениться
+      из-за здорового `NEXT`, а может остаться — оба исхода информативны). 1 запуск 10–12 мин.
+- [ ] **Переходные перебивки `type=3` (D73, отдельный механизм планировщика переходов):** после run 58 —
+      разобрать `cat` класса 22 (`0x16`) и связку `THIRD` (`track=MAIN`, `out20=NEXT`) с остаточными
+      ссылками нашего class-16 на Flash FM (`RE/BREAKS_TYPE3.md`). Не занулять `cat` (fallback
+      `[[global]+0x950]`). Без hot-хуков.
 - [ ] **Название трека в UI (v0.45.0):** `trackid`/RTT-ключ → таблица названий (D26); наш `0x3EB` —
       заглушка; найти таблицу и добавить строку.
 - [ ] Свои джинглы/перебивки (свои TL в категориях); вторая станция — проверить ёмкость UI (25/25);
@@ -74,7 +104,10 @@ RPF; громкость нормирована к замеренной меди�
 - [ ] A2 (D66) при рецидиве — RE `FUN_14007b2c0`/`FUN_14007b300`; покрытие `VOICE_WATCH` (кольцо
       бриджа 16 слотов теряет наши `voice_start` → `decseek`/`ring`/`cache` по нашим декам 0 строк).
 
-[Полная картина после run55](RADIO_FULL_PICTURE.md) ·
+[Полная картина через run 57 / сессию 112](RADIO_FULL_PICTURE.md) ·
+[Разбор прогона 57](../mods/konchelga_radio/evidence/run57/ANALYSIS.md) ·
+[RE перебивок type=3](../mods/konchelga_radio/evidence/run57/RE/BREAKS_TYPE3.md) ·
+[Протокол прогона 58](../mods/konchelga_radio/evidence/run58/PROTOCOL.md) ·
 [Разбор прогона 56](../mods/konchelga_radio/evidence/run56/ANALYSIS.md) ·
 [Разбор прогона 55](../mods/konchelga_radio/evidence/run55/ANALYSIS.md) ·
 [Протокол прогона 55](../mods/konchelga_radio/evidence/run55/PROTOCOL.md) ·
@@ -204,8 +237,10 @@ RPF; громкость нормирована к замеренной меди�
 | D67 | «v0.41.0 не ставить: данные контейнерно валидны (D58), `AWC_DEFECT.md` не написан (D45); A1 — только рантайм» | сессия 108 (data-рычаг, `evidence/AWC_DEFECT.md`): код `FUN_144e64710` (`0x4e64723–0x4e6473d`, вызовы `0x4e64369/387/38a/38f`) — `len ≤ 640 Б` (слот XApu `0x280`); байты AWC v0.40.0: budu 9818 пакетов min 256 max 796 mean 390.6, 310 > 640 (137 страниц, первая 762), rayskiye 6926 min 289 max 776 mean 367.1, 12 > 640 (7 страниц); сток `good_4_u.awc` 8451×320 + 31×3; run54 подтвердил `stop_branch=vta8_len`, `seek0=762`. Исправление: оба трека → Opus CBR 128k/20 мс (`pre_skip=312`, 320 Б/пакет), AWC пересобраны (budu 3 379 664 Б `965e0d93…2161a`, rayskiye 2 384 336 Б `a4c9e447…2751e`, 0 > 640; cid/ns/маркеры/длительность = v0.40.0), BankSizes `0x4309e344` 4325856→3379664; слой v0.41.0 `work/session108/staging-v0.41.0` + dbg-TL1-v0.41.0 (`a37cadbf…52de`); Python 156 OK / 4 skip; байты в `VODKA\mods\rpf\audio.rpf` = SHA ассетов | ⚠️ D58 — контейнерная целостность (декодирование openRAGE без обрывов), D65 — фрейминг (VBR > 640 Б); `AWC_DEFECT.md` написан, v0.41.0 собран по правилу D45; **прогон 55 (VALID): трек доигран до конца, 0 `vta8_len` — D67 подтверждён** |
 | D68 | «Перебивки/реклама — наш контент или неустранимая часть станции» | прогон 55 (`run55/ANALYSIS.md` §5): в эфире между треками — `dj_banter` `q1c0=0x00000a1f` (2591, 6.869 с, prov `0x5110b`, cat `0x68dcf72c`, `program_select` t=192.375) и `ident` `q1c0=0x00000a51` (2641, 10.693 с, prov `0x52842`, cat `0xaca2a0c4`, t=388.750); программа `0x002000b2` — 6 категорий (music `0x2be42a81` = наш TL; advert `0x949f37d0`, news `0xf2e0deb8`, dj_banter `0x68dcf72c` 35 записей, ident `0xaca2a0c4` 33, dj_banter_story `0x2bcbae7c` недоступна); class-16 нашей станции (408 Б, клон Flash FM `0x89290e4e`) хранит 10 пар в `+0x124`, 9 из них — стоковые TL (`dj_banter`→`0x3b02bc4e`, `ident`→`0x33a588cc`, `advert`→`0x2c638f55`, `news`→`0xbdac3b09`); `weighted_list`: музыка 1.0 против 9.5 у остальных → ~90 % вставки | ⚠️ это **data-рычаг** (пары категорий class-16 → только музыка/наш TL); стоковые объекты не трогаем; проверить, что движок не требует ≥2 доступных категорий (в v0.24 «только музыка» давала `weighted_list=1` и тишину до нативного провайдера) — **собрано в v0.42.0 (сессия 110): 19/19 слотов→98221, 10/10 пар→(178,10361); ждёт прогон 56** |
 | D69 | «У rayskiye нет строки в BankSizes (ключ `0x5ad782c9` отсутствует)» (отчёт v0.41.0) | сессия 109, staging v0.41.0: `BankSizes` obj `0xdb84788c`, 5957 строк × 24 Б; строка 5956 = `0x7ca79c8f` (container `joaat("core.radiostation.konchelga_fm/rayskiye_tsvety")`, leaf `0x70af47e1`) = `2879776` (значение v0.40.0; AWC v0.41.0 = `2384336`); в v0.41.0 не обновлена, т.к. искали `0x5ad782c9`; имени контейнера rayskiye нет в table1 (4991 имя = только budu); в `TL 0x0F1BFFD1` 1 строка (budu) | ⚠️ для второго трека: TL count 1→2 (ref 98220, class-15 `0x8f405242`), table1 4992-е имя, BankSizes `0x7ca79c8f` 2879776→2384336 — **сделано в v0.42.0; прогон 56 (CLOSED): движок трек выбирает (`entries=2`, `d350=138.5130`), но провайдера нет (D71)** |
-| D70 | «Пары class-16 `(178,10361)` убирают все стоковые категории»; затем гипотеза «нужен свой wrapper class 23» (run56 ANALYSIS §3.5) | прогон 56 (`run56/ANALYSIS.md` §3): news `0xf2e0deb8` `ret=1`, `weighted_list` L1 `prog_entries=6`, 71× включал `[music, news]`, 92156 news выбран (`track 0x10DA0C734`, эфир 196 с). **Уточнение RE сессии 111 (capstone-дизассемблер):** `category_select` (`0x1CB250`) читает `cls16+0x18` → class-30 (`FUN_144dd3550(...,0x1e)`) и берёт class-31 строку из пары по активной категории (`[lVar3=station+0x2f0]`) либо **default `u32 +8`**; строка 10361 / wrapper class 23 `0x27E7EF58` в выборе class-31 **не вызывается** (пары в class-30 разрешаются как class 28 → class 31, не class 23). Default `+8` class-30 `0x230ACF1D` = row `11087` (`0x43623A0F`, 6 записей class-31, включая news `cat_row 8870` = `0xF2E0DEB8`). `program_select` (`0x1CB460`, arg1 = указатель на станцию) → `weighted_list` (`0x1CB630`) фильтрует записи через `category_avail` (`0x1CB9C0` → `0x1CBA40`), который **сначала ищет категорию в глобальной карте менеджера `[[DAT_14AB5CDF8]+0x860]`** (там news от стоковых TL `0x9217CCCD`/`0x1023B7BD` через class-2 `0xE44B0965`), и только при отсутствии — в локальной карте станции; поэтому глобальный `category_avail(news)=1` не убрать правкой нашей станции. Веса — объекты класса 32 (base) через hook типов пула `music_common` (`0x4DD3650`, таблица `0x66286DC`: 33→32); `'!'` (`0x21`=33) возвращает float `+8`, `-1.0` = сентинел пропуска | ✅ **RE-исправление собрано в v0.43.0 (ждёт проверки прогоном 57):** наш `cls16 +0x18` (`0xEC536D31`) `10341` → `98224` = новый class-30 `0xEB1CEDD0` (default `+8` и все 10 пар → `c31_row 98223`, cat `178`); новый class-31 `0x08316417` (row `98223`, 20 Б) = побайтовый клон стокового `0x0361AF68` (`ext[11091]`): 1 entry `cat_row=178` (music `0x2BE42A81`), `nsub=1` subref `11099` (`0xD5DC2864` cls 33, `byte1=0xa8` (`&3==0`), float `1.0f`). Со списком из 1 элемента `weighted_list` может выбрать только music. Стоковые `0x230ACF1D`/`0x43623A0F`/`0x27E7EF58`/глобальная карта не тронуты. Ожидание run 57: `weighted_list station=0xec536d31` с `prog_entries=1 list_count=1` только `0x2be42a81` и `program_select out_cat=0x2be42a81` 100 % (строки `category_avail news ret=1` сами по себе НЕ провал) |
-| D71 | «rayskiye не звучит из-за метаданных/лимитов/провайдера-логики» | прогон 56 (`run56/ANALYSIS.md` §4): деки rayskiye идут 138.5 с без провайдера (`p340` low32=0, `0x137f` — 0 вхождений). **Проверка сессии 111 побайтно (`vicerpf ls`/`cat` + SHA-256) в `VODKA/mods/rpf/audio.rpf`:** AWC rayskiye вообще оказался **в корне `audio.rpf`** записью `e03bf3d2440c477d` (4 768 224 Б, sha256 `17cbfffc…134b`), а не внутри какого-либо `.rpf` банка: `core.radiostation.konchelga_fm.rpf` нет в стоке, `archive_parts` вернул `k=1` (`audio.rpf`), `nested` поиск `sfx/core.radiostation.konchelga_fm.rpf` вернул `None` → ветка «add to archive». Корень имел 104 записи против 103 в стоке (`ls_stock_top.txt`/`ls_mod_top.txt`), а `packlist_rel.txt` был раздут на строку `Core.RadioStation.konchelga_fm`. У `budu` же путь `sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc` нашёл вложенный `.rpf` (`j=2`) и попал внутрь как `6effc19377dcb13d` (`size=loaded=6754800` в `bankmap`) | ✅ **причина и точное место AWC доказаны байтами; исправление установлено в v0.43.0 (ждёт звука в run 57):** AWC в `audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc` → в установленном RPF лежит **внутри `flash_fm.rpf`** записью `d72bb06613dfc763` (SHA `171827ab…3607`), корень снова 103 записи = множеству стока (`e03bf3d2440c477d` удалён пересборкой из стока), `packlist_rel.txt` восстановлен до стока (`2d39123d…67c`); table1[4991] (индекс `0x137f` прежний, count 4992 и все offsets прежние) = `Core.RadioStation.flash_fm\rayskiye_tsvety` (`joaat` `/` = `0x5AD782C9`), leaf `0x70AF47E1[2:6]` и ключ `BankSizes` → `0x5AD782C9` (`size=loaded=4768224`), wave `0x08DE8DA2` прежний. Проба v0.41.0 ищет `ray` (`0x5AD782C9`) в `bankmap`. Ожидание: `bankmap_key: ray found size=loaded=4768224`, `bundle p1c0=0x137f p188=138513` и слышимый трек |
+| D70 | «Пары class-16 `(178,10361)` убирают все стоковые категории»; затем гипотеза «нужен свой wrapper class 23» (run56 ANALYSIS §3.5) | прогон 56 (`run56/ANALYSIS.md` §3): news `0xf2e0deb8` `ret=1`, `weighted_list` L1 `prog_entries=6`, 71× включал `[music, news]`, 92156 news выбран (`track 0x10DA0C734`, эфир 196 с). **Уточнение RE сессии 111 (capstone-дизассемблер):** `category_select` (`0x1CB250`) читает `cls16+0x18` → class-30 (`FUN_144dd3550(...,0x1e)`) и берёт class-31 строку из пары по активной категории (`[lVar3=station+0x2f0]`) либо **default `u32 +8`**; строка 10361 / wrapper class 23 `0x27E7EF58` в выборе class-31 **не вызывается** (пары в class-30 разрешаются как class 28 → class 31, не class 23). Default `+8` class-30 `0x230ACF1D` = row `11087` (`0x43623A0F`, 6 записей class-31, включая news `cat_row 8870` = `0xF2E0DEB8`). `program_select` (`0x1CB460`, arg1 = указатель на станцию) → `weighted_list` (`0x1CB630`) фильтрует записи через `category_avail` (`0x1CB9C0` → `0x1CBA40`), который **сначала ищет категорию в глобальной карте менеджера `[[DAT_14AB5CDF8]+0x860]`** (там news от стоковых TL `0x9217CCCD`/`0x1023B7BD` через class-2 `0xE44B0965`), и только при отсутствии — в локальной карте станции; поэтому глобальный `category_avail(news)=1` не убрать правкой нашей станции. Веса — объекты класса 32 (base) через hook типов пула `music_common` (`0x4DD3650`, таблица `0x66286DC`: 33→32); `'!'` (`0x21`=33) возвращает float `+8`, `-1.0` = сентинел пропуска | ✅ **RE-исправление собрано в v0.43.0 (ждёт проверки прогоном 57):** наш `cls16 +0x18` (`0xEC536D31`) `10341` → `98224` = новый class-30 `0xEB1CEDD0` (default `+8` и все 10 пар → `c31_row 98223`, cat `178`); новый class-31 `0x08316417` (row `98223`, 20 Б) = побайтовый клон стокового `0x0361AF68` (`ext[11091]`): 1 entry `cat_row=178` (music `0x2BE42A81`), `nsub=1` subref `11099` (`0xD5DC2864` cls 33, `byte1=0xa8` (`&3==0`), float `1.0f`). Со списком из 1 элемента `weighted_list` может выбрать только music. Стоковые `0x230ACF1D`/`0x43623A0F`/`0x27E7EF58`/глобальная карта не тронуты. Ожидание run 57: `weighted_list station=0xec536d31` с `prog_entries=1 list_count=1` только `0x2be42a81` и `program_select out_cat=0x2be42a81` 100 % (строки `category_avail news ret=1` сами по себе НЕ провал). **✅ ПОДТВЕРЖДЕНО ПРОГОНОМ 57 (CLOSED/VALID, `evidence/run57/ANALYSIS.md` §2):** 72/72 `category_select` = `0x2be42a81`, 72/72 `program_select` `out_cat=0x2be42a81`, 81/81 `weighted_list` `prog_entries=1, list_count=1` `[0 cat=0x2be42a81 w=1.0000/1.0000]`; `category_avail` вообще ни разу не спрашивал news/advert/dj (11/11 запросов — music `ret=1`); на наших деках 0 строк news (`73.566 с`) и dj/ident (`6.87/10.69 с`). Программа news/подкастов/рекламы побеждена полностью |
+| D71 | «rayskiye не звучит из-за метаданных/лимитов/провайдера-логики» | прогон 56 (`run56/ANALYSIS.md` §4): деки rayskiye идут 138.5 с без провайдера (`p340` low32=0, `0x137f` — 0 вхождений). **Проверка сессии 111 побайтно (`vicerpf ls`/`cat` + SHA-256) в `VODKA/mods/rpf/audio.rpf`:** AWC rayskiye вообще оказался **в корне `audio.rpf`** записью `e03bf3d2440c477d` (4 768 224 Б, sha256 `17cbfffc…134b`), а не внутри какого-либо `.rpf` банка: `core.radiostation.konchelga_fm.rpf` нет в стоке, `archive_parts` вернул `k=1` (`audio.rpf`), `nested` поиск `sfx/core.radiostation.konchelga_fm.rpf` вернул `None` → ветка «add to archive». Корень имел 104 записи против 103 в стоке (`ls_stock_top.txt`/`ls_mod_top.txt`), а `packlist_rel.txt` был раздут на строку `Core.RadioStation.konchelga_fm`. У `budu` же путь `sfx/core.radiostation.flash_fm.rpf/budu_tvoim_pesikom.awc` нашёл вложенный `.rpf` (`j=2`) и попал внутрь как `6effc19377dcb13d` (`size=loaded=6754800` в `bankmap`) | ✅ **причина и точное место AWC доказаны байтами; исправление установлено в v0.43.0 (ждёт звука в run 57):** AWC в `audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc` → в установленном RPF лежит **внутри `flash_fm.rpf`** записью `d72bb06613dfc763` (SHA `171827ab…3607`), корень снова 103 записи = множеству стока (`e03bf3d2440c477d` удалён пересборкой из стока), `packlist_rel.txt` восстановлен до стока (`2d39123d…67c`); table1[4991] (индекс `0x137f` прежний, count 4992 и все offsets прежние) = `Core.RadioStation.flash_fm\rayskiye_tsvety` (`joaat` `/` = `0x5AD782C9`), leaf `0x70AF47E1[2:6]` и ключ `BankSizes` → `0x5AD782C9` (`size=loaded=4768224`), wave `0x08DE8DA2` прежний. Проба v0.41.0 ищет `ray` (`0x5AD782C9`) в `bankmap`. Ожидание: `bankmap_key: ray found size=loaded=4768224`, `bundle p1c0=0x137f p188=138513` и слышимый трек. **Прогон 57: первая половина подтверждена** — `bankmap_key: ray key=0x5ad782c9 found handle=0x1ce20 size=4768224 loaded=4768224` во всех `PERIODIC` (банк в памяти, D71 закрыт), но звука нет из-за следующей независимой стены **D72** (`ext_rel`) — `p1c0=0x137f` 0 строк |
+| D72 | «rayskiye тихий из-за расположения AWC / BankSizes / выбора трека / фрейминга» (после закрытия D71 банк уже в `flash_fm.rpf`) | **Прогон 57 (`run57/ANALYSIS.md` §3–4) + RE загрузчика (`0x43D3210` → `0x4DD3330` → `0x4DD3390`):** `track_select` выбрал rayskiye 191 раз, `stream_setup` 367 раз (364 NEXT + 3 MAIN), но все NEXT-запуски `1->2` (363) → `2->6` (363, ни одного `2->3`) и `kill reason=2` (`caller=0x12775c`) через ~15 мс; `bundle p1c0=0x137f` = **0 строк** (budu `0x137e` = 25 строк). Причина в байтах `sounds_common`: для budu в `ext_rel` присутствуют все 3 файловых смещения полей `0x922E8C` (`+0x15` sref), `0x922E9D` (`+0x26` defA), `0x922EA1` (`+0x2A` defB); для дописанной следом пары rayskiye — `0x922EBA` (val `198194` → `sref` строка `(0x70AF47E1, 2)`), `0x922ECB` (`177187`), `0x922ECF` (`177188`) **отсутствуют** (`n_rel` остался 363165 вместо `363162+6=363168`). При загрузке `0x43D3210` релокирует только смещения из `ext_rel` (сырой индекс строки `sref` → runtime-хендл `(id>>20)&0xF` store / `id&0x7FFFF` row). Без релокации `+0x15` остаётся сырым `198194` → декодируется как store 0, строка 198194; `store0 count = 112077` (`INITIAL store0_key scanned=112077`) → bounds check `0x4E662D0` fail → `0x4DD3330`/`0x149E6E0` NULL → `0x245BA80` ret 2 → `kill(2)`. Перепись всех 2 836 class-8 и 2 756 leaf: пара rayskiye — **единственная** с пропущенной тройкой `ext_rel` | ✅ **причина доказана данными, логом и кодом; исправлено в v0.44.0** (добавлены ровно `0x922EBA`, `0x922ECB`, `0x922ECF` в отсортированный `ext_rel`, `n_rel` 363165 → 363168; байты объектов не менялись). Установлено, post-install read-back `ALL_PASS: true`, `prerun_verify --profile v44` PASS (проверяет `sounds_ext_rel` на все 6 смещений + негативные тесты). **Ждёт проверки звуком в прогоне 58** |
+| D73 | «Короткие диджейские перебивки (~1 с) перед следующим треком — это стоковые категории программы (`dj_banter`/`ident`/`news`) или сбой нашего планировщика треков» | **Прогон 57 (`run57/ANALYSIS.md` §5) + офлайн-RE (`run57/RE/BREAKS_TYPE3.md`):** программа станции 100 % music (D70), но на отдельном третьем потоке **`THIRD`** (наш class-208 с `type=3` в `stream_setup`, в run 57 `0x2931552A0`, адрес зависит от кучи) происходит 5 `stream_pick type=3` (все `ret = THIRD`) и 5 `stream_setup type=3` (`track=MAIN`, `out20=NEXT`, `cat` = указатели на объекты **класса 22 (`0x16`)**, `out00` = `140.7601, 337.0123, 533.8637, 730.4070, 926.9837` — шаг ≈ длительности трека). Перед каждым `stream_pick type=3` в тот же миллисекунд идут 2 `stream_pick type=2` с `cat=0`, все `ret=0` (10/10). 4 окна `THIRD state=5` (`[177985,182953]`, `[374250,380610]`, `[571125,574469]`, `[767641,772532]`) начинаются **за 1.08–1.45 с до `kill(7)` основного дека MAIN**, заканчиваются через 3.1–4.9 с после `4->5` следующего budu, у `THIRD` 4 штатных `kill reason=7`. В коде: `stream_pick 0x245E150` → `stream_setup 0x11B0A90`; планирование из блока `0x219B3B` (гейт `0x4EDDAC0` сверяет время `vcmpeqsd`, init `0x1F75400` пишет `mov [rsi+8], 3` в `req->type`, заполнение `req->cat` — `0x12DEB60`/`0x12DEC30` с проверкой класса `0x16` через `0x4E7E0F0`/`0x4DD3460`) и параллельный планировщик около `0x8084B9`. Этот путь **обходит `program_select`/`weighted_list`**, поэтому music-only программа на него не влияет. В нашем class-16 при этом остались ссылки Flash FM в служебных полях (`+0x14` class-21 `8829`, `+0x1c` class-56 `10342`, `+0x20` `10260`, `+0x24` class-31 `10261`, `+0x28` class-31 `10307`, `+0x30` `10308`) | ⚠️ **механизм и структура `req` доказаны запуском + кодом; точный источник `cat` класса 22 и выбор содержимого перехода — следующий шаг RE после прогона 58.** Гипотеза для run 58: `type=3` использует `NEXT` (`req+0x20`) для сведения — теперь, когда `ext_rel` чинит NEXT, поведение перебивок может измениться само (одна переменная сохраняется). **Нельзя занулять `req->cat`:** при `cat=0` код берёт глобальный fallback `[[global]+0x950]` (стоковую категорию). Hot-хуки на планировщик запрещены (D6) |
 
 ## Текущая стена (12): что известно и следующий шаг
 
@@ -216,7 +251,7 @@ RPF; громкость нормирована к замеренной меди�
   маркеры в AWC (v0.39.0): `sect_count=10`; `BankSizes` синхронизирован с AWC 4 325 856 Б (v0.40.0):
   `size=loaded=4325856` в движке; 2 PHONES на нашей станции доигрывает ротацию до EOF, наш трек
   слышен 1–15 с (прогоны 37–54).
-- **Состояние на сессию 110 (v0.42.0 собрана, прогон 56 READY; игра не запускалась; `evidence/run56/`):**
+- **Состояние на сессию 110 (историческое: v0.42.0 → прогон 56 CLOSED, см. пункты выше; `evidence/run56/`):**
   чистый слой `work/session110/staging-v0.42.0` (`audio.rpf` `47685345…a6fe9`) — 6 изменённых файлов:
   music (`f27bfa8a…`: 31 u32 — 12 слотов→98221, 9 пар→(178,10361), TL row1 9437→98220), sounds
   (`5774b560…`: table1 4991→4992, `0x7CA79C8F`), BankSizes (`cf7d4ec5…`: 6754800/4768224), оба AWC
@@ -321,29 +356,38 @@ RPF; громкость нормирована к замеренной меди�
   ≤ 640 Б) и `A2_VINIT.md` (D63: `DAT_14a924088` указатель; `v` пишет только `FUN_140035c50` при `r1→0`;
   sweep `FUN_144ecea30`; общего корня с A1 нет). Гейт надёжности пробы (анти-INVALID): `probe/README.md`,
   `docs/WORK_HYGIENE.md`, `AI_CONTEXT.md` п. 11. Протокол run54 и решающая таблица — `run54/PROTOCOL.md`.
-- **Что исключено:** см. D1–D67; RE сессии 106 зафиксировал RVA кэша и писателя `v`; отдельно D45 (count без данных), D46 (f88-предикат), D48/D49
-  («4 условия листа», H-BLOCK), D50 (стоп-бит `+0x1F` и caller run49), D51 (упакованный регион
-  `0x60645A0`), D52 (расхождение `f8`/`pf8` — артефакт join-а), D53 (`FUN_144e38600 [ptr+4]`),
-  D54/D55 (R1/R1′), D56 (`vtbl+0x48`/R2), D57 (`FUN_144d9fb90`), D58 (контейнерный дефект данных),
-  D59 (`dec_vt_ok` low24), D60 (`VOICE_MGR_PTR_RVA`), D61 (`cache` wave-хендл), D62 (`decseek` ×8),
-  D63 (`DAT_14a924088` — указатель, не BSS), D64 (A1 = гейт размера пакета `len <= 640 Б`, data-рычаг),
-  D65 (H-DECODE как причина A1 снята: подтверждён `vta8_len`/`seek0=762`, run54), D66 (A2: штатный
-  `4→5` работает; залипание — релиз с `r1=2` на слоте с `w=0x7fff`), D67 (data-рычаг A1 применён:
-  `AWC_DEFECT.md` + AWC CBR 320 Б + слой v0.41.0; ждёт проверки прогоном 55).
-- **Открыто (сессия 110 → прогон 56):** прогнать v0.42.0 (программа/2-й трек/256k) по §5
-  `run56/PROTOCOL.md`; далее — название трека в UI (D26, после скриншотов), свои джинглы/перебивки,
-  вторая станция (ёмкость UI 25/25), покрытие `VOICE_WATCH`, A2 (D66) при рецидиве.
-- **Следующий шаг:** владелец делает прогон 56 (1–3 запуска, слушать 4–8 мин, 2 скриншота) →
-  `finish --closed --id 110` → `radio81.py` → вердикт §5. Hot-хуки не ставить; PLAN B не трогать.
+- **Что исключено:** см. D1–D72 (исторические D45–D63 см. строки таблицы выше); актуальная цепочка закрытых
+  стен: A1 = гейт пакета `len ≤ 640 Б` (D65/D67 — Opus CBR 256k 640 Б проходит), A2 штатный `4→5` работает
+  (D66), фрейминг и контейнер валидны (D58), программа music-only через `cls16+0x18` → class-30/31
+  (D70 — **подтверждено прогоном 57: 100 % music**), банк rayskiye в `flash_fm.rpf` грузится в память
+  (D71 — **подтверждено `bankmap ray loaded=4768224` в прогоне 57**). Тишина rayskiye в run 57 объяснена
+  **не** форматом/банком/громкостью/выбором трека, а **D72**: отсутствием 3 смещений в `sounds_common`
+  `ext_rel` (сырые индексы `sref` не переписаны в runtime-хендлы). Короткие перебивки перед следующим
+  кругом — **не** программа эфира и **не** подкасты/реклама, а отдельный поток переходов `type=3` (D73).
+- **Открыто (сессия 112 → прогон 58, v0.44.0 READY):**
+  1. Проверить в прогоне 58 звучание второго трека rayskiye после исправления `ext_rel` (D72) и
+     чередование budu/rayskiye.
+  2. После run 58: решение по перебивкам `type=3` (**D73**) — по результату влияния здорового `NEXT`
+     и дальнейшего офлайн-RE `cat` класса 22 / ссылок class-16 Flash FM (`run57/RE/BREAKS_TYPE3.md`).
+  3. **v0.45.0 — название трека в UI (D26):** таблица названий по `trackid`/RTT-ключу (наш `0x3EB` —
+     заглушка). Пока она не добавлена, отсутствие названия в run 58 — ожидаемое поведение, не регресс.
+  4. Далее — осознанные свои джинглы/иденты (свои TL в категориях), вторая станция (UI 25/25, список ≤255),
+     покрытие `VOICE_WATCH`, A2 (D66) при рецидиве.
+- **Следующий шаг:** владелец делает **прогон 58 на уже установленном v0.44.0** (`prepare` не нужен:
+  1 запуск, 10–12 мин на POSHLAYA MOLLY, ~30–60 с FLASH FM под конец, закрыть игру штатно, сообщить
+  агенту по чек-листу `run58/PROTOCOL.md`) → агент выполняет `session.py finish --closed --id 112` →
+  разбор по решающей таблице §5 `run58/PROTOCOL.md`. Hot-хуки не ставить; PLAN B не трогать (до прогона 100).
+  Откат при регрессе — `work/session111/staging-v0.43.0` + проба `work/probe/konchelga_probe_v0.41.0.dll`
+  (сохранены гигиеной сессии 112).
   Артефакты: [`RADIO_FULL_PICTURE.md`](RADIO_FULL_PICTURE.md),
-  [`run55/ANALYSIS.md`](../mods/konchelga_radio/evidence/run55/ANALYSIS.md),
-  [`run55/RUN55_OBSERVATION.md`](../mods/konchelga_radio/evidence/run55/RUN55_OBSERVATION.md),
-  [`AWC_DEFECT.md`](../mods/konchelga_radio/evidence/AWC_DEFECT.md),
-  [`run55/PROTOCOL.md`](../mods/konchelga_radio/evidence/run55/PROTOCOL.md),
-  [`run55/build-v0.41.0.json`](../mods/konchelga_radio/evidence/run55/build-v0.41.0.json),
-  [`run54/ANALYSIS.md`](../mods/konchelga_radio/evidence/run54/ANALYSIS.md),
-  [`run54/RE/`](../mods/konchelga_radio/evidence/run54/RE/), [`run54/logs/`](../mods/konchelga_radio/evidence/run54/logs/),
-  [`run54/PROTOCOL.md`](../mods/konchelga_radio/evidence/run54/PROTOCOL.md).
+  [`run58/PROTOCOL.md`](../mods/konchelga_radio/evidence/run58/PROTOCOL.md),
+  [`run58/build-v0.44.0.json`](../mods/konchelga_radio/evidence/run58/build-v0.44.0.json),
+  [`run57/ANALYSIS.md`](../mods/konchelga_radio/evidence/run57/ANALYSIS.md),
+  [`run57/summary.json`](../mods/konchelga_radio/evidence/run57/summary.json),
+  [`run57/RE/BREAKS_TYPE3.md`](../mods/konchelga_radio/evidence/run57/RE/BREAKS_TYPE3.md),
+  [`run57/RE/ghidra_scripts/`](../mods/konchelga_radio/evidence/run57/RE/ghidra_scripts/),
+  [`run57/logs/`](../mods/konchelga_radio/evidence/run57/logs/),
+  [`run57/PROTOCOL.md`](../mods/konchelga_radio/evidence/run57/PROTOCOL.md).
 
 ## Страховка от хождения по кругу
 

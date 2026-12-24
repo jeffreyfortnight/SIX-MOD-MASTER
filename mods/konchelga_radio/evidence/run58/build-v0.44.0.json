@@ -1,0 +1,64 @@
+{
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session111\\staging-v0.43.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session112\\staging-v0.44.0",
+  "version": "0.44.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/eea904bacae41bbe",
+    "vicerpf-mod.json"
+  ],
+  "added": [],
+  "removed": [],
+  "files": 21,
+  "manifest_files_count": 20,
+  "readback": "PASS",
+  "tree_readback": "PASS",
+  "sounds": {
+    "sha256_before": "cb65464b8c466db63c0f0ff08d6f702f05567ba16338d34e8bd016bbfe0a0c93",
+    "sha256_after": "3da617a936c177c541e1d58243f116acfba2face12df5a9137b84fb59884ffc9",
+    "size_before": 15574719,
+    "size_after": 15574731,
+    "size_delta": 12,
+    "data_len": 9580235,
+    "index_count": 242003,
+    "sref_count": 198195,
+    "ext_rel_count_before": 363165,
+    "ext_rel_count_after": 363168,
+    "budu_rel_file_offsets": [
+      "0x922e8c",
+      "0x922e9d",
+      "0x922ea1"
+    ],
+    "rayskiye_rel_file_offsets_added": [
+      "0x922eba",
+      "0x922ecb",
+      "0x922ecf"
+    ],
+    "rayskiye_class8_sref_row": 198194,
+    "leaf_def_rows": {
+      "container_row": 177187,
+      "wave_row": 177188
+    },
+    "census_before": {
+      "class8_25_080b_total": 2836,
+      "class8_missing_sref_reloc": [
+        "0xd1449318"
+      ],
+      "leaf_21_000002_total": 2756,
+      "leaf_missing_def_relocs": [
+        "0x70af47e1"
+      ]
+    },
+    "census_after": {
+      "class8_25_080b_total": 2836,
+      "class8_missing_sref_reloc": [],
+      "leaf_21_000002_total": 2756,
+      "leaf_missing_def_relocs": []
+    },
+    "data_index_tables_unchanged": true,
+    "sref_and_sections_unchanged": true
+  },
+  "one_variable_notes": [
+    "sounds_common ext_rel only: +3 u32 file offsets (0x922EBA, 0x922ECB, 0x922ECF) for rayskiye class-8 +0x15 and leaf +13/+17; count 363165 -> 363168; all other files byte-identical to v0.43.0 (AWC, music_common, BankSizes, table1, hooks, probe)."
+  ]
+}

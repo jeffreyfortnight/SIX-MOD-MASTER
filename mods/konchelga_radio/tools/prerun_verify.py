@@ -236,6 +236,25 @@ PROFILES = {
                 table1_name4991=r"Core.RadioStation.flash_fm\rayskiye_tsvety",
                 forbid_old_ray_container=0x7CA79C8F,
                 desc="run57 v0.43.0: cls16+0x18 -> own class-30 -> own music-only class-31; rayskiye in flash_fm 0x5ad782c9"),
+    # Session 112 run58: v0.44.0 = v0.43.0 with ONE data-only change: sounds_common ext_rel gets
+    # the 3 missing u32 file offsets for rayskiye's pair (class-8 0xD1449318 +0x15 -> 0x922EBA,
+    # leaf 0x70AF47E1 +13/+17 -> 0x922ECB/0x922ECF). Run 57 proved their absence left runtime
+    # class-8 +0x15 = raw sref row 198194 (unrelocated), failing store-0 lookup (cnt 112077) and
+    # producing provider NULL -> kill reason=2. Count 363165 -> 363168 (+12 B); rest byte-identical.
+    "v44": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
+                tl_count=2, tl_rows=[98219, 98220], tl_hashes=["0x29c9079d", "0x8f405242"],
+                all_slots_row=98221, all_pairs=[178, 10361],
+                cls30_hash=OUR_CLASS30, cls31_hash=OUR_CLASS31,
+                rayskiye_leaf=dict(hash=0x70AF47E1, container=0x5AD782C9, wave=0x08DE8DA2, sref_row=198194, kind=2),
+                bank_sizes={"0x4309e344": 6754800, "0x5ad782c9": 4768224},
+                table1_count=4992,
+                table1_name4991=r"Core.RadioStation.flash_fm\rayskiye_tsvety",
+                forbid_old_ray_container=0x7CA79C8F,
+                sounds_ext_rel=dict(n_rel=363168, rayskiye_offsets=[0x922EBA, 0x922ECB, 0x922ECF],
+                                    budu_offsets=[0x922E8C, 0x922E9D, 0x922EA1],
+                                    sref_count=198195, data_len=0x922ECB),
+                desc="run58 v0.44.0: v0.43.0 + rayskiye 3 missing sounds_common ext_rel entries fixed"),
 }
 
 
@@ -521,6 +540,35 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             report["music"]["bank_sizes"] = got
         except Exception as e:  # noqa: BLE001
             fail("bank_sizes_check_error", str(e))
+    if sounds_p.exists() and prof.get("sounds_ext_rel"):
+        try:
+            sp = importlib.util.spec_from_file_location("b44", HERE / "build_v0440.py")
+            b44 = importlib.util.module_from_spec(sp); sys.modules["b44"] = b44; sp.loader.exec_module(b44)
+            sm = na.Meta(sounds_p.read_bytes(), str(sounds_p))
+            _, n_rel, rel = b44.ext_rel_span(sm)
+            relset = set(rel)
+            spec_e = prof["sounds_ext_rel"]
+            census = b44.missing_pair_relocs(sm)
+            _, srows = na.sound_ref_table(sm)
+            info = {
+                "n_rel": n_rel, "n_rel_expected": spec_e["n_rel"],
+                "rayskiye_offsets_present": [x in relset for x in spec_e["rayskiye_offsets"]],
+                "budu_offsets_present": [x in relset for x in spec_e["budu_offsets"]],
+                "sref_count": len(srows), "data_len": len(sm.data),
+                "census_missing_class8": census["class8_missing_sref_reloc"],
+                "census_missing_leaf": census["leaf_missing_def_relocs"],
+            }
+            report["music"]["sounds_ext_rel"] = info
+            if n_rel != spec_e["n_rel"]:
+                fail("sounds_ext_rel_count_expected", info)
+            if not all(info["rayskiye_offsets_present"]) or not all(info["budu_offsets_present"]):
+                fail("sounds_ext_rel_offsets_missing", info)
+            if len(srows) != spec_e["sref_count"] or len(sm.data) != spec_e["data_len"]:
+                fail("sounds_shape_changed_unexpectedly", info)
+            if info["census_missing_class8"] or info["census_missing_leaf"]:
+                fail("sounds_census_missing_relocs", info)
+        except Exception as e:  # noqa: BLE001
+            fail("sounds_ext_rel_check_error", str(e))
     return ok
 
 
