@@ -312,13 +312,15 @@ def build_awc(opus_path: Path, stream_name: str, extra0: int = 0, unk8: int = 0,
     cid = stream_id(stream_name)
     data, a3 = music_data(packets)
     total_units = sum(units(p) for p in packets)
-    # The header's unit count trims the encoder's trailing padding of the last frame,
-    # so packets may hold more units than the header names, never fewer.
+    # The Ogg end-granule (granule = samples + pre_skip) trims the encoder's trailing padding
+    # of the last frame, so packets may hold more units than the granule names, never fewer
+    # beyond one last frame.  Compare against granule*2 (not samples*2, which omits pre_skip
+    # and falsely rejects streams where pre_skip + end_pad > one 20 ms frame).
     tail_units = units(packets[-1])
-    if not (0 <= total_units - samples * 2 <= tail_units):
+    if not (0 <= total_units - granule * 2 <= tail_units):
         raise ValueError(
-            f"{opus_path}: packet units {total_units} do not cover header units {samples * 2} "
-            f"(trailing padding {total_units - samples * 2} vs last packet {tail_units})"
+            f"{opus_path}: packet units {total_units} do not cover Ogg granule units {granule * 2} "
+            f"(trailing padding {total_units - granule * 2} vs last packet {tail_units})"
         )
     if total_units > 0xFFFFFFFF:
         raise ValueError("stream too long")
