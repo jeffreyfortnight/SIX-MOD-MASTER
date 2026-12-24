@@ -255,7 +255,45 @@ PROFILES = {
                                     budu_offsets=[0x922E8C, 0x922E9D, 0x922EA1],
                                     sref_count=198195, data_len=0x922ECB),
                 desc="run58 v0.44.0: v0.43.0 + rayskiye 3 missing sounds_common ext_rel entries fixed"),
+    # Session 113 run59: v0.45.0 = v0.44.0 + the three fixes the owner explicitly asked for together:
+    #   D72: sounds_common section 1 (leaf.bank container relocation file offsets) appends 0x922EC0
+    #        (rayskiye leaf 0x70AF47E1 +2, container key 0x5AD782C9 -> bank id 4991 = 0x137F); count
+    #        51814 -> 51815 (+4 B), all existing bank ids 0..4990 unchanged, ext_rel stays 363168.
+    #   D73: our own class-16 0xEC536D31 10 category pairs become (178, 10485): second element is
+    #        stock silent class-22 0xE8110925 (sound ref 0xE38FCF16 via ext row 9862, all handle slots
+    #        0xFFFFFFFF, clock offset +0x1C = 0 ms). Stock Flash FM objects are untouched.
+    #   D26: rayskiye trackid 1005 (RTT 0x0A554F83 +16 and rayskiye AWC MK_TRACKID float 1005.0; budu
+    #        stays 1003 / 1003.0); all 13 locales have trackid.zldbmt.json (all 1703 stock labels
+    #        kept + 4 new label keys = 1707) and global.zldbmt.json carrying the 4 new keys too.
+    "v45": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
+                tl_count=2, tl_rows=[98219, 98220], tl_hashes=["0x29c9079d", "0x8f405242"],
+                all_slots_row=98221, all_pairs=[178, 10485],
+                cls30_hash=OUR_CLASS30, cls31_hash=OUR_CLASS31,
+                rayskiye_leaf=dict(hash=0x70AF47E1, container=0x5AD782C9, wave=0x08DE8DA2, sref_row=198194, kind=2),
+                bank_sizes={"0x4309e344": 6754800, "0x5ad782c9": 4768224},
+                table1_count=4992,
+                table1_name4991=r"Core.RadioStation.flash_fm\rayskiye_tsvety",
+                forbid_old_ray_container=0x7CA79C8F,
+                sounds_ext_rel=dict(n_rel=363168, rayskiye_offsets=[0x922EBA, 0x922ECB, 0x922ECF],
+                                    budu_offsets=[0x922E8C, 0x922E9D, 0x922EA1],
+                                    sref_count=198195, data_len=0x922ECB),
+                pair_second_rows_relocated=True,
+                silent_cat_check=dict(row=10485, hash=0xE8110925, kind=4, cls=22, sound=0xE38FCF16),
+                rayskiye_rtt=dict(hash=0x0A554F83, key=0x3ED, ms_pos=1),
+                awc_trackids={"budu_tvoim_pesikom.awc": 1003.0, "rayskiye_tsvety.awc": 1005.0},
+                sounds_section1=dict(count=51815, last_offset=0x922EC0, ray_key=0x5AD782C9,
+                                     ray_id=4991, budu_key=0x4309E344, budu_id=4990, distinct_ids=4992),
+                trackid_labels=True,
+                desc="run59 v0.45.0: D72 sec1 0x922EC0 -> id 4991; D73 silent class-22 0xE8110925 pairs; D26 trackid 1003/1005 labels"),
 }
+
+# Session 113 D26: 13 locales and 4 new title/artist label keys (values sourced from staged global).
+PRV_LOCALES = (
+    "american", "brazilian", "chinesesimp", "chinesetrad", "french", "german",
+    "italian", "japanese", "korean", "mexican", "polish", "russian", "spanish",
+)
+PRV_NEW_LABELS = ("0x6AFEAE2D", "0xF0FBBA4D", "0x6EA6EDA0", "0xAEAAED9F")
 
 
 def check_music(music: Path, report: dict, profile: str = "v28"):
@@ -385,6 +423,19 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             if rkey != exp_key: fail(f"rtt_key_expected_0x{exp_key:x}", f"0x{rkey:x}")
         else:
             fail("rtt_852bf263_missing", True)
+        # Session 113 D26: rayskiye RTT key must differ from budu and match profile (1005).
+        if prof.get("rayskiye_rtt"):
+            spec_rtt = prof["rayskiye_rtt"]
+            if spec_rtt["hash"] in m.by_hash:
+                rro = m.objects[m.by_hash[spec_rtt["hash"]]]
+                rrb = m.obj_bytes(rro)
+                rrk = struct.unpack_from("<I", rrb, 16)[0]
+                rmp = struct.unpack_from("<I", rrb, 12)[0]
+                report["music"]["rayskiye_rtt"] = {"hash": f"0x{spec_rtt['hash']:08x}", "key": rrk, "ms_pos": rmp}
+                if rrk != spec_rtt["key"] or rmp != spec_rtt["ms_pos"] or rrk == prof["rtt_key"]:
+                    fail("rayskiye_rtt_key_unexpected", report["music"]["rayskiye_rtt"])
+            else:
+                fail("rayskiye_rtt_missing", f"0x{spec_rtt['hash']:08x}")
         # Session 66: chain consistency in the sibling sounds resource (class-8 0x852BF263 -> sref row ->
         # our leaf 0x3A80D69F -> container/wave per profile). Skipped silently if the sibling is absent.
         sounds = music.parent / "eea904bacae41bbe"
@@ -477,6 +528,37 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             report["music"]["all_pairs"] = {"expected": want_pairs, "npairs": npairs, "bad": bad[:5]}
             if npairs != 10 or bad:
                 fail("station_pairs_not_all_music", bad[:5])
+        # Session 113 D73: every patched pair second field must already be an ext_rel relocation.
+        if prof.get("pair_second_rows_relocated"):
+            npairs = struct.unpack_from("<I", b, 0x124)[0]
+            miss = [i for i in range(min(npairs, 64)) if (8 + o.off + 0x12C + 8 * i) not in relset]
+            report["music"]["pair_second_rows_relocated"] = {"missing": miss}
+            if miss or npairs != 10:
+                fail("pair_second_rows_not_relocated", miss)
+        # Session 113 D73: stock silent class-22 descriptor integrity (sound ref, handles, zero shift).
+        if prof.get("silent_cat_check"):
+            sc = prof["silent_cat_check"]
+            try:
+                ok_sc = (sc["row"] < len(m.ext) and m.ext[sc["row"]][0] == sc["hash"] and m.ext[sc["row"]][1] == sc["kind"]
+                         and sc["hash"] in m.by_hash)
+                if ok_sc:
+                    o22 = m.objects[m.by_hash[sc["hash"]]]
+                    b22 = m.obj_bytes(o22)
+                    srow = struct.unpack_from("<I", b22, 8)[0]
+                    hs = {hex(ho): struct.unpack_from("<I", b22, ho)[0] for ho in (0x10, 0x18, 0x24, 0x70, 0x8C, 0xD8, 0xF4)}
+                    shift = struct.unpack_from("<i", b22, 0x1C)[0]
+                    ok_sc = (o22.cls == sc["cls"] and srow < len(m.ext) and m.ext[srow][0] == sc["sound"]
+                             and (8 + o22.off + 8) in relset and shift == 0
+                             and all(v == 0xFFFFFFFF for v in hs.values()))
+                    report["music"]["silent_cat"] = {
+                        "row": sc["row"], "hash": f"0x{sc['hash']:08x}", "cls": o22.cls,
+                        "sound_row": srow, "sound_hash": f"0x{m.ext[srow][0]:08x}" if srow < len(m.ext) else None,
+                        "clock_offset_ms": shift, "handle_slots": hs, "ok": ok_sc,
+                    }
+                if not ok_sc:
+                    fail("silent_cat_descriptor_invalid", report["music"].get("silent_cat"))
+            except Exception as e:  # noqa: BLE001
+                fail("silent_cat_check_error", str(e))
     # session 110 run56 optional checks: second track leaf, BankSizes rows, table1 count
     sounds_p = music.parent / "eea904bacae41bbe"
     if sounds_p.exists() and prof.get("rayskiye_leaf"):
@@ -569,6 +651,93 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 fail("sounds_census_missing_relocs", info)
         except Exception as e:  # noqa: BLE001
             fail("sounds_ext_rel_check_error", str(e))
+    # session 113 D72: sounds_common section-1 leaf.bank container relocation list + bank ids
+    if sounds_p.exists() and prof.get("sounds_section1"):
+        try:
+            sps = importlib.util.spec_from_file_location("radio78", HERE / "radio78.py")
+            r78 = importlib.util.module_from_spec(sps); sys.modules["radio78"] = r78; sps.loader.exec_module(r78)
+            raw_s = sounds_p.read_bytes()
+            sm = na.Meta(raw_s, str(sounds_p))
+            n0 = struct.unpack_from("<I", raw_s, sm.index_end)[0]
+            s1_pos = sm.index_end + 4 + 4 * n0
+            cnt1 = struct.unpack_from("<I", raw_s, s1_pos)[0]
+            s1_end = s1_pos + 4 + 4 * cnt1
+            entries1 = list(struct.unpack_from(f"<{cnt1}I", raw_s, s1_pos + 4)) if cnt1 < 2_000_000 else []
+            spec_s1 = prof["sounds_section1"]
+            keys_after = r78.reloc_keys(raw_s)
+            ids = r78.intern_ids(keys_after)
+            sorted_ok = bool(entries1) and entries1 == sorted(set(entries1))
+            info_s1 = {
+                "count": cnt1, "count_expected": spec_s1["count"],
+                "strictly_sorted": sorted_ok,
+                "last_offset": f"0x{entries1[-1]:x}" if entries1 else None,
+                "last_offset_expected": f"0x{spec_s1['last_offset']:x}",
+                "reloc_keys_len": len(keys_after),
+                "distinct_bank_ids": len(ids), "distinct_bank_ids_expected": spec_s1["distinct_ids"],
+                "rayskiye_bank_id": ids.get(spec_s1["ray_key"]), "rayskiye_bank_id_expected": spec_s1["ray_id"],
+                "budu_bank_id": ids.get(spec_s1["budu_key"]), "budu_bank_id_expected": spec_s1["budu_id"],
+            }
+            report["music"]["sounds_section1"] = info_s1
+            if (cnt1 != spec_s1["count"] or not sorted_ok or s1_end > len(raw_s)
+                    or not entries1 or entries1[-1] != spec_s1["last_offset"]):
+                fail("sounds_section1_layout_unexpected", info_s1)
+            if (len(ids) != spec_s1["distinct_ids"]
+                    or ids.get(spec_s1["ray_key"]) != spec_s1["ray_id"]
+                    or ids.get(spec_s1["budu_key"]) != spec_s1["budu_id"]):
+                fail("sounds_container_bank_ids_unexpected", info_s1)
+        except Exception as e:  # noqa: BLE001
+            fail("sounds_section1_check_error", str(e))
+    # session 113 D26: AWC MK_TRACKID floats (budu AWC in sibling flash_fm.rpf path) and 13 locale labels
+    if prof.get("awc_trackids"):
+        try:
+            awc_dir = music.resolve().parent.parent / "sfx" / "core.radiostation.flash_fm.rpf"
+            mk_key = struct.pack("<I", 0xA6D93246)
+            got_awc = {}
+            for name, want_f in prof["awc_trackids"].items():
+                ap = awc_dir / name
+                if not ap.is_file():
+                    fail("awc_trackid_missing_file", str(ap)); continue
+                ab = ap.read_bytes()
+                off = ab.find(mk_key)
+                cnt_k = ab.count(mk_key)
+                val = struct.unpack_from("<f", ab, off + 4)[0] if (off != -1 and off + 8 <= len(ab)) else None
+                got_awc[name] = {"size": len(ab), "key_offset": off, "key_occurrences": cnt_k, "value": val, "expected": want_f}
+                if cnt_k != 1 or val != want_f:
+                    fail(f"awc_trackid_value_unexpected_{name}", got_awc[name])
+            report["music"]["awc_trackids"] = got_awc
+        except Exception as e:  # noqa: BLE001
+            fail("awc_trackids_check_error", str(e))
+    if prof.get("trackid_labels"):
+        try:
+            staging_root = music.resolve().parents[2]
+            loc_info = {}
+            all_lok = True
+            for loc in PRV_LOCALES:
+                tpath = staging_root / f"data.rpf/data/lang/{loc}_final.rpf/trackid.zldbmt.json"
+                gpath = staging_root / f"data.rpf/data/lang/{loc}_final.rpf/global.zldbmt.json"
+                if not tpath.is_file() or not gpath.is_file():
+                    loc_info[loc] = {"error": "missing trackid or global json"}
+                    all_lok = False
+                    continue
+                tj = json.loads(tpath.read_text(encoding="utf-8"))
+                gj = json.loads(gpath.read_text(encoding="utf-8"))
+                vals = {
+                    PRV_NEW_LABELS[0]: gj.get("0x7D90A808"),
+                    PRV_NEW_LABELS[1]: gj.get("0x2EEBD017"),
+                    PRV_NEW_LABELS[2]: gj.get("0x3AB8B6E1"),
+                    PRV_NEW_LABELS[3]: gj.get("0x2EEBD017"),
+                }
+                lok = (len(tj) == 1707 and "0xDE689594" in tj
+                       and "Good 4 U" in str(tj.get("0xDE689594"))
+                       and all(tj.get(k) == v and gj.get(k) == v and v for k, v in vals.items()))
+                loc_info[loc] = {"trackid_keys": len(tj), "global_keys": len(gj), "ok": lok}
+                if not lok:
+                    all_lok = False
+            report["music"]["trackid_labels"] = loc_info
+            if not all_lok:
+                fail("trackid_labels_invalid", {k: v for k, v in loc_info.items() if not v.get("ok")})
+        except Exception as e:  # noqa: BLE001
+            fail("trackid_labels_check_error", str(e))
     return ok
 
 

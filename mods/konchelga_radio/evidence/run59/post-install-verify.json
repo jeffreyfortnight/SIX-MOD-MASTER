@@ -1,0 +1,267 @@
+{
+  "session_json": {
+    "id": 113,
+    "state": "READY",
+    "version": "0.45.0",
+    "audio_sha256": "0916eca3f1df402c6993d24235be8ea6b3ae03391aa29dcf81736dce3e97e9cd",
+    "probe": "805f2ecb0cd9421a916ef6516b8298343bb1937d98f7f0d947442881a992513b",
+    "hooks": {
+      "konchelga_runtime_hooks.asi": "44783a5d3e813ce98365a9e3110ec14fd48743b3c76058f6c21bf9da0dcedf3a",
+      "konchelga_c208_hook.asi": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24"
+    }
+  },
+  "installed_audio_sha256": "0916eca3f1df402c6993d24235be8ea6b3ae03391aa29dcf81736dce3e97e9cd",
+  "audio_sha_matches_session": true,
+  "packlist_rel_sha256": "2d39123d7ec9b01da15bfb958fbaf99132ed795122ef594db9b6f198fb77067c",
+  "packlist_matches_stock": true,
+  "ls_sample_keys": [
+    "chunk_format",
+    "chunk_sizes",
+    "chunk_stored",
+    "chunks",
+    "digest",
+    "encrypted",
+    "hash",
+    "joaat",
+    "lead",
+    "name",
+    "offset",
+    "path",
+    "size",
+    "stored",
+    "type",
+    "virtual"
+  ],
+  "top_level_installed": 103,
+  "top_level_stock": 103,
+  "top_level_added_vs_stock": [],
+  "top_level_removed_vs_stock": [],
+  "stray_e03bf3d2440c477d_present": false,
+  "flash_fm_entries_count": 171,
+  "eea904bacae41bbe_sha256": "1ea57fa6897ddda46fcd52edbe21cd0a240b255358957b1ddd7bd56f7813d580",
+  "eea904bacae41bbe_matches_staging": true,
+  "721304c4e3b39fd6_sha256": "5840656f3da802d37489c8e95253f005a236435f451874d1b599535026bf0a34",
+  "721304c4e3b39fd6_matches_staging": true,
+  "85428c98e5b4a8a6_sha256": "b939538debe98ea311272c27ded0be99cd35aef89f175571d29094b192d010a4",
+  "85428c98e5b4a8a6_matches_staging": true,
+  "rayskiye_tsvety.awc_sha256": "3da2be11f2fab1b82d7212089e56ca818972ff32e7252b8191311c1a060d37f6",
+  "rayskiye_tsvety.awc_size": 4768224,
+  "rayskiye_tsvety.awc_matches_staging": true,
+  "budu_tvoim_pesikom.awc_sha256": "9eec87db86da98fce642180161b62457b23710eec88ca44d12e46f7c2f134152",
+  "budu_tvoim_pesikom.awc_size": 6754800,
+  "budu_tvoim_pesikom.awc_matches_staging": true,
+  "labels_installed_binary_readback": {
+    "american": {
+      "trackid_keys": 1707,
+      "global_keys": 36896,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "brazilian": {
+      "trackid_keys": 1707,
+      "global_keys": 36837,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "chinesesimp": {
+      "trackid_keys": 1707,
+      "global_keys": 36896,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "chinesetrad": {
+      "trackid_keys": 1707,
+      "global_keys": 36722,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "french": {
+      "trackid_keys": 1707,
+      "global_keys": 36642,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "german": {
+      "trackid_keys": 1707,
+      "global_keys": 36716,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "italian": {
+      "trackid_keys": 1707,
+      "global_keys": 36241,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "japanese": {
+      "trackid_keys": 1707,
+      "global_keys": 36836,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "korean": {
+      "trackid_keys": 1707,
+      "global_keys": 36825,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "mexican": {
+      "trackid_keys": 1707,
+      "global_keys": 36834,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "polish": {
+      "trackid_keys": 1707,
+      "global_keys": 36671,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "russian": {
+      "trackid_keys": 1707,
+      "global_keys": 36215,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    },
+    "spanish": {
+      "trackid_keys": 1707,
+      "global_keys": 36719,
+      "stock_1703_kept": true,
+      "global_staged_all_kept": true,
+      "four_keys_in_trackid": true,
+      "four_keys_in_global": true,
+      "values": {
+        "budu_title": "Буду твоим пёсиком",
+        "ray_title": "Райские цветы",
+        "budu_artist": "POSHLAYA MOLLY",
+        "ray_artist": "POSHLAYA MOLLY"
+      },
+      "ls_entries_count": 1115,
+      "ok": true
+    }
+  },
+  "labels_all_locales_ok": true,
+  "prerun_v45_installed_archive_rc": 0,
+  "prerun_v45_installed_archive_PASS": true,
+  "ALL_PASS": true
+}

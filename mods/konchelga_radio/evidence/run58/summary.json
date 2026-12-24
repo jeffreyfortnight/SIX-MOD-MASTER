@@ -1,0 +1,376 @@
+{
+  "schema": "run58-summary/1",
+  "run": 58,
+  "session": 112,
+  "layer_version": "0.44.0",
+  "verdict": "CLOSED_VALID",
+  "validity_reasons": [
+    "Single game launch; hooks v0.12.0 attached with 22/22 hooks status=ok(0); probe v0.41.0 attached.",
+    "vise.log plugin directory load complete: loaded=2, failed=0, plain=0.",
+    "Normal owner-initiated close (TerminateProcess / Play finished, PlayStation pad disconnected exiting), no crash.",
+    "All diagnostic logs complete (t=8250..674046 ms); rayskiye kill(reason=2) reproduced 137 times on our station without needing Flash FM.",
+    "Closing at ~9:30 owner-time without switching to Flash FM does not violate validity; timestamps align with owner report to <1 s."
+  ],
+  "game_image_base": "# image_base=0x7ff83acf0000 image_size=0xb06d000",
+  "hooks_version_header": "konchelga runtime hooks v0.12.0 session 108 (22 hooks; ALL read-only; new detour21 v_writer on FUN_140035c50 0x35C50 4 args: h/param_3/param_4/r1/v/w/caller + shared bridge Local\\KonchelgaVWriterBridge.v1 for probe v0.40.0; detour20 voice_start + KonchelgaVoiceBridge.v1; detour19 state_set; detour18 bundle_dtor; detour16 release_eval v2; detour17 state_wr; detour13 state5_delta; seek_desc NOT hooked; kill_fields/kill_hex; id registry probe 0x764E3A0/0x4E66270)",
+  "hooks_ok_count": 22,
+  "hooks_time_ms": {
+    "min": 8250,
+    "max": 674046
+  },
+  "owner_clock_sync": {
+    "formula": "t_owner_s = (t_hooks_ms - 103200) / 1000",
+    "offset_ms": 103200,
+    "breaks": [
+      {
+        "owner_time": "1:55",
+        "owner_s": 115,
+        "hooks_t_ms": 218200
+      },
+      {
+        "owner_time": "5:11",
+        "owner_s": 311,
+        "hooks_t_ms": 414200
+      },
+      {
+        "owner_time": "8:28",
+        "owner_s": 508,
+        "hooks_t_ms": 611200
+      }
+    ],
+    "close": {
+      "owner_time": "9:30",
+      "owner_s": 570,
+      "predicted_hooks_t_ms": 673200,
+      "actual_max_hooks_t_ms": 674046
+    }
+  },
+  "program_selection": {
+    "category_select_total": 521,
+    "category_select_ours": 48,
+    "category_select_ours_result": {
+      "0x2be42a81": 48
+    },
+    "program_select_total": 550,
+    "program_select_ours": 47,
+    "program_select_ours_out": {
+      "0x2be42a81": 47
+    },
+    "weighted_list_ours": 53,
+    "weighted_list_prog_entries": {
+      "1": 53
+    },
+    "weighted_list_list_count": {
+      "1": 53
+    },
+    "category_avail_ours": 9,
+    "category_avail_ret": {
+      "1": 9
+    },
+    "track_select_ours": 79,
+    "track_select_ours_fields": {
+      "00000001065828FB": 4,
+      "000000010658290F": 75
+    },
+    "type1_track_setups_D1_D2": {
+      "00000001065828fb": 5,
+      "000000010658290f": 139
+    }
+  },
+  "decks": {
+    "D1": {
+      "addr": "0x000002930F83E0",
+      "stream_setup_total": 53,
+      "stream_setup_type1": 53,
+      "stream_setup_type1_budu": 3,
+      "stream_setup_type1_rayskiye": 50,
+      "stream_setup_type3": 0,
+      "type3_cats": [],
+      "type3_out00": [],
+      "state_wr_counts": {
+        "1->2": 52,
+        "2->3": 3,
+        "3->4": 3,
+        "4->5": 3,
+        "5->6": 2,
+        "2->6": 49
+      },
+      "state5_windows": [
+        {
+          "t_start_ms": 69015,
+          "t_end_ms": 73218,
+          "duration_s": 4.203,
+          "pos_first": 117.3442,
+          "pos_last": 120.9815,
+          "pos_first_t_ms": 69015,
+          "pos_last_t_ms": 73031
+        },
+        {
+          "t_start_ms": 74156,
+          "t_end_ms": 218343,
+          "duration_s": 144.187,
+          "pos_first": 52.4443,
+          "pos_last": 196.6203,
+          "pos_first_t_ms": 74156,
+          "pos_last_t_ms": 218328
+        },
+        {
+          "t_start_ms": 415203,
+          "t_end_ms": 611546,
+          "duration_s": 196.343,
+          "pos_first": 0.1867,
+          "pos_last": 196.0693,
+          "pos_first_t_ms": 415234,
+          "pos_last_t_ms": 611125
+        }
+      ],
+      "type3_stream_setups_t": [],
+      "type3_state_wr": null
+    },
+    "D2": {
+      "addr": "0x000002931166F0",
+      "stream_setup_total": 91,
+      "stream_setup_type1": 91,
+      "stream_setup_type1_budu": 2,
+      "stream_setup_type1_rayskiye": 89,
+      "stream_setup_type3": 0,
+      "type3_cats": [],
+      "type3_out00": [],
+      "state_wr_counts": {
+        "1->2": 90,
+        "2->6": 88,
+        "2->3": 2,
+        "3->4": 2,
+        "4->5": 2,
+        "5->6": 1
+      },
+      "state5_windows": [
+        {
+          "t_start_ms": 218562,
+          "t_end_ms": 415000,
+          "duration_s": 196.438,
+          "pos_first": 0.176,
+          "pos_last": 196.5067,
+          "pos_first_t_ms": 218640,
+          "pos_last_t_ms": 414984
+        },
+        {
+          "t_start_ms": 611718,
+          "t_end_ms": null,
+          "duration_s": null,
+          "pos_first": 0.2773,
+          "pos_last": 62.048,
+          "pos_first_t_ms": 611890,
+          "pos_last_t_ms": 673656
+        }
+      ],
+      "type3_stream_setups_t": [],
+      "type3_state_wr": null
+    },
+    "THIRD_A": {
+      "addr": "0x00000293153F80",
+      "stream_setup_total": 1,
+      "stream_setup_type1": 0,
+      "stream_setup_type1_budu": 0,
+      "stream_setup_type1_rayskiye": 0,
+      "stream_setup_type3": 1,
+      "type3_cats": [
+        "0000000105fc27e0"
+      ],
+      "type3_out00": [
+        "79.5808"
+      ],
+      "state_wr_counts": {},
+      "state5_windows": [],
+      "type3_stream_setups_t": [
+        69046
+      ],
+      "type3_state_wr": []
+    },
+    "THIRD_B": {
+      "addr": "0x00000293154360",
+      "stream_setup_total": 4,
+      "stream_setup_type1": 0,
+      "stream_setup_type1_budu": 0,
+      "stream_setup_type1_rayskiye": 0,
+      "stream_setup_type3": 4,
+      "type3_cats": [
+        "0000000105fc25e8",
+        "0000000105fc24ec",
+        "0000000105fc29d8",
+        "0000000105fc27e0"
+      ],
+      "type3_out00": [
+        "148.4657",
+        "344.9643",
+        "541.8523",
+        "738.4450"
+      ],
+      "state_wr_counts": {
+        "1->2": 3,
+        "2->3": 3,
+        "3->4": 3,
+        "4->5": 3,
+        "5->6": 3
+      },
+      "state5_windows": [
+        {
+          "t_start_ms": 217000,
+          "t_end_ms": 221125,
+          "duration_s": 4.125
+        },
+        {
+          "t_start_ms": 413484,
+          "t_end_ms": 419890,
+          "duration_s": 6.406
+        },
+        {
+          "t_start_ms": 610375,
+          "t_end_ms": 615265,
+          "duration_s": 4.89
+        }
+      ],
+      "type3_stream_setups_t": [
+        74187,
+        221125,
+        419890,
+        615265
+      ],
+      "type3_state_wr": [
+        [
+          211968,
+          "1->2",
+          "0xffff"
+        ],
+        [
+          211968,
+          "2->3",
+          "0xffff"
+        ],
+        [
+          212015,
+          "3->4",
+          "0x00ad"
+        ],
+        [
+          217000,
+          "4->5",
+          "0x00ad"
+        ],
+        [
+          221125,
+          "5->6",
+          "0x00ad"
+        ],
+        [
+          408468,
+          "1->2",
+          "0xffff"
+        ],
+        [
+          408468,
+          "2->3",
+          "0xffff"
+        ],
+        [
+          408500,
+          "3->4",
+          "0x00ea"
+        ],
+        [
+          413484,
+          "4->5",
+          "0x00ea"
+        ],
+        [
+          419890,
+          "5->6",
+          "0x00ea"
+        ],
+        [
+          605390,
+          "1->2",
+          "0xffff"
+        ],
+        [
+          605390,
+          "2->3",
+          "0xffff"
+        ],
+        [
+          605421,
+          "3->4",
+          "0x00c2"
+        ],
+        [
+          610375,
+          "4->5",
+          "0x00c2"
+        ],
+        [
+          615265,
+          "5->6",
+          "0x00c2"
+        ]
+      ]
+    }
+  },
+  "kills": {
+    "reason2_total": 138,
+    "reason2_caller_12775c": 138,
+    "reason2_station_ours": 137,
+    "reason7_station_ours": 6,
+    "reason7_ours_detail": [
+      [
+        218343,
+        "00000002930f83e0",
+        "0x4fd405c"
+      ],
+      [
+        221125,
+        "0000000293154360",
+        "0x4fd405c"
+      ],
+      [
+        415000,
+        "00000002931166f0",
+        "0x4fd405c"
+      ],
+      [
+        419890,
+        "0000000293154360",
+        "0x4fd405c"
+      ],
+      [
+        611546,
+        "00000002930f83e0",
+        "0x4fd405c"
+      ],
+      [
+        615265,
+        "0000000293154360",
+        "0x4fd405c"
+      ]
+    ],
+    "kill_callers_reason2": {
+      "0xec536d31|0x12775c": 137,
+      "0x00000000|0x12775c": 1
+    }
+  },
+  "probe": {
+    "version_line": "leafwatch thread started mgr=0x106caa630 interval=220ms version=0.41.0",
+    "attach_line": "=== konchelga probe attach pid=0.41.0 tid=4992 hinst=0x7ff9076d0000 v=21376 ===",
+    "p1c0_0x137e_lines": 21,
+    "bundle_p1c0_0x137e_lines": 21,
+    "p1c0_0x137f_lines": 0,
+    "sha256_matches_manifest": true
+  },
+  "log_sha256": {
+    "c208.log": "4f23fea1529b3904b08bb12e587166a63864668558e566ecace33ba16ed6570e",
+    "hooks.log": "6fcec45d8d5d3a1695d97fd86a13c31b1d0147ba2bcae0713815b6bd3a494122",
+    "launcher.log": "020d928d8268964b42bc6fd63933220d91f5040bf37d02f0af9721ff6db92a06",
+    "probe.log": "336e63d1bdbf43505638c31a728d8674e86cda43a63363e3790527b70b568b15",
+    "vicerpf_mods.log": "3c6a218b5a519e2a975bb8e41b508715d10daa527f56d3e9a1214f2ad2af5687",
+    "vise.log": "78e26a201f20c3950206451ba5823f573258b56e7a855d625750f18d94408e06"
+  }
+}

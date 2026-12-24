@@ -1,0 +1,261 @@
+{
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session112\\staging-v0.44.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session113\\staging-v0.45.0",
+  "version": "0.45.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/721304c4e3b39fd6",
+    "audio.rpf/core.metadata.rpf/eea904bacae41bbe",
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/rayskiye_tsvety.awc",
+    "data.rpf/data/lang/american_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/brazilian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/chinesesimp_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/chinesetrad_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/french_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/german_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/italian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/japanese_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/korean_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/mexican_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/polish_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/russian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/spanish_final.rpf/global.zldbmt.json",
+    "vicerpf-mod.json"
+  ],
+  "added": [
+    "data.rpf/data/lang/american_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/brazilian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/chinesesimp_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/chinesetrad_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/french_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/german_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/italian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/japanese_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/korean_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/mexican_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/polish_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/russian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/spanish_final.rpf/trackid.zldbmt.json"
+  ],
+  "removed": [],
+  "files": 34,
+  "manifest_files_count": 33,
+  "readback": "PASS",
+  "tree_readback": "PASS",
+  "source_sha256_verified": {
+    "sounds": "3da617a936c177c541e1d58243f116acfba2face12df5a9137b84fb59884ffc9",
+    "music": "e35423b7db03b812a4c40e32b65cfcb40c1f9cf306d0cffe0cdba5d159186637",
+    "rayskiye_awc": "171827ab82634dcf624eee5f81a620f0e767a86a91c77794b1c97934edda3607",
+    "budu_awc": "9eec87db86da98fce642180161b62457b23710eec88ca44d12e46f7c2f134152",
+    "bank_sizes": "b939538debe98ea311272c27ded0be99cd35aef89f175571d29094b192d010a4"
+  },
+  "budu_awc_unchanged": true,
+  "bank_sizes_unchanged": true,
+  "sounds": {
+    "sha256_before": "3da617a936c177c541e1d58243f116acfba2face12df5a9137b84fb59884ffc9",
+    "sha256_after": "1ea57fa6897ddda46fcd52edbe21cd0a240b255358957b1ddd7bd56f7813d580",
+    "size_before": 15574731,
+    "size_after": 15574735,
+    "size_delta": 4,
+    "data_len": 9580235,
+    "index_count": 242003,
+    "sref_count": 198195,
+    "ext_rel_count": 363168,
+    "ext_rel_unchanged": true,
+    "section2_count": 138581,
+    "section2_unchanged": true,
+    "sec1_count_before": 51814,
+    "sec1_count_after": 51815,
+    "sec1_last_before_hex": "0x922e92",
+    "sec1_added_offset_hex": "0x922ec0",
+    "sec1_new_last_offset_hex": "0x922ec0",
+    "rayskiye_container_key_hex": "0x5ad782c9",
+    "budu_container_key_hex": "0x4309e344",
+    "distinct_bank_ids_before": 4991,
+    "distinct_bank_ids_after": 4992,
+    "rayskiye_bank_id": 4991,
+    "budu_bank_id": 4990,
+    "existing_bank_ids_all_unchanged": true,
+    "data_index_tables_unchanged": true,
+    "census_missing_class8": 0,
+    "census_missing_leaf": 0
+  },
+  "music": {
+    "sha256_before": "e35423b7db03b812a4c40e32b65cfcb40c1f9cf306d0cffe0cdba5d159186637",
+    "sha256_after": "5840656f3da802d37489c8e95253f005a236435f451874d1b599535026bf0a34",
+    "size_before": 11032576,
+    "size_after": 11032576,
+    "size_delta": 0,
+    "raw_bytes_changed_count": 11,
+    "changed_byte_offsets": [
+      7147899,
+      7148272,
+      7148280,
+      7148288,
+      7148296,
+      7148304,
+      7148312,
+      7148320,
+      7148328,
+      7148336,
+      7148344
+    ],
+    "pairs_changed": 10,
+    "pair_second_offset_file_list": [
+      7148272,
+      7148280,
+      7148288,
+      7148296,
+      7148304,
+      7148312,
+      7148320,
+      7148328,
+      7148336,
+      7148344
+    ],
+    "pairs_before": [
+      178,
+      10361
+    ],
+    "pairs_after": [
+      178,
+      10485
+    ],
+    "silent_class22_hash": "0xe8110925",
+    "silent_sound_hash": "0xe38fcf16",
+    "silent_sound_ext_row": 9862,
+    "all_10_offsets_in_ext_rel": true,
+    "stock_class16_and_shared_class23_untouched": true,
+    "rayskiye_rtt_hash": "0x0a554f83",
+    "rayskiye_rtt_trackid_file_offset": 7147899,
+    "rayskiye_rtt_trackid_before": 1003,
+    "rayskiye_rtt_trackid_after": 1005,
+    "rayskiye_rtt_ms_pos": 1,
+    "budu_rtt_unchanged": true,
+    "index_tables_ext_ext_rel_tail_unchanged": true
+  },
+  "rayskiye_awc": {
+    "sha256_before": "171827ab82634dcf624eee5f81a620f0e767a86a91c77794b1c97934edda3607",
+    "sha256_after": "3da2be11f2fab1b82d7212089e56ca818972ff32e7252b8191311c1a060d37f6",
+    "size_before": 4768224,
+    "size_after": 4768224,
+    "size_delta": 0,
+    "mk_trackid_key_file_offset": 140,
+    "mk_trackid_float_file_offset": 144,
+    "value_before": 1003.0,
+    "value_after": 1005.0,
+    "raw_bytes_changed_count": 2,
+    "changed_byte_offsets": [
+      145,
+      146
+    ],
+    "note": "float patched for consistency; RTT is authoritative (class-32 sets +0x3A1=1)"
+  },
+  "labels": {
+    "source": "vicerpf convert from game (read-only) into OS %TEMP%",
+    "locales": [
+      "american",
+      "brazilian",
+      "chinesesimp",
+      "chinesetrad",
+      "french",
+      "german",
+      "italian",
+      "japanese",
+      "korean",
+      "mexican",
+      "polish",
+      "russian",
+      "spanish"
+    ],
+    "locale_count": 13,
+    "added_keys": {
+      "0x6AFEAE2D": "Буду твоим пёсиком",
+      "0xF0FBBA4D": "POSHLAYA MOLLY",
+      "0x6EA6EDA0": "Райские цветы",
+      "0xAEAAED9F": "POSHLAYA MOLLY"
+    },
+    "added_key_sources": {
+      "0x6AFEAE2D": "0x7D90A808",
+      "0xF0FBBA4D": "0x2EEBD017",
+      "0x6EA6EDA0": "0x3AB8B6E1",
+      "0xAEAAED9F": "0x2EEBD017"
+    },
+    "trackid_key_counts": [
+      1707
+    ],
+    "stock_trackid_keys_preserved": 1703,
+    "per_locale": {
+      "american": {
+        "trackid_keys": 1707,
+        "global_keys": 36896,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "brazilian": {
+        "trackid_keys": 1707,
+        "global_keys": 36837,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "chinesesimp": {
+        "trackid_keys": 1707,
+        "global_keys": 36896,
+        "stock_7013S_preserved": "~fo|FontName=$font7~Good 4 U~fo~"
+      },
+      "chinesetrad": {
+        "trackid_keys": 1707,
+        "global_keys": 36722,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "french": {
+        "trackid_keys": 1707,
+        "global_keys": 36642,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "german": {
+        "trackid_keys": 1707,
+        "global_keys": 36716,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "italian": {
+        "trackid_keys": 1707,
+        "global_keys": 36241,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "japanese": {
+        "trackid_keys": 1707,
+        "global_keys": 36836,
+        "stock_7013S_preserved": "~fo|FontName=$font7~Good 4 U~fo~"
+      },
+      "korean": {
+        "trackid_keys": 1707,
+        "global_keys": 36825,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "mexican": {
+        "trackid_keys": 1707,
+        "global_keys": 36834,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "polish": {
+        "trackid_keys": 1707,
+        "global_keys": 36671,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "russian": {
+        "trackid_keys": 1707,
+        "global_keys": 36215,
+        "stock_7013S_preserved": "Good 4 U"
+      },
+      "spanish": {
+        "trackid_keys": 1707,
+        "global_keys": 36719,
+        "stock_7013S_preserved": "Good 4 U"
+      }
+    }
+  },
+  "run59_observables": [
+    "D72: probe p1c0=0x137f appears and rayskiye stops dying with kill(reason=2) (kill reason=2 caller=0x12775c with station=0xec536d31 -> 0 expected, or only rare non-radiostation); rayskiye track ('Райские цветы' / RTT key 1005) reaches state=5 and plays to natural end (kill=7).",
+    "D73: type=3 setups still occur in transition windows but play NO DJ stinger voice (no 3.3-6.5 s audible stinger windows, silent 0xE38FCF16 resolves immediately, no ducking); music handovers between D1 and D2 carry both tracks without DJ voice-overs.",
+    "D26: HUD shows track title ('Буду твоим пёсиком' or 'Райские цветы') and artist ('POSHLAYA MOLLY') for trackid 1003 and 1005 respectively (keys 0x6AFEAE2D/0xF0FBBA4D and 0x6EA6EDA0/0xAEAAED9F)."
+  ]
+}

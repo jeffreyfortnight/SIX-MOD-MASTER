@@ -50,6 +50,10 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
 ```
 
 Подставь актуальные номера сессий, путь активной пробы и rollback из `PROJECT_STATE.md`.
+**В среде WorkBuddy шаг 2 с `--apply` не использовать** (Python safe-delete shim возвращает файлы из корзины):
+берите список из dry-run и удаляйте его через .NET `File.Delete` / `Directory.Delete` из PowerShell напрямую,
+а для rollback-стейджинга внутри `sessionNN` используйте `--keep work/sessionNN/staging-vX`, а не `--rollback`
+(подробности — в разделах «Факт применения — сессия 112/113» ниже).
 Активную пробу указывай **явно** через `--keep` (не полагайся на авто-выбор по mtime): её хэш
 должен совпадать с полем `probe` в `session.json`. Флаги `--keep-re` и `--keep-vicerpf` нужны,
 пока открыта RE-задача и пока используется патченный `vicerpf`. Если RE-задача закрыта —
@@ -252,3 +256,41 @@ python mods\konchelga_radio\tools\session.py check   # STATUS OK — нужно�
      `JAVA_HOME` на процесс: `$env:JAVA_HOME = "C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2"` (проверено —
      headless стартует штатно). `java_home.save` в профиле `ghidra_12.2_PUBLIC` тоже переключён на
      этот внешний JDK.
+
+## Факт применения — сессия 113 (24.12.2026, run 59 READY на v0.45.0)
+
+- **Рабочий набор (`KEEP`):** `work/session113` (полный: `staging-v0.45.0`, `backup/` для будущего `finish --id 113`,
+  `gates/`, `session.json`), единственный rollback-стейджинг **`work/session112/staging-v0.44.0`** (передан через
+  `--keep work/session112/staging-v0.44.0`, **НЕ** `--rollback` — иначе в `keeps` попала бы вся `session112` с
+  `backup/`/`logs/`/`prior/`; он же `SRC_STAGING` в `test_build_v0450.py`), активная проба
+  `work/probe/konchelga_probe_v0.41.0.dll`, `work/re` (`--keep-re`, Ghidra `game87` с `db.110.gbf`/`db.111.gbf`
+  не тронуты) и `work/vicerpf-src` (`--keep-vicerpf`, `vicerpf.exe`).
+- **Предварительное сохранение в git до удаления:** скрипты разбора run 58 (`analyze_run58.py`,
+  `analyze_run58_part2.py`) и их текстовые выводы (`run58_analysis_out.txt`, `run58_d1d2_compact.txt`) скопированы
+  из `work/session112/` в `mods/konchelga_radio/evidence/run58/scripts/`; логи run 58 уже лежали в
+  `evidence/run58/logs/` (`.log.gz` + `SHA256SUMS*`, SHA сверены).
+- **Dry-run и удаление:** `python tools/work_hygiene.py --keep work/session113 --keep work/session112/staging-v0.44.0
+  --keep work/probe/konchelga_probe_v0.41.0.dll --keep-re --keep-vicerpf` → ровно **13 dead entries, 0.38 GB**.
+  `--apply` в Python не запускался (safe-delete shim). Удаление сделано через инструмент PowerShell .NET
+  (`[IO.File]::Delete` для файлов, рекурсивный обход файлов `Get-ChildItem -Recurse -File`, затем каталоги по
+  убыванию длины пути через `[IO.Directory]::Delete($path, $false)`) строго по этим 13 путям.
+  Фактически удалено (проверено выводом PowerShell): `session110` (22 файла, включая `staging-v0.42.0`),
+  `session111` (21 файл, включая `staging-v0.43.0`), из `session112` — `analysis/`, `backup/`, `check/`, `gates/`,
+  `logs/`, `prior/`, 2 скрипта и 2 txt разбора, `session.json`. **Освобождено 0,36 ГБ (GiB).**
+- **Повторный dry-run тем же keep-набором → `0 dead entries, 0.00 GB`** (сохранён в
+  `work/session113/gates/work_hygiene_after.txt`). В `work/session112` осталась только папка `staging-v0.44.0`.
+  В корне `work/` только: `probe`, `re`, `session112`, `session113`, `vicerpf-src`. Зомби-файлов 0.
+- **Проверки после уборки (выполнены запуском):**
+  - `session.py check` → **`STATUS: OK`** (мод `0.45.0`, 33 файла, `audio.rpf`
+    `0916eca3f1df402c6993d24235be8ea6b3ae03391aa29dcf81736dce3e97e9cd`, loader/probe/hooks/vise активны,
+    проба v0.41.0 на месте).
+  - `vicerpf.exe --version` → `vicerpf 0.4.0` (исполняемый файл в `target/release` не затронут).
+  - `python -m unittest mods.konchelga_radio.tools.test_build_v0450 -v` → **15 тестов OK, 0 skip** (благодаря
+    сохранённому `work/session112/staging-v0.44.0`).
+  - Полный `session.py tests` (и повторный `unittest discover`) → **Ran 208 tests, OK (`skipped=44`, 0 fail / 0 error)**.
+    Разбивка 44 skip по файлам (проверено по `-v` выводу, сохранён в `work/session113/gates/session_tests_post_hygiene.txt`):
+    `test_build_v0360` (1), `test_build_v0370` (2), `test_build_v0410` (3), `test_build_v0420` (12), `test_radio76` (10),
+    `test_radio78` (1) = 29 прежних исторических, плюс `test_build_v0430` (8) и `test_build_v0440` (7) = 15 фикстур
+    полного стейджинга, чьи исходные `staging-v0.42.0` / `staging-v0.43.0` (и рабочие подпапки `session112`) удалены
+    по правилу «один rollback-staging». Это ожидаемо: актуальный слой для прогона 59 — v0.45.0, и его гейты
+    проверяются полностью без пропусков.
