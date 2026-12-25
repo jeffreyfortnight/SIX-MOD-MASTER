@@ -49,6 +49,7 @@ if (!gotLock) {
     handle("six:rollback", (p) => bridge.rollback(p));
     handle("six:cancel", (p) => bridge.cancel(p || {}));
     handle("six:icon-from-url", (p) => bridge.iconFromUrl(p));
+    handle("six:library", () => bridge.library());
   }
 
   app.on("second-instance", () => {

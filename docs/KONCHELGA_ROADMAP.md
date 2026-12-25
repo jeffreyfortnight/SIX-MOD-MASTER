@@ -659,6 +659,26 @@ class-22 `0xE8110925` → маркер тишины `0xE38FCF16`, без гол�
   [`run57/RE/BREAKS_TYPE3.md`](../mods/konchelga_radio/evidence/run57/RE/BREAKS_TYPE3.md),
   [`run57/logs/`](../mods/konchelga_radio/evidence/run57/logs/).
 
+## SIX Radio Editor — сессия 124 (25.12.2026)
+
+- **Сделано (UI, без изменений игры/слоя):** RU/EN (переключатель в настройках, `localStorage.sixLang`, по умолчанию
+  `ru`); «Мои радиостанции» = «Станции проекта» + read-only «В игре · базовый слой v0.47.0» (POSHLAYA MOLLY, MOBLAND)
+  из `mods/konchelga_radio/editor_library.json` через `sixBridge.library()`; плейлист — клик выделяет, `Del` удаляет
+  с «Вернуть», `Esc` снимает выделение; «Собрать мод» сразу открывает Release (экспорт ZIP исходников и вкладка
+  «Сборки» удалены); Release — чекбоксы «В сборке», «Уже в игре» / «Добавятся из проекта», предупреждение о колесе
+  27+, локализованные issues, `jobId` в `sessionStorage`, пины в `localStorage`, сброс job перед новой сборкой.
+- **Проверено:** tsc 0; `npm run build`; node 15/15; `session.py tests` 312 OK; Playwright-смоук Electron-окна с
+  реальным `plan` (2 станции, пины, EN/RU); portable EXE `ef7b19cf…091d` (82 682 701 Б) и смоук упакованного
+  `win-unpacked` (`sixBridge.library()`). Детали — `CHANGELOG.md` сессия 124, `docs/RADIO_FULL_PICTURE.md` §21.
+- **Ограничения / очередь:**
+  1. **Правка базовых станций** (POSHLAYA MOLLY `0xEC536D31`, MOBLAND `0x657C50D8`): `editor_build.py` умеет только
+     `mode: "add"` поверх базового слоя; для редактирования существующих станций нужен режим `replace` (пересборка
+     class-16/17/TL/объектов станции в базовом слое) — отдельная задача ступени 3.
+  2. **Колесо 27+:** проверено до 26 UI-слотов (24 стоковых + 2 базовых); первая новая станция = 27-я, предупреждение
+     `wheel_capacity_unproven` показывается до сборки и в плане; нужен игровой прогон новой станции.
+  3. **Staging-сборки** в `%LOCALAPPDATA%\SIX Radio Editor\staging-builds\job_*` копятся — нужна ротация/чистка.
+  4. **GUI Build/Install/Rollback** владельцем на закрытой игре ещё не выполнялись.
+
 ## Страховка от хождения по кругу
 
 1. **Одна переменная за прогон — правило по умолчанию.** Не совмещать несколько правок; ожидание («какая

@@ -1332,3 +1332,37 @@ SIX Radio Editor, плюс задача расширения UI колеса, е
   закрытие чистое. Конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` (`toolsDir`, `pythonPath` =
   Python 3.10) — `info` `toolsReady=true, pythonReady=true`, `targets` ok из чужого cwd. Build/Install/Rollback из GUI
   ещё не запускались (нужен закрытый клиент).
+
+## §21 · SIX Radio Editor, сессия 124: RU/EN, «Мои радиостанции» с базовым слоем, выделение + Del, Release-пайплайн (сессия 124, 25.12.2026)
+
+- **Заявка владельца:** выделение трека + `Del`, «Мои радиостанции», RU/EN в настройках, видимость MOBLAND/POSHLAYA MOLLY,
+  «Собрать мод» → Release без ZIP-исходников, проверка пайплайна (2 станции сразу, потом третья). Игра/VODKA/слой
+  v0.47.0 не трогались.
+- **Библиотека базового слоя:** `mods/konchelga_radio/editor_library.json` (`six.radio.library/1`) +
+  `tools/test_editor_library.py` (3 теста, сверка со staging v0.47.0: class-14, class-16 `wheel_pos`, TL class-17,
+  метки 13 локалей, иконки 512×512); мост `bridge-core.cjs → library()` → канал `six:library` →
+  `window.sixBridge.library()` (иконки data-URL, path traversal отсекается, Python не запускается). «Мои радиостанции» =
+  «Станции проекта» + read-only «В игре · базовый слой v0.47.0»: POSHLAYA MOLLY (`0xEC536D31`, `radio_konchelga_fm`,
+  колесо 24000) и MOBLAND (`0x657C50D8`, `radio_mobland`, 25000), 3+3 трека, карточка с хэшем/меткой/позицией/trackid.
+  **Ограничение:** сборщик ступени 2 только добавляет станции поверх базового слоя — правка базовых станций не
+  поддерживается (read-only, внесено в roadmap).
+- **Плейлист:** клик по строке выделяет (`.row.picked`), `Del` удаляет с тостом «Вернуть» (8 с, возврат на прежнее
+  место), `Esc` снимает выделение; `Del` не срабатывает в полях/диалогах/для скрытого фильтром трека; одиночный клик по
+  названию больше не запускает воспроизведение (▶ / двойной клик). Свежий профиль — пустая библиотека и онбординг;
+  Chaos FM-демо загружается кнопкой, помечается `demo` и по умолчанию не входит в сборку.
+- **Два языка:** `src/i18n.tsx` (ru/en, 253 ключа, `tracksWord`/`stationsWord`), переключатель в «Настройках»,
+  `localStorage.sixLang` (по умолчанию `ru`); переведены вкладки, модалки, плеер, Release, ошибки `projectBundle`,
+  известные issue-коды.
+- **Release-пайплайн:** «Проект» = «Уже в игре (базовый слой)» + «Добавятся из проекта» с чекбоксами «В сборке» (порядок
+  = `wheel_pos`); слой всегда собирается заново из базового слоя v0.47.0 + отмеченные станции; пины `trackid` в
+  `localStorage` переиспользуются между сборками; `jobId` — `sessionStorage` (переживает смену вкладок, но не перезапуск
+  редактора), новая сборка сбрасывает прошлый job; `issues` + `warnings` объединяются, известные коды локализованы;
+  предупреждение о колесе «27+ станций (26 в базовом слое + N новых)»; после Install/Rollback обновляется «Установлено».
+- **Проверено (без игры/VODKA):** tsc 0; `npm run build` OK (2.19 МБ); node 15/15; `session.py tests` 312 OK
+  (skipped 56); Playwright-смоук Electron-окна (`work/session124/ui_smoke.cjs`, изолированный профиль): онбординг →
+  базовые станции → «Night Drive FM» → `Del` + undo → Release → реальный `plan` (`ok`, 1013/1014/1018, колесо 26000,
+  `wheel_capacity_unproven`) → «Second FM» → `plan` двух станций (26000/27000) с теми же пинами → чекбокс 28→27 →
+  EN/RU; 0 ошибок консоли. EXE: `release/SIX-Radio-Editor.exe` 82 682 701 Б, sha256 `ef7b19cf…091d`,
+  `release/win-unpacked/` = байт-в-байт; Playwright-смоук упакованного `win-unpacked\SIX Radio Editor.exe` (3 вкладки,
+  `sixBridge.library()`, POSHLAYA MOLLY + MOBLAND с иконками) — PASS. **Не проверено:** реальные Build/Install/Rollback
+  из GUI (закрытая игра, за владельцем); правка базовых станций.

@@ -29,6 +29,8 @@ const VICERPF_LAYERS = Object.freeze(["vodka", "victory", "larp", "darner"]);
 const DEFAULT_MAX_BUNDLE_BYTES = 1024 * 1024 * 1024; // 1 GiB project bundle (compressed source archive)
 const DEFAULT_STDOUT_LIMIT = 64 * 1024 * 1024; // 64 MiB JSON report cap
 const MAX_ICON_BYTES = 8 * 1024 * 1024; // matches adapter LIMITS.icon_bytes
+const MAX_LIBRARY_ICON_BYTES = 4 * 1024 * 1024;
+const LIBRARY_SCHEMA = "six.radio.library/1";
 const BAD_KEYS = new Set(["__proto__", "prototype", "constructor"]);
 const CONTROL_RE = /[\x00-\x1f\x7f]/;
 const REQ_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
@@ -220,6 +222,15 @@ function isPrivateHost(hostname) {
   }
   if (h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80")) return true;
   return false;
+}
+
+function imageMime(buf) {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0x89 && buf.subarray(1, 4).toString("ascii") === "PNG") return "image/png";
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  if (buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP")
+    return "image/webp";
+  return null;
 }
 
 function looksLikeImage(buf) {
@@ -887,6 +898,103 @@ class Bridge {
       entry.cancelled = true;
       this._killTree(entry.child);
     }
+  }
+
+  /**
+   * Base-layer station library: reads `<mods>/konchelga_radio/editor_library.json`
+   * (schema six.radio.library/1) next to the resolved tools dir and returns its stations
+   * with icons inlined as data URLs. Read-only; never spawns Python.
+   */
+  library() {
+    return this._wrap(() => {
+      const toolsDir = this.resolveToolsDir();
+      if (!toolsDir) {
+        return { ok: false, code: "tools_not_found", error: "editor_build.py tools directory not found", base_layer: null };
+      }
+      const modRoot = path.resolve(toolsDir, "..");
+      const manifestPath = path.join(modRoot, "editor_library.json");
+      let raw;
+      try {
+        raw = JSON.parse(fs.readFileSync(manifestPath, "utf8").replace(/^\uFEFF/, ""));
+      } catch (e) {
+        return {
+          ok: false,
+          code: "library_not_found",
+          error: `cannot read ${manifestPath}: ${e && e.message ? e.message : String(e)}`,
+          base_layer: null,
+        };
+      }
+      const base = raw && typeof raw === "object" && !Array.isArray(raw) ? raw.base_layer : null;
+      if (
+        !raw ||
+        raw.schema !== LIBRARY_SCHEMA ||
+        !base ||
+        typeof base !== "object" ||
+        Array.isArray(base) ||
+        !Array.isArray(base.stations)
+      ) {
+        return { ok: false, code: "library_invalid", error: "editor_library.json: unexpected schema", base_layer: null };
+      }
+      const stations = [];
+      for (const st of base.stations) {
+        if (!st || typeof st !== "object" || Array.isArray(st)) continue;
+        const id = typeof st.id === "string" ? st.id.trim() : "";
+        const name = typeof st.name === "string" ? st.name.trim() : "";
+        if (!id || !name) continue;
+        let icon = null;
+        if (typeof st.icon === "string" && st.icon && !path.isAbsolute(st.icon)) {
+          const iconPath = path.resolve(modRoot, st.icon);
+          const rel = path.relative(modRoot, iconPath);
+          if (rel && !rel.startsWith("..") && !path.isAbsolute(rel)) {
+            try {
+              const stat = fs.statSync(iconPath);
+              if (stat.isFile() && stat.size > 12 && stat.size <= MAX_LIBRARY_ICON_BYTES) {
+                const buf = fs.readFileSync(iconPath);
+                const mime = imageMime(buf);
+                if (mime) icon = `data:${mime};base64,${buf.toString("base64")}`;
+              }
+            } catch {
+              // icon missing: the station stays listed without a cover
+            }
+          }
+        }
+        const tracks = [];
+        for (const tr of Array.isArray(st.tracks) ? st.tracks : []) {
+          if (!tr || typeof tr !== "object" || Array.isArray(tr)) continue;
+          if (typeof tr.title !== "string" || typeof tr.artist !== "string") continue;
+          if (!Number.isFinite(tr.duration_ms) || tr.duration_ms <= 0) continue;
+          if (!Number.isInteger(tr.trackid)) continue;
+          tracks.push({
+            title: tr.title.slice(0, 120),
+            artist: tr.artist.slice(0, 100),
+            duration_ms: Math.round(tr.duration_ms),
+            trackid: tr.trackid,
+            stream: typeof tr.stream === "string" ? tr.stream.slice(0, 80) : "",
+          });
+        }
+        stations.push({
+          id: id.slice(0, 128),
+          name: name.slice(0, 128),
+          hash: typeof st.hash === "string" ? st.hash.slice(0, 32) : "",
+          label: typeof st.label === "string" ? st.label.slice(0, 128) : "",
+          wheel_pos: Number.isInteger(st.wheel_pos) ? st.wheel_pos : null,
+          icon,
+          tracks,
+        });
+      }
+      return {
+        ok: true,
+        manifest: manifestPath,
+        base_layer: {
+          name: typeof base.name === "string" ? base.name.slice(0, 128) : "",
+          version: typeof base.version === "string" ? base.version.slice(0, 32) : "",
+          staging: typeof base.staging === "string" ? base.staging.slice(0, 260) : null,
+          wheel_total: Number.isInteger(base.wheel_total) ? base.wheel_total : null,
+          wheel_proven_total: Number.isInteger(base.wheel_proven_total) ? base.wheel_proven_total : null,
+          stations,
+        },
+      };
+    });
   }
 
   iconFromUrl(payload) {

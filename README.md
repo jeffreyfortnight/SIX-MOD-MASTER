@@ -21,10 +21,11 @@ VISE `loaded=2, failed=0`; **11 строк `fix_commit`** (PM 6, MOB 5) — в �
 разбор прогона — [`run63/ANALYSIS.md`](mods/konchelga_radio/evidence/run63/ANALYSIS.md) (+ `summary.json`);
 слой **v0.47.0** не менялся (`audio.rpf` `54db809d…3ef6`), `session 123 CLOSED`, `archive_unchanged=true`.
 **SIX Radio Editor — готовое окно Windows (не браузер):** `ui/six-radio-editor/release/SIX-Radio-Editor.exe`
-(portable x64, 93 МБ, sha256 `88636934…bbe1`; двойной клик → окно «SIX RADIO EDITOR»); вкладка **Release** подключена к
-`window.sixBridge` (Check/Build/Verify/Install/Rollback, лог, пины, `keep original loudness`), 13 локалей имени,
-иконка из URL; конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` — см.
-[`ui/README.md`](ui/README.md).
+(portable x64, 82,7 МБ, sha256 `ef7b19cf…091d`; двойной клик → окно «SIX RADIO EDITOR»). Сессия 124: два языка
+**RU/EN** (переключатель в настройках), «Мои радиостанции» с базовым слоем (POSHLAYA MOLLY, MOBLAND — read-only),
+выделение трека + `Del` + «Вернуть», «Собрать мод» сразу открывает вкладку **Release** (чекбоксы «В сборке»,
+«Уже в игре» / «Добавятся из проекта», Check/Build/Verify/Install/Rollback через `window.sixBridge`, пины, лог);
+конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` — см. [`ui/README.md`](ui/README.md).
 - **SIX Radio Editor, ступень 2 + Electron-мост (сессия 120):** `editor_build.py` (сборка слоя из `six.radio.source/1`
   и бандла `six.radio.project/1`: AWC, объекты, `BankSizes`, ZMT, иконка 768→512, локали, install/rollback `vodka`/`custom`),
   адаптер ступени 2, `ui/six-radio-editor/{bridge-core,preload,desktop}.cjs`; `session.py tests` 309 OK, node 12/12,
@@ -210,8 +211,17 @@ VISE `loaded=2, failed=0`; **11 строк `fix_commit`** (PM 6, MOB 5) — в �
   входе `state5_eval`, opt-out `KONCHELGA_NO_FIX=1`) подтверждены прогоном 63 (`CLOSED VALID`): `fix_commit` 11/11
   вели к следующему по TL треку, дублей 0 (D81 закрыт, `evidence/run63/ANALYSIS.md`).
 - [x] **SIX Radio Editor — готовый Windows EXE:** `ui/six-radio-editor/release/SIX-Radio-Editor.exe` (portable, окно
-  Electron, не браузер; sha256 `88636934…bbe1`), конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json`;
-  см. `ui/README.md`. Осталось: GUI-прогон Build/Install/Rollback владельцем и перевод старых русских подписей наброска.
+  Electron, не браузер; сессия 124 — 82 682 701 Б, sha256 `ef7b19cf…091d`), конфиг моста
+  `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json`; см. `ui/README.md`.
+- [x] **SIX Radio Editor — доработки UI (сессия 124):** RU/EN (`src/i18n.tsx`, 253 ключа, переключатель в настройках);
+  «Мои радиостанции» = «Станции проекта» + read-only «В игре · базовый слой v0.47.0» (POSHLAYA MOLLY, MOBLAND) из
+  `mods/konchelga_radio/editor_library.json` через `sixBridge.library()` (тест `test_editor_library.py`); плейлист —
+  клик выделяет, `Del` удаляет с «Вернуть», `Esc` снимает выделение; «Собрать мод» → сразу Release (экспорт ZIP
+  исходников и вкладка «Сборки» удалены); Release — чекбоксы «В сборке» (Chaos FM-демо по умолчанию выключена),
+  предупреждение о колесе 27+, локализованные issues, `jobId` в `sessionStorage`, пины в `localStorage`, сброс job
+  перед новой сборкой. Проверено: tsc 0, `npm run build`, node 15/15, `session.py tests` 312 OK, изолированный
+  Playwright-смоук Electron-окна (реальный `plan` 2 станций с пинами, EN/RU) и смоук упакованного `win-unpacked`.
+  Осталось: GUI-прогон Build/Install/Rollback владельцем; правка базовых станций (read-only, нужен `replace` в сборщике).
 - [ ] **Дальше:** свои джинглы/перебивки (по желанию); перенос AWC из временного хоста `flash_fm.rpf` в финальный
   собственный `.rpf` пак; покрытие `VOICE_WATCH`; A2 (D66) при рецидиве; другие лаунчеры (профили целей).
 

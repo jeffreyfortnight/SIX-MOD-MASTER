@@ -49,6 +49,39 @@ export type IconFromUrlResult = BridgeResult & {
   finalUrl?: string;
 };
 
+export type BaseTrack = {
+  title: string;
+  artist: string;
+  duration_ms: number;
+  trackid: number;
+  stream: string;
+};
+
+/** A station that already lives in the staged base layer (read-only in the editor for now). */
+export type BaseStation = {
+  id: string;
+  name: string;
+  hash: string;
+  label: string;
+  wheel_pos: number | null;
+  icon?: string | null;
+  tracks: BaseTrack[];
+};
+
+export type BaseLayer = {
+  name: string;
+  version: string;
+  staging?: string | null;
+  wheel_total?: number | null;
+  wheel_proven_total?: number | null;
+  stations: BaseStation[];
+};
+
+export type LibraryResult = BridgeResult & {
+  manifest?: string;
+  base_layer?: BaseLayer | null;
+};
+
 export type SixBridge = {
   isDesktop: boolean;
   info(): Promise<BridgeResult>;
@@ -61,6 +94,7 @@ export type SixBridge = {
   rollback(payload: Record<string, unknown>): Promise<BridgeResult>;
   cancel(payload: { requestId?: string; jobId?: string }): Promise<BridgeResult>;
   iconFromUrl(url: string): Promise<IconFromUrlResult>;
+  library?: () => Promise<LibraryResult>;
   onEvent(callback: (event: SixEvent) => void): () => void;
 };
 

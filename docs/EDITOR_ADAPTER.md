@@ -237,16 +237,21 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
 ## Electron-мост
 
 - `bridge-core.cjs` — чистый Node (без Electron): класс `Bridge` с методами `info/targets/status/plan/build/verify/
-  install/rollback/cancel/cancelAll/iconFromUrl`, события через `setEventSink` (`job`-события). Каждая полезная
+  install/rollback/cancel/cancelAll/iconFromUrl/library`, события через `setEventSink` (`job`-события). Каждая полезная
   нагрузка IPC проверяется по белому списку ключей и типов (лишние ключи → `invalid_payload`); `install` принимает
   только `jobId` ранее собранной и проверенной сборки и заново сверяет SHA манифеста; цель блокируется на время
   операции (`activeTargets` → `target_busy`); есть таймауты и отмена (kill дерева процессов); `iconFromUrl` — только
   http/https, запрет приватных/локальных адресов и редиректов на них, лимит размера, проверка сигнатуры изображения.
+  `library()` (сессия 124) — read-only библиотека базового слоя: читает `<mods>/konchelga_radio/editor_library.json`
+  рядом с resolved `toolsDir` (схема `six.radio.library/1`), иконки станций отдаёт data-URL (PNG/JPEG/WebP,
+  ≤ 4 МБ, только внутри папки мода, path traversal отбрасывается), битые/неполные треки и станции пропускает,
+  Python не запускает; при отсутствии/поломке манифеста возвращает `ok:false` с кодом `library_not_found`/
+  `library_invalid`/`tools_not_found` и `base_layer:null`.
 - `preload.cjs` — sandboxed preload (`contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`), отдаёт
   `window.sixBridge`: `isDesktop`, `info`, `targets`, `status`, `plan`, `build`, `verify`, `install`, `rollback`,
-  `cancel`, `iconFromUrl`, `onEvent(cb) → unsubscribe`. Никакого `fs`/`child_process` в renderer.
-- `desktop.cjs` — IPC-каналы `six:info|targets|status|plan|build|verify|install|rollback|cancel|icon-from-url` и
-  события `six:event`; всё сводится в `Bridge`.
+  `cancel`, `iconFromUrl`, `library`, `onEvent(cb) → unsubscribe`. Никакого `fs`/`child_process` в renderer.
+- `desktop.cjs` — IPC-каналы `six:info|targets|status|plan|build|verify|install|rollback|cancel|icon-from-url|library`
+  и события `six:event`; всё сводится в `Bridge`.
 - **Renderer (сессия 123):** `src/bridge.ts` — типизированный клиент `window.sixBridge` (`getBridge()` → `null` в
   обычном браузере, тогда Release показывает баннер и доступен только экспорт проектного бандла); `src/Release.tsx`
   — вкладка **Release** (англ. подписи): выбор цели `vodka`/`custom` + `targets` статус (установленный мод, наличие
@@ -264,6 +269,25 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
   bridge-core.test.cjs` — 12/12, ZIP, собранный по структуре `projectBundle`, прогнан `editor_build.py plan --project`
   → `ok: true` (1 станция/1 трек, `trackid 1013`, `nameLocales` приняты, `keepOriginalLoudness` → предупреждение
   `original_loudness`, `pins` получены). GUI-запуск Electron в сессии не выполнялся.
+- **Renderer (сессия 124):** два языка RU/EN (`src/i18n.tsx`: 253 ключа, `I18nProvider/useI18n`,
+  `tracksWord`/`stationsWord`, `localStorage.sixLang`, по умолчанию `ru`; переключатель — в модалке «Настройки»;
+  переведены `App.tsx`, `Player.tsx`, `Release.tsx`, ошибки `projectBundle` в `studio.ts`); вкладка «Мои
+  радиостанции» = «Станции проекта» + read-only «В игре · базовый слой v0.47.0» (POSHLAYA MOLLY, MOBLAND из
+  `editor_library.json` через `bridge.library()`) с карточкой станции; плейлист — выделение кликом, `Del` удаляет
+  с отменой «Вернуть», `Esc` снимает выделение (одиночный клик по названию больше не играет — ▶ / двойной клик);
+  «Собрать мод» сразу открывает Release; вкладка «Сборки» и экспорт ZIP исходников (`pack`) удалены. Release:
+  «Уже в игре (базовый слой)» / «Добавятся из проекта» с чекбоксом «В сборке» у станции (`isIncluded`: демо
+  исключено по умолчанию; порядок = порядок библиотеки → `wheel_pos`); предупреждение о 27+ станциях; подсказка о
+  занятом имени базовой станции (клиентски, Python перепроверяет); `issues`+`warnings` объединяются, известные коды
+  локализованы; `jobId` в `sessionStorage` (переживает переключение вкладок, но не перезапуск редактора), пины в
+  `localStorage.sixPins`, профиль/версия — `sixProfile`/`sixVersion`; новая сборка сбрасывает прошлый job до
+  старта; после Install/Rollback обновляется карточка цели. `editor_library.json` (схема `six.radio.library/1`):
+  `base_layer {name, version, staging, wheel_total: 26, wheel_proven_total: 26, stations[{id, hash, name, label,
+  wheel_pos, icon, tracks[{title, artist, duration_ms, trackid, stream}]}]}`; тест `tools/test_editor_library.py`
+  сверяет манифест с `resolve_station` и со staging v0.47.0 (class-14, class-16 `wheel_pos`, TL class-17, метки
+  `{trackid}S/A` во всех 13 локалях, иконки 512×512 PNG). **Ограничение:** `editor_build.py` по-прежнему только
+  добавляет станции (`mode: "add"`) поверх базового слоя; правка POSHLAYA MOLLY / MOBLAND (режим `replace`)
+  не реализована.
 
 ## Проверено в сессии 120
 
@@ -289,16 +313,40 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
   `targets` (профиль `custom`) → `game_running=false, base_exists=true`, `plan(null)` → `invalid_payload` без
   создания папок.
 
-## Дальше (после сессии 120)
+## Проверено в сессии 124
 
-1. **Renderer:** подключить `window.sixBridge` в `ui/six-radio-editor/src/` (кнопки «Проверить», «Собрать»,
-   «Установить», «Откатить», выбор цели, показ прогресса/логов `six:event`), не заменяя текущий ZIP-экспорт;
-   любая картинка → 768×768 PNG в `icon.png`; чекбокс «оставить громкость оригинала»; поле `nameLocales` для 13
-   локалей; сборка проектного бандла `project.json`.
-2. **Свой `.rpf` пак** вместо временного хоста `flash_fm.rpf` (`AWC_HOST`/`TABLE1_PREFIX` в `editor_adapter.py` /
+- `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (single-file `dist/index.html` 2.19 МБ).
+- `node --test bridge-core.test.cjs` — **15/15** (+3: `library()` — валидный манифест с data-URL иконкой, отсев
+  path traversal и битых треков без запуска Python; fail-closed при отсутствующем/битом манифесте, чужой схеме и
+  пустом `toolsDir`; реальный `editor_library.json` репозитория → POSHLAYA MOLLY + MOBLAND, иконки > 1 КБ).
+- `session.py tests` — **312 OK** (`skipped=56`, 0 fail/error): +3 (`test_editor_library.py`).
+- Изолированный Playwright-смоук Electron-окна (`work/session124/ui_smoke.cjs`; `--user-data-dir` + APPDATA/
+  LOCALAPPDATA/`SIX_EDITOR_HOME` внутри `work/session124`, профиль владельца не затрагивается): онбординг →
+  «Мои радиостанции» (POSHLAYA MOLLY, MOBLAND, карточка MOBLAND с треками) → новая станция «Night Drive FM» (иконка
+  512 PNG → 768, 3 демо-mp3) → клик по строке выделяет, `Del` удаляет (3→2 трека), тост «Вернуть» возвращает трек на
+  прежнее место → `Del` в поле поиска игнорируется → «Собрать мод» открывает Release без модалки → **реальный
+  `plan` через мост и Python** (`ok`, `Night Drive FM`: хэш `0x3B0E9731`, колесо `26000`, TL `0x0CBB33D2`, trackid
+  `1013/1014/1018`, локализованное предупреждение `wheel_capacity_unproven`) → вторая станция «Second FM» →
+  `plan` двух станций сразу (`Second FM` 26000 / `Night Drive FM` 27000, 6 треков) и пины первого плана
+  переиспользованы (1013/1014/1018) → чекбокс «В сборке» меняет предупреждение (28 → 27 станций) → переключение
+  EN/RU (вкладки, настройки, библиотека) → 0 ошибок консоли. Скриншоты — `work/session124/shots/`.
+- Упакованная сборка: `release/SIX-Radio-Editor.exe` (portable x64, 82 682 701 Б, sha256
+  `ef7b19cf87d86dd9c5420d81e06507f649d00d3e305de29e4f0335dffe07091d`, `release/SHA256.txt`); Playwright-смоук
+  `release/win-unpacked/SIX Radio Editor.exe` — окно «SIX RADIO EDITOR», 3 вкладки, `window.sixBridge.library()`,
+  POSHLAYA MOLLY и MOBLAND с иконками (data-URL, `naturalWidth > 0`) — PASS (`work/session124/pkg_smoke.cjs`).
+- **Не проверено:** реальные Build/Install/Rollback из GUI; правка базовых станций.
+
+## Дальше (после сессии 124)
+
+1. **GUI-прогон владельцем:** Release → «Проверить (план)» → «Собрать слой» → «Установить в цель» → «Откатить» на
+   закрытой игре; после установки — короткий игровой прогон новой станции (колесо 27+, `wheel_capacity_unproven`).
+2. **Правка базовых станций (POSHLAYA MOLLY, MOBLAND):** нужен режим `replace` в `editor_adapter.py` /
+   `editor_build.py` (пересборка существующей станции в базовом слое вместо добавления новой); до этого они
+   read-only в библиотеке.
+3. **Обслуживание staging-сборок:** старые `%LOCALAPPDATA%\SIX Radio Editor\staging-builds\job_*` копятся (≈100+
+   МБ на сборку) — нужна чистка/ротация.
+4. **Свой `.rpf` пак** вместо временного хоста `flash_fm.rpf` (`AWC_HOST`/`TABLE1_PREFIX` в `editor_adapter.py` /
    `editor_build.py`) — после чего staging перестанет зависеть от структуры стокового пака.
-3. **Другие лаунчеры:** профили целей, кроме `vodka`/`custom` (нужны правила загрузки модов их лаунчерами).
-4. **Ёмкость колеса > 26 станций** и 3-я станция: `WheelPosition` +1000 проверен только на 2 станциях (24 колеса);
-   для 3-й и далее — прогон по протоколу; `wheel_capacity_unproven` в плане — напоминание.
-5. **Прогон для MOBLAND / гонки:** хуки v0.13.0 и проба v0.42.0 с `0x657C50D8` в фильтрах, затем один прогон с
-   полным прослушиванием обеих станций (сессия 119).
+5. **Другие лаунчеры:** профили целей, кроме `vodka`/`custom` (нужны правила загрузки модов их лаунчерами).
+6. **Ёмкость колеса > 26 станций:** `WheelPosition` +1000 проверен только на 2 станциях (24 колеса, 26 UI-слотов);
+   для 3-й и далее — игровой прогон по протоколу; `wheel_capacity_unproven` в плане — напоминание.

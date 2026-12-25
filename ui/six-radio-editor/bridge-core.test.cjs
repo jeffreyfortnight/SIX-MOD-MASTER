@@ -360,6 +360,127 @@ describe("bridge-core payload validation & safety gates", () => {
   });
 });
 
+describe("bridge-core library() base-layer manifest", () => {
+  function makeLibraryMod(manifest, icons = {}) {
+    const modDir = subdir(`libmod_${Math.random().toString(36).slice(2, 8)}`);
+    const toolsDir = path.join(modDir, "tools");
+    fs.mkdirSync(toolsDir, { recursive: true });
+    fs.writeFileSync(path.join(toolsDir, "editor_build.py"), "# stub for library()\n", "utf8");
+    if (manifest !== undefined) {
+      fs.writeFileSync(
+        path.join(modDir, "editor_library.json"),
+        typeof manifest === "string" ? manifest : JSON.stringify(manifest),
+        "utf8"
+      );
+    }
+    for (const [rel, buf] of Object.entries(icons)) {
+      const p = path.join(modDir, rel);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, buf);
+    }
+    return { modDir, toolsDir, homeDir: subdir("libhome") };
+  }
+
+  test("reads manifest, inlines icons and drops traversal / malformed entries", async () => {
+    const { toolsDir, homeDir } = makeLibraryMod(
+      {
+        schema: "six.radio.library/1",
+        base_layer: {
+          name: "Base",
+          version: "1.2.3",
+          staging: "work/x",
+          wheel_total: 26,
+          wheel_proven_total: 26,
+          stations: [
+            {
+              id: "a",
+              name: "Alpha",
+              hash: "0xA",
+              label: "radio_alpha",
+              wheel_pos: 24000,
+              icon: "assets/a.png",
+              tracks: [
+                { title: "T1", artist: "A1", duration_ms: 1000, trackid: 1003, stream: "t1" },
+                { title: "bad", artist: "x", duration_ms: 0, trackid: 1004, stream: "t2" },
+                { title: "bad2", artist: "x", duration_ms: 1000, trackid: 1.5 },
+              ],
+            },
+            { id: "b", name: "Beta", hash: "0xB", label: "radio_beta", wheel_pos: 25000, icon: "../outside.png", tracks: [] },
+            { id: "c", name: "Gamma", icon: "assets/missing.png" },
+            { id: "", name: "NoId" },
+            null,
+          ],
+        },
+      },
+      { "assets/a.png": solidRgbaPng(64), "../outside.png": solidRgbaPng(64) }
+    );
+    const b = createBridge({
+      toolsDir,
+      homeDir,
+      spawn: () => {
+        throw new Error("library() must never spawn a process");
+      },
+    });
+    const r = await b.library();
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.base_layer.version, "1.2.3");
+    assert.equal(r.base_layer.wheel_total, 26);
+    assert.equal(r.base_layer.stations.length, 3);
+    const [a, beta, gamma] = r.base_layer.stations;
+    assert.equal(a.name, "Alpha");
+    assert.equal(a.tracks.length, 1);
+    assert.equal(a.tracks[0].trackid, 1003);
+    assert.match(a.icon, /^data:image\/png;base64,/);
+    assert.ok(a.icon.length > 50);
+    assert.equal(beta.icon, null, "path traversal icon must be ignored");
+    assert.equal(gamma.icon, null, "missing icon must be ignored");
+    assert.equal(gamma.tracks.length, 0);
+  });
+
+  test("missing or invalid manifests fail closed without throwing", async () => {
+    const missing = makeLibraryMod(undefined);
+    const r1 = await createBridge({ toolsDir: missing.toolsDir, homeDir: missing.homeDir }).library();
+    assert.equal(r1.ok, false);
+    assert.equal(r1.code, "library_not_found");
+    assert.equal(r1.base_layer, null);
+
+    const broken = makeLibraryMod("{not json");
+    const r2 = await createBridge({ toolsDir: broken.toolsDir, homeDir: broken.homeDir }).library();
+    assert.equal(r2.ok, false);
+    assert.equal(r2.code, "library_not_found");
+
+    const wrong = makeLibraryMod({ schema: "other/9", base_layer: { stations: [] } });
+    const r3 = await createBridge({ toolsDir: wrong.toolsDir, homeDir: wrong.homeDir }).library();
+    assert.equal(r3.ok, false);
+    assert.equal(r3.code, "library_invalid");
+
+    const emptyTools = subdir("lib_empty_tools");
+    const r4 = await createBridge({ toolsDir: emptyTools, homeDir: subdir("libhome2") }).library();
+    assert.equal(r4.ok, false);
+    assert.equal(r4.code, "tools_not_found");
+  });
+
+  test("real repo editor_library.json is accepted (POSHLAYA MOLLY + MOBLAND)", async () => {
+    if (!fs.existsSync(path.join(REAL_TOOLS_DIR, "..", "editor_library.json"))) return;
+    const b = createBridge({ toolsDir: REAL_TOOLS_DIR, homeDir: subdir("libhome_real") });
+    const r = await b.library();
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.base_layer.version, "0.47.0");
+    assert.deepEqual(
+      r.base_layer.stations.map((s) => s.name),
+      ["POSHLAYA MOLLY", "MOBLAND"]
+    );
+    assert.deepEqual(
+      r.base_layer.stations.map((s) => s.tracks.length),
+      [3, 3]
+    );
+    for (const s of r.base_layer.stations) {
+      assert.match(s.icon, /^data:image\/png;base64,/);
+      assert.ok(s.icon.length > 1000);
+    }
+  });
+});
+
 describe("bridge-core subprocess behavior with mocked child", () => {
   function mockChildFactory(behavior) {
     return (_cmd, _args, _opts) => {

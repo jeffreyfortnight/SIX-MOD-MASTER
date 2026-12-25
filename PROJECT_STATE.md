@@ -1,5 +1,37 @@
 # Состояние проекта
 
+Обновлено (сессия 124, 25.12.2026): (**Доработки SIX Radio Editor по заявке владельца: выделение трека + `Del` + «Вернуть», два языка RU/EN, «Мои радиостанции» с базовым слоем (POSHLAYA MOLLY, MOBLAND), «Собрать мод» → Release без ZIP-исходников, пайплайн сборки из N станций проверен реальным `plan` в окне Electron; portable EXE пересобран — 82 682 701 Б, sha256 `ef7b19cf…091d`. Игра/VODKA/слой v0.47.0 не трогались.**)
+- **UI-доработки:** плейлист — клик выделяет строку, `Del` удаляет и предлагает «Вернуть» (8 с), `Esc` снимает
+  выделение, `Del`/`Esc` не работают в полях/диалогах/для скрытого фильтром трека; одиночный клик по названию больше
+  не играет (▶ / двойной клик); «Мои радиостанции» (вкладка переименована) показывают «Станции проекта» и
+  «В игре · базовый слой v0.47.0» (POSHLAYA MOLLY, MOBLAND — иконка, треки, карточка с хэшем/меткой/позицией/
+  trackid; read-only); «Собрать мод» сразу открывает Release; вкладка «Сборки» и экспорт ZIP исходников одной
+  станции удалены; RU/EN (`src/i18n.tsx`, 253 ключа, переключатель в «Настройках», `localStorage.sixLang`, по
+  умолчанию `ru`); Release: чекбоксы «В сборке» у станций (Chaos FM-демо по умолчанию выключена; свежий профиль —
+  пустая библиотека + онбординг), «Уже в игре (базовый слой)» / «Добавятся из проекта», подсказки проблем,
+  предупреждение о колесе 27+, локализованные issue-коды; `jobId` переживает переключение вкладок
+  (`sessionStorage`), пины/профиль/версия — `localStorage`; новая сборка сбрасывает прошлый job; `issues`+`warnings`
+  объединяются.
+- **Базовый слой:** `mods/konchelga_radio/editor_library.json` (`six.radio.library/1`: v0.47.0, `wheel_total=26`,
+  `wheel_proven_total=26`, POSHLAYA MOLLY `0xEC536D31`/`radio_konchelga_fm`/24000, MOBLAND
+  `0x657C50D8`/`radio_mobland`/25000, иконки 512×512, 6 треков с `trackid`); `tools/test_editor_library.py` (3 теста,
+  сверка со staging v0.47.0); мост `library()` + канал `six:library` + `preload.library` (иконки data-URL, path
+  traversal отсекается, Python не запускается). **Ограничение:** сборщик ступени 2 только добавляет новые станции
+  поверх базового слоя — редактировать PM/MOBLAND в редакторе пока нельзя (в roadmap).
+- **Проверено:** `npx tsc --noEmit` 0; `npm run build` OK (2.19 МБ); node 15/15; `session.py tests` **312 OK**
+  (`skipped=56`); Playwright-смоук Electron-окна (`work/session124/ui_smoke.cjs`, изолированный профиль):
+  онбординг → базовые станции → новая станция «Night Drive FM» (иконка, 3 mp3) → выделение+`Del`+undo → Release →
+  **`plan` через Python: `ok`, 1013/1014/1018, wheel 26000, `wheel_capacity_unproven`** → вторая станция «Second FM» →
+  `plan` двух станций (26000/27000) с переиспользованием пинов → чекбокс «В сборке» (28→27) → EN/RU; 0 ошибок
+  консоли. EXE: `release/SIX-Radio-Editor.exe` 82 682 701 Б, sha256
+  `ef7b19cf87d86dd9c5420d81e06507f649d00d3e305de29e4f0335dffe07091d`, `release/win-unpacked/` = байт-в-байт;
+  Playwright-смоук упакованного `win-unpacked\SIX Radio Editor.exe` (3 вкладки, `sixBridge.library()`, POSHLAYA MOLLY
+  + MOBLAND с иконками) — PASS.
+- **Не сделано / ограничения:** реальные Build/Install/Rollback из GUI (закрытая игра, за владельцем); правка
+  базовых станций (нужен «replace» в сборщике); колесо проверено до 26 станций (третья новая = 27+, только
+  предупреждение); staging-сборки в `%LOCALAPPDATA%\SIX Radio Editor\staging-builds` не чистятся автоматически;
+  `jobId` живёт только в памяти моста (после перезапуска редактора — собрать заново).
+
 Обновлено (сессия 123, прогон 63): (**Прогон 63 — `CLOSED VALID`: ДУБЛИ ПОБЕЖДЕНЫ, лечение хуков v0.14.0 подтверждено запуском (11/11 `fix_commit` → предвыбор взял следующего по TL, дублей 0); слой v0.47.0 не менялся. SIX Radio Editor: renderer подключён к `window.sixBridge`, собран портативный Windows EXE `ui/six-radio-editor/release/SIX-Radio-Editor.exe` (93 028 608 Б, sha256 `88636934…bbe1`) — открывается окном «SIX RADIO EDITOR» (Electron), не браузером; двойной клик, конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` прописан.**)
 - **Прогон 63 (`evidence/run63/ANALYSIS.md`, `summary.json`, `scripts/run63_metrics.py`):** владелец прошёл короткий
   сценарий, закрыл игру сам (`session 123 CLOSED`, `archive_unchanged=true`, `audio.rpf` `54db809d…3ef6`); хуки

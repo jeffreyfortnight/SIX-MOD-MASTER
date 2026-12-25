@@ -24,6 +24,7 @@ const sixBridge = {
   rollback: (payload) => invoke("six:rollback", payload),
   cancel: (payload) => invoke("six:cancel", payload),
   iconFromUrl: (url) => invoke("six:icon-from-url", { url: String(url) }),
+  library: () => invoke("six:library"),
   onEvent: (callback) => {
     if (typeof callback !== "function") throw new TypeError("onEvent callback must be a function");
     const listener = (_event, data) => {

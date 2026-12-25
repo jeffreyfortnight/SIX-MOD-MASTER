@@ -8,29 +8,50 @@ import {
   Package,
   X,
 } from "lucide-react";
-import {
-  download,
-  projectBundle,
-  type Station,
-} from "./studio";
+import { isIncluded, projectBundle, type Station } from "./studio";
 import {
   getBridge,
   issueLines,
   targetFields,
+  type BaseLayer,
   type BridgeResult,
   type SixBridge,
   type TargetProfile,
 } from "./bridge";
+import {
+  hasKey,
+  stationsWord,
+  tracksWord,
+  useI18n,
+  type Key,
+} from "./i18n";
 
 type ReleaseProps = {
   stations: Station[];
+  baseLayer: BaseLayer | null;
+  onToggleStation: (id: string, included: boolean) => void;
   onNotice: (message: string) => void;
 };
 
 type OpResult = { op: string; data: BridgeResult } | null;
 type Pins = Record<string, Record<string, number>>;
+type Issue = { level: string; code: string; where: string; message: string };
 
-const STATION_LOCALES = 13;
+const SESSION_JOB_KEY = "sixReleaseJob";
+const PINS_KEY = "sixPins";
+
+const ISSUE_KEYS: Record<string, Key> = {
+  wheel_capacity_unproven: "rel.issue.wheel_capacity_unproven",
+  original_loudness: "rel.issue.original_loudness",
+  station_slug_dedup: "rel.issue.station_slug_dedup",
+  station_taken: "rel.issue.station_taken",
+  station_hash_taken: "rel.issue.station_hash_taken",
+  station_key_taken: "rel.issue.station_hash_taken",
+  class14_limit: "rel.issue.class14_limit",
+  project_empty: "rel.issue.project_empty",
+  project_dup_station_id: "rel.issue.project_dup_station_id",
+  trackid_pin_taken: "rel.issue.trackid_pin_taken",
+};
 
 function asRecord(v: unknown): Record<string, unknown> {
   return v && typeof v === "object" && !Array.isArray(v)
@@ -65,28 +86,57 @@ function planStations(data: BridgeResult): PlanStation[] {
   });
 }
 
-function boolText(v: unknown): string {
-  return v === true ? "yes" : v === false ? "no" : "—";
+/** Mirrors editor_adapter.slugify for ASCII names (base labels radio_<slug> are ASCII). */
+function asciiSlug(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 20);
 }
 
-function installedSummary(target: BridgeResult | null): string {
-  if (!target) return "—";
-  const t = asRecord(target);
-  if (t.ok === false) return `not available: ${String(t.error ?? t.code ?? "error")}`;
-  const mods = asArray(asRecord(t.installed_mods_json).mods);
-  if (!mods.length) return "no konchelga package installed";
-  return mods
-    .map((m) => {
-      const r = asRecord(m);
-      return `${String(r.name ?? "?")} ${String(r.version ?? "")}`.trim();
-    })
-    .join("; ");
+function readStoredJob(): { jobId: string; stagingDir: string } | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_JOB_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw) as { jobId?: unknown; stagingDir?: unknown };
+    if (o && typeof o.jobId === "string" && o.jobId)
+      return {
+        jobId: o.jobId,
+        stagingDir: typeof o.stagingDir === "string" ? o.stagingDir : "",
+      };
+  } catch {
+    // corrupted session value: ignore
+  }
+  return null;
 }
 
-export function Release({ stations, onNotice }: ReleaseProps) {
+function readPins(): Pins | null {
+  try {
+    const o = JSON.parse(localStorage.getItem(PINS_KEY) || "null") as {
+      pins?: unknown;
+    } | null;
+    if (o && o.pins && typeof o.pins === "object" && !Array.isArray(o.pins))
+      return o.pins as Pins;
+  } catch {
+    // corrupted pins: ignore
+  }
+  return null;
+}
+
+export function Release({
+  stations,
+  baseLayer,
+  onToggleStation,
+  onNotice,
+}: ReleaseProps) {
+  const { t, lang } = useI18n();
   const bridge = useMemo<SixBridge | null>(() => getBridge(), []);
   const [info, setInfo] = useState<BridgeResult | null>(null);
-  const [profile, setProfile] = useState<TargetProfile>("vodka");
+  const [profile, setProfileState] = useState<TargetProfile>(() =>
+    localStorage.sixProfile === "custom" ? "custom" : "vodka",
+  );
   const [customDir, setCustomDir] = useState(
     () => localStorage.sixCustomModsDir || "",
   );
@@ -95,21 +145,81 @@ export function Release({ stations, onNotice }: ReleaseProps) {
   const [keepOriginal, setKeepOriginal] = useState(false);
   const [keepPins, setKeepPins] = useState(true);
   const [closed, setClosed] = useState(false);
-  const [version, setVersion] = useState("");
+  const [version, setVersion] = useState(() => localStorage.sixVersion || "");
   const [op, setOp] = useState("");
   const [step, setStep] = useState("");
   const [lines, setLines] = useState<string[]>([]);
   const [result, setResult] = useState<OpResult>(null);
-  const [lastJobId, setLastJobId] = useState<string | null>(null);
-  const [lastStaging, setLastStaging] = useState<string>("");
-  const [lastPins, setLastPins] = useState<Pins | null>(null);
+  const [lastJobId, setLastJobId] = useState<string | null>(
+    () => readStoredJob()?.jobId ?? null,
+  );
+  const [lastStaging, setLastStaging] = useState<string>(
+    () => readStoredJob()?.stagingDir ?? "",
+  );
+  const [lastPins, setLastPins] = useState<Pins | null>(() => readPins());
+  const [jobRestored, setJobRestored] = useState(
+    () => readStoredJob() !== null,
+  );
   const logRef = useRef<HTMLPreElement>(null);
+
+  const opLabel = (name: string): string => {
+    const k = `rel.op.${name}`;
+    return hasKey(k) ? t(k) : name;
+  };
+
+  const includedStations = stations.filter(isIncluded);
+  const baseSlugs = new Set(
+    (baseLayer?.stations ?? []).map((s) => s.label.replace(/^radio_/, "")),
+  );
+  const wheelTotal = baseLayer?.wheel_total ?? null;
+  const wheelProven = baseLayer?.wheel_proven_total ?? null;
+  const totalAfter =
+    wheelTotal !== null ? wheelTotal + includedStations.length : null;
 
   function push(line: string) {
     setLines((prev) => {
       const next = [...prev, line];
       return next.length > 400 ? next.slice(next.length - 400) : next;
     });
+  }
+
+  function setProfile(p: TargetProfile) {
+    localStorage.sixProfile = p;
+    setProfileState(p);
+  }
+
+  function rememberJob(jobId: string, stagingDir: string) {
+    setLastJobId(jobId);
+    setLastStaging(stagingDir);
+    setJobRestored(false);
+    try {
+      sessionStorage.setItem(
+        SESSION_JOB_KEY,
+        JSON.stringify({ jobId, stagingDir }),
+      );
+    } catch {
+      // sessionStorage is best-effort
+    }
+  }
+
+  function forgetJob() {
+    setLastJobId(null);
+    setLastStaging("");
+    setJobRestored(false);
+    try {
+      sessionStorage.removeItem(SESSION_JOB_KEY);
+    } catch {
+      // ignore
+    }
+  }
+
+  function rememberPins(pins: Pins) {
+    setLastPins(pins);
+    try {
+      localStorage.setItem(PINS_KEY, JSON.stringify({ pins, at: Date.now() }));
+    } catch {
+      // ignore
+    }
   }
 
   useEffect(() => {
@@ -125,15 +235,21 @@ export function Release({ stations, onNotice }: ReleaseProps) {
           `${event.stream === "stderr" ? "·" : ">"} [${event.op}] ${event.line}`,
         );
       } else if (event.type === "job-start") {
-        push(`>> ${event.op} started (job ${event.jobId})`);
+        push(t("rel.eventStart", { op: opLabel(event.op), id: event.jobId }));
       } else {
         push(
-          `${event.ok ? "OK" : "FAIL"} ${event.op} finished (job ${event.jobId}, exit ${event.exitCode})`,
+          t("rel.eventEnd", {
+            res: event.ok ? "OK" : "FAIL",
+            op: opLabel(event.op),
+            id: event.jobId,
+            code: event.exitCode,
+          }),
         );
       }
     });
     return off;
-  }, [bridge]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bridge, t]);
 
   useEffect(() => {
     if (!bridge) return;
@@ -149,7 +265,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
         setTarget(tg);
       })
       .catch((err: unknown) => {
-        if (alive) push(`status error: ${String(err)}`);
+        if (alive) push(t("rel.statusError", { err: String(err) }));
       })
       .finally(() => {
         if (alive) setTargetBusy(false);
@@ -172,14 +288,19 @@ export function Release({ stations, onNotice }: ReleaseProps) {
       setInfo(inf);
       setTarget(tg);
     } catch (err) {
-      push(`status error: ${String(err)}`);
+      push(t("rel.statusError", { err: String(err) }));
     } finally {
       setTargetBusy(false);
     }
   }
 
   async function makeBundle(): Promise<Uint8Array> {
-    const packed = await projectBundle(stations, (m) => setStep(m));
+    const packed = await projectBundle(
+      includedStations,
+      (m) => setStep(m),
+      t,
+      lang,
+    );
     return new Uint8Array(await packed.blob.arrayBuffer());
   }
 
@@ -196,7 +317,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       push(`${name} error: ${message}`);
-      onNotice(`${name} failed: ${message}`);
+      onNotice(t("rel.opFail", { op: opLabel(name), err: message }));
       setResult({ op: name, data: { ok: false, error: message } });
     } finally {
       setOp("");
@@ -207,15 +328,20 @@ export function Release({ stations, onNotice }: ReleaseProps) {
   function finish(name: string, data: BridgeResult, okText: string) {
     setResult({ op: name, data });
     if (data.ok) onNotice(okText);
-    else onNotice(`${name} failed: ${String(data.error ?? data.code ?? "see log")}`);
+    else
+      onNotice(
+        t("rel.opFail", {
+          op: opLabel(name),
+          err: String(data.error ?? data.code ?? "?"),
+        }),
+      );
   }
 
   async function runPlan() {
     if (!bridge) return;
     await runOp("plan", async () => {
-      setStep("Packing project bundle...");
+      setStep(t("rel.stepPlan"));
       const bundle = await makeBundle();
-      setStep("Validating sources and planning (read-only)...");
       const pins = pinsPayload();
       const data = await bridge.plan({
         bundle,
@@ -223,12 +349,15 @@ export function Release({ stations, onNotice }: ReleaseProps) {
         ...(keepOriginal ? { keepOriginalLoudness: true } : {}),
       });
       if (data.ok && data.pins && typeof data.pins === "object") {
-        setLastPins(data.pins as Pins);
+        rememberPins(data.pins as Pins);
       }
       finish(
         "plan",
         data,
-        `Plan OK: ${String(data.station_count ?? "?")} station(s), ${String(data.track_count ?? "?")} track(s)`,
+        t("rel.planOk", {
+          stations: stationsWord(lang, Number(data.station_count ?? 0)),
+          tracks: tracksWord(lang, Number(data.track_count ?? 0)),
+        }),
       );
     });
   }
@@ -236,14 +365,16 @@ export function Release({ stations, onNotice }: ReleaseProps) {
   async function runBuild() {
     if (!bridge) return;
     await runOp("build", async () => {
-      setStep("Packing project bundle...");
-      const bundle = await makeBundle();
-      setStep("Building layer (encode, metadata, icon, gates)...");
-      const pins = pinsPayload();
       const ver = version.trim();
       if (ver && !/^\d+\.\d+\.\d+$/.test(ver)) {
-        throw Error("version must look like X.Y.Z (e.g. 0.48.1)");
+        throw Error(t("rel.errVersion"));
       }
+      // A new build invalidates the previous job: never offer installing stale staging.
+      forgetJob();
+      setStep(t("rel.stepPlan"));
+      const bundle = await makeBundle();
+      setStep(t("rel.stepBuild"));
+      const pins = pinsPayload();
       const data = await bridge.build({
         bundle,
         ...(pins ? { pins } : {}),
@@ -251,18 +382,17 @@ export function Release({ stations, onNotice }: ReleaseProps) {
         ...(ver ? { version: ver } : {}),
       });
       if (data.ok && data.verifiedOk && data.jobId) {
-        setLastJobId(String(data.jobId));
-        setLastStaging(String(data.stagingDir ?? ""));
+        rememberJob(String(data.jobId), String(data.stagingDir ?? ""));
       }
       if (data.pins && typeof data.pins === "object") {
-        setLastPins(data.pins as Pins);
+        rememberPins(data.pins as Pins);
       }
       finish(
         "build",
         data,
         data.ok && data.canInstall
-          ? `Layer built: ${String(data.version ?? "?")} (ready to install)`
-          : "Build did not pass gates",
+          ? t("rel.buildOk", { version: String(data.version ?? "?") })
+          : t("rel.buildGates"),
       );
     });
   }
@@ -270,8 +400,8 @@ export function Release({ stations, onNotice }: ReleaseProps) {
   async function runVerify() {
     if (!bridge) return;
     await runOp("verify", async () => {
-      if (!lastJobId) throw Error("Build the layer first");
-      setStep("Reading installed archive back against the built staging...");
+      if (!lastJobId) throw Error(t("rel.needBuild"));
+      setStep(t("rel.stepVerify"));
       const data = await bridge.verify({
         jobId: lastJobId,
         ...targetFields(profile, customDir),
@@ -279,8 +409,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
       finish(
         "verify",
         data,
-        data.allPass ? "Installed archive matches the staging (ALL_PASS)"
-          : "Verify did not pass",
+        data.allPass ? t("rel.verifyOk") : t("rel.verifyFail"),
       );
     });
   }
@@ -288,12 +417,12 @@ export function Release({ stations, onNotice }: ReleaseProps) {
   async function runInstall() {
     if (!bridge) return;
     if (!closed) {
-      onNotice("Tick 'The game is closed' before installing");
+      onNotice(t("rel.needClosedInstall"));
       return;
     }
     await runOp("install", async () => {
-      if (!lastJobId) throw Error("Build the layer first");
-      setStep("Installing layer into target (vicerpf + read-back)...");
+      if (!lastJobId) throw Error(t("rel.needBuild"));
+      setStep(t("rel.stepInstall"));
       const data = await bridge.install({
         jobId: lastJobId,
         closedConfirmed: true,
@@ -303,20 +432,21 @@ export function Release({ stations, onNotice }: ReleaseProps) {
         "install",
         data,
         data.installedVerified
-          ? `Installed ${String(data.version ?? "")} (post-install read-back ALL_PASS)`
-          : "Install did not pass post-install verification",
+          ? t("rel.installOk", { version: String(data.version ?? "") })
+          : t("rel.installBad"),
       );
+      if (data.ok) refreshTarget();
     });
   }
 
   async function runRollback() {
     if (!bridge) return;
     if (!closed) {
-      onNotice("Tick 'The game is closed' before rolling back");
+      onNotice(t("rel.needClosedRollback"));
       return;
     }
     await runOp("rollback", async () => {
-      setStep("Restoring previous package / uninstalling layer...");
+      setStep(t("rel.stepRollback"));
       const data = await bridge.rollback({
         closedConfirmed: true,
         ...targetFields(profile, customDir),
@@ -324,8 +454,9 @@ export function Release({ stations, onNotice }: ReleaseProps) {
       finish(
         "rollback",
         data,
-        data.rolledBack ? "Rollback finished" : "Rollback did not finish",
+        data.rolledBack ? t("rel.rollbackOk") : t("rel.rollbackBad"),
       );
+      if (data.ok) refreshTarget();
     });
   }
 
@@ -333,39 +464,53 @@ export function Release({ stations, onNotice }: ReleaseProps) {
     if (!bridge || !lastJobId) return;
     try {
       const r = await bridge.cancel({ jobId: lastJobId });
-      push(`cancel requested: ${String(r.cancelledProcesses ?? 0)} process(es)`);
+      push(t("rel.cancelReq", { n: String(r.cancelledProcesses ?? 0) }));
     } catch (err) {
       push(`cancel error: ${String(err)}`);
-    }
-  }
-
-  async function exportBundle() {
-    if (op) return;
-    setOp("bundle");
-    try {
-      setStep("Packing project bundle...");
-      const packed = await projectBundle(stations, (m) => setStep(m));
-      download(packed.blob, packed.filename);
-      push(
-        `project bundle: ${packed.stations} station(s), ${packed.tracks} track(s), ${(packed.blob.size / 1e6).toFixed(1)} MB`,
-      );
-      onNotice("Project bundle downloaded");
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      push(`bundle error: ${message}`);
-      onNotice(`Bundle failed: ${message}`);
-    } finally {
-      setOp("");
-      setStep("");
     }
   }
 
   const inf = asRecord(info);
   const tg = asRecord(target);
   const defaults = asRecord(tg.defaults);
-  const plan = result?.op === "plan" && result.data.ok ? planStations(result.data) : [];
-  const issues = result ? issueLines(result.data.issues ?? result.data.warnings) : [];
+  const plan =
+    result?.op === "plan" && result.data.ok ? planStations(result.data) : [];
+  const issues: Issue[] = result ? mergeIssues(result.data) : [];
   const busy = Boolean(op);
+
+  function mergeIssues(data: BridgeResult): Issue[] {
+    const all = [...issueLines(data.issues), ...issueLines(data.warnings)];
+    const seen = new Set<string>();
+    return all.filter((i) => {
+      const k = `${i.level}|${i.code}|${i.where}|${i.message}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  function installedSummary(): string {
+    if (!target) return "—";
+    if (tg.ok === false)
+      return t("rel.notAvail", { err: String(tg.error ?? tg.code ?? "error") });
+    const mods = asArray(asRecord(tg.installed_mods_json).mods);
+    if (!mods.length) return t("rel.noPkg");
+    return mods
+      .map((m) => {
+        const r = asRecord(m);
+        return `${String(r.name ?? "?")} ${String(r.version ?? "")}`.trim();
+      })
+      .join("; ");
+  }
+
+  function issuesText(i: Issue): string {
+    const key = ISSUE_KEYS[i.code];
+    return key ? t(key) : i.message;
+  }
+
+  function boolText(v: unknown): string {
+    return v === true ? t("common.yes") : v === false ? t("common.no") : "—";
+  }
 
   return (
     <section className="library release">
@@ -378,11 +523,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
             onClick={refreshTarget}
           >
             <CloudCheck size={18} />
-            Refresh target
-          </button>
-          <button className="outline" disabled={busy} onClick={exportBundle}>
-            <Download size={18} />
-            Project bundle
+            {t("rel.refresh")}
           </button>
         </div>
       </div>
@@ -391,12 +532,8 @@ export function Release({ stations, onNotice }: ReleaseProps) {
         <div className="entry rel-note">
           <X />
           <div>
-            <strong>Desktop bridge is not available</strong>
-            <small>
-              Open the editor through Electron (npx electron desktop.cjs or
-              the packaged EXE) to build and install the layer. In a plain
-              browser only the local project bundle export works.
-            </small>
+            <strong>{t("rel.noBridgeTitle")}</strong>
+            <small>{t("rel.noBridgeText")}</small>
           </div>
         </div>
       )}
@@ -405,7 +542,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
         <div className="rel-card">
           <h3>
             <Package size={18} />
-            Target
+            {t("rel.target")}
           </h3>
           <div className="rel-seg">
             {(["vodka", "custom"] as TargetProfile[]).map((p) => (
@@ -415,13 +552,13 @@ export function Release({ stations, onNotice }: ReleaseProps) {
                 disabled={busy}
                 onClick={() => setProfile(p)}
               >
-                {p === "vodka" ? "VODKA (mods/rpf)" : "Custom folder"}
+                {p === "vodka" ? t("rel.targetVodka") : t("rel.targetCustom")}
               </button>
             ))}
           </div>
           {profile === "custom" && (
             <label className="rel-field">
-              Mods folder (another launcher / isolated test folder)
+              {t("rel.customDir")}
               <input
                 value={customDir}
                 onChange={(e) => setCustomDir(e.target.value)}
@@ -431,25 +568,25 @@ export function Release({ stations, onNotice }: ReleaseProps) {
             </label>
           )}
           <dl className="rel-facts">
-            <dt>Installed</dt>
-            <dd>{installedSummary(target)}</dd>
-            <dt>Rollback available</dt>
+            <dt>{t("rel.installed")}</dt>
+            <dd>{installedSummary()}</dd>
+            <dt>{t("rel.rollbackAvail")}</dt>
             <dd>{boolText(tg.rollback_available)}</dd>
-            <dt>Game running</dt>
+            <dt>{t("rel.gameRunning")}</dt>
             <dd>{boolText(tg.game_running)}</dd>
-            <dt>Base staging</dt>
+            <dt>{t("rel.baseStaging")}</dt>
             <dd className="mono">{String(defaults.base_staging ?? "—")}</dd>
-            <dt>Tools</dt>
+            <dt>{t("rel.tools")}</dt>
             <dd className="mono">
               {inf.toolsReady === true
                 ? String(inf.toolsDir ?? "ready")
-                : String(inf.error ?? "not found")}
+                : String(inf.error ?? t("rel.notFound"))}
             </dd>
-            <dt>Python</dt>
+            <dt>{t("rel.python")}</dt>
             <dd className="mono">
               {inf.pythonReady === true
                 ? String(inf.python ?? "ready")
-                : String(inf.error ?? "not found")}
+                : String(inf.error ?? t("rel.notFound"))}
             </dd>
           </dl>
         </div>
@@ -457,41 +594,101 @@ export function Release({ stations, onNotice }: ReleaseProps) {
         <div className="rel-card">
           <h3>
             <CloudUpload size={18} />
-            Project
+            {t("rel.project")}
           </h3>
+          {baseLayer && baseLayer.stations.length > 0 && (
+            <>
+              <div className="rel-sub">{t("rel.baseStations")}</div>
+              <div className="rel-list">
+                {baseLayer.stations.map((s) => (
+                  <div key={s.id} className="rel-station base">
+                    <b>{s.name}</b>
+                    <small>
+                      {tracksWord(lang, s.tracks.length)} ·{" "}
+                      {t("lib.baseBadge")}
+                    </small>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          <div className="rel-sub">{t("rel.newStations")}</div>
           <div className="rel-list">
-            {stations.map((s, i) => {
+            {stations.length === 0 && (
+              <div className="rel-station">
+                <b>—</b>
+              </div>
+            )}
+            {stations.map((s) => {
+              const on = isIncluded(s);
+              const problems: string[] = [];
+              if (!s.name.trim()) problems.push(t("rel.badNameEmpty"));
+              if (!s.cover) problems.push(t("rel.missingCover"));
+              if (!s.tracks.length) problems.push(t("rel.missingTracks"));
+              // Client-side hint only; the Python plan re-checks every collision authoritatively.
+              if (s.name.trim() && baseSlugs.has(asciiSlug(s.name)))
+                problems.push(t("rel.badNameBase"));
               const locales = Object.values(s.nameLocales || {}).filter(
                 (v) => v && v.trim(),
               ).length;
               return (
-                <div key={s.id} className="rel-station">
-                  <b>
-                    {i + 1}. {s.name || "(no name)"}
-                  </b>
-                  <small>
-                    {s.tracks.length} track(s)
-                    {s.keepOriginalLoudness ? " · original loudness" : ""}
-                    {locales ? ` · ${locales}/${STATION_LOCALES} locales` : ""}
-                  </small>
-                </div>
+                <label
+                  key={s.id}
+                  className={"rel-station pick" + (on ? "" : " off")}
+                >
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => onToggleStation(s.id, !on)}
+                  />
+                  <div>
+                    <b>
+                      {s.name || "—"}
+                      {s.demo && (
+                        <span className="badge">{t("lib.demoBadge")}</span>
+                      )}
+                    </b>
+                    <small>
+                      {tracksWord(lang, s.tracks.length)}
+                      {s.keepOriginalLoudness
+                        ? ` · ${t("rel.originalShort")}`
+                        : ""}
+                      {locales ? ` · ${t("rel.localesShort", { n: locales })}` : ""}
+                      {s.demo ? ` · ${t("rel.demoHint")}` : ""}
+                    </small>
+                    {on && problems.length > 0 && (
+                      <small className="rel-bad">{problems.join(" · ")}</small>
+                    )}
+                  </div>
+                </label>
               );
             })}
           </div>
+          {includedStations.length === 0 && (
+            <p className="rel-warn">{t("rel.noPick")}</p>
+          )}
+          {totalAfter !== null &&
+            wheelProven !== null &&
+            totalAfter > wheelProven && (
+              <p className="rel-warn">
+                {t("rel.totalWarn", {
+                  total: totalAfter,
+                  base: wheelTotal ?? 0,
+                  added: includedStations.length,
+                  proven: wheelProven,
+                })}
+              </p>
+            )}
           <label className="rel-check">
             <input
               type="checkbox"
               checked={keepOriginal}
               onChange={() => setKeepOriginal(!keepOriginal)}
             />
-            Keep original loudness for all stations (skip −10.3 LUFS
-            normalization)
+            {t("rel.keepOriginal")}
           </label>
           {keepOriginal && (
-            <p className="rel-warn">
-              Original loudness is kept: tracks may be quieter or louder than
-              stock radio and may peak above −1 dBTP.
-            </p>
+            <p className="rel-warn">{t("rel.keepOriginalWarn")}</p>
           )}
           <label className="rel-check">
             <input
@@ -500,29 +697,32 @@ export function Release({ stations, onNotice }: ReleaseProps) {
               disabled={!lastPins}
               onChange={() => setKeepPins(!keepPins)}
             />
-            Reuse trackids from the last plan/build (pins)
-            {!lastPins && " — run Check or Build once"}
+            {t("rel.pins")}
+            {!lastPins && t("rel.pinsNone")}
           </label>
           <label className="rel-field">
-            Layer version (optional, e.g. 0.48.1)
+            {t("rel.version")}
             <input
               value={version}
-              onChange={(e) => setVersion(e.target.value)}
-              placeholder="auto"
+              onChange={(e) => {
+                setVersion(e.target.value);
+                localStorage.sixVersion = e.target.value;
+              }}
+              placeholder={t("rel.versionPh")}
               spellCheck={false}
             />
           </label>
           <p className="rel-hint">
-            Stations are built in this order. Per-station name translations
-            (13 locales) and the loudness checkbox are in the station menu
-            (··· → Translations &amp; loudness).
+            {t("rel.orderHint", {
+              base: baseLayer ? `v${baseLayer.version}` : "—",
+            })}
           </p>
         </div>
 
         <div className="rel-card">
           <h3>
             <CloudCheck size={18} />
-            Actions
+            {t("rel.actions")}
           </h3>
           <label className="rel-check">
             <input
@@ -530,7 +730,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
               checked={closed}
               onChange={() => setClosed(!closed)}
             />
-            The game is closed (required for Install / Rollback)
+            {t("rel.closed")}
           </label>
           <div className="rel-actions">
             <button
@@ -538,7 +738,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
               disabled={!bridge || busy}
               onClick={runPlan}
             >
-              Check (plan)
+              {t("rel.check")}
             </button>
             <button
               className="primary"
@@ -546,14 +746,14 @@ export function Release({ stations, onNotice }: ReleaseProps) {
               onClick={runBuild}
             >
               <Package size={18} />
-              Build layer
+              {t("rel.build")}
             </button>
             <button
               className="outline"
               disabled={!bridge || busy || !lastJobId}
               onClick={runVerify}
             >
-              Verify installed
+              {t("rel.verify")}
             </button>
             <button
               className="primary"
@@ -561,26 +761,28 @@ export function Release({ stations, onNotice }: ReleaseProps) {
               onClick={runInstall}
             >
               <Download size={18} />
-              Install to target
+              {t("rel.install")}
             </button>
             <button
               className="outline danger"
               disabled={!bridge || busy || !closed}
               onClick={runRollback}
             >
-              Rollback
+              {t("rel.rollback")}
             </button>
             <button
               className="outline"
               disabled={!bridge || !op || !lastJobId}
               onClick={runCancel}
             >
-              Cancel job
+              {t("rel.cancel")}
             </button>
           </div>
           {lastJobId && (
             <p className="rel-hint mono">
-              jobId: {lastJobId}
+              {jobRestored
+                ? t("rel.jobFrom", { id: lastJobId })
+                : `jobId: ${lastJobId}`}
               <br />
               staging: {lastStaging || "—"}
             </p>
@@ -588,8 +790,8 @@ export function Release({ stations, onNotice }: ReleaseProps) {
           {(busy || step) && (
             <p className="rel-step">
               <LoaderCircle className="animate-spin" size={16} />
-              {op ? `${op}: ` : ""}
-              {step || "working..."}
+              {op ? `${opLabel(op)}: ` : ""}
+              {step || t("rel.working")}
             </p>
           )}
         </div>
@@ -599,7 +801,10 @@ export function Release({ stations, onNotice }: ReleaseProps) {
         <div className="rel-card rel-result">
           <h3>
             {result.data.ok ? <Check size={18} /> : <X size={18} />}
-            Result: {result.op} — {result.data.ok ? "OK" : "FAILED"}
+            {t("rel.result", {
+              op: opLabel(result.op),
+              status: result.data.ok ? t("rel.ok") : t("rel.failed"),
+            })}
           </h3>
           {result.data.error ? (
             <p className="rel-bad">
@@ -615,33 +820,35 @@ export function Release({ stations, onNotice }: ReleaseProps) {
                     {s.name}
                     <small>
                       {" "}
-                      hash {String(s.station.hash ?? "?")} · wheel{" "}
-                      {String(s.station.wheel_pos ?? "?")} · TL{" "}
-                      {String(asRecord(s.station.tracklist).hash ?? "?")} ·{" "}
-                      {s.keepOriginalLoudness
-                        ? "original loudness"
-                        : "normalize −10.3 LUFS"}
+                      {t("rel.planHash", {
+                        hash: String(s.station.hash ?? "?"),
+                        wheel: String(s.station.wheel_pos ?? "?"),
+                        tl: String(asRecord(s.station.tracklist).hash ?? "?"),
+                        loud: s.keepOriginalLoudness
+                          ? t("rel.originalShort")
+                          : t("rel.normalize"),
+                      })}
                     </small>
                   </strong>
                   <table>
                     <thead>
                       <tr>
-                        <th>#</th>
-                        <th>Title</th>
-                        <th>Artist</th>
+                        <th>{t("rel.colNum")}</th>
+                        <th>{t("rel.colTitle")}</th>
+                        <th>{t("rel.colArtist")}</th>
                         <th>trackid</th>
                         <th>slug</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {s.tracks.map((t) => (
-                        <tr key={String(t.track_id ?? t.index)}>
-                          <td>{String(t.index ?? "")}</td>
-                          <td>{String(t.title ?? "")}</td>
-                          <td>{String(t.artist ?? "")}</td>
-                          <td className="mono">{String(t.trackid ?? "")}</td>
+                      {s.tracks.map((tr) => (
+                        <tr key={String(tr.track_id ?? tr.index)}>
+                          <td>{String(tr.index ?? "")}</td>
+                          <td>{String(tr.title ?? "")}</td>
+                          <td>{String(tr.artist ?? "")}</td>
+                          <td className="mono">{String(tr.trackid ?? "")}</td>
                           <td className="mono">
-                            {String(t.track_slug ?? "")}
+                            {String(tr.track_slug ?? "")}
                           </td>
                         </tr>
                       ))}
@@ -654,9 +861,13 @@ export function Release({ stations, onNotice }: ReleaseProps) {
           {issues.length > 0 && (
             <ul className="rel-issues">
               {issues.map((i, n) => (
-                <li key={n} className={i.level === "error" ? "rel-bad" : "rel-warn"}>
+                <li
+                  key={n}
+                  className={i.level === "error" ? "rel-bad" : "rel-warn"}
+                  title={i.message}
+                >
                   <b>{i.level}</b> {i.code}
-                  {i.where ? ` [${i.where}]` : ""}: {i.message}
+                  {i.where ? ` [${i.where}]` : ""}: {issuesText(i)}
                 </li>
               ))}
             </ul>
@@ -700,7 +911,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
             ) : null}
           </dl>
           <details>
-            <summary>Raw JSON report</summary>
+            <summary>{t("rel.rawJson")}</summary>
             <pre className="rel-json">
               {JSON.stringify(result.data, null, 1)}
             </pre>
@@ -709,7 +920,7 @@ export function Release({ stations, onNotice }: ReleaseProps) {
       )}
 
       <pre className="rel-log" ref={logRef}>
-        {lines.join("\n") || "Log is empty. Build / install events and progress will appear here."}
+        {lines.join("\n") || t("rel.logEmpty")}
       </pre>
     </section>
   );

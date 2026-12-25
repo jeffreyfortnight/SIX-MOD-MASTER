@@ -11,6 +11,7 @@ import {
   Music2,
 } from "lucide-react";
 import { time, type Track } from "./studio";
+import { useI18n } from "./i18n";
 
 export function Art({ track }: { track?: Track }) {
   return track?.art ? (
@@ -34,6 +35,7 @@ export function Player({
   setPlaying: (v: boolean) => void;
   select: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const audio = useRef<HTMLAudioElement>(null),
     [pos, seek] = useState(0),
     [volume, volumeTo] = useState(Number(localStorage.sixVolume ?? 0.7)),
@@ -136,28 +138,28 @@ export function Player({
       <div className="now">
         <Art track={track} />
         <div>
-          <strong>{track?.title || "Нет треков"}</strong>
+          <strong>{track?.title || t("player.noTrack")}</strong>
           <small>
             {error
-              ? "Ошибка воспроизведения"
-              : track?.artist || "Добавьте музыку"}
+              ? t("player.error")
+              : track?.artist || t("player.addMusic")}
           </small>
         </div>
       </div>
       <div className="transport">
         <button
-          title="Случайный порядок"
+          title={t("player.shuffle")}
           className={shuffle ? "on" : ""}
           onClick={() => mix(!shuffle)}
         >
           <Shuffle size={17} />
         </button>
-        <button title="Предыдущий" disabled={!track} onClick={() => step(-1)}>
+        <button title={t("player.prev")} disabled={!track} onClick={() => step(-1)}>
           <SkipBack size={21} fill="currentColor" />
         </button>
         <button
           className="play"
-          title={playing ? "Пауза" : "Воспроизвести"}
+          title={playing ? t("player.pause") : t("player.play")}
           disabled={!track}
           onClick={() => setPlaying(!playing)}
         >
@@ -167,11 +169,11 @@ export function Player({
             <Play size={22} fill="currentColor" />
           )}
         </button>
-        <button title="Следующий" disabled={!track} onClick={() => step(1)}>
+        <button title={t("player.next")} disabled={!track} onClick={() => step(1)}>
           <SkipForward size={21} fill="currentColor" />
         </button>
         <button
-          title="Повтор трека"
+          title={t("player.repeat")}
           className={loop ? "on" : ""}
           onClick={() => repeat(!loop)}
         >
@@ -192,7 +194,7 @@ export function Player({
             />
           ))}
           <input
-            aria-label="Позиция"
+            aria-label={t("player.position")}
             type="range"
             min="0"
             max={length}
@@ -208,13 +210,13 @@ export function Player({
       </div>
       <div className="volume">
         <button
-          title={mute ? "Включить звук" : "Без звука"}
+          title={mute ? t("player.unmute") : t("player.mute")}
           onClick={() => muted(!mute)}
         >
           {mute || volume === 0 ? <VolumeX /> : <Volume2 />}
         </button>
         <input
-          aria-label="Громкость"
+          aria-label={t("player.volume")}
           type="range"
           min="0"
           max="1"

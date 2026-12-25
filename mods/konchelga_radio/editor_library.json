@@ -1,0 +1,75 @@
+{
+  "schema": "six.radio.library/1",
+  "updated": "2026-12-25",
+  "base_layer": {
+    "name": "Konchelga FM native demo",
+    "version": "0.47.0",
+    "staging": "work/session117/staging-v0.47.0",
+    "wheel_total": 26,
+    "wheel_proven_total": 26,
+    "stations": [
+      {
+        "id": "poshlaya-molly",
+        "hash": "0xEC536D31",
+        "name": "POSHLAYA MOLLY",
+        "label": "radio_konchelga_fm",
+        "wheel_pos": 24000,
+        "icon": "assets/icons/icon-poshlaya-molly.png",
+        "tracks": [
+          {
+            "title": "Буду твоим пёсиком",
+            "artist": "POSHLAYA MOLLY",
+            "duration_ms": 196341,
+            "trackid": 1003,
+            "stream": "budu_tvoim_pesikom"
+          },
+          {
+            "title": "Райские цветы",
+            "artist": "POSHLAYA MOLLY",
+            "duration_ms": 138513,
+            "trackid": 1005,
+            "stream": "rayskiye_tsvety"
+          },
+          {
+            "title": "Beamer Boy",
+            "artist": "POSHLAYA MOLLY",
+            "duration_ms": 180094,
+            "trackid": 1006,
+            "stream": "beamer_boy"
+          }
+        ]
+      },
+      {
+        "id": "mobland",
+        "hash": "0x657C50D8",
+        "name": "MOBLAND",
+        "label": "radio_mobland",
+        "wheel_pos": 25000,
+        "icon": "assets/icons/icon-mobland.png",
+        "tracks": [
+          {
+            "title": "Starburster",
+            "artist": "Fontaines D.C.",
+            "duration_ms": 264824,
+            "trackid": 1008,
+            "stream": "mobland_starburster"
+          },
+          {
+            "title": "The Foggy Dew",
+            "artist": "The Young Dubliners",
+            "duration_ms": 191913,
+            "trackid": 1010,
+            "stream": "mobland_foggy_dew"
+          },
+          {
+            "title": "Lust for Life (The Prodigy Remix)",
+            "artist": "Iggy Pop",
+            "duration_ms": 300141,
+            "trackid": 1012,
+            "stream": "mobland_lust_for_life"
+          }
+        ]
+      }
+    ]
+  }
+}

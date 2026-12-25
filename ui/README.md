@@ -5,35 +5,42 @@
 
 ## Как открыть редактор (окно Windows, НЕ браузер)
 
-- **Готовый файл (сессия 123, собран и проверен):** `six-radio-editor\release\SIX-Radio-Editor.exe` — портативный
-  x64, 93 028 608 Б, sha256 `8863693459938bd5e10ea704f48da7d8a18c0a99a5b932b559fe408e567bbbe1` → **просто двойной
+- **Готовый файл (сессия 124, собран и проверен):** `six-radio-editor\release\SIX-Radio-Editor.exe` — портативный
+  x64, 82 682 701 Б, sha256 `ef7b19cf87d86dd9c5420d81e06507f649d00d3e305de29e4f0335dffe07091d` → **просто двойной
   клик**: открывается отдельное окно Windows «SIX RADIO EDITOR» (Electron/Chromium, `sandbox: true`,
   `contextIsolation: true`, без адресной строки и вкладок браузера). Portable EXE сам распаковывается во временную
   папку и запускается; в git не входит (`.gitignore`), пересобирается `build-windows.cmd` или
-  `npx electron-builder --win --x64`.
+  `npx electron-builder --win --x64` (в окружении WorkBuddy перед сборкой снять `ELECTRON_RUN_AS_NODE` и
+  `NODE_OPTIONS`; если старый `release\win-unpacked\resources\app.asar` занят процессом — собрать с
+  `--config.directories.output=release-new` и заменить файлы, см. `CHANGELOG.md`, сессия 124).
 - **Запасной вариант — распакованная сборка:** `six-radio-editor\release\win-unpacked\SIX Radio Editor.exe`
-  (тот же Electron, запускается без распаковки; в `.gitignore`).
+  (тот же Electron и тот же `app.asar` побайтно; запускается без распаковки; в `.gitignore`).
 - **Для разработки:** `cd ui\six-radio-editor` → `npm ci` → `npm run build` → `npx electron desktop.cjs`.
-  В обычном браузере (`npm run dev` / `vite preview`) вкладка Release показывает баннер «Desktop bridge is not
-  available» — там доступен только локальный экспорт; всё, что собирает/устанавливает слой, работает только в
-  окне Electron.
+  В обычном браузере (`npm run dev` / `vite preview`) вкладка Release показывает баннер «Приложение не запущено как
+  окно Windows», а данные базового слоя недоступны — там только предпросмотр редактора.
 - **Конфиг моста для EXE:** `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` (создан в сессии 123):
   `{"toolsDir": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga_radio\\tools",
   "pythonPath": "C:\\Users\\ItcyP\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"}` — чтобы EXE находил
-  `editor_build.py` и Python 3.10 из любого места запуска (проверено из `C:\Windows\Temp`: `info` → `toolsReady=true,
-  pythonReady=true`; `targets` → `ok`, установлен Konchelga FM native demo 0.47.0, `game_running=false`, база
-  staging v0.47.0). Альтернативы: переменные `SIX_KONCHELGA_TOOLS_DIR` / `SIX_PYTHON` или запуск из папки
-  репозитория (поиск `mods\konchelga_radio\tools` вверх по дереву).
-- **Как пользоваться (вкладка Release):** 1) «Refresh target» — проверить цель VODKA (или Custom folder);
-  2) «The game is closed» — галочка (обязательна для Install/Rollback); 3) **Check (plan)** — read-only проверка
-  проекта и план (`trackid`, `wheel_pos`, коллизии); 4) **Build layer** — сборка слоя (Opus/AWC, объекты, иконка
-  768→512, локали, гейты; минуты, прогресс идёт в лог ниже); 5) **Install to target** — установка с бэкапом и
-  read-back (нужен jobId успешной сборки в этой сессии редактора); 6) **Verify installed** / **Rollback** — проверка
-  и откат. Имена по 13 локалям и чекбокс «Keep original loudness» — в меню станции `··· → Translations & loudness`.
-- **Что НЕ проверено вживую:** реальные Build/Install/Rollback из GUI (в сессии 123 проверены tsc/vite/сборка EXE,
-  запуск окна и `info`/`targets` из моста; установка слоя из редактора требует закрытой игры и запускается
-  владельцем). Старые подписи наброска — на русском, новый блок Release/модалки — на английском (перевод — отдельный
-  шаг).
+  `editor_build.py`, `editor_library.json` (базовый слой) и Python 3.10 из любого места запуска. Альтернативы:
+  переменные `SIX_KONCHELGA_TOOLS_DIR` / `SIX_PYTHON` или запуск из папки репозитория (поиск
+  `mods\konchelga_radio\tools` вверх по дереву).
+- **Сценарий работы:** 1) «Новая станция» → имя, иконка (файл / перетаскивание / URL → 768×768 PNG), музыка
+  (перетаскивание / выбор файлов), порядок — перетаскиванием; клик по строке выделяет трек, `Del` удаляет его из
+  плейлиста (с отменой «Вернуть», 8 с), `Esc` снимает выделение; названия и исполнители — `···`; имена по 13 локалям
+  и «Сохранять исходную громкость» — `···` → «Названия и громкость». 2) «Собрать мод» сразу открывает вкладку
+  **Release**: карточка «Проект» показывает «Уже в игре (базовый слой)» (POSHLAYA MOLLY, MOBLAND) и «Добавятся из
+  проекта» с чекбоксом «В сборке» у каждой станции (Chaos FM-демо по умолчанию не входит; порядок списка = порядок
+  сборки и `wheel_pos`). 3) Цель VODKA (или «Своя папка») → «Проверить (план)» (read-only) → «Собрать слой»
+  (Opus/AWC, объекты, иконка 768→512, локали, гейты; минуты, лог — ниже) → галочка «Игра и лаунчер закрыты» →
+  «Установить в цель» → «Проверить установленное» / «Откатить». `jobId` сборки переживает переключение вкладок (но
+  не перезапуск редактора), пины `trackid` хранятся в `localStorage` и переиспользуются между сборками.
+  4) Настройки (шестерёнка): анимация и язык интерфейса **Русский / English** (`localStorage.sixLang`, по умолчанию
+  `ru`).
+- **Что НЕ проверено вживую:** реальные Build/Install/Rollback из GUI (в сессии 124 проверены tsc / vite / node /
+  312 Python-тестов, изолированный Playwright-смоук Electron-окна с реальным `plan` через мост и Python, сборка EXE
+  и смоук упакованного `win-unpacked`; установка слоя из редактора требует закрытой игры и запускается владельцем).
+  Базовые станции (POSHLAYA MOLLY, MOBLAND) в «Моих радиостанциях» — read-only: сборщик пока умеет только
+  добавлять новые станции поверх базового слоя.
 
 ## `six-radio-editor/`
 
@@ -49,7 +56,7 @@
 - **Статус:** UI/локальный экспорт ZIP + **main-процесс моста (сессия 120)**: `bridge-core.cjs` (чистый Node:
   валидация IPC-нагрузок, задания сборки/установки, блокировка цели, отмена, `iconFromUrl` с SSRF-проверками),
   `preload.cjs` (sandboxed `window.sixBridge`), `desktop.cjs` (каналы `six:info|targets|status|plan|build|verify|
-  install|rollback|cancel|icon-from-url`, события `six:event`). Сборка слоя — `mods/konchelga_radio/tools/
+  install|rollback|cancel|icon-from-url|library`, события `six:event`). Сборка слоя — `mods/konchelga_radio/tools/
   editor_build.py` (ступень 2, см. `docs/EDITOR_ADAPTER.md`), валидация/план — `editor_adapter.py`.
   **Renderer подключён к `window.sixBridge` (сессия 123):** `src/bridge.ts` (типизированный клиент, в браузере
   `null`), `src/Release.tsx` — вкладка **Release** (англ. подписи): цель `VODKA (mods/rpf)` / `Custom folder`,
@@ -61,15 +68,32 @@
   В станции — модалка **«Translations & loudness»** (13 локалей имени + чекбокс «Keep original loudness»),
   **«Icon from URL»** (через `iconFromUrl` моста, SSRF-фильтр; любая картинка → 768×768 PNG). `src/studio.ts`:
   `LOCALES`, `Station.nameLocales` / `keepOriginalLoudness`, `projectBundle(stations)` → ZIP `six.radio.project/1`
-  (все станции проекта, `project.json` + `stations/<k>/…`). Кнопка «Собрать мод» по-прежнему экспортирует
-  исходники одной станции (`six.radio.source/1`) и ведёт на вкладку Release.
-  **Проверено:** `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (single-file `dist/index.html` 2.15 МБ);
-  `node --test bridge-core.test.cjs` — 12/12; ZIP по структуре `projectBundle` прогнан `editor_build.py plan
-  --project` → `ok: true` (1 станция/1 трек, `trackid 1013`, `nameLocales` приняты, `keepOriginalLoudness` →
-  `original_loudness`, `pins` получены). **GUI-запуск Electron и реальные build/install из интерфейса в сессии
-  123 не выполнялись** (VODKA/игра не трогались; для установки нужен закрытый клиент и готовность владельца).
-  Язык: новый блок Release/модалки — английский; полный перевод существующих русских подписей наброска
-  (`App.tsx`, `Player.tsx`) — отдельным шагом (ответ владельца: интерфейс — английский).
+  (все станции проекта, `project.json` + `stations/<k>/…`).
+  **Сессия 124 — доработки по заявке владельца** (подробно — `CHANGELOG.md`): вкладка «Мои радиостанции» с двумя
+  разделами — «Станции проекта» (редактируемые) и «В игре · базовый слой v0.47.0» (POSHLAYA MOLLY, MOBLAND; иконки,
+  треки, карточка станции с хэшем/меткой/`wheel_pos`/`trackid`; read-only) из нового
+  `mods/konchelga_radio/editor_library.json` через `window.sixBridge.library()` (мост `bridge-core.cjs → library()`,
+  канал `six:library`, иконки data-URL, path traversal отсекается); плейлист — клик выделяет строку, `Del` удаляет
+  и предлагает «Вернуть», `Esc` снимает выделение, одиночный клик по названию больше не запускает плеер
+  (▶ / двойной клик); «Собрать мод» сразу открывает Release, вкладка «Сборки» и экспорт ZIP исходников удалены;
+  два языка RU/EN (`src/i18n.tsx`, 253 ключа, `tracksWord`/`stationsWord`, переключатель в «Настройках»,
+  `localStorage.sixLang`, по умолчанию `ru`) — переведены `App.tsx`, `Player.tsx`, `Release.tsx`, `studio.ts`;
+  Release: чекбоксы «В сборке» у станций (Chaos FM-демо по умолчанию выключена; свежий профиль — пустая библиотека
+  и онбординг «Новая станция» / «Загрузить демо-станцию Chaos FM» / «Открыть ZIP»), «Уже в игре (базовый слой)» /
+  «Добавятся из проекта», подсказки проблем станции, предупреждение о колесе («27+ станций»), локализованные
+  issue-коды (`issues` + `warnings` объединяются), `jobId` в `sessionStorage` (переживает переключение вкладок),
+  пины/профиль/версия в `localStorage`, новая сборка сбрасывает прошлый job, после Install/Rollback обновляется
+  «Установлено».
+  **Проверено:** `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (single-file `dist/index.html` 2.19 МБ);
+  `node --test bridge-core.test.cjs` — 15/15; `session.py tests` — 312 OK (`skipped=56`); изолированный
+  Playwright-смоук Electron-окна (`work/session124/ui_smoke.cjs`: онбординг → POSHLAYA MOLLY/MOBLAND → станция
+  «Night Drive FM» → выделение + `Del` + «Вернуть» → Release → реальный `plan` через мост и Python `ok`, trackid
+  1013/1014/1018, wheel 26000, `wheel_capacity_unproven` → вторая станция «Second FM» → `plan` двух станций сразу
+  (26000/27000) с переиспользованием пинов → чекбокс «В сборке» 28→27 → EN/RU; 0 ошибок консоли); смоук
+  упакованного `release\win-unpacked\SIX Radio Editor.exe` (3 вкладки, `sixBridge.library()`, базовые станции с
+  иконками). **GUI-прогон Build/Install/Rollback из интерфейса не выполнялся** (VODKA/игра не трогались; нужен
+  закрытый клиент и готовность владельца). Базовые станции в библиотеке пока read-only (сборщик только добавляет
+  новые станции поверх базового слоя).
 - **Сборка (Windows x64):** `npm ci` → `npm run build` → `npx electron desktop.cjs` (или
   `build-windows.cmd` для portable EXE). Готовый `release/SIX-Radio-Editor.exe` в git **не входит**
   (в папке лежат только `release/SHA256.txt` и `release/.icon-ico/icon.ico`); `node_modules/` и
@@ -94,7 +118,8 @@
 5. **Громкость:** по умолчанию нормализация под сток (−10.3 LUFS, TP ≤ −1.0 dBTP); при сборке — чекбокс
    «оставить громкость оригинала» с предупреждением, что трек может быть тише/громче стока.
    Форматы и лимиты наброска (mp3/wav/flac/ogg/m4a/opus/aac, ≤ 500 МБ, ≤ 5000 треков) остаются.
-6. **Языки:** интерфейс — английский; в игре 13 локалей (включая English и Russian): имя станции — базовое
+6. **Языки:** интерфейс — английский (в сессии 124 владелец попросил **два языка — RU и EN** с переключателем в
+   настройках; сделано, по умолчанию `ru`); в игре 13 локалей (включая English и Russian): имя станции — базовое
    + необязательные переводы по локалям (в игре показывается имя локали игрока, иначе базовое).
 7. **Плейлист:** порядок — перетаскиванием; дополнительных полей (паузы, дубли и т.п.) владелец не просил.
 8. **Перебивки:** по умолчанию — музыкальная программа без перебивок, переходы как в run 61.
@@ -109,11 +134,13 @@
    (`targets`/`plan`/`build`/`verify`/`install`/`rollback`: AWC Opus 256k/20 мс −10.3 LUFS или оригинал, объекты
    `music_common`/`sounds_common`, `BankSizes`, ZMT, иконка 768→512 PNG, 13 локалей, гейты, бэкап/откат).
    Контракт, CLI и результаты проверок — [`docs/EDITOR_ADAPTER.md`](../docs/EDITOR_ADAPTER.md).
-2. **Renderer — сделано в сессии 123** (см. «Статус» выше): `src/bridge.ts`, `src/Release.tsx`, `projectBundle`
-   и модалки локалей/иконки из URL. **Осталось по UI:** (а) GUI-проверка Electron-приложения владельцем
-   (`npx electron desktop.cjs` или portable EXE): Release → Check → Build → Install → Rollback на закрытой игре;
-   (б) перевести существующие русские подписи наброска на английский (ответ владельца — интерфейс английский);
-   (в) опционально: редактор пинов `trackid`, прогресс-бар сборки по строкам `six:event`.
+2. **Renderer — сессии 123–124** (см. «Статус» выше): `src/bridge.ts`, `src/Release.tsx`, `projectBundle`,
+   модалки локалей/иконки из URL, библиотека с базовым слоем, выделение + `Del` + «Вернуть», RU/EN. **Осталось по
+   UI:** (а) GUI-проверка владельцем (`release\SIX-Radio-Editor.exe`): Release → «Проверить (план)» → «Собрать
+   слой» → «Установить в цель» → «Откатить» на закрытой игре; (б) **правка базовых станций** (POSHLAYA MOLLY,
+   MOBLAND): нужен режим «replace» в сборщике (сейчас только «add» поверх базового слоя); (в) автоматическая
+   чистка старых `staging-builds` в `%LOCALAPPDATA%\SIX Radio Editor`; (г) опционально: редактор пинов
+   `trackid`, прогресс-бар сборки по строкам `six:event`, перетаскивание станций в Release для смены порядка.
 3. **Свой `.rpf` пак** вместо временного хоста `flash_fm.rpf` (`AWC_HOST`/`TABLE1_PREFIX`) — отдельным шагом.
 4. **Другие лаунчеры:** профили целей кроме `vodka`/`custom` (нужны их правила загрузки модов); слой
    лаунчер-агностичный (RPF-дельта + манифест).

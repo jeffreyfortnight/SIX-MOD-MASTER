@@ -4,7 +4,6 @@ import {
   AudioLines,
   SlidersHorizontal,
   Radio,
-  Boxes,
   Settings,
   Plus,
   Package,
@@ -24,7 +23,6 @@ import {
   Trash2,
   Check,
   ImagePlus,
-  Download,
   ArrowDown,
   ArrowUp,
   Copy,
@@ -37,33 +35,61 @@ import {
 import {
   demo,
   time,
-  count,
   size,
   uid,
-  pack,
   restore,
-  download,
   readTrack,
   square,
   LOCALES,
   type Station,
   type Track,
-  type Build,
 } from "./studio";
 import { Player, Art } from "./Player";
 import { Release } from "./Release";
-import { getBridge, toArrayBuffer } from "./bridge";
+import {
+  getBridge,
+  toArrayBuffer,
+  type BaseLayer,
+  type BaseStation,
+} from "./bridge";
+import {
+  I18nProvider,
+  useI18n,
+  tracksWord,
+  stationsWord,
+  type Key,
+  type Lang,
+} from "./i18n";
 
-const tabs = ["Редактор", "Мои станции", "Сборки", "Release"];
+type ModalKind =
+  | ""
+  | "new"
+  | "rename"
+  | "track"
+  | "station"
+  | "sort"
+  | "settings"
+  | "help"
+  | "deleteTrack"
+  | "deleteStation"
+  | "locales"
+  | "iconUrl"
+  | "base";
+
+type Notice = { text: string; action?: { label: string; run: () => void } };
+
 function Modal({
-  name,
+  title,
+  wide,
   children,
   close,
 }: {
-  name: string;
+  title: string;
+  wide?: boolean;
   children: ReactNode;
   close: () => void;
 }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -71,6 +97,7 @@ function Modal({
   return (
     <dialog
       ref={ref}
+      className={wide ? "wide" : undefined}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -81,8 +108,8 @@ function Modal({
     >
       <section>
         <div className="modalhead">
-          <h2>{name}</h2>
-          <button title="Закрыть" onClick={close}>
+          <h2>{title}</h2>
+          <button title={t("common.close")} onClick={close}>
             <X />
           </button>
         </div>
@@ -125,77 +152,149 @@ function Logo() {
   );
 }
 
+function initialLang(): Lang {
+  try {
+    return localStorage.sixLang === "en" ? "en" : "ru";
+  } catch {
+    return "ru";
+  }
+}
+
 export default function App() {
-  const [stations, store] = useState<Station[]>([demo]),
-    [active, activate] = useState("chaos"),
-    [builds, archive] = useState<Build[]>([]),
+  const [lang, setLangState] = useState<Lang>(initialLang);
+  const setLang = (l: Lang) => {
+    try {
+      localStorage.sixLang = l;
+    } catch {
+      // settings persistence is best-effort
+    }
+    setLangState(l);
+  };
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+  return (
+    <I18nProvider lang={lang} setLang={setLang}>
+      <Studio />
+    </I18nProvider>
+  );
+}
+
+function Studio() {
+  const { t, lang, setLang } = useI18n();
+  const [stations, store] = useState<Station[]>([]),
+    [active, activate] = useState(""),
     [ready, init] = useState(false),
-    [saved, save] = useState("Сохранено");
+    [saved, save] = useState<Key>("app.saved");
   const [tab, go] = useState(0),
-    [modal, show] = useState(""),
-    [notice, say] = useState(""),
+    [modal, show] = useState<ModalKind>(""),
+    [notice, say] = useState<Notice | null>(null),
     [busy, work] = useState(""),
     [drag, hover] = useState(""),
     [query, search] = useState(""),
     [searching, find] = useState(false);
   const [playing, play] = useState(false),
     [current, select] = useState(""),
+    [marked, mark] = useState(""),
     [editing, edit] = useState(""),
     [draft, write] = useState(""),
     [artist, credit] = useState(""),
     [iconUrl, setIconUrl] = useState(""),
     [urlBusy, setUrlBusy] = useState(false),
+    [baseLayer, setBaseLayer] = useState<BaseLayer | null>(null),
+    [baseError, setBaseError] = useState(""),
+    [baseView, setBaseView] = useState<BaseStation | null>(null),
     [motion, animate] = useState(localStorage.sixMotion !== "no");
   const backup = useRef<HTMLInputElement>(null),
     photo = useRef<HTMLInputElement>(null),
     music = useRef<HTMLInputElement>(null),
     dragId = useRef("");
   const station = stations.find((s) => s.id === active) || stations[0],
-    { tracks, cover, name } = station,
-    track = tracks.find((t) => t.id === current) || tracks[0],
-    selected = tracks.find((t) => t.id === editing);
-  const filtered = tracks.filter((t) =>
-    `${t.title} ${t.artist}`.toLowerCase().includes(query.trim().toLowerCase()),
+    tracks = station?.tracks ?? [],
+    cover = station?.cover ?? "",
+    name = station?.name ?? "",
+    track = tracks.find((x) => x.id === current) || tracks[0],
+    selected = tracks.find((x) => x.id === editing);
+  const filtered = tracks.filter((x) =>
+    `${x.title} ${x.artist}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const bytes = tracks.reduce((a, t) => a + t.size, 0),
-    duration = tracks.reduce((a, t) => a + t.seconds, 0);
+  const markedVisible = Boolean(
+    marked && filtered.some((x) => x.id === marked),
+  );
+  const bytes = tracks.reduce((a, x) => a + x.size, 0),
+    duration = tracks.reduce((a, x) => a + x.seconds, 0);
+
   useEffect(() => {
     let alive = true;
     get("six-v1")
       .then((v) => {
         if (!alive) return;
-        if (v) {
-          store(v.stations);
-          activate(v.active);
-          archive(v.builds);
+        if (v && Array.isArray(v.stations)) {
+          const loaded: Station[] = v.stations.map((s: Station) =>
+            s && s.id === "chaos" && s.demo === undefined
+              ? { ...s, demo: true }
+              : s,
+          );
+          store(loaded);
+          activate(
+            typeof v.active === "string" ? v.active : (loaded[0]?.id ?? ""),
+          );
         }
         init(true);
       })
-      .catch(() => say("Нет доступа к локальным данным"));
+      .catch(() => {
+        if (!alive) return;
+        say({ text: t("app.noLocal") });
+        init(true);
+      });
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!ready) return;
     let live = true;
-    save("Сохранение…");
-    set("six-v1", { stations, active, builds })
+    save("app.saving");
+    set("six-v1", { stations, active })
       .then(() => {
-        if (live) save("Сохранено");
+        if (live) save("app.saved");
       })
       .catch(() => {
         if (live) {
-          save("Не сохранено");
-          say("Ошибка записи. Проверьте место на диске.");
+          save("app.notSaved");
+          say({ text: t("app.writeError") });
         }
       });
     return () => {
       live = false;
     };
-  }, [ready, stations, active, builds]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, stations, active]);
   useEffect(() => {
-    const id = setTimeout(() => say(""), 3800);
+    const bridge = getBridge();
+    if (!bridge?.library) {
+      setBaseError("bridge");
+      return;
+    }
+    let alive = true;
+    bridge
+      .library()
+      .then((res) => {
+        if (!alive) return;
+        if (res && res.ok && res.base_layer) setBaseLayer(res.base_layer);
+        else setBaseError(String(res?.error || res?.code || "unavailable"));
+      })
+      .catch((err: unknown) => {
+        if (alive) setBaseError(String(err));
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => say(null), notice.action ? 8000 : 3800);
     return () => clearTimeout(id);
   }, [notice]);
   useEffect(() => {
@@ -207,26 +306,19 @@ export default function App() {
       window.removeEventListener("drop", cancel);
     };
   }, []);
+
   function update(data: Partial<Station>) {
-    store((prev) =>
-      prev.map((s) => (s.id === station.id ? { ...s, ...data } : s)),
-    );
+    if (!station) return;
+    const id = station.id;
+    store((prev) => prev.map((s) => (s.id === id ? { ...s, ...data } : s)));
   }
-  async function importBackup(file?: File) {
-    if (!file) return;
-    work("Открытие архива…");
-    try {
-      create(await restore(file));
-      say("Станция восстановлена как новый проект");
-    } catch {
-      say("Не удалось открыть ZIP. Выберите архив SIX Radio Editor.");
-    } finally {
-      work("");
-    }
+  function setIncluded(id: string, included: boolean) {
+    store((prev) => prev.map((s) => (s.id === id ? { ...s, included } : s)));
   }
   function open(s: Station) {
     activate(s.id);
     select("");
+    mark("");
     play(false);
     show("");
     go(0);
@@ -234,30 +326,45 @@ export default function App() {
     find(false);
   }
   function create(s: Station) {
-    store([s, ...stations]);
+    store((prev) => [s, ...prev]);
     open(s);
+  }
+  function loadDemo() {
+    create({ ...demo, id: uid(), tracks: demo.tracks.map((x) => ({ ...x, id: uid() })) });
+    say({ text: t("app.demoLoaded") });
+  }
+  async function importBackup(file?: File) {
+    if (!file) return;
+    work(t("app.zipBusy"));
+    try {
+      create(await restore(file, t("common.unknownArtist")));
+      say({ text: t("app.zipRestored") });
+    } catch {
+      say({ text: t("app.zipFailed") });
+    } finally {
+      work("");
+    }
   }
   function promptName(fresh: boolean) {
     write(fresh ? "" : name);
-    show(fresh ? "Новая станция" : "Название станции");
+    show(fresh ? "new" : "rename");
   }
   function move(id: string, target: number) {
-    if (track) select(track.id);
+    if (!station) return;
     const list = [...tracks],
-      i = list.findIndex((t) => t.id === id);
+      i = list.findIndex((x) => x.id === id);
     if (i < 0) return;
     list.splice(target, 0, ...list.splice(i, 1));
     update({ tracks: list });
-    show("");
   }
   async function picture(file?: File) {
     hover("");
     if (!file || busy) return;
-    work("Обработка обложки…");
+    work(t("app.coverBusy"));
     try {
       update({ cover: await square(file) });
     } catch {
-      say("Выберите корректную картинку PNG, JPG или WebP");
+      say({ text: t("app.coverBad") });
     } finally {
       work("");
     }
@@ -267,43 +374,44 @@ export default function App() {
     if (!url || urlBusy) return;
     const bridge = getBridge();
     if (!bridge) {
-      say("Icon from URL is available in the desktop app only");
+      say({ text: t("app.iconUrlDesktopOnly") });
       return;
     }
     setUrlBusy(true);
     try {
       const res = await bridge.iconFromUrl(url);
       if (!res.ok || !res.bytes) {
-        say(res.error || "Could not load the image");
+        say({ text: res.error || t("app.iconUrlFailed") });
         return;
       }
       const blob = new Blob([toArrayBuffer(res.bytes)], {
         type: res.contentType || "image/png",
       });
       update({ cover: await square(blob) });
-      close();
+      show("");
       setIconUrl("");
-      say("Icon updated (768×768 PNG)");
-    } catch (err) {
-      say(err instanceof Error ? err.message : "Could not load the image");
+      say({ text: t("app.iconUpdated") });
+    } catch {
+      say({ text: t("app.iconUrlFailed") });
     } finally {
       setUrlBusy(false);
     }
   }
   async function add(files: FileList | null) {
     hover("");
-    if (!files?.length || busy) return;
+    if (!files?.length || busy || !station) return;
     const all = [...tracks];
+    const unknown = t("common.unknownArtist");
     let skipped = 0;
     let i = 0;
     for (const f of Array.from(files)) {
-      work(`Импорт ${++i} / ${files.length}`);
+      work(t("app.importing", { i: ++i, n: files.length }));
       try {
-        if (all.some((t) => t.source === f.name && t.size === f.size)) {
+        if (all.some((x) => x.source === f.name && x.size === f.size)) {
           skipped++;
           continue;
         }
-        all.push(await readTrack(f));
+        all.push(await readTrack(f, unknown));
       } catch {
         skipped++;
       }
@@ -312,378 +420,538 @@ export default function App() {
     search("");
     find(false);
     work("");
-    say(
-      `Добавлено: ${all.length - tracks.length}` +
-        (skipped ? ` · Повторы или неподдерживаемые файлы: ${skipped}` : ""),
-    );
+    const ok = all.length - tracks.length;
+    say({
+      text: skipped
+        ? t("app.addedSkipped", { ok, bad: skipped })
+        : t("app.added", { n: ok }),
+    });
   }
-  async function build() {
-    show("");
-    work("Сборка…");
-    try {
-      const item = await pack(station, (p) => work(`Сборка · ${p}%`));
-      archive([item, ...builds]);
-      download(item.zip, item.file);
-      go(2);
-      say("Пакет исходников создан");
-    } catch {
-      say("Не удалось собрать архив. Проверьте исходные файлы.");
-    } finally {
-      work("");
+  function removeTrack(id: string, undoable: boolean) {
+    const st = station;
+    if (!st) return;
+    const index = st.tracks.findIndex((x) => x.id === id);
+    if (index < 0) return;
+    const item = st.tracks[index];
+    if (track?.id === id) {
+      play(false);
+      select("");
+    }
+    update({ tracks: st.tracks.filter((x) => x.id !== id) });
+    if (marked === id) mark("");
+    if (undoable) {
+      const stationId = st.id;
+      say({
+        text: t("app.trackDeleted"),
+        action: {
+          label: t("common.undo"),
+          run: () =>
+            store((prev) =>
+              prev.map((s) => {
+                if (s.id !== stationId || s.tracks.some((x) => x.id === item.id))
+                  return s;
+                const list = [...s.tracks];
+                list.splice(Math.min(index, list.length), 0, item);
+                return { ...s, tracks: list };
+              }),
+            ),
+        },
+      });
     }
   }
-  function start(t: Track) {
-    select(t.id);
-    play(track?.id === t.id ? !playing : true);
+  function start(x: Track) {
+    select(x.id);
+    play(track?.id === x.id ? !playing : true);
   }
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector("dialog")) return;
+      const el = document.activeElement as HTMLElement | null;
+      const tag = el?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        el?.isContentEditable
+      )
+        return;
+      if (e.key === "Delete") {
+        if (!markedVisible || e.repeat) return;
+        e.preventDefault();
+        removeTrack(marked, true);
+      } else if (e.key === "Escape" && marked) {
+        mark("");
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const icon = <img src={cover || "./icon.png"} alt="" />;
-  const path = modal === "Новая станция";
   const close = () => show("");
+  const titles: Record<Exclude<ModalKind, "">, string> = {
+    new: t("dlg.newStation"),
+    rename: t("dlg.renameStation"),
+    track: t("dlg.track"),
+    station: t("dlg.station"),
+    sort: t("dlg.sort"),
+    settings: t("dlg.settings"),
+    help: t("dlg.help"),
+    deleteTrack: t("dlg.deleteTrack"),
+    deleteStation: t("dlg.deleteStation"),
+    locales: t("dlg.locales"),
+    iconUrl: t("dlg.iconUrl"),
+    base: t("dlg.baseStation"),
+  };
+  const tabList = [
+    { Icon: SlidersHorizontal, label: t("tab.editor") },
+    { Icon: Radio, label: t("tab.stations") },
+    { Icon: CloudUpload, label: t("tab.release") },
+  ];
   return (
     <div className={"studio " + (motion ? "" : "still")}>
       <header>
         <Logo />
         <nav>
-          {[SlidersHorizontal, Radio, Boxes, CloudUpload].map((Icon, i) => (
+          {tabList.map(({ Icon, label }, i) => (
             <button
               key={i}
               className={tab === i ? "active" : ""}
               onClick={() => go(i)}
             >
               <Icon size={19} />
-              {tabs[i]}
+              {label}
             </button>
           ))}
         </nav>
         <div className="tools">
-          <button title="Справка" onClick={() => show("Справка")}>
+          <button title={t("head.help")} onClick={() => show("help")}>
             <CircleHelp size={20} />
           </button>
-          <button title="Настройки" onClick={() => show("Настройки")}>
+          <button title={t("head.settings")} onClick={() => show("settings")}>
             <Settings size={21} />
           </button>
           <button className="outline" onClick={() => promptName(true)}>
             <Plus size={18} />
-            Новая станция
+            {t("head.newStation")}
           </button>
         </div>
       </header>
       <main key={tab}>
         {tab === 0 ? (
-          <>
-            <section className="hero">
-              <div className="sparks">
-                {Array.from({ length: 24 }, (_, i) => (
-                  <i
-                    key={i}
-                    style={{
-                      left: ((i * 17) % 100) + "%",
-                      animationDelay: `-${i * 1.71}s`,
-                    }}
-                  />
-                ))}
-              </div>
-              <button
-                className={"cover " + (drag === "icon" ? "over" : "")}
-                title="Выбрать или перетащить обложку"
-                onClick={() => photo.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  hover("icon");
-                }}
-                onDragLeave={() => hover("")}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  picture(e.dataTransfer.files[0]);
-                }}
-              >
-                {cover ? (
-                  <>
-                    {icon}
-                    <span>
-                      <Camera size={18} />
-                    </span>
-                  </>
-                ) : (
-                  <div>
-                    <ImagePlus />
-                    <b>Добавить иконку</b>
-                    <small>PNG, JPG, WebP</small>
+          station ? (
+            <>
+              <section className="hero">
+                <div className="sparks">
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <i
+                      key={i}
+                      style={{
+                        left: ((i * 17) % 100) + "%",
+                        animationDelay: `-${i * 1.71}s`,
+                      }}
+                    />
+                  ))}
+                </div>
+                <button
+                  className={"cover " + (drag === "icon" ? "over" : "")}
+                  title={t("hero.coverHint")}
+                  onClick={() => photo.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    hover("icon");
+                  }}
+                  onDragLeave={() => hover("")}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    picture(e.dataTransfer.files[0]);
+                  }}
+                >
+                  {cover ? (
+                    <>
+                      {icon}
+                      <span>
+                        <Camera size={18} />
+                      </span>
+                    </>
+                  ) : (
+                    <div>
+                      <ImagePlus />
+                      <b>{t("hero.addIcon")}</b>
+                      <small>PNG, JPG, WebP</small>
+                    </div>
+                  )}
+                </button>
+                <div className="details">
+                  <div className="eyebrow">
+                    <Radio size={19} />
+                    {t("hero.eyebrow")}
+                    {station.demo && (
+                      <span className="badge">{t("hero.demoBadge")}</span>
+                    )}
                   </div>
-                )}
-              </button>
-              <div className="details">
-                <div className="eyebrow">
-                  <Radio size={19} />
-                  РАДИОСТАНЦИЯ
+                  <div className="title">
+                    <h1
+                      style={{
+                        fontSize:
+                          name.length > 10
+                            ? `clamp(24px,${Math.max(2, 60 / name.length)}vw,68px)`
+                            : undefined,
+                      }}
+                      title={name}
+                    >
+                      {name}
+                    </h1>
+                    <button
+                      title={t("hero.rename")}
+                      onClick={() => promptName(false)}
+                    >
+                      <Pencil size={19} />
+                    </button>
+                  </div>
+                  <div className="stats">
+                    <span>
+                      <Music2 />
+                      {tracksWord(lang, tracks.length)}
+                    </span>
+                    <i />
+                    <span>
+                      <Clock3 />
+                      {time(duration)}
+                    </span>
+                    <i />
+                    <span>
+                      <HardDrive />
+                      {size(bytes, lang)}
+                    </span>
+                  </div>
+                  <div className="actions">
+                    <button className="primary" onClick={() => go(2)}>
+                      <Package size={21} />
+                      {t("hero.build")}
+                    </button>
+                    <button
+                      className="more"
+                      title={t("hero.more")}
+                      onClick={() => show("station")}
+                    >
+                      <Ellipsis />
+                    </button>
+                  </div>
                 </div>
-                <div className="title">
-                  <h1
-                    style={{
-                      fontSize:
-                        name.length > 10
-                          ? `clamp(24px,${Math.max(2, 60 / name.length)}vw,68px)`
-                          : undefined,
-                    }}
-                    title={name}
-                  >
-                    {name}
-                  </h1>
-                  <button
-                    title="Переименовать станцию"
-                    onClick={() => promptName(false)}
-                  >
-                    <Pencil size={19} />
-                  </button>
-                </div>
-                <div className="stats">
-                  <span>
-                    <Music2 />
-                    {count(tracks.length)}
-                  </span>
-                  <i />
-                  <span>
-                    <Clock3 />
-                    {time(duration)}
-                  </span>
-                  <i />
-                  <span>
-                    <HardDrive />
-                    {size(bytes)}
-                  </span>
-                </div>
-                <div className="actions">
-                  <button
-                    className="primary"
-                    onClick={() => show("Собрать мод")}
-                  >
-                    <Package size={21} />
-                    Собрать мод
-                  </button>
-                  <button
-                    className="more"
-                    title="Действия со станцией"
-                    onClick={() => show("Станция")}
-                  >
-                    <Ellipsis />
-                  </button>
-                </div>
-              </div>
-            </section>
-            <section className="playlist">
-              <div className="bar">
-                <h2>
-                  <AudioLines />
-                  Плейлист
-                </h2>
-                <div className="saved" title="Локальное автосохранение">
-                  <CloudCheck size={17} />
-                  {saved}
-                </div>
-                <div className="options">
-                  {searching ? (
-                    <div className="search">
-                      <Search size={16} />
-                      <input
-                        value={query}
-                        autoFocus
-                        onChange={(e) => search(e.target.value)}
-                        placeholder="Поиск треков"
-                      />
+              </section>
+              <section className="playlist">
+                <div className="bar">
+                  <h2>
+                    <AudioLines />
+                    {t("playlist.title")}
+                  </h2>
+                  {markedVisible && (
+                    <span className="selhint">
+                      <kbd>Del</kbd>
+                      {t("playlist.delHint")}
+                    </span>
+                  )}
+                  <div className="saved" title={t("playlist.savedHint")}>
+                    <CloudCheck size={17} />
+                    {t(saved)}
+                  </div>
+                  <div className="options">
+                    {searching ? (
+                      <div className="search">
+                        <Search size={16} />
+                        <input
+                          value={query}
+                          autoFocus
+                          onChange={(e) => search(e.target.value)}
+                          placeholder={t("playlist.search")}
+                        />
+                        <button
+                          onClick={() => {
+                            search("");
+                            find(false);
+                          }}
+                        >
+                          <X size={17} />
+                        </button>
+                      </div>
+                    ) : (
                       <button
-                        onClick={() => {
-                          search("");
-                          find(false);
+                        title={t("playlist.search")}
+                        onClick={() => find(true)}
+                      >
+                        <Search size={20} />
+                      </button>
+                    )}
+                    <button
+                      title={t("playlist.sort")}
+                      disabled={!tracks.length}
+                      onClick={() => show("sort")}
+                    >
+                      <ArrowDownWideNarrow size={21} />
+                    </button>
+                  </div>
+                </div>
+                <button
+                  className={"drop " + (drag === "audio" ? "over" : "")}
+                  onClick={() => music.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (!dragId.current) hover("audio");
+                  }}
+                  onDragLeave={() => hover("")}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    add(e.dataTransfer.files);
+                  }}
+                >
+                  <Signal />
+                  <CloudUpload size={32} />
+                  <div>
+                    {t("playlist.dropPre")} <b>{t("playlist.dropChoose")}</b>
+                    <small>MP3, WAV, FLAC, OGG, M4A, OPUS, AAC</small>
+                  </div>
+                  <Signal />
+                </button>
+                {filtered.map((x) => {
+                  const chosen = track?.id === x.id;
+                  const picked = marked === x.id;
+                  return (
+                    <div
+                      key={x.id}
+                      draggable={!query}
+                      onDragStart={(e) => {
+                        dragId.current = x.id;
+                        e.dataTransfer.setData("text/plain", x.id);
+                      }}
+                      onDragEnd={() => {
+                        hover("");
+                        dragId.current = "";
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragId.current) hover(x.id);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragId.current)
+                          move(dragId.current, tracks.indexOf(x));
+                        else add(e.dataTransfer.files);
+                        hover("");
+                      }}
+                      className={
+                        "row " +
+                        (chosen ? "chosen " : "") +
+                        (picked ? "picked " : "") +
+                        (drag === x.id ? "moving" : "")
+                      }
+                      title={t("playlist.rowHint")}
+                      onClick={() => mark(x.id)}
+                      onDoubleClick={() => start(x)}
+                    >
+                      <GripVertical className="grip" size={17} />
+                      <button
+                        className="number"
+                        onDoubleClick={(e) => e.stopPropagation()}
+                        title={
+                          chosen && playing ? t("common.pause") : t("common.play")
+                        }
+                        onClick={() => start(x)}
+                      >
+                        {chosen ? (
+                          <span className={"eq " + (playing ? "live" : "")}>
+                            <i />
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                        ) : (
+                          <span>
+                            {String(tracks.indexOf(x) + 1).padStart(2, "0")}
+                          </span>
+                        )}
+                        {chosen && playing ? <Pause /> : <Play />}
+                      </button>
+                      <button
+                        className="song"
+                        title={t("playlist.rowHint")}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          mark(x.id);
                         }}
                       >
-                        <X size={17} />
+                        <Art track={x} />
+                        <strong>{x.title}</strong>
+                      </button>
+                      <span className="artist">{x.artist}</span>
+                      <span className="format">{x.format}</span>
+                      <span className="time">{time(x.seconds)}</span>
+                      <button
+                        title={t("playlist.trackMenu")}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          edit(x.id);
+                          write(x.title);
+                          credit(x.artist);
+                          show("track");
+                        }}
+                      >
+                        <Ellipsis size={21} />
                       </button>
                     </div>
-                  ) : (
-                    <button title="Поиск треков" onClick={() => find(true)}>
-                      <Search size={20} />
-                    </button>
-                  )}
-                  <button
-                    title="Сортировка"
-                    disabled={!tracks.length}
-                    onClick={() => show("Сортировка")}
-                  >
-                    <ArrowDownWideNarrow size={21} />
+                  );
+                })}
+                {!filtered.length && (
+                  <div className="empty">
+                    <Disc3 />
+                    {tracks.length
+                      ? t("playlist.emptyNoMatch")
+                      : t("playlist.emptyNoTracks")}
+                  </div>
+                )}
+              </section>
+            </>
+          ) : (
+            <section className="library">
+              <div className="empty onboard">
+                <Radio size={46} />
+                <strong>{t("onboard.title")}</strong>
+                <p>{t("onboard.text")}</p>
+                <div className="pair">
+                  <button className="primary" onClick={() => promptName(true)}>
+                    <Plus size={18} />
+                    {t("head.newStation")}
+                  </button>
+                  <button className="outline" onClick={loadDemo}>
+                    <Disc3 size={18} />
+                    {t("onboard.demo")}
                   </button>
                 </div>
               </div>
-              <button
-                className={"drop " + (drag === "audio" ? "over" : "")}
-                onClick={() => music.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  if (!dragId.current) hover("audio");
-                }}
-                onDragLeave={() => hover("")}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  add(e.dataTransfer.files);
-                }}
-              >
-                <Signal />
-                <CloudUpload size={32} />
-                <div>
-                  Перетащите музыку сюда или <b>выберите файлы</b>
-                  <small>MP3, WAV, FLAC, OGG, M4A, OPUS, AAC</small>
-                </div>
-                <Signal />
-              </button>
-              {filtered.map((t) => {
-                const chosen = track?.id === t.id;
-                return (
-                  <div
-                    key={t.id}
-                    draggable={!query}
-                    onDragStart={(e) => {
-                      dragId.current = t.id;
-                      e.dataTransfer.setData("text/plain", t.id);
-                    }}
-                    onDragEnd={() => {
-                      hover("");
-                      dragId.current = "";
-                    }}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      if (dragId.current) hover(t.id);
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      if (dragId.current)
-                        move(dragId.current, tracks.indexOf(t));
-                      else add(e.dataTransfer.files);
-                      hover("");
-                    }}
-                    className={
-                      "row " +
-                      (chosen ? "chosen " : "") +
-                      (drag === t.id ? "moving" : "")
-                    }
-                    onDoubleClick={() => start(t)}
-                  >
-                    <GripVertical className="grip" size={17} />
-                    <button
-                      className="number"
-                      onDoubleClick={(e) => e.stopPropagation()}
-                      title={chosen && playing ? "Пауза" : "Слушать"}
-                      onClick={() => start(t)}
-                    >
-                      {chosen ? (
-                        <span className={"eq " + (playing ? "live" : "")}>
-                          <i />
-                          <i />
-                          <i />
-                          <i />
-                        </span>
-                      ) : (
-                        <span>
-                          {String(tracks.indexOf(t) + 1).padStart(2, "0")}
-                        </span>
-                      )}
-                      {chosen && playing ? <Pause /> : <Play />}
-                    </button>
-                    <button
-                      className="song"
-                      onDoubleClick={(e) => e.stopPropagation()}
-                      onClick={() => start(t)}
-                    >
-                      <Art track={t} />
-                      <strong>{t.title}</strong>
-                    </button>
-                    <span className="artist">{t.artist}</span>
-                    <span className="format">{t.format}</span>
-                    <span className="time">{time(t.seconds)}</span>
-                    <button
-                      title="Действия с треком"
-                      onClick={() => {
-                        edit(t.id);
-                        write(t.title);
-                        credit(t.artist);
-                        show("Трек");
-                      }}
-                    >
-                      <Ellipsis size={21} />
-                    </button>
-                  </div>
-                );
-              })}
-              {!filtered.length && (
-                <div className="empty">
-                  <Disc3 />
-                  {tracks.length ? "Нет совпадений" : "Пока нет треков"}
-                </div>
-              )}
             </section>
-          </>
-        ) : tab === 3 ? (
-          <Release stations={stations} onNotice={say} />
+          )
+        ) : tab === 2 ? (
+          <Release
+            stations={stations}
+            baseLayer={baseLayer}
+            onToggleStation={setIncluded}
+            onNotice={(text) => say({ text })}
+          />
         ) : (
           <section className="library">
             <div className="library-title">
-              <h2>{tabs[tab]}</h2>
-              {tab === 1 && (
+              <h2>{t("tab.stations")}</h2>
+              {stations.length > 0 && (
                 <button
                   className="outline"
                   onClick={() => backup.current?.click()}
                 >
                   <CloudUpload size={18} />
-                  Открыть ZIP
+                  {t("lib.openZip")}
                 </button>
               )}
             </div>
-            {tab === 1 ? (
+            <div className="lib-section">
+              <h3>{t("lib.sectionMine")}</h3>
+              <span>{stationsWord(lang, stations.length)}</span>
+            </div>
+            {stations.length ? (
               stations.map((s) => (
-                <button className="entry" key={s.id} onClick={() => open(s)}>
-                  {s.cover ? <img src={s.cover} /> : <Radio />}
+                <button
+                  className={
+                    "entry " + (s.id === active ? "active" : "")
+                  }
+                  key={s.id}
+                  onClick={() => open(s)}
+                >
+                  {s.cover ? <img src={s.cover} alt="" /> : <Radio />}
                   <div>
-                    <strong>{s.name}</strong>
-                    <small>{count(s.tracks.length)}</small>
+                    <strong>
+                      {s.name}
+                      {s.demo && (
+                        <span className="badge">{t("lib.demoBadge")}</span>
+                      )}
+                    </strong>
+                    <small>
+                      {tracksWord(lang, s.tracks.length)} ·{" "}
+                      {time(s.tracks.reduce((a, x) => a + x.seconds, 0))}
+                    </small>
                   </div>
                   {s.id === active && <Check className="cyan" />}
                   <ChevronRight />
                 </button>
               ))
-            ) : builds.length ? (
-              builds.map((b) => (
-                <div className="entry" key={b.id}>
-                  <Package />
-                  <div>
-                    <strong>{b.name}</strong>
-                    <small>
-                      {new Date(b.date).toLocaleString("ru")} · Исходники ·{" "}
-                      {count(b.count)} · {size(b.zip.size)}
-                    </small>
-                  </div>
-                  <button
-                    title="Скачать ZIP"
-                    onClick={() => download(b.zip, b.file)}
-                  >
-                    <Download />
+            ) : (
+              <div className="empty lib-empty">
+                <Radio />
+                {t("lib.empty")}
+                <div className="pair">
+                  <button className="outline" onClick={() => promptName(true)}>
+                    <Plus size={18} />
+                    {t("head.newStation")}
+                  </button>
+                  <button className="outline" onClick={loadDemo}>
+                    <Disc3 size={18} />
+                    {t("onboard.demo")}
                   </button>
                   <button
-                    title="Удалить архив"
-                    onClick={() => {
-                      edit(b.id);
-                      show("Удалить архив?");
-                    }}
+                    className="outline"
+                    onClick={() => backup.current?.click()}
                   >
-                    <Trash2 />
+                    <CloudUpload size={18} />
+                    {t("lib.openZip")}
                   </button>
                 </div>
-              ))
-            ) : (
-              <div className="empty">
-                <Package />
-                Здесь появятся собранные архивы
-                <button className="outline" onClick={() => go(0)}>
-                  В редактор
-                </button>
               </div>
+            )}
+            <div className="lib-section base">
+              <h3>
+                {baseLayer
+                  ? t("lib.sectionBase", { version: baseLayer.version })
+                  : t("lib.sectionBaseNoVersion")}
+              </h3>
+              {baseLayer && (
+                <span>{stationsWord(lang, baseLayer.stations.length)}</span>
+              )}
+            </div>
+            {baseLayer ? (
+              <>
+                <p className="lib-note">{t("lib.baseNote")}</p>
+                {baseLayer.stations.map((st) => (
+                  <button
+                    className="entry base"
+                    key={st.id}
+                    onClick={() => {
+                      setBaseView(st);
+                      show("base");
+                    }}
+                  >
+                    {st.icon ? <img src={st.icon} alt="" /> : <Radio />}
+                    <div>
+                      <strong>
+                        {st.name}
+                        <span className="badge cyan">
+                          {t("lib.baseBadge")}
+                        </span>
+                      </strong>
+                      <small>
+                        {tracksWord(lang, st.tracks.length)} ·{" "}
+                        {st.tracks.map((x) => x.title).join(" · ")}
+                      </small>
+                    </div>
+                    <ChevronRight />
+                  </button>
+                ))}
+              </>
+            ) : (
+              <p className="lib-note">
+                {baseError === "bridge"
+                  ? t("lib.baseNoBridge")
+                  : baseError
+                    ? t("lib.baseUnavailable", { error: baseError })
+                    : t("lib.loading")}
+              </p>
             )}
           </section>
         )}
@@ -727,29 +995,33 @@ export default function App() {
         }}
       />
       {modal && (
-        <Modal name={modal} close={close}>
-          {(path || modal === "Название станции" || modal === "Трек") && (
+        <Modal
+          title={modal === "base" && baseView ? baseView.name : titles[modal]}
+          wide={modal === "base"}
+          close={close}
+        >
+          {(modal === "new" || modal === "rename" || modal === "track") && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!draft.trim()) return;
-                if (path)
+                if (modal === "new")
                   create({
                     id: uid(),
                     name: draft.trim(),
                     tracks: [],
                     cover: "",
                   });
-                else if (modal === "Трек")
+                else if (modal === "track")
                   update({
-                    tracks: tracks.map((t) =>
-                      t.id === editing
+                    tracks: tracks.map((x) =>
+                      x.id === editing
                         ? {
-                            ...t,
+                            ...x,
                             title: draft.trim(),
-                            artist: artist.trim() || "Неизвестный исполнитель",
+                            artist: artist.trim() || t("common.unknownArtist"),
                           }
-                        : t,
+                        : x,
                     ),
                   });
                 else update({ name: draft.trim() });
@@ -757,19 +1029,21 @@ export default function App() {
               }}
             >
               <label>
-                Название
+                {t("form.name")}
                 <input
                   autoFocus
                   required
                   value={draft}
-                  maxLength={modal === "Трек" ? 120 : 36}
+                  maxLength={modal === "track" ? 120 : 36}
                   onChange={(e) => write(e.target.value)}
-                  placeholder={path ? "Например, Neon FM" : "Название"}
+                  placeholder={
+                    modal === "new" ? t("form.nameNew") : t("form.nameEdit")
+                  }
                 />
               </label>
-              {modal === "Трек" && (
+              {modal === "track" && (
                 <label>
-                  Исполнитель
+                  {t("form.artist")}
                   <input
                     value={artist}
                     maxLength={100}
@@ -778,45 +1052,77 @@ export default function App() {
                 </label>
               )}
               <button className="primary" disabled={!draft.trim()}>
-                {path ? "Создать станцию" : "Сохранить"}
+                {modal === "new" ? t("form.createStation") : t("common.save")}
               </button>
             </form>
           )}
-          {modal === "Трек" && selected && (
+          {modal === "track" && selected && (
             <>
               <div className="pair">
                 <button
-                  disabled={selected === tracks[0]}
+                  disabled={tracks.indexOf(selected) === 0}
                   onClick={() => move(editing, tracks.indexOf(selected) - 1)}
                 >
                   <ArrowUp />
-                  Выше
+                  {t("track.up")}
                 </button>
                 <button
-                  disabled={selected === tracks.at(-1)}
+                  disabled={tracks.indexOf(selected) === tracks.length - 1}
                   onClick={() => move(editing, tracks.indexOf(selected) + 1)}
                 >
                   <ArrowDown />
-                  Ниже
+                  {t("track.down")}
                 </button>
               </div>
-              <button className="danger" onClick={() => show("Удалить трек?")}>
+              <button className="danger" onClick={() => show("deleteTrack")}>
                 <Trash2 />
-                Удалить из плейлиста
+                {t("track.remove")}
               </button>
             </>
           )}
-          {modal === "Station locales & loudness" && (
+          {modal === "deleteTrack" && (
             <>
-              <p>
-                Optional in-game station name per locale for{" "}
-                <b>{name || "this station"}</b>. Empty fields fall back to the
-                base name. 13 game locales.
-              </p>
+              <p>{t("del.trackText")}</p>
+              <button
+                className="primary"
+                onClick={() => {
+                  removeTrack(editing, false);
+                  close();
+                }}
+              >
+                {t("common.delete")}
+              </button>
+            </>
+          )}
+          {modal === "deleteStation" && station && (
+            <>
+              <p>{t("del.stationText")}</p>
+              <button
+                className="primary"
+                onClick={() => {
+                  const rest = stations.filter((s) => s.id !== station.id);
+                  store(rest);
+                  if (rest.length) open(rest[0]);
+                  else {
+                    activate("");
+                    play(false);
+                    select("");
+                    mark("");
+                    close();
+                  }
+                }}
+              >
+                {t("common.delete")}
+              </button>
+            </>
+          )}
+          {modal === "locales" && station && (
+            <>
+              <p>{t("locales.intro", { name: name || "—" })}</p>
               <div className="locales">
                 {LOCALES.map((locale) => (
                   <label key={locale}>
-                    {locale}
+                    {t(`loc.${locale}`)}
                     <input
                       value={station.nameLocales?.[locale] || ""}
                       maxLength={36}
@@ -834,7 +1140,7 @@ export default function App() {
                 ))}
               </div>
               <label className="toggle">
-                Keep original loudness
+                {t("locales.keepOriginal")}
                 <input
                   type="checkbox"
                   checked={Boolean(station.keepOriginalLoudness)}
@@ -846,11 +1152,7 @@ export default function App() {
                 />
               </label>
               {station.keepOriginalLoudness && (
-                <p className="rel-warn">
-                  Normalization to −10.3 LUFS is skipped: this station&apos;s
-                  tracks may be quieter or louder than stock radio and may peak
-                  above −1 dBTP.
-                </p>
+                <p className="rel-warn">{t("locales.keepWarn")}</p>
               )}
               <button
                 className="primary"
@@ -862,14 +1164,14 @@ export default function App() {
                   );
                   update({ nameLocales: cleaned });
                   close();
-                  say("Station locales & loudness saved");
+                  say({ text: t("locales.saved") });
                 }}
               >
-                Save
+                {t("common.save")}
               </button>
             </>
           )}
-          {modal === "Icon from URL" && (
+          {modal === "iconUrl" && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -877,7 +1179,7 @@ export default function App() {
               }}
             >
               <label>
-                Image URL (http/https)
+                {t("icon.urlLabel")}
                 <input
                   autoFocus
                   value={iconUrl}
@@ -886,23 +1188,20 @@ export default function App() {
                   spellCheck={false}
                 />
               </label>
-              <p className="rel-hint">
-                The image is downloaded by the desktop app (private addresses
-                are rejected) and cropped to a 768×768 PNG icon.
-              </p>
+              <p className="rel-hint">{t("icon.urlHint")}</p>
               <button
                 className="primary"
                 disabled={!iconUrl.trim() || urlBusy}
               >
-                {urlBusy ? "Loading…" : "Load icon"}
+                {urlBusy ? t("icon.loading") : t("icon.load")}
               </button>
             </form>
           )}
-          {modal === "Станция" && (
+          {modal === "station" && station && (
             <>
               <button onClick={() => promptName(false)}>
                 <Pencil />
-                Переименовать
+                {t("station.rename")}
               </button>
               <button
                 onClick={() => {
@@ -911,159 +1210,82 @@ export default function App() {
                 }}
               >
                 <Camera />
-                Сменить иконку
+                {t("station.changeIcon")}
               </button>
               <button
                 onClick={() => {
                   setIconUrl("");
-                  show("Icon from URL");
+                  show("iconUrl");
                 }}
               >
                 <CloudUpload />
-                Icon from URL
+                {t("station.iconUrl")}
               </button>
-              <button onClick={() => show("Station locales & loudness")}>
+              <button onClick={() => show("locales")}>
                 <Settings />
-                Translations &amp; loudness
+                {t("station.locales")}
               </button>
               <button
-                onClick={() =>
+                onClick={() => {
+                  const suffix = t("app.copySuffix");
+                  const copyName = `${name
+                    .slice(0, Math.max(1, 36 - suffix.length - 3))
+                    .trim()} — ${suffix}`;
                   create({
                     ...station,
                     id: uid(),
-                    name: name.slice(0, 27) + " — копия",
-                  })
-                }
+                    name: copyName,
+                    demo: undefined,
+                    included: undefined,
+                  });
+                }}
               >
                 <Copy />
-                Создать копию
+                {t("station.duplicate")}
               </button>
               <button
                 className="danger"
                 disabled={stations.length === 1}
-                onClick={() => show("Удалить станцию?")}
+                onClick={() => show("deleteStation")}
               >
                 <Trash2 />
-                Удалить станцию
+                {t("station.delete")}
               </button>
-              {stations.length === 1 && (
-                <small>
-                  Для удаления последней станции сначала создайте новую.
-                </small>
-              )}
+              {stations.length === 1 && <small>{t("app.lastStationHint")}</small>}
             </>
           )}
-          {modal.startsWith("Удалить") && (
-            <>
-              <p>
-                Это действие нельзя отменить. Файлы на диске останутся без
-                изменений.
-              </p>
-              <button
-                className="primary"
-                onClick={() => {
-                  if (modal.includes("архив"))
-                    archive(builds.filter((b) => b.id !== editing));
-                  else if (modal.includes("трек")) {
-                    if (track === selected) {
-                      play(false);
-                      select("");
-                    }
-                    update({ tracks: tracks.filter((t) => t.id !== editing) });
-                  } else {
-                    const rest = stations.filter((s) => s !== station);
-                    store(rest);
-                    open(rest[0]);
-                  }
-                  close();
-                }}
-              >
-                Удалить
-              </button>
-            </>
-          )}
-          {modal === "Сортировка" &&
-            (["title", "artist", "seconds"] as const).map((key, i) => (
+          {modal === "sort" &&
+            (["title", "artist", "seconds"] as const).map((key) => (
               <button
                 key={key}
                 onClick={() => {
-                  if (track) select(track.id);
                   update({
                     tracks: [...tracks].sort((a, b) =>
                       key === "seconds"
                         ? a.seconds - b.seconds
-                        : String(a[key]).localeCompare(String(b[key]), "ru"),
+                        : String(a[key]).localeCompare(
+                            String(b[key]),
+                            lang === "ru" ? "ru" : "en",
+                          ),
                     ),
                   });
                   close();
                 }}
               >
                 <ArrowDownWideNarrow />
-                {["По названию", "По исполнителю", "По длительности"][i]}
+                {t(
+                  key === "title"
+                    ? "sort.title"
+                    : key === "artist"
+                      ? "sort.artist"
+                      : "sort.duration",
+                )}
               </button>
             ))}
-          {modal === "Собрать мод" && (
-            <>
-              <div className="entry">
-                {cover ? icon : <Radio />}
-                <div>
-                  <strong>{name}</strong>
-                  <small>
-                    {count(tracks.length)} · {size(bytes)}
-                  </small>
-                </div>
-              </div>
-              <p>
-                Собрать ZIP исходников одной станции (иконка, аудио,
-                station.json) для обмена и резервной копии. Настоящая сборка
-                слоя и установка в игру — на вкладке <b>Release</b> (сборка
-                всех станций проекта, проверка, установка и откат).
-              </p>
-              <button
-                onClick={() => {
-                  close();
-                  go(3);
-                }}
-              >
-                <CloudUpload />
-                Открыть вкладку Release
-              </button>
-              {!cover && (
-                <button
-                  onClick={() => {
-                    close();
-                    photo.current?.click();
-                  }}
-                >
-                  <ImagePlus />
-                  Добавить иконку
-                </button>
-              )}
-              {!tracks.length && (
-                <button
-                  onClick={() => {
-                    close();
-                    music.current?.click();
-                  }}
-                >
-                  <Plus />
-                  Добавить музыку
-                </button>
-              )}
-              <button
-                className="primary"
-                disabled={!tracks.length || !cover}
-                onClick={build}
-              >
-                <Download />
-                Собрать ZIP
-              </button>
-            </>
-          )}
-          {modal === "Настройки" && (
+          {modal === "settings" && (
             <>
               <label className="toggle">
-                Анимация интерфейса
+                {t("set.motion")}
                 <input
                   type="checkbox"
                   checked={motion}
@@ -1073,28 +1295,84 @@ export default function App() {
                   }}
                 />
               </label>
-              <p>
-                Автосохранение включено. Станции и архивы хранятся локально на
-                этом устройстве. Для резервной копии скачайте ZIP.
-                Восстановление: «Мои станции» → «Открыть ZIP».
-              </p>
-              <small>SIX RADIO EDITOR · 0.1.0</small>
+              <div className="set-lang">
+                <span>{t("set.lang")}</span>
+                <div className="rel-seg">
+                  {(["ru", "en"] as const).map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      className={lang === l ? "on" : ""}
+                      onClick={() => setLang(l)}
+                    >
+                      {l === "ru" ? "Русский" : "English"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p>{t("set.text")}</p>
+              <small>{t("set.version")}</small>
             </>
           )}
-          {modal === "Справка" && (
+          {modal === "help" && (
             <>
-              <p>
-                Создайте станцию и перетащите картинку на квадрат слева. Иконка
-                обрезается по центру.
+              <p>{t("help.p1")}</p>
+              <p>{t("help.p2")}</p>
+              <p>{t("help.p3")}</p>
+            </>
+          )}
+          {modal === "base" && baseView && (
+            <>
+              <div className="base-head">
+                {baseView.icon ? <img src={baseView.icon} alt="" /> : <Radio />}
+                <div>
+                  <strong>{baseView.name}</strong>
+                  <small>
+                    {baseLayer
+                      ? t("lib.sectionBase", { version: baseLayer.version })
+                      : t("lib.sectionBaseNoVersion")}
+                  </small>
+                </div>
+              </div>
+              <dl className="rel-facts">
+                <dt>{t("base.hash")}</dt>
+                <dd className="mono">{baseView.hash || "—"}</dd>
+                <dt>{t("base.label")}</dt>
+                <dd className="mono">{baseView.label || "—"}</dd>
+                <dt>{t("base.wheel")}</dt>
+                <dd className="mono">{baseView.wheel_pos ?? "—"}</dd>
+              </dl>
+              <table className="base-tracks">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{t("base.track")}</th>
+                    <th>{t("base.artist")}</th>
+                    <th>{t("base.duration")}</th>
+                    <th>trackid</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {baseView.tracks.map((x, i) => (
+                    <tr key={`${x.trackid}-${i}`}>
+                      <td>{i + 1}</td>
+                      <td>{x.title}</td>
+                      <td>{x.artist}</td>
+                      <td>{time(x.duration_ms / 1000)}</td>
+                      <td className="mono">{x.trackid}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="rel-hint">
+                {t("base.note", {
+                  name: baseView.name,
+                  version: baseLayer?.version ?? "",
+                })}
               </p>
-              <p>
-                Добавьте музыку через область загрузки. Меняйте порядок треков
-                перетаскиванием, а названия и исполнителей — через меню «···».
-              </p>
-              <p>
-                Пробел — пауза или воспроизведение. «Собрать мод» экспортирует
-                исходники для дальнейшей обработки в SIX MOD MASTER.
-              </p>
+              <button className="primary" onClick={close}>
+                {t("base.ok")}
+              </button>
             </>
           )}
         </Modal>
@@ -1105,7 +1383,23 @@ export default function App() {
           {busy}
         </div>
       )}
-      {notice && <div className="toast">{notice}</div>}
+      {notice && (
+        <div className="toast">
+          <span>{notice.text}</span>
+          {notice.action && (
+            <button
+              className="toast-act"
+              onClick={() => {
+                const run = notice.action?.run;
+                say(null);
+                run?.();
+              }}
+            >
+              {notice.action.label}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

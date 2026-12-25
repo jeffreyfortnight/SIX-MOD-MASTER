@@ -72,11 +72,19 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
   (768×768 PNG). Проверено: tsc 0 ошибок, `npm run build` OK, node 12/12, бандл прогнан `editor_build.py plan
   --project` → `ok: true`; GUI-прогон Electron и реальные build/install из интерфейса — за владельцем; перевод
   старых русских подписей наброска на английский — следующий шаг UI.
-- **Потом:** свой отдельный `.rpf` пак вместо временного хоста `flash_fm.rpf`; короткий прогон 63 (проверка
-  лечения дублей v0.14.0 — за владельцем, `evidence/run63/PROTOCOL.md`); полный круг MOBLAND/PM после лечения
-  (по факту, если владелец захочет); свои джинглы (по желанию); локализация строк названий под каждую локаль;
-  покрытие `VOICE_WATCH` (проба v0.42.0 не знает ключ beamer `0xB1FA7D86` — его банк виден по `p1c0=0x1380`);
-  A2 (D66) при рецидиве.
+- **UI (сессия 124):** `editor_library.json` (`six.radio.library/1`, базовый слой v0.47.0: POSHLAYA MOLLY
+  `0xEC536D31`/`radio_konchelga_fm`/24000 и MOBLAND `0x657C50D8`/`radio_mobland`/25000, треки с `trackid`, иконки
+  `assets/icons/icon-*.png`) + `tools/test_editor_library.py` (3 теста, сверка со staging v0.47.0); мост
+  `bridge-core.cjs → library()` (канал `six:library`, read-only, без Python) → «Мои радиостанции» в редакторе
+  (read-only «В игре · базовый слой»); два языка RU/EN; выделение трека + `Del` + «Вернуть»; «Собрать мод» → сразу
+  Release (чекбоксы «В сборке», демо Chaos FM вне сборки по умолчанию, предупреждение о колесе 27+). Проверено:
+  node 15/15, `session.py tests` 312 OK (skipped 56), Playwright-смоук Electron-окна (реальный `plan` 2 станций с
+  пинами) и упакованного `win-unpacked` — PASS; portable EXE `release/SIX-Radio-Editor.exe` 82 682 701 Б, sha256
+  `ef7b19cf…091d`. Детали — `CHANGELOG.md` сессия 124, `ui/README.md`.
+- **Потом:** свой отдельный `.rpf` пак вместо временного хоста `flash_fm.rpf`; правка базовых станций в редакторе
+  (режим `replace` в сборщике); ротация staging-сборок; свои джинглы (по желанию); локализация строк названий под
+  каждую локаль; покрытие `VOICE_WATCH` (проба v0.42.0 не знает ключ beamer `0xB1FA7D86` — его банк виден по
+  `p1c0=0x1380`); A2 (D66) при рецидиве.
 
 ## Цепочка звука (что известно)
 

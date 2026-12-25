@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { parseBlob } from "music-metadata";
+import { tracksWord, type Lang, type T } from "./i18n";
 
 export type Track = {
   id: string;
@@ -37,20 +38,18 @@ export type Station = {
   nameLocales?: Partial<Record<Locale, string>>;
   /** Keep original track loudness (skip -10.3 LUFS normalization). */
   keepOriginalLoudness?: boolean;
+  /** Built-in demo station with synthesized tracks; excluded from the build unless included is true. */
+  demo?: boolean;
+  /** Explicit build inclusion. When undefined: normal stations are included, demo stations are not. */
+  included?: boolean;
 };
-export type Build = {
-  id: string;
-  name: string;
-  date: number;
-  count: number;
-  file: string;
-  zip: Blob;
-};
+export const isIncluded = (s: Station) => s.included ?? !s.demo;
 export const uid = () => crypto.randomUUID();
 export const demo: Station = {
   id: "chaos",
   name: "Chaos FM",
   cover: "./chaos.jpg",
+  demo: true,
   tracks: [
     "Powder Keg",
     "Under the City",
@@ -80,21 +79,14 @@ export const time = (s: number) =>
   [Math.floor(s / 60), Math.floor(s % 60)]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
-export const count = (n: number) =>
-  n +
-  " " +
-  (n % 100 >= 11 && n % 100 <= 14
-    ? "треков"
-    : n % 10 === 1
-      ? "трек"
-      : [2, 3, 4].includes(n % 10)
-        ? "трека"
-        : "треков");
-export const size = (n: number) =>
-  n > 1e9 ? `${(n / 1e9).toFixed(2)} ГБ` : `${(n / 1e6).toFixed(1)} МБ`;
+export const size = (n: number, lang: Lang = "ru") => {
+  const gb = lang === "en" ? "GB" : "ГБ";
+  const mb = lang === "en" ? "MB" : "МБ";
+  return n > 1e9 ? `${(n / 1e9).toFixed(2)} ${gb}` : `${(n / 1e6).toFixed(1)} ${mb}`;
+};
 export async function square(blob: Blob, width = 768) {
   if (!["image/png", "image/jpeg", "image/webp"].includes(blob.type))
-    throw Error("Нужна картинка PNG, JPG или WebP");
+    throw Error("square_invalid_image");
   const bitmap = await createImageBitmap(blob),
     s = Math.min(bitmap.width, bitmap.height);
   const c = document.createElement("canvas");
@@ -113,7 +105,10 @@ export async function square(blob: Blob, width = 768) {
   bitmap.close();
   return c.toDataURL("image/png");
 }
-export async function readTrack(file: File): Promise<Track> {
+export async function readTrack(
+  file: File,
+  unknownArtist = "Неизвестный исполнитель",
+): Promise<Track> {
   const format = file.name.split(".").pop()!.toUpperCase();
   if (!["MP3", "WAV", "FLAC", "OGG", "M4A", "OPUS", "AAC"].includes(format))
     throw Error();
@@ -136,7 +131,7 @@ export async function readTrack(file: File): Promise<Track> {
       160,
     ).catch(() => undefined));
   const parts = file.name.replace(/\.[^.]+$/, "").split(" - "),
-    artist = parts.length > 1 ? parts.shift() : "Неизвестный исполнитель";
+    artist = parts.length > 1 ? parts.shift() : unknownArtist;
   return {
     id: uid(),
     title: tag?.title || parts.join(" - "),
@@ -178,43 +173,51 @@ export type ProjectBundle = {
 export async function projectBundle(
   stations: Station[],
   progress: (message: string) => void,
+  t: T,
+  lang: Lang,
 ): Promise<ProjectBundle> {
-  if (!stations.length) throw Error("Add at least one station first");
+  if (!stations.length) throw Error(t("pb.empty"));
   const zip = new JSZip();
   const dirs: { dir: string }[] = [];
   let totalTracks = 0;
   for (const [si, s] of stations.entries()) {
     const label = s.name.trim() || `Station ${si + 1}`;
-    if (!s.name.trim()) throw Error(`Station ${si + 1}: name is empty`);
-    if (!s.cover) throw Error(`${label}: add a station icon first`);
-    if (!s.tracks.length) throw Error(`${label}: add at least one track`);
-    if (s.tracks.length > 5000)
-      throw Error(`${label}: more than 5000 tracks are not supported`);
+    if (!s.name.trim()) throw Error(t("pb.nameEmpty", { i: si + 1 }));
+    if (!s.cover) throw Error(t("pb.noCover", { name: label }));
+    if (!s.tracks.length) throw Error(t("pb.noTracks", { name: label }));
+    if (s.tracks.length > 5000) throw Error(t("pb.tooMany", { name: label }));
     const dir = `stations/${si + 1}`;
     progress(
-      `Packing station ${si + 1}/${stations.length}: ${label} (${s.tracks.length} tracks)`,
+      t("pb.packingStation", {
+        i: si + 1,
+        n: stations.length,
+        name: label,
+        tracks: tracksWord(lang, s.tracks.length),
+      }),
     );
     const cover = await square(await load(s.cover));
     zip.file(`${dir}/icon.png`, cover.split(",")[1], { base64: true });
     const tracks = [];
-    for (const [i, t] of s.tracks.entries()) {
-      const ext = t.format.toLowerCase();
+    for (const [i, tr] of s.tracks.entries()) {
+      const ext = tr.format.toLowerCase();
       const path = `audio/${String(i + 1).padStart(3, "0")}.${ext}`;
       if (!/^(mp3|wav|flac|ogg|m4a|opus|aac)$/.test(ext))
-        throw Error(`${label}: unsupported format of track ${i + 1}`);
-      if (!t.title.trim()) throw Error(`${label}: track ${i + 1} has no title`);
-      if (!t.artist.trim())
-        throw Error(`${label}: track ${i + 1} has no artist`);
-      if (!(t.seconds > 0)) throw Error(`${label}: track ${i + 1} has no duration`);
-      const data = typeof t.file === "string" ? await load(t.file) : t.file;
+        throw Error(t("pb.trackFormat", { name: label, i: i + 1 }));
+      if (!tr.title.trim())
+        throw Error(t("pb.trackTitle", { name: label, i: i + 1 }));
+      if (!tr.artist.trim())
+        throw Error(t("pb.trackArtist", { name: label, i: i + 1 }));
+      if (!(tr.seconds > 0))
+        throw Error(t("pb.trackDuration", { name: label, i: i + 1 }));
+      const data = typeof tr.file === "string" ? await load(tr.file) : tr.file;
       zip.file(`${dir}/${path}`, data);
-      const src = t.source && !/[\\/]/.test(t.source) ? t.source : undefined;
+      const src = tr.source && !/[\\/]/.test(tr.source) ? tr.source : undefined;
       tracks.push({
-        id: t.id,
+        id: tr.id,
         path,
-        artist: t.artist.trim().slice(0, 100),
-        title: t.title.trim().slice(0, 120),
-        durationMs: Math.round(t.seconds * 1000),
+        artist: tr.artist.trim().slice(0, 100),
+        title: tr.title.trim().slice(0, 120),
+        durationMs: Math.round(tr.seconds * 1000),
         ...(src ? { source: src } : {}),
       });
       totalTracks++;
@@ -253,7 +256,7 @@ export async function projectBundle(
   );
   const blob = await zip.generateAsync(
     { type: "blob", streamFiles: true },
-    (p) => progress(`Packing project: ${Math.floor(p.percent)}%`),
+    (p) => progress(t("pb.packingProject", { p: Math.floor(p.percent) })),
   );
   return {
     blob,
@@ -263,16 +266,11 @@ export async function projectBundle(
   };
 }
 
-export function download(file: Blob, name: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(file);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-}
-
-// Accept the uncompressed ZIP produced by pack; never use archive names as disk paths.
-export async function restore(file: File): Promise<Station> {
+// Accept the ZIP produced by the old source export / project bundle; never use archive names as disk paths.
+export async function restore(
+  file: File,
+  unknownArtist?: string,
+): Promise<Station> {
   const zip = await JSZip.loadAsync(file);
   const extract = async (path: string, limit: number) => {
     const entry = zip.file(path);
@@ -313,6 +311,7 @@ export async function restore(file: File): Promise<Station> {
       new File([blob], `${i + 1}.${ext}`, {
         type: `audio/${ext === "mp3" ? "mpeg" : ext}`,
       }),
+      unknownArtist,
     );
     tracks.push({
       ...track,
@@ -321,61 +320,24 @@ export async function restore(file: File): Promise<Station> {
       source: typeof t.source === "string" ? t.source : undefined,
     });
   }
-  return { id: uid(), name: data.name.trim().slice(0, 36), cover, tracks };
+  const nameLocales = cleanLocales(
+    data.nameLocales && typeof data.nameLocales === "object"
+      ? data.nameLocales
+      : undefined,
+  );
+  return {
+    id: uid(),
+    name: data.name.trim().slice(0, 36),
+    cover,
+    tracks,
+    ...(Object.keys(nameLocales).length
+      ? { nameLocales: nameLocales as Partial<Record<Locale, string>> }
+      : {}),
+    ...(data.keepOriginalLoudness === true ? { keepOriginalLoudness: true } : {}),
+  };
 }
 async function load(src: string) {
   const res = await fetch(src);
   if (!res.ok) throw Error();
   return res.blob();
-}
-export async function pack(
-  s: Station,
-  progress: (n: number) => void,
-): Promise<Build> {
-  const zip = new JSZip(),
-    date = Date.now(),
-    id = uid(),
-    name = s.name;
-  const cover = await square(await load(s.cover));
-  zip.file("icon.png", cover.split(",")[1], { base64: true });
-  const tracks = [];
-  for (const [i, t] of s.tracks.entries()) {
-    const path = `audio/${String(i + 1).padStart(3, "0")}.${t.format.toLowerCase()}`;
-    zip.file(path, typeof t.file === "string" ? await load(t.file) : t.file);
-    tracks.push({
-      id: t.id,
-      path,
-      artist: t.artist,
-      title: t.title,
-      durationMs: Math.round(t.seconds * 1000),
-      source: t.source,
-    });
-  }
-  zip.file(
-    "station.json",
-    JSON.stringify(
-      {
-        schema: "six.radio.source/1",
-        stationId: s.id,
-        name,
-        mode: "add",
-        icon: "icon.png",
-        tracks,
-      },
-      null,
-      2,
-    ),
-  );
-  const blob = await zip.generateAsync(
-    { type: "blob", streamFiles: true },
-    (p) => progress(Math.floor(p.percent)),
-  );
-  return {
-    id,
-    date,
-    name,
-    count: tracks.length,
-    file: `SIX-${name.replace(/[^\p{L}\d_-]+/gu, "_")}-${id.slice(0, 6)}.zip`,
-    zip: blob,
-  };
 }
