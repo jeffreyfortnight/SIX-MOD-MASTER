@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { get, set } from "idb-keyval";
 import {
   AudioLines,
@@ -40,6 +46,7 @@ import {
   restore,
   readTrack,
   square,
+  isIncluded,
   LOCALES,
   type Station,
   type Track,
@@ -162,6 +169,35 @@ function initialLang(): Lang {
   }
 }
 
+function readBackground(): string {
+  try {
+    const value = localStorage.sixBackground || "";
+    return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)
+      ? value
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+async function backgroundData(blob: Blob): Promise<string> {
+  if (!["image/png", "image/jpeg", "image/webp"].includes(blob.type))
+    throw Error("bg_invalid");
+  const bitmap = await createImageBitmap(blob);
+  const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#0a0c14";
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+
 export default function App() {
   const [lang, setLangState] = useState<Lang>(initialLang);
   const setLang = (l: Lang) => {
@@ -211,10 +247,13 @@ function Studio() {
       Boolean(getBridge()?.setup),
     ),
     [setupEdit, setSetupEdit] = useState(false),
-    [motion, animate] = useState(localStorage.sixMotion !== "no");
+    [motion, animate] = useState(localStorage.sixMotion !== "no"),
+    [bg, setBg] = useState(readBackground),
+    [deleteId, setDeleteId] = useState("");
   const backup = useRef<HTMLInputElement>(null),
     photo = useRef<HTMLInputElement>(null),
     music = useRef<HTMLInputElement>(null),
+    backdrop = useRef<HTMLInputElement>(null),
     dragId = useRef("");
   const station = stations.find((s) => s.id === active) || stations[0],
     tracks = station?.tracks ?? [],
@@ -346,6 +385,41 @@ function Studio() {
   }
   function setIncluded(id: string, included: boolean) {
     store((prev) => prev.map((s) => (s.id === id ? { ...s, included } : s)));
+  }
+  function removeStation(target: Station) {
+    const rest = stations.filter((s) => s.id !== target.id);
+    store(rest);
+    if (target.id === active || target.id === station?.id) {
+      activate(rest[0]?.id ?? "");
+      select("");
+      mark("");
+      play(false);
+    }
+    show("");
+  }
+  async function chooseBackground(file?: File) {
+    if (!file) return;
+    let url: string;
+    try {
+      url = await backgroundData(file);
+    } catch {
+      say({ text: t("app.bgBad") });
+      return;
+    }
+    try {
+      localStorage.sixBackground = url;
+      setBg(url);
+    } catch {
+      say({ text: t("app.bgSaveError") });
+    }
+  }
+  function removeBackground() {
+    try {
+      localStorage.removeItem("sixBackground");
+    } catch {
+      // best-effort
+    }
+    setBg("");
   }
   function open(s: Station) {
     activate(s.id);
@@ -554,6 +628,9 @@ function Studio() {
         "studio " + (motion ? "" : "still") + (showPlayer ? "" : " no-player")
       }
       data-setup={showSetup ? "open" : "closed"}
+      style={
+        bg ? ({ "--bg-image": `url("${bg}")` } as CSSProperties) : undefined
+      }
     >
       <header>
         <Logo />
@@ -916,26 +993,68 @@ function Studio() {
               <span>{stationsWord(lang, stations.length)}</span>
             </div>
             {stations.length ? (
-              stations.map((s) => (
-                <button
-                  className={
-                    "entry " + (s.id === active ? "active" : "")
-                  }
-                  key={s.id}
-                  onClick={() => open(s)}
-                >
-                  {s.cover ? <img src={s.cover} alt="" /> : <Radio />}
-                  <div>
-                    <strong>{s.name}</strong>
-                    <small>
-                      {tracksWord(lang, s.tracks.length)} ·{" "}
-                      {time(s.tracks.reduce((a, x) => a + x.seconds, 0))}
-                    </small>
+              stations.map((s) => {
+                const on = isIncluded(s);
+                return (
+                  <div
+                    className={
+                      "entry station-row" +
+                      (s.id === active ? " active" : "") +
+                      (on ? "" : " off")
+                    }
+                    key={s.id}
+                  >
+                    <button
+                      type="button"
+                      className="entry-main"
+                      onClick={() => open(s)}
+                    >
+                      {s.cover ? <img src={s.cover} alt="" /> : <Radio />}
+                      <div>
+                        <strong>{s.name}</strong>
+                        <small>
+                          {tracksWord(lang, s.tracks.length)} ·{" "}
+                          {time(s.tracks.reduce((a, x) => a + x.seconds, 0))}
+                        </small>
+                      </div>
+                      {s.id === active && <Check className="cyan" />}
+                      <ChevronRight />
+                    </button>
+                    <div className="entry-actions">
+                      <button
+                        type="button"
+                        className={"entry-pill" + (on ? " on" : "")}
+                        aria-pressed={on}
+                        title={on ? t("lib.toggleOff") : t("lib.toggleOn")}
+                        onClick={() => setIncluded(s.id, !on)}
+                      >
+                        {on ? <Check size={15} /> : <X size={15} />}
+                        {on ? t("lib.inBuild") : t("lib.notInBuild")}
+                      </button>
+                      <button
+                        type="button"
+                        title={t("lib.editHint")}
+                        onClick={() => open(s)}
+                      >
+                        <Pencil size={15} />
+                        {t("lib.edit")}
+                      </button>
+                      <button
+                        type="button"
+                        className="danger"
+                        title={t("station.delete")}
+                        onClick={() => {
+                          setDeleteId(s.id);
+                          show("deleteStation");
+                        }}
+                      >
+                        <Trash2 size={15} />
+                        {t("common.delete")}
+                      </button>
+                    </div>
                   </div>
-                  {s.id === active && <Check className="cyan" />}
-                  <ChevronRight />
-                </button>
-              ))
+                );
+              })
             ) : (
               <div className="empty lib-empty">
                 <Radio />
@@ -967,7 +1086,9 @@ function Studio() {
             </div>
             {baseLayer ? (
               <>
-                <p className="lib-note">{t("lib.baseNote")}</p>
+                <p className="lib-note">
+                  {t("lib.baseNote", { version: baseLayer.version })}
+                </p>
                 {baseLayer.stations.map((st) => (
                   <button
                     className="entry base"
@@ -1032,6 +1153,16 @@ function Studio() {
         accept="image/png,image/jpeg,image/webp"
         onChange={(e) => {
           picture(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      <input
+        hidden
+        ref={backdrop}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(e) => {
+          chooseBackground(e.target.files?.[0]);
           e.target.value = "";
         }}
       />
@@ -1146,28 +1277,22 @@ function Studio() {
               </button>
             </>
           )}
-          {modal === "deleteStation" && station && (
-            <>
-              <p>{t("del.stationText")}</p>
-              <button
-                className="primary"
-                onClick={() => {
-                  const rest = stations.filter((s) => s.id !== station.id);
-                  store(rest);
-                  if (rest.length) open(rest[0]);
-                  else {
-                    activate("");
-                    play(false);
-                    select("");
-                    mark("");
-                    close();
-                  }
-                }}
-              >
-                {t("common.delete")}
-              </button>
-            </>
-          )}
+          {modal === "deleteStation" &&
+            (stations.find((s) => s.id === deleteId) || station) && (
+              <>
+                <p>{t("del.stationText")}</p>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    const target =
+                      stations.find((s) => s.id === deleteId) || station;
+                    if (target) removeStation(target);
+                  }}
+                >
+                  {t("common.delete")}
+                </button>
+              </>
+            )}
           {modal === "locales" && station && (
             <>
               <p>{t("locales.intro", { name: name || "—" })}</p>
@@ -1296,13 +1421,14 @@ function Studio() {
               </button>
               <button
                 className="danger"
-                disabled={stations.length === 1}
-                onClick={() => show("deleteStation")}
+                onClick={() => {
+                  setDeleteId(station.id);
+                  show("deleteStation");
+                }}
               >
                 <Trash2 />
                 {t("station.delete")}
               </button>
-              {stations.length === 1 && <small>{t("app.lastStationHint")}</small>}
             </>
           )}
           {modal === "sort" &&
@@ -1359,6 +1485,34 @@ function Studio() {
                       {l === "ru" ? "Русский" : "English"}
                     </button>
                   ))}
+                </div>
+              </div>
+              <div className="set-bg">
+                <div className="set-bg-info">
+                  {bg && <img src={bg} alt="" />}
+                  <div>
+                    <span>{t("set.bg")}</span>
+                    <small>{t("set.bgHint")}</small>
+                  </div>
+                </div>
+                <div className="set-bg-actions">
+                  <button
+                    type="button"
+                    className="outline"
+                    onClick={() => backdrop.current?.click()}
+                  >
+                    <ImagePlus size={15} />
+                    {bg ? t("set.bgChange") : t("set.bgAdd")}
+                  </button>
+                  {bg && (
+                    <button
+                      type="button"
+                      className="outline danger"
+                      onClick={removeBackground}
+                    >
+                      {t("set.bgRemove")}
+                    </button>
+                  )}
                 </div>
               </div>
               <div className="set-setup">

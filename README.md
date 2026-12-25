@@ -20,6 +20,19 @@ VISE `loaded=2, failed=0`; **11 строк `fix_commit`** (PM 6, MOB 5) — в �
 закрытия в 6:35. Причина и лечение — [`run62/ANALYSIS.md`](mods/konchelga_radio/evidence/run62/ANALYSIS.md),
 разбор прогона — [`run63/ANALYSIS.md`](mods/konchelga_radio/evidence/run63/ANALYSIS.md) (+ `summary.json`);
 слой **v0.47.0** не менялся (`audio.rpf` `54db809d…3ef6`), `session 123 CLOSED`, `archive_unchanged=true`.
+
+**SIX Radio Editor 0.2.0 — пересборка 25.12.2026 (сессия 126):** компактный **Release** (крупные «Собрать слой» и
+«Установить в цель», «Игра и лаунчер закрыты» включено по умолчанию, вторичное — в сворачиваемых секциях), быстрые
+действия у станций («В сборке»/«Не в сборке», «Редактировать», «Удалить» с подтверждением), фон по умолчанию — тёмный
+градиент, свой фон в «Настройках» (`zaun.jpg` удалён). `build-windows.cmd` починен (сборка в `release-dist`), EXE
+пересобран: `release-dist/SIX RADIO EDITOR/SIX Radio Editor.exe` sha256 `14584e91…1fc8f8` (ZIP `97a20e8d…94d8cc`,
+Setup `aa2dd6f3…e071d`, см. `release-dist/SHA256.txt`). **Владелец проверил в игре третью станцию** — установленный слой
+`0.48.359212013` (v0.47.0: POSHLAYA MOLLY + MOBLAND + KONCHELGA) работает, 27 станций на колесе (логи не снимались).
+**План «Полный контроль над модом»** — в [`docs/KONCHELGA_ROADMAP.md`](docs/KONCHELGA_ROADMAP.md) (сессия 126): чистая
+стоковая база без PM/MOBLAND, шаблон станции без `0xEC536D31`, импорт PM/MOBLAND/KONCHELGA в редактируемый проект,
+сборка только из выбранных станций, отключение/удаление/правка треков и иконки без остатков; подробности —
+[`CHANGELOG.md`](CHANGELOG.md), [`PROJECT_STATE.md`](PROJECT_STATE.md), [`ui/README.md`](ui/README.md).
+
 **SIX Radio Editor 0.2.0 — самодостаточная папка `SIX RADIO EDITOR` (сессия 125, готовое окно Windows):** готовые
 артефакты в `ui/six-radio-editor/release-dist/` (не в git): **`SIX RADIO EDITOR/SIX Radio Editor.exe`**, **`SIX-Radio-Editor-win-x64.zip`**
 (~181 МБ — один корень `SIX RADIO EDITOR/` внутри, для передачи другим) и **`SIX-Radio-Editor-Setup.exe`** (~145 МБ —

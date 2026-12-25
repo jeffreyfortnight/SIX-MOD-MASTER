@@ -2,6 +2,15 @@
 
 Автономный редактор пользовательских радиостанций для GTA VI с окном Windows (Electron, не браузер) и встроенным сборщиком слоя. **Самодостаточная папка `SIX RADIO EDITOR`**: программе не нужен репозиторий `SIX MOD MASTER`, Node.js, npm или системный `vicerpf` — всё для сборки уже лежит внутри папки программы.
 
+## Пересборка 0.2.0 (сессия 126, 25.12.2026)
+
+- Компактный **Release**: крупные «Собрать слой» и «Установить в цель», «Игра и лаунчер закрыты» включено по умолчанию, вторичные действия и параметры — в сворачиваемых `details`.
+- В «Моих радиостанциях» у станций проекта — быстрые действия «В сборке»/«Не в сборке», «Редактировать», «Удалить» (с подтверждением); базовый слой v0.47.0 (POSHLAYA MOLLY, MOBLAND) остаётся read-only с пояснением.
+- Фон по умолчанию — тёмный градиент; `public/zaun.jpg` удалён; в «Настройках» — «Добавить/Сменить фон» (PNG/JPEG/WebP → JPEG ≤1920 px, `localStorage.sixBackground`) и «Убрать фон».
+- `build-windows.cmd` исправлен: `npx electron-builder --win --x64 --config.directories.output=release-dist` → `RELEASE_DIR` для `pack-dist.mjs` (раньше невалидные `dir nsis` ломали сборку, а старый EXE оставался прежним).
+- Пересобранный EXE: sha256 `14584e9194114e36bd31bbf0e9c45d835ca580bfb65835d20d897cf8d21fc8f8` (202 700 800 Б); ZIP `97a20e8d…94d8cc`, Setup `aa2dd6f3…e071d` — см. `release-dist/SHA256.txt` и `ui/README.md`.
+- Владелец проверил в игре третью станцию (KONCHELGA в слое `0.48.359212013` = v0.47.0 + 1 станция, всего 27 на колесе) — работает; логи не снимались. План «Полный контроль над модом» — `docs/KONCHELGA_ROADMAP.md` (сессия 126).
+
 ## Что получает пользователь
 
 Папка `ui/six-radio-editor/release-dist/` (в `.gitignore`, собирается локально) после `build-windows.cmd` или `npm run pack:dist`:
@@ -75,12 +84,12 @@ npm run prepare:runtime   # build-resources/runtime: tools closure + base-layer 
 npm test --if-present     # или: node --test bridge-core.test.cjs
 npx tsc --noEmit
 npm run build             # vite single-file dist/index.html
-npx electron-builder --win dir nsis
-npm run pack:dist         # -> release/SIX RADIO EDITOR/, SIX-Radio-Editor-win-x64.zip, SIX-Radio-Editor-Setup.exe, SHA256.txt
+npx electron-builder --win --x64 --config.directories.output=release-dist
+$env:RELEASE_DIR = (Resolve-Path release-dist).Path
+node scripts/pack-dist.mjs  # -> release-dist/SIX RADIO EDITOR/, SIX-Radio-Editor-win-x64.zip, SIX-Radio-Editor-Setup.exe, SHA256.txt
 ```
 
-Если старый `release/win-unpacked/resources/app.asar` занят фоновым процессом (Windows не даёт удалить/переименовать), не тратить время на борьбу с блокировкой — собрать в другую папку:
-`npx electron-builder --win dir nsis --config.directories.output=release-dist` и затем задать `RELEASE_DIR=<абс. путь>/release-dist` для `node scripts/pack-dist.mjs`. После перезагрузки заблокированную папку можно удалить.
+Эти же команды выполняет `build-windows.cmd`. Если `release-dist/win-unpacked/resources/app.asar` занят фоновым процессом (Windows не даёт удалить/переименовать), можно задать другое имя папки через `--config.directories.output=<папка>` и `RELEASE_DIR`.
 
 Ручной запуск для разработки: `npm run dev` (только браузерное превью UI, без моста) или `npm run build` → `npx electron desktop.cjs` (`SIX_EDITOR_HOME` задать во временную папку, чтобы не трогать профиль владельца).
 
@@ -94,4 +103,4 @@ npm run pack:dist         # -> release/SIX RADIO EDITOR/, SIX-Radio-Editor-win-x
   - Run 1 (новый пользователь): заголовок `CONNECT SIX RADIO EDITOR`, 5 зелёных шагов сразу, `setupDone: false`, `ready: true`, `missing: []`, Python 3.10.11 + Pillow, ffmpeg и names автодетектятся; `SIX MOD MASTER` нигде в UI нет; 0 выходов кнопок/полей за рамки и 0 `nowrap`-подсказок при 1500×960 и 980×680; ввод неверного VODKA → красный шаг и `bridge-config.json` не создаётся; ввод `VODKA\mods` + пути к `.exe` → 5 зелёных; после «Сохранить» в «Редакторе» нет нижнего плеера (`<footer>` отсутствует, `--foot: 0px`), нет «Династии», нет иконки/названия станции; «Настройки» → 8 строк диска, EN/RU переключение, кнопка чистки реально удаляет `cache/test-junk.awc` и не трогает `backups/keep-dir/keep-me.bak`; повторное открытие мастера из настроек → «Назад».
   - Run 2 (тот же `SIX_EDITOR_HOME`): повторный запуск сразу открывает редактор без мастера, плеера и музыки.
   - Run 3 (другой новый `SIX_EDITOR_HOME`): снова мастер, ни плеера, ни «Династии».
-- **Не проверено вживую:** реальные Build/Install/Rollback нового слоя из GUI на закрытой игре (за владельцем); однокликовый `install_python` в реальную сеть (проверен код-ревью и исправлением URL; SHA-256 пин сверен с `python.org`). Правка базовых станций (POSHLAYA MOLLY, MOBLAND) по-прежнему невозможна: сборщик работает в режиме `add` поверх базового слоя, для правки нужен `replace`.
+- **Проверено владельцем (сессия 126):** сборка и установка из GUI пройдены — слой `0.48.359212013` (v0.47.0 + KONCHELGA), третья станция работает в игре (всего 27 на колесе; логи не снимались). **Не проверено вживую:** пересобранный в сессии 126 EXE вручную не запускался; однокликовый `install_python` в реальную сеть (проверен код-ревью и исправлением URL; SHA-256 пин сверен с `python.org`); колесо > 27; правка/отключение базовых станций (POSHLAYA MOLLY, MOBLAND) по-прежнему невозможна: сборщик работает в режиме `add` поверх базового слоя, план ступени 3 — в `docs/KONCHELGA_ROADMAP.md`.

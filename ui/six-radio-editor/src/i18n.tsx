@@ -44,6 +44,9 @@ const ru = {
   "app.lastStationHint":
     "Для удаления последней станции сначала создайте новую.",
   "app.zipBusy": "Открытие архива…",
+  "app.bgBad": "Выберите корректную картинку PNG, JPG или WebP",
+  "app.bgSaveError":
+    "Не удалось сохранить фон: изображение слишком большое для локального хранилища",
 
   // editor hero
   "hero.eyebrow": "РАДИОСТАНЦИЯ",
@@ -150,6 +153,12 @@ const ru = {
   // settings
   "set.motion": "Анимация интерфейса",
   "set.lang": "Язык интерфейса",
+  "set.bg": "Фон редактора",
+  "set.bgHint":
+    "Своя картинка вместо стандартного градиента (PNG, JPG или WebP). Хранится только на этом устройстве.",
+  "set.bgAdd": "Добавить фон",
+  "set.bgChange": "Сменить фон",
+  "set.bgRemove": "Убрать фон",
   "set.text":
     "Автосохранение включено. Станции и настройки хранятся локально на этом устройстве. Резервная копия станции — «Открыть ZIP» в разделе «Мои радиостанции».",
   "set.version": "SIX RADIO EDITOR · 0.2.0",
@@ -170,8 +179,14 @@ const ru = {
   "lib.empty":
     "Пока нет своих радиостанций. Создайте первую — она появится здесь.",
   "lib.baseNote":
-    "Эти станции уже входят в базовый слой и попадают в игру при каждой сборке. Редактор добавляет новые станции поверх базового слоя.",
+    "Эти станции уже входят в базовый слой v{version} и попадают в игру при каждой сборке; убрать их из сборки пока нельзя. Редактор добавляет новые станции поверх базового слоя.",
   "lib.baseBadge": "в игре",
+  "lib.inBuild": "В сборке",
+  "lib.notInBuild": "Не в сборке",
+  "lib.toggleOn": "Добавить станцию в сборку",
+  "lib.toggleOff": "Убрать станцию из сборки",
+  "lib.edit": "Редактировать",
+  "lib.editHint": "Открыть станцию в редакторе",
   "lib.baseUnavailable": "Не удалось прочитать данные базового слоя: {error}",
   "lib.baseNoBridge":
     "Данные базового слоя доступны только в приложении SIX Radio Editor.",
@@ -275,6 +290,12 @@ const ru = {
   "rel.colTitle": "Название",
   "rel.colArtist": "Исполнитель",
   "rel.rawJson": "Полный JSON-отчёт",
+  "rel.moreTarget": "Расположение и инструменты",
+  "rel.buildOptions": "Параметры сборки",
+  "rel.readyInstall": "Слой готов — можно установить в цель",
+  "rel.moreActions": "Проверка и откат",
+  "rel.details": "Подробности отчёта",
+  "rel.log": "Журнал",
   "rel.logEmpty": "Журнал пуст. Здесь появятся события сборки и установки.",
   "rel.jobFrom": "job {id} (сборка из этой сессии редактора)",
   "rel.op.plan": "проверка",
@@ -489,6 +510,9 @@ const en: Record<Key, string> = {
   "app.lastStationHint":
     "To delete the last station, create a new one first.",
   "app.zipBusy": "Opening archive…",
+  "app.bgBad": "Choose a valid PNG, JPG or WebP image",
+  "app.bgSaveError":
+    "Could not save the background: the image is too large for local storage",
 
   "hero.eyebrow": "RADIO STATION",
   "hero.coverHint": "Choose or drop a cover",
@@ -581,6 +605,12 @@ const en: Record<Key, string> = {
 
   "set.motion": "Interface animation",
   "set.lang": "Interface language",
+  "set.bg": "Editor background",
+  "set.bgHint":
+    "Custom image instead of the default gradient (PNG, JPG or WebP). Stored on this device only.",
+  "set.bgAdd": "Add background",
+  "set.bgChange": "Change background",
+  "set.bgRemove": "Remove background",
   "set.text":
     "Autosave is on. Stations and settings are stored locally on this device. To back up a station use “Open ZIP” in “My stations”.",
   "set.version": "SIX RADIO EDITOR · 0.2.0",
@@ -598,8 +628,14 @@ const en: Record<Key, string> = {
   "lib.sectionBaseNoVersion": "In game · base layer",
   "lib.empty": "No stations of your own yet. Create the first one and it will appear here.",
   "lib.baseNote":
-    "These stations are already part of the base layer and ship with every build. The editor adds new stations on top of the base layer.",
+    "These stations are already part of the base layer v{version} and ship with every build; they cannot be excluded from a build yet. The editor adds new stations on top of the base layer.",
   "lib.baseBadge": "in game",
+  "lib.inBuild": "In build",
+  "lib.notInBuild": "Not in build",
+  "lib.toggleOn": "Include the station in the build",
+  "lib.toggleOff": "Exclude the station from the build",
+  "lib.edit": "Edit",
+  "lib.editHint": "Open the station in the editor",
   "lib.baseUnavailable": "Could not read base layer data: {error}",
   "lib.baseNoBridge":
     "Base layer data is available in the SIX Radio Editor app only.",
@@ -698,6 +734,12 @@ const en: Record<Key, string> = {
   "rel.colTitle": "Title",
   "rel.colArtist": "Artist",
   "rel.rawJson": "Raw JSON report",
+  "rel.moreTarget": "Locations & tools",
+  "rel.buildOptions": "Build options",
+  "rel.readyInstall": "Layer is ready — you can install it to the target",
+  "rel.moreActions": "Check & rollback",
+  "rel.details": "Report details",
+  "rel.log": "Log",
   "rel.logEmpty": "Log is empty. Build / install events will appear here.",
   "rel.jobFrom": "job {id} (built in this editor session)",
   "rel.op.plan": "check",

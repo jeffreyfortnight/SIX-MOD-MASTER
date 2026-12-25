@@ -6,6 +6,7 @@ import {
   Download,
   LoaderCircle,
   Package,
+  RefreshCw,
   X,
 } from "lucide-react";
 import { isIncluded, projectBundle, type Station } from "./studio";
@@ -144,7 +145,7 @@ export function Release({
   const [targetBusy, setTargetBusy] = useState(false);
   const [keepOriginal, setKeepOriginal] = useState(false);
   const [keepPins, setKeepPins] = useState(true);
-  const [closed, setClosed] = useState(false);
+  const [closed, setClosed] = useState(true);
   const [version, setVersion] = useState(() => localStorage.sixVersion || "");
   const [op, setOp] = useState("");
   const [step, setStep] = useState("");
@@ -516,16 +517,6 @@ export function Release({
     <section className="library release">
       <div className="library-title">
         <h2>Release</h2>
-        <div className="pair">
-          <button
-            className="outline"
-            disabled={!bridge || targetBusy || busy}
-            onClick={refreshTarget}
-          >
-            <CloudCheck size={18} />
-            {t("rel.refresh")}
-          </button>
-        </div>
       </div>
 
       {!bridge && (
@@ -540,10 +531,22 @@ export function Release({
 
       <div className="rel-grid">
         <div className="rel-card">
-          <h3>
-            <Package size={18} />
-            {t("rel.target")}
-          </h3>
+          <div className="rel-card-head">
+            <h3>
+              <Package size={18} />
+              {t("rel.target")}
+            </h3>
+            <button
+              type="button"
+              className="rel-icon-btn"
+              title={t("rel.refresh")}
+              aria-label={t("rel.refresh")}
+              disabled={!bridge || targetBusy || busy}
+              onClick={refreshTarget}
+            >
+              <RefreshCw size={15} className={targetBusy ? "animate-spin" : ""} />
+            </button>
+          </div>
           <div className="rel-seg">
             {(["vodka", "custom"] as TargetProfile[]).map((p) => (
               <button
@@ -570,25 +573,30 @@ export function Release({
           <dl className="rel-facts">
             <dt>{t("rel.installed")}</dt>
             <dd>{installedSummary()}</dd>
-            <dt>{t("rel.rollbackAvail")}</dt>
-            <dd>{boolText(tg.rollback_available)}</dd>
             <dt>{t("rel.gameRunning")}</dt>
             <dd>{boolText(tg.game_running)}</dd>
-            <dt>{t("rel.baseStaging")}</dt>
-            <dd className="mono">{String(defaults.base_staging ?? "—")}</dd>
-            <dt>{t("rel.tools")}</dt>
-            <dd className="mono">
-              {inf.toolsReady === true
-                ? String(inf.toolsDir ?? "ready")
-                : String(inf.error ?? t("rel.notFound"))}
-            </dd>
-            <dt>{t("rel.python")}</dt>
-            <dd className="mono">
-              {inf.pythonReady === true
-                ? String(inf.python ?? "ready")
-                : String(inf.error ?? t("rel.notFound"))}
-            </dd>
+            <dt>{t("rel.rollbackAvail")}</dt>
+            <dd>{boolText(tg.rollback_available)}</dd>
           </dl>
+          <details className="rel-more">
+            <summary>{t("rel.moreTarget")}</summary>
+            <dl className="rel-facts">
+              <dt>{t("rel.baseStaging")}</dt>
+              <dd className="mono">{String(defaults.base_staging ?? "—")}</dd>
+              <dt>{t("rel.tools")}</dt>
+              <dd className="mono">
+                {inf.toolsReady === true
+                  ? String(inf.toolsDir ?? "ready")
+                  : String(inf.error ?? t("rel.notFound"))}
+              </dd>
+              <dt>{t("rel.python")}</dt>
+              <dd className="mono">
+                {inf.pythonReady === true
+                  ? String(inf.python ?? "ready")
+                  : String(inf.error ?? t("rel.notFound"))}
+              </dd>
+            </dl>
+          </details>
         </div>
 
         <div className="rel-card">
@@ -597,22 +605,17 @@ export function Release({
             {t("rel.project")}
           </h3>
           {baseLayer && baseLayer.stations.length > 0 && (
-            <>
-              <div className="rel-sub">{t("rel.baseStations")}</div>
-              <div className="rel-list">
-                {baseLayer.stations.map((s) => (
-                  <div key={s.id} className="rel-station base">
-                    <b>{s.name}</b>
-                    <small>
-                      {tracksWord(lang, s.tracks.length)} ·{" "}
-                      {t("lib.baseBadge")}
-                    </small>
-                  </div>
-                ))}
-              </div>
-            </>
+            <div className="rel-base-line">
+              <span>{t("rel.baseStations")}</span>
+              <b>{baseLayer.stations.map((s) => s.name).join(" · ")}</b>
+            </div>
           )}
-          <div className="rel-sub">{t("rel.newStations")}</div>
+          <div className="rel-sub">
+            {t("rel.newStations")}
+            {stations.length > 0
+              ? ` · ${includedStations.length}/${stations.length}`
+              : ""}
+          </div>
           {stations.length === 0 ? (
             <p className="rel-warn">{t("rel.noStations")}</p>
           ) : (
@@ -672,44 +675,47 @@ export function Release({
                 })}
               </p>
             )}
-          <label className="rel-check">
-            <input
-              type="checkbox"
-              checked={keepOriginal}
-              onChange={() => setKeepOriginal(!keepOriginal)}
-            />
-            {t("rel.keepOriginal")}
-          </label>
-          {keepOriginal && (
-            <p className="rel-warn">{t("rel.keepOriginalWarn")}</p>
-          )}
-          <label className="rel-check">
-            <input
-              type="checkbox"
-              checked={keepPins && Boolean(lastPins)}
-              disabled={!lastPins}
-              onChange={() => setKeepPins(!keepPins)}
-            />
-            {t("rel.pins")}
-            {!lastPins && t("rel.pinsNone")}
-          </label>
-          <label className="rel-field">
-            {t("rel.version")}
-            <input
-              value={version}
-              onChange={(e) => {
-                setVersion(e.target.value);
-                localStorage.sixVersion = e.target.value;
-              }}
-              placeholder={t("rel.versionPh")}
-              spellCheck={false}
-            />
-          </label>
-          <p className="rel-hint">
-            {t("rel.orderHint", {
-              base: baseLayer ? `v${baseLayer.version}` : "—",
-            })}
-          </p>
+          <details className="rel-more">
+            <summary>{t("rel.buildOptions")}</summary>
+            <label className="rel-check">
+              <input
+                type="checkbox"
+                checked={keepOriginal}
+                onChange={() => setKeepOriginal(!keepOriginal)}
+              />
+              {t("rel.keepOriginal")}
+            </label>
+            {keepOriginal && (
+              <p className="rel-warn">{t("rel.keepOriginalWarn")}</p>
+            )}
+            <label className="rel-check">
+              <input
+                type="checkbox"
+                checked={keepPins && Boolean(lastPins)}
+                disabled={!lastPins}
+                onChange={() => setKeepPins(!keepPins)}
+              />
+              {t("rel.pins")}
+              {!lastPins && t("rel.pinsNone")}
+            </label>
+            <label className="rel-field">
+              {t("rel.version")}
+              <input
+                value={version}
+                onChange={(e) => {
+                  setVersion(e.target.value);
+                  localStorage.sixVersion = e.target.value;
+                }}
+                placeholder={t("rel.versionPh")}
+                spellCheck={false}
+              />
+            </label>
+            <p className="rel-hint">
+              {t("rel.orderHint", {
+                base: baseLayer ? `v${baseLayer.version}` : "—",
+              })}
+            </p>
+          </details>
         </div>
 
         <div className="rel-card">
@@ -717,7 +723,7 @@ export function Release({
             <CloudCheck size={18} />
             {t("rel.actions")}
           </h3>
-          <label className="rel-check">
+          <label className="rel-check rel-closed">
             <input
               type="checkbox"
               checked={closed}
@@ -725,14 +731,7 @@ export function Release({
             />
             {t("rel.closed")}
           </label>
-          <div className="rel-actions">
-            <button
-              className="outline"
-              disabled={!bridge || busy || includedStations.length === 0}
-              onClick={runPlan}
-            >
-              {t("rel.check")}
-            </button>
+          <div className="rel-actions rel-main-actions">
             <button
               className="primary"
               disabled={!bridge || busy || includedStations.length === 0}
@@ -742,13 +741,6 @@ export function Release({
               {t("rel.build")}
             </button>
             <button
-              className="outline"
-              disabled={!bridge || busy || !lastJobId}
-              onClick={runVerify}
-            >
-              {t("rel.verify")}
-            </button>
-            <button
               className="primary"
               disabled={!bridge || busy || !lastJobId || !closed}
               onClick={runInstall}
@@ -756,37 +748,67 @@ export function Release({
               <Download size={18} />
               {t("rel.install")}
             </button>
-            <button
-              className="outline danger"
-              disabled={!bridge || busy || !closed}
-              onClick={runRollback}
-            >
-              {t("rel.rollback")}
-            </button>
-            <button
-              className="outline"
-              disabled={!bridge || !op || !lastJobId}
-              onClick={runCancel}
-            >
-              {t("rel.cancel")}
-            </button>
           </div>
-          {lastJobId && (
-            <p className="rel-hint mono">
-              {jobRestored
-                ? t("rel.jobFrom", { id: lastJobId })
-                : `jobId: ${lastJobId}`}
-              <br />
-              staging: {lastStaging || "—"}
+          {lastJobId && !busy && (
+            <p className="rel-step rel-ready">
+              <Check size={15} />
+              {t("rel.readyInstall")}
             </p>
           )}
           {(busy || step) && (
             <p className="rel-step">
               <LoaderCircle className="animate-spin" size={16} />
-              {op ? `${opLabel(op)}: ` : ""}
-              {step || t("rel.working")}
+              <span>
+                {op ? `${opLabel(op)}: ` : ""}
+                {step || t("rel.working")}
+              </span>
+              {op && (
+                <button
+                  type="button"
+                  className="outline rel-cancel-inline"
+                  disabled={!lastJobId}
+                  onClick={runCancel}
+                >
+                  {t("rel.cancel")}
+                </button>
+              )}
             </p>
           )}
+          <details className="rel-more">
+            <summary>{t("rel.moreActions")}</summary>
+            <div className="rel-actions">
+              <button
+                className="outline"
+                disabled={!bridge || busy || includedStations.length === 0}
+                onClick={runPlan}
+              >
+                {t("rel.check")}
+              </button>
+              <button
+                className="outline"
+                disabled={!bridge || busy || !lastJobId}
+                onClick={runVerify}
+              >
+                {t("rel.verify")}
+              </button>
+              <button
+                className="outline danger"
+                disabled={!bridge || busy || !closed}
+                onClick={runRollback}
+              >
+                {t("rel.rollback")}
+              </button>
+            </div>
+            {lastJobId && (
+              <p className="rel-hint mono">
+                {jobRestored
+                  ? t("rel.jobFrom", { id: lastJobId })
+                  : `jobId: ${lastJobId}`}
+                <br />
+                staging: {lastStaging || "—"}
+              </p>
+            )}
+          </details>
         </div>
       </div>
 
@@ -805,52 +827,6 @@ export function Release({
               {result.data.code ? ` (${String(result.data.code)})` : ""}
             </p>
           ) : null}
-          {result.op === "plan" && plan.length > 0 && (
-            <div className="rel-plan">
-              {plan.map((s) => (
-                <div key={s.stationId || s.name} className="rel-plan-station">
-                  <strong>
-                    {s.name}
-                    <small>
-                      {" "}
-                      {t("rel.planHash", {
-                        hash: String(s.station.hash ?? "?"),
-                        wheel: String(s.station.wheel_pos ?? "?"),
-                        tl: String(asRecord(s.station.tracklist).hash ?? "?"),
-                        loud: s.keepOriginalLoudness
-                          ? t("rel.originalShort")
-                          : t("rel.normalize"),
-                      })}
-                    </small>
-                  </strong>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>{t("rel.colNum")}</th>
-                        <th>{t("rel.colTitle")}</th>
-                        <th>{t("rel.colArtist")}</th>
-                        <th>trackid</th>
-                        <th>slug</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {s.tracks.map((tr) => (
-                        <tr key={String(tr.track_id ?? tr.index)}>
-                          <td>{String(tr.index ?? "")}</td>
-                          <td>{String(tr.title ?? "")}</td>
-                          <td>{String(tr.artist ?? "")}</td>
-                          <td className="mono">{String(tr.trackid ?? "")}</td>
-                          <td className="mono">
-                            {String(tr.track_slug ?? "")}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ))}
-            </div>
-          )}
           {issues.length > 0 && (
             <ul className="rel-issues">
               {issues.map((i, n) => (
@@ -865,56 +841,130 @@ export function Release({
               ))}
             </ul>
           )}
-          <dl className="rel-facts">
-            {result.data.jobId ? (
-              <>
-                <dt>jobId</dt>
-                <dd className="mono">{String(result.data.jobId)}</dd>
-              </>
-            ) : null}
-            {result.data.stagingDir ? (
-              <>
-                <dt>staging</dt>
-                <dd className="mono">{String(result.data.stagingDir)}</dd>
-              </>
-            ) : null}
+          <div className="rel-chips">
             {result.data.version ? (
-              <>
-                <dt>version</dt>
-                <dd>{String(result.data.version)}</dd>
-              </>
+              <span>v{String(result.data.version)}</span>
             ) : null}
             {result.data.allPass !== undefined ? (
-              <>
-                <dt>ALL_PASS</dt>
-                <dd>{boolText(result.data.allPass)}</dd>
-              </>
+              <span>
+                ALL_PASS: {boolText(result.data.allPass)}
+              </span>
             ) : null}
             {result.data.installedVerified !== undefined ? (
-              <>
-                <dt>installedVerified</dt>
-                <dd>{boolText(result.data.installedVerified)}</dd>
-              </>
+              <span>
+                {t("rel.installed")}: {boolText(result.data.installedVerified)}
+              </span>
             ) : null}
             {result.data.rolledBack !== undefined ? (
-              <>
-                <dt>rolledBack</dt>
-                <dd>{boolText(result.data.rolledBack)}</dd>
-              </>
+              <span>
+                {t("rel.rollback")}: {boolText(result.data.rolledBack)}
+              </span>
             ) : null}
-          </dl>
-          <details>
-            <summary>{t("rel.rawJson")}</summary>
-            <pre className="rel-json">
-              {JSON.stringify(result.data, null, 1)}
-            </pre>
+          </div>
+          <details className="rel-more">
+            <summary>{t("rel.details")}</summary>
+            {result.op === "plan" && plan.length > 0 && (
+              <div className="rel-plan">
+                {plan.map((s) => (
+                  <div key={s.stationId || s.name} className="rel-plan-station">
+                    <strong>
+                      {s.name}
+                      <small>
+                        {" "}
+                        {t("rel.planHash", {
+                          hash: String(s.station.hash ?? "?"),
+                          wheel: String(s.station.wheel_pos ?? "?"),
+                          tl: String(asRecord(s.station.tracklist).hash ?? "?"),
+                          loud: s.keepOriginalLoudness
+                            ? t("rel.originalShort")
+                            : t("rel.normalize"),
+                        })}
+                      </small>
+                    </strong>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{t("rel.colNum")}</th>
+                          <th>{t("rel.colTitle")}</th>
+                          <th>{t("rel.colArtist")}</th>
+                          <th>trackid</th>
+                          <th>slug</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {s.tracks.map((tr) => (
+                          <tr key={String(tr.track_id ?? tr.index)}>
+                            <td>{String(tr.index ?? "")}</td>
+                            <td>{String(tr.title ?? "")}</td>
+                            <td>{String(tr.artist ?? "")}</td>
+                            <td className="mono">{String(tr.trackid ?? "")}</td>
+                            <td className="mono">
+                              {String(tr.track_slug ?? "")}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
+              </div>
+            )}
+            <dl className="rel-facts">
+              {result.data.jobId ? (
+                <>
+                  <dt>jobId</dt>
+                  <dd className="mono">{String(result.data.jobId)}</dd>
+                </>
+              ) : null}
+              {result.data.stagingDir ? (
+                <>
+                  <dt>staging</dt>
+                  <dd className="mono">{String(result.data.stagingDir)}</dd>
+                </>
+              ) : null}
+              {result.data.version ? (
+                <>
+                  <dt>version</dt>
+                  <dd>{String(result.data.version)}</dd>
+                </>
+              ) : null}
+              {result.data.allPass !== undefined ? (
+                <>
+                  <dt>ALL_PASS</dt>
+                  <dd>{boolText(result.data.allPass)}</dd>
+                </>
+              ) : null}
+              {result.data.installedVerified !== undefined ? (
+                <>
+                  <dt>installedVerified</dt>
+                  <dd>{boolText(result.data.installedVerified)}</dd>
+                </>
+              ) : null}
+              {result.data.rolledBack !== undefined ? (
+                <>
+                  <dt>rolledBack</dt>
+                  <dd>{boolText(result.data.rolledBack)}</dd>
+                </>
+              ) : null}
+            </dl>
+            <details className="rel-raw">
+              <summary>{t("rel.rawJson")}</summary>
+              <pre className="rel-json">
+                {JSON.stringify(result.data, null, 1)}
+              </pre>
+            </details>
           </details>
         </div>
       )}
 
-      <pre className="rel-log" ref={logRef}>
-        {lines.join("\n") || t("rel.logEmpty")}
-      </pre>
+      {lines.length > 0 && (
+        <details className="rel-log-box">
+          <summary>{t("rel.log")}</summary>
+          <pre className="rel-log" ref={logRef}>
+            {lines.join("\n")}
+          </pre>
+        </details>
+      )}
     </section>
   );
 }
