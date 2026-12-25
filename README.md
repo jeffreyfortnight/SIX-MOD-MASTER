@@ -10,6 +10,21 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY и MOBLAND
 
+**Прогон 62 — READY (сессия 122, 25.12.2026):** слой **v0.47.0** не менялся (`audio.rpf` `54db809d…3ef6`), установлена
+новая инструментация: **хуки v0.13.0** (`838f7afc…a35e`, 26 read-only — MOBLAND `0x657C50D8` добавлена во все фильтры +
+наблюдатели цепочки гонки `resched` `0x808300` / `sched_fire` `0x807870` / `commit` `0x1733E70` / `seq_pick` `0x245E880`
+с `ringT/ringS` до→после) и **проба v0.42.0** (`7626b598…19ce3` — цель `mob` в `leafwatch`/`handle`/`INITIAL`/`PERIODIC`,
+`BANKMAP_KEYS` 11→14 `mob1..mob3`). Гейты: Rust 35/35, аудит смещений 89/89, `prerun_verify --profile v47` PASS
+(26/26 прологов, `arity_errors: []`), `session.py tests` 309 OK (skipped 56). `work/session122/session.json` →
+`state=READY`, `session.py check` → `STATUS: OK`; игра не запускалась. **Протокол прогона 62** —
+[`run62/PROTOCOL.md`](mods/konchelga_radio/evidence/run62/PROTOCOL.md): владелец слушает `POSHLAYA MOLLY` (все 3 трека +
+переходы) и `MOBLAND` полный круг, возврат на PM; логи дадут цикл MOBLAND (`d350` 264.824/191.913/300.141, банки
+`0x1381`–`0x1383`) и миллисекундную цепочку дублей PM. Дальше: `finish --closed --id 122` → `run62/ANALYSIS.md`.
+- **SIX Radio Editor, ступень 2 + Electron-мост (сессия 120):** `editor_build.py` (сборка слоя из `six.radio.source/1`
+  и бандла `six.radio.project/1`: AWC, объекты, `BankSizes`, ZMT, иконка 768→512, локали, install/rollback `vodka`/`custom`),
+  адаптер ступени 2, `ui/six-radio-editor/{bridge-core,preload,desktop}.cjs`; `session.py tests` 309 OK, node 12/12,
+  изолированный smoke установки PASS — [`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md), [`ui/README.md`](ui/README.md).
+
 **Прогон 61 на v0.47.0 — CLOSED VALID с оговорками (сессия 119, 25.12.2026)**
 ([`run61/ANALYSIS.md`](mods/konchelga_radio/evidence/run61/ANALYSIS.md),
 [`summary.json`](mods/konchelga_radio/evidence/run61/summary.json),

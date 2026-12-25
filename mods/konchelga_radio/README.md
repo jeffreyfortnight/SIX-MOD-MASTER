@@ -218,14 +218,20 @@ copy work\build\hooks\konchelga_runtime_hooks.asi C:\unreal_project\VODKA\plugin
 
 ## Установленные версии и откат
 
-- **Текущее состояние (сессия 116, 24.12.2026):** установлен слой **v0.46.0**
-  (`work/session116/staging-v0.46.0`, установленный `VODKA\mods\rpf\audio.rpf` SHA
-  `f5960d59e7e8b655cad58a3458c2168b09ad88267444f0b485455bee44a5cac6`, 34 файла манифеста).
-  `work/session116/session.json` → **`state=READY` (`id=116`)**, `session.py check` → `STATUS: OK`, проба
-  **v0.41.0** (`805f2ecb…513b`), хуки **v0.12.0** (`44783a5d…df3a`) и c208 (`68cb67ce…`) активны, VISE активен.
-  **Прогон 60 готов — владельцу только запустить игру** (протокол по факту, Flash FM не обязателен —
-  [`evidence/run60/PROTOCOL.md`](evidence/run60/PROTOCOL.md)); после закрытия игры агент выполняет
-  `finish --closed --id 116`.
+- **Текущее состояние (сессия 122, 25.12.2026):** в VODKA установлен слой **v0.47.0** (не менялся с прогона 61;
+  `VODKA\mods\rpf\audio.rpf` SHA `54db809d58289f27827703fdf94614de32644c40a80e5bb8a0a586efbf687ef6`, 38 файлов манифеста,
+  состав — [`evidence/run61/PROTOCOL.md`](evidence/run61/PROTOCOL.md) §1: станция №1 `POSHLAYA MOLLY` `0xEC536D31` +
+  станция №2 `MOBLAND` `0x657C50D8`, колесо 26/26). `work/session122/session.json` → **`state=READY` (`id=122`)**,
+  `session.py check` → `STATUS: OK`, проба **v0.42.0** (`7626b598…19ce3`, цель `mob` + `mob1..mob3`), хуки **v0.13.0**
+  (`838f7afc…a35e`, 26 read-only: MOBLAND в фильтрах + `resched`/`sched_fire`/`commit`/`seq_pick`) и c208
+  (`68cb67ce…`) активны, VISE активен. **Прогон 62 готов — владельцу только перезапустить лаунчер и запустить игру**
+  (протокол по факту, Flash FM не обязателен — [`evidence/run62/PROTOCOL.md`](evidence/run62/PROTOCOL.md)); после
+  закрытия игры агент выполняет `finish --closed --id 122`. Прежние данные (v0.46.0 и раньше) — ниже, исторические разделы.
+- **Данные v0.47.0 (сессия 117; поверх v0.46.0, сток не тронут):** добавлена вторая станция **MOBLAND** (`0x657C50D8`,
+  `WheelPosition=25000`, `class-16` клон с `flags_byte=3` и 19 слотами → TL `0x45E3F4FD`, 3 трека `Starburster` 1008 /
+  `The Foggy Dew` 1010 / `Lust For Life (The Prodigy Remix)` 1012, банки 4993–4995 = `0x1381`–`0x1383`, 3 разных тега,
+  иконка `9854bafe287adcc5`, метка `MOBLAND` в 13 локалях, `class-14` 143, ZMT 26); станция №1 и её TL побайтно = v0.46.0.
+  Детали — [`evidence/run61/PROTOCOL.md`](evidence/run61/PROTOCOL.md), `evidence/run61/build-v0.47.0.json`.
 - **Данные v0.46.0 (поверх v0.45.0; сток и стоковые станции не тронуты):**
   1. Третий трек **`beamer_boy`** (порядок TL 1 budu → 2 rayskiye → 3 beamer): class-15 `0x2852675A`, title
      `0xB417AB3E` «BEAMER BOY», RTT `0xC5EC0C89` `{1,1,1006}`, RTB `0x6CA04A1D`, class-8 `0x575808A4` + leaf

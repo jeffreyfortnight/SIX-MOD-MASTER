@@ -103,6 +103,14 @@ const GET_UI_BYTES: [u8; 7] = [0x48, 0x8B, 0x05, 0xD1, 0x4F, 0xF5, 0x05];
 const STATION_HASH: u32 = 0xEC53_6D31;
 // Flash FM: the owner confirmed stock stations play normally; this is our control object.
 const CONTROL_HASH: u32 = 0x8929_0E4E;
+// v0.42.0 (session 121, run 62): MOBLAND = second owner station (class-16 clone of ours,
+// wheel pos 25000, music-only 3-track program). Run 61 showed it in the wheel (UI[25]
+// 0x657c50d8) but v0.41.0 watched only ours + control, so its deck life was invisible.
+const MOBLAND_HASH: u32 = 0x657C_50D8;
+const MOB_TL_HASH: u32 = 0x45E3_F4FD;
+const MOB_TRACK1_HASH: u32 = 0x034A_3480; // Starburster 264.824 s
+const MOB_TRACK2_HASH: u32 = 0x61C2_5322; // The Foggy Dew 191.913 s
+const MOB_TRACK3_HASH: u32 = 0x727B_C545; // Lust for Life 300.141 s
 const STATION_OBJECT_SIZE: usize = 0x660;
 const DIAG_INTERVAL_MS: u32 = 2000;
 const DIAG_TICKS: usize = 600; // ~1200 s: two rotations and re-entry
@@ -187,7 +195,11 @@ const CONT_VT: u32 = 0x065F_9010;
 // ("ray") after moving rayskiye AWC into core.radiostation.flash_fm.rpf and re-keying
 // table1[4991] / leaf 0x70AF47E1 / BankSizes from 0x7CA79C8F to 0x5AD782C9.  Read-only map
 // lookup and all observer offsets unchanged.
-const PROBE_VERSION: &str = "0.41.0";
+// v0.42.0 (session 121, run 62): MOBLAND 0x657C50D8 added as third watch target ("mob") in
+// leafwatch (deck/parent/wave/leaf/handle rows), INITIAL/PERIODIC full-object snapshots and
+// known_hash_label; BANKMAP_KEYS adds the three MOBLAND container/BankSizes keys
+// 0xBA0E6C42/0xFEA5F498/0x4A1B5BC6 ("mob1"/"mob2"/"mob3").  No new observer offsets.
+const PROBE_VERSION: &str = "0.42.0";
 const SLOT16_TABLE_RVA: usize = 0x09AE_D9D8; // same table as WAVE_SLOT_TABLE_RVA
 const LEAFWATCH_INTERVAL_MS: u32 = 220;
 const LEAFWATCH_MAX_HANDLE: u16 = 0x2000;
@@ -272,6 +284,10 @@ const BANKMAP_KEYS: &[(&str, u32)] = &[
     ("friends", 0xA55B_962D),
     ("heat", 0x9AB4_0C44),
     ("wild", 0xADD3_3AAE),
+    // v0.42.0 (session 121): MOBLAND container / BankSizes keys (build-v0.47.0.json).
+    ("mob1", 0xBA0E_6C42),
+    ("mob2", 0xFEA5_F498),
+    ("mob3", 0x4A1B_5BC6),
 ];
 static LAST_BANKMAP_NB: AtomicUsize = AtomicUsize::new(usize::MAX);
 
@@ -1235,6 +1251,21 @@ fn known_hash_label(h: u32) -> Option<&'static str> {
         0x8929_0E4E => "Flash FM 0x89290E4E (control)",
         0x819E_CF49 => "Flash FM good_4_u container 0x819ECF49",
         0x4FA3_6BB9 => "Flash FM good_4_u wave 0x4FA36BB9",
+        // v0.42.0 (session 121): MOBLAND station, tracklist, tracks, containers, waves, leaves.
+        0x657C_50D8 => "MOBLAND station 0x657C50D8",
+        MOB_TL_HASH => "MOBLAND tracklist 0x45E3F4FD",
+        MOB_TRACK1_HASH => "MOBLAND track 1 Starburster 0x034A3480",
+        MOB_TRACK2_HASH => "MOBLAND track 2 The Foggy Dew 0x61C25322",
+        MOB_TRACK3_HASH => "MOBLAND track 3 Lust for Life 0x727BC545",
+        0xBA0E_6C42 => "MOBLAND container 1 0xBA0E6C42",
+        0xFEA5_F498 => "MOBLAND container 2 0xFEA5F498",
+        0x4A1B_5BC6 => "MOBLAND container 3 0x4A1B5BC6",
+        0xF324_B741 => "MOBLAND wave 1 0xF324B741",
+        0x81CC_3168 => "MOBLAND wave 2 0x81CC3168",
+        0x2917_F141 => "MOBLAND wave 3 0x2917F141",
+        0xE700_3B03 => "MOBLAND leaf 1 0xE7003B03",
+        0x188E_F379 => "MOBLAND leaf 2 0x188EF379",
+        0xCFBF_D04D => "MOBLAND leaf 3 0xCFBFD04D",
         0x5228_6504 => "shared class-21 0x52286504",
         0x3A27_3640 => "shared class-30 0x3A273640",
         0xC76F_5BDA => "shared kind-32 0xC76F5BDA",
@@ -3662,10 +3693,12 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
     ));
     let mut prev_ours: Vec<u8> = Vec::new();
     let mut prev_ctrl: Vec<u8> = Vec::new();
+    let mut prev_mob: Vec<u8> = Vec::new();
     for tick in 1..=DIAG_TICKS {
         unsafe { Sleep(DIAG_INTERVAL_MS) };
         let ours = find_station(mgr, STATION_HASH).unwrap_or(0);
         let ctrl = find_station(mgr, CONTROL_HASH).unwrap_or(0);
+        let mob = find_station(mgr, MOBLAND_HASH).unwrap_or(0);
         let tag = format!("PERIODIC t={}s tick={}", tick * 2, tick);
         let bbase = GAME_BASE.load(Ordering::SeqCst);
         if bbase != 0 {
@@ -3682,13 +3715,14 @@ unsafe extern "system" fn diag_thread(_param: *mut c_void) -> u32 {
             }
         }
         log_line(&format!(
-            "{tag} ours_ptr={ours:#x} control_ptr={ctrl:#x} \
+            "{tag} ours_ptr={ours:#x} control_ptr={ctrl:#x} mob_ptr={mob:#x} \
              station_count={}",
             read_u32(mgr + MGR_NUM_STATIONS).unwrap_or(0)
         ));
         for (label, ptr, prev) in [
             ("ours", ours, &mut prev_ours),
             ("control", ctrl, &mut prev_ctrl),
+            ("mob", mob, &mut prev_mob),
         ] {
             let Some(bytes) = (unsafe { snapshot_object(ptr) }) else {
                 log_line(&format!("{tag} {label}: object unreadable at {ptr:#x}"));
@@ -4028,7 +4062,7 @@ unsafe fn leafwatch_tick(mgr: usize) {
         };
         unsafe { emit_decseek_row(base, t_abs, w.dec, w.sid, song) };
     }
-    for (label, wanted) in [("ours", STATION_HASH), ("control", CONTROL_HASH)] {
+    for (label, wanted) in [("ours", STATION_HASH), ("control", CONTROL_HASH), ("mob", MOBLAND_HASH)] {
         let st = find_station(mgr, wanted).unwrap_or(0);
         if !is_readable_region(st) {
             continue;
@@ -4037,7 +4071,7 @@ unsafe fn leafwatch_tick(mgr: usize) {
             let deck = read_usize(st + off).unwrap_or(0);
             if is_readable_region(deck) {
                 unsafe { leafwatch_deck(base, label, deck, st) };
-                if label == "ours" {
+                if label == "ours" || label == "mob" {
                     unsafe { emit_handle_row(base, t_abs, label, deck) };
                 }
             }
@@ -4120,7 +4154,7 @@ fn start_diag(mgr: usize) {
     };
     log_line(&format!(
         "diag start: mgr={mgr:#x} thread={handle:p} leafwatch={lw:p} \
-         targets ours={STATION_HASH:#010x} control={CONTROL_HASH:#010x}"
+         targets ours={STATION_HASH:#010x} control={CONTROL_HASH:#010x} mob={MOBLAND_HASH:#010x}"
     ));
 }
 
@@ -4129,6 +4163,7 @@ unsafe fn dump_initial(mgr: usize) {
     for (label, wanted) in [
         ("ours", STATION_HASH),
         ("control", CONTROL_HASH),
+        ("mob", MOBLAND_HASH),
     ] {
         let st = find_station(mgr, wanted).unwrap_or(0);
         let Some(bytes) = (unsafe { snapshot_object(st) }) else {
@@ -4213,15 +4248,15 @@ mod tests {
         assert_eq!(bank_bucket(0xB28A_65E1, 512), (61, 383));
         assert_eq!(bank_bucket(0xCD34_0973, 512), (71, 436));
         assert_eq!(STOCK_WINDOWS.len(), 10);
-        assert_eq!(BANKMAP_KEYS.len(), 11);
+        assert_eq!(BANKMAP_KEYS.len(), 14);
     }
 
     #[test]
     fn bankmap_keys_include_rayskiye_container_v0410() {
         // v0.41.0 (session 111, run 57): rayskiye container moved into flash_fm.rpf; its
         // table1[4991] / leaf 0x70AF47E1 / BankSizes key is joaat("Core.RadioStation.flash_fm/rayskiye_tsvety").
-        assert_eq!(PROBE_VERSION, "0.41.0");
-        assert_eq!(BANKMAP_KEYS.len(), 11);
+        assert_eq!(PROBE_VERSION, "0.42.0");
+        assert_eq!(BANKMAP_KEYS.len(), 14);
         assert!(BANKMAP_KEYS.contains(&("ray", 0x5AD7_82C9)));
         assert!(BANKMAP_KEYS.contains(&("new", 0x4309_E344)));
         assert!(!BANKMAP_KEYS.iter().any(|&(_, k)| k == 0x7CA7_9C8F));
@@ -4235,6 +4270,34 @@ mod tests {
         let (h2, bkt) = bank_bucket(0x5AD7_82C9, 16384);
         assert_eq!(h2 & 0x80, 0);
         assert!(bkt < 16384);
+    }
+
+    #[test]
+    fn v0420_mobland_watch_target_and_bankmap_keys() {
+        // Session 121 (run 62): MOBLAND 0x657C50D8 joins ours + Flash FM as a watch target
+        // ("mob") in leafwatch/handle/INITIAL/PERIODIC; its 3 BankSizes keys join BANKMAP_KEYS.
+        assert_eq!(MOBLAND_HASH, 0x657C_50D8);
+        assert_eq!(MOB_TL_HASH, 0x45E3_F4FD);
+        assert_eq!(MOB_TRACK1_HASH, 0x034A_3480);
+        assert_eq!(MOB_TRACK2_HASH, 0x61C2_5322);
+        assert_eq!(MOB_TRACK3_HASH, 0x727B_C545);
+        assert_eq!(BANKMAP_KEYS.len(), 14);
+        assert!(BANKMAP_KEYS.contains(&("mob1", 0xBA0E_6C42)));
+        assert!(BANKMAP_KEYS.contains(&("mob2", 0xFEA5_F498)));
+        assert!(BANKMAP_KEYS.contains(&("mob3", 0x4A1B_5BC6)));
+        assert_eq!(known_hash_label(MOB_TL_HASH), Some("MOBLAND tracklist 0x45E3F4FD"));
+        assert_eq!(known_hash_label(MOB_TRACK1_HASH), Some("MOBLAND track 1 Starburster 0x034A3480"));
+        assert_eq!(known_hash_label(MOB_TRACK2_HASH), Some("MOBLAND track 2 The Foggy Dew 0x61C25322"));
+        assert_eq!(known_hash_label(MOB_TRACK3_HASH), Some("MOBLAND track 3 Lust for Life 0x727BC545"));
+        assert_eq!(known_hash_label(0xBA0E_6C42), Some("MOBLAND container 1 0xBA0E6C42"));
+        assert_eq!(known_hash_label(0xFEA5_F498), Some("MOBLAND container 2 0xFEA5F498"));
+        assert_eq!(known_hash_label(0x4A1B_5BC6), Some("MOBLAND container 3 0x4A1B5BC6"));
+        assert_eq!(known_hash_label(0xF324_B741), Some("MOBLAND wave 1 0xF324B741"));
+        assert_eq!(known_hash_label(0x81CC_3168), Some("MOBLAND wave 2 0x81CC3168"));
+        assert_eq!(known_hash_label(0x2917_F141), Some("MOBLAND wave 3 0x2917F141"));
+        assert_eq!(known_hash_label(0xE700_3B03), Some("MOBLAND leaf 1 0xE7003B03"));
+        assert_eq!(known_hash_label(0x188E_F379), Some("MOBLAND leaf 2 0x188EF379"));
+        assert_eq!(known_hash_label(0xCFBF_D04D), Some("MOBLAND leaf 3 0xCFBFD04D"));
     }
 
     #[test]
@@ -4354,10 +4417,11 @@ mod tests {
     fn diagnostic_constants_and_hash_labels_are_exact() {
         assert_eq!(STATION_HASH, 0xEC53_6D31);
         assert_eq!(CONTROL_HASH, 0x8929_0E4E);
+        assert_eq!(MOBLAND_HASH, 0x657C_50D8);
         assert_eq!(STATION_OBJECT_SIZE, 0x660);
         assert_eq!(DIAG_INTERVAL_MS, 2000);
         assert_eq!(DIAG_TICKS, 600);
-        assert_eq!(PROBE_VERSION, "0.41.0");
+        assert_eq!(PROBE_VERSION, "0.42.0");
         assert_eq!(LEAFWATCH_INTERVAL_MS, 220);
         assert_eq!(LEAFWATCH_MAX_HANDLE, 0x2000);
         assert_eq!(SLOT16_TABLE_RVA, WAVE_SLOT_TABLE_RVA);
@@ -4368,6 +4432,10 @@ mod tests {
         assert_eq!(
             known_hash_label(CONTROL_HASH),
             Some("Flash FM 0x89290E4E (control)")
+        );
+        assert_eq!(
+            known_hash_label(MOBLAND_HASH),
+            Some("MOBLAND station 0x657C50D8")
         );
         assert_eq!(known_hash_label(0x1DA1_805C), Some("our wave 1 0x1DA1805C"));
         assert_eq!(known_hash_label(0x177C_8C51), Some("our wave 2 0x177C8C51"));
@@ -4581,7 +4649,7 @@ mod tests {
 
     #[test]
     fn v0350_ungated_pf8_p7f_and_version() {
-        assert_eq!(PROBE_VERSION, "0.41.0");
+        assert_eq!(PROBE_VERSION, "0.42.0");
         // pf8 = byte +0xF8 (stop/wait bit 0x10), p7f = byte +0x7F (timer index);
         // both are logged on every leafwatch row, gated only by readability.
         let snap = FlagSnap { f7: 0x02, f8: 0x32, f9: 0xea, f1f: 0x00 };

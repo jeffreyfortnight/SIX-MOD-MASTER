@@ -1,5 +1,40 @@
 # Состояние проекта
 
+Обновлено (сессия 121/122): (**Прогон 62 — инструментация v0.13.0/v0.42.0 собрана, проверена гейтами и установлена;
+`session 122 READY` для прогона 62; игра не запускалась, слой v0.47.0 в VODKA не менялся.**)
+- **Хуки `konchelga_runtime_hooks.asi` v0.13.0** (`838f7afc…a35e`, 217 600 Б, `/W4 /WX`): **26 read-only хуков**.
+  В фильтры добавлена MOBLAND (`0x657C50D8`, TL `0x45E3F4FD`, треки `0x034A3480`/`0x61C25322`/`0x727BC545`) — все
+  станционные строки логов теперь идут и по ней (`stream_pick/setup`, `tracklist_enum`, `wrapper_enum`, `program_select`,
+  `category_select`, `weighted_list`, `track_select`, `kill`, `state_wr`, `state5_*`, `duration`, `position`,
+  `release_eval`, `state_set`, `bundle_dtor`); `scan_targets`/`mark_ours` — маска `0x20/0x40/0x80/0x100/0x200`.
+  Новые read-only наблюдатели цепочки гонки: `detour22 resched` (`0x808300`, 4 арг.), `detour23 sched_fire`
+  (`0x807870`, 2 арг.), `detour24 commit` (`0x1733E70`, 1 арг.; пишется при `+0x308/+0x310 != 0`, иначе троттлится),
+  `detour25 seq_pick` (`0x245E880`, 3 арг.) — логируют голову кольца истории на обеих картах (`T`/`S`) до/после,
+  `f94`/`d9c`/`st61c`/`st650`, список потоков станции, выбранный трек и caller. Прологи 14/16/19/16 Б сверены.
+- **Проба v0.42.0** (`7626b598…19ce3`, 342 016 Б): MOBLAND — третья цель наблюдения `mob` в `leafwatch`/`handle`/
+  `INITIAL`/`PERIODIC` (`mob_ptr=…`) и `known_hash_label`; `BANKMAP_KEYS` 11→14 (`mob1 0xBA0E6C42`, `mob2 0xFEA5F498`,
+  `mob3 0x4A1B5BC6`); новых смещений наблюдателя нет.
+- **Проверено:** Rust-тесты пробы **35/35** (34 + `v0420_mobland_watch_target_and_bankmap_keys`); `probe_offset_audit`
+  **89/89 PASS**; `prerun_verify --profile v47` **PASS** (26/26 прологов, `arity_errors: []`; новые: resched 2 call-site,
+  sched_fire 1, commit 2, seq_pick 3; отчёт `work/session121/gates/prerun_v47_v0130.json`); `evidence/hook-arity-callsites.json`
+  перегенерирован (26 функций); `session.py tests` (Python 3.10: PIL/capstone) **309 OK** (`skipped=56`, 175 с;
+  `work/session121/session_tests.log`).
+- **Установлено (сессия 122):** `session.py prepare --closed --id 122 --probe work/probe/konchelga_probe_v0.42.0.dll`
+  без `--staging` (слой v0.47.0 не переустанавливался: `audio.rpf` `54db809d…3ef6`); `session.py check` → `STATUS: OK`;
+  проба v0.42.0 и хуки v0.13.0 (+ c208 `68cb67ce…`) активны, VISE активен, loader активен. `work/session122/session.json`
+  `state=READY`. Бэкап — `work/session122/backup/` (вкл. прежнюю пробу v0.41.0), логи run 61 — `work/session122/prior/`.
+- **Прогон 62 (за владельцем, `evidence/run62/PROTOCOL.md`):** полное прослушивание обеих станций (PM все 3 трека +
+  переходы; MOBLAND полный круг 3 треков; возврат на PM); логи MOBLAND (ожидание: `d350` 264.824/191.913/300.141,
+  банки `0x1381`–`0x1383`, `bankmap_key mob1..3 found size=loaded`), снятие гонки дублей `sched_fire`/`resched`/`commit`/
+  `seq_pick` (видно `ringT/ringS` до→после). После закрытия — `session.py finish --closed --id 122`, разбор `radio81.py`
+  + новые типы строк, `evidence/run62/ANALYSIS.md`.
+- **Лечение гонки:** в этой сессии данные не менялись (одна переменная на прогон: сначала миллисекундная цепочка в логах).
+  Офлайн-разбор: `stream+0x3AB` = `0x245B170(cat)` — жёсткий whitelist **15** хешей категорий (декомпил `0x245B170`;
+  все 15 class-28 объектов есть в `music_common`, `analyze_whitelist.py`/`analyze_st16.py`), нашего `0x2BE42A81` в нём нет,
+  ни один class-16-пара не ссылается на эти строки напрямую → рычаг в данных возможен только через чужую class-28
+  категорию из whitelist (рискованно: чужие wrapper'ы/треки); решение — после логов run 62.
+- **Не сделано:** renderer (`src/`) к `window.sixBridge`, свой `.rpf` пак, другие лаунчеры, рычаг/решение по гонке.
+
 Обновлено (сессия 120): (**SIX Radio Editor — ступень 2 (сборка слоя) и Electron-мост готовы на уровне кода;
 игра не запускалась, VODKA и слой v0.47.0 не трогались.**)
 - **Сборщик слоя `mods/konchelga_radio/tools/editor_build.py`** (2788 строк): `targets | plan | build | verify |

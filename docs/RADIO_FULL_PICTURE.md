@@ -1161,3 +1161,63 @@ SIX Radio Editor, плюс задача расширения UI колеса, е
 - Решение по решающей таблице §5 `run61/PROTOCOL.md` — строка 2 (гонка предвыбора), с уточнением: дубли повторились
   и в середине прогона. Дальше по плану: UI — адаптер SIX Radio Editor ступень 2 (AWC/объекты/`BankSizes`/ZMT/иконка/
   локали/staging) + Electron-мост; свой `.rpf` пак вместо хоста `flash_fm.rpf`; опционально лечение гонки.
+
+## §19 · Прогон 62 READY: хуки v0.13.0 (MOBLAND в фильтрах + наблюдатели гонки) и проба v0.42.0 (цель `mob`); слой v0.47.0 не менялся (сессия 121/122, 25.12.2026)
+
+Слой данных **v0.47.0** в VODKA не переустанавливался (`audio.rpf` `54db809d…3ef6`), игра не запускалась; сменилась
+только инструментация: `session.py prepare --closed --id 122 --probe work/probe/konchelga_probe_v0.42.0.dll` (без
+`--staging`) → `work/session122/session.json` `state=READY`, `session.py check` → `STATUS: OK`. Протокол владельца —
+[`../mods/konchelga_radio/evidence/run62/PROTOCOL.md`](../mods/konchelga_radio/evidence/run62/PROTOCOL.md).
+
+### 19.1 Хуки v0.13.0 — 26 read-only
+
+- **MOBLAND в фильтрах:** `MOBLAND_STATION 0x657C50D8`, `MOB_TL 0x45E3F4FD`, `MOB_TRACK1/2/3 0x034A3480 / 0x61C25322 /
+  0x727BC545`; `is_watched_station()` во всех станционных хуках (detour7–15, 17), `mark_ours` и `scan_targets` (маска
+  `0x20/0x40/0x80/0x100/0x200`). В run 61 у MOBLAND было 6 строк входа — теперь её `program_select/category_select/
+  weighted_list/stream_pick/stream_setup/tracklist_enum/track_select/state_wr/state5_*/duration/position/kill/…` пишутся.
+- **Наблюдатели цепочки гонки (новые detour22–25):**
+  - `resched` `0x808300(station, stream, xmm2, xmm3)` — перепланирование слота: поля потока-источника, `list` до/после,
+    `newobj/newtrk`, `ringT/ringS` до→после (`hist_lookup` — порт `0xD6AEB0`, `hist_ring_track` — `0x1CC3E0`), caller;
+  - `sched_fire` `0x807870(station, xmm1)` — срабатывание расписания: список потоков станции (`streams=[…]`), `list`,
+    `ringT/ringS` до→после, `st3a8/st3ab/st61c/st650/st655`;
+  - `commit` `0x1733E70(stream)` — коммит в историю: `T=[stream+0x78]`, `S=*T`, `p308/p310` до/после, `cat_h/trk_h`, `f94`,
+    `d9c`, `st61cT/S`, `st650T/S`, `ringT/ringS` до→после, caller, `ret`. **Пишется только при `+0x308/+0x310 != 0`**
+    (реальный перенос узла), иначе троттлится — горячий no-op путь стока почти не нагружается;
+  - `seq_pick` `0x245E880(station, out_pair, cat_ptr_ptr)` — последовательный выбор `flags_byte=3`: `cat/cat_h` до/после,
+    `flags64f`, `st61c/st650`, `list`, `ringT/ringS` до→после, `out0/out1/out2`, `trk_h`, `ret`, caller.
+- Прологи: `0x808300` 14 Б, `0x807870` 16 Б, `0x1733E70` 19 Б, `0x245E880` 16 Б (инструкции целиком, без RIP-relative/call).
+  `prerun_verify.py`: `SIGNATURES` +4 (`resched` 4, `sched_fire` 2, `commit` 1, `seq_pick` 3); `evidence/hook-arity-callsites.json`
+  перегенерирован (26 функций). Сборка `/W4 /WX`: `work/build/hooks/konchelga_runtime_hooks.asi` 217 600 Б, sha256
+  `838f7afc…a35e` (`v0.13.0 session 121 (26 hooks; ALL read-only; …)`).
+
+### 19.2 Проба v0.42.0 — цель `mob` и три банка MOBLAND
+
+- `konchelga_probe_v0.42.0.dll` 342 016 Б, sha256 `7626b598…19ce3`. `MOBLAND_HASH 0x657C50D8` — третья цель `mob` в
+  `leafwatch_tick` (дека/провайдер/wave/leaf/handle), в снимках `INITIAL`/`PERIODIC` (`mob_ptr=…`) и в `known_hash_label`
+  (станция, TL, 3 трека, контейнеры `0xBA0E6C42/0xFEA5F498/0x4A1B5BC6`, волны `0xF324B741/0x81CC3168/0x2917F141`,
+  листья `0xE7003B03/0x188EF379/0xCFBFD04D`). `BANKMAP_KEYS` 11→**14**: `mob1/mob2/mob3` — ожидание в логе
+  `bankmap_key: mob1 key=0xba0e6c42 … found size=loaded=9112064` (mob2 `6603248`, mob3 `10326544`). Новых смещений
+  наблюдателя нет. Rust-тесты: **35 passed** (`v0420_mobland_watch_target_and_bankmap_keys`); `probe_offset_audit` 89/89 PASS.
+
+### 19.3 Гейты и установка
+
+- `prerun_verify --profile v47` → **PASS** (`rc=0`): 26/26 хуков, прологи 26/26, `arity_errors: []`, калибровка
+  `0x245BA80` ok (`work/session121/gates/prerun_v47_v0130.json`). `session.py tests` (Python 3.10, PIL/capstone) →
+  **309 OK, skipped 56** (`work/session121/session_tests.log`). Слой не пересобирался; `audio_sha256` не изменился.
+- Установлено: `VODKA\mods\konchelga_probe.dll` = v0.42.0, `VODKA\plugins\konchelga_runtime_hooks.asi` = v0.13.0,
+  c208 без изменений, loader/VISE активны; бэкап `work/session122/backup/` (вкл. v0.41.0), старые логи — `work/session122/prior/`.
+
+### 19.4 Зачем и что дальше [код/данные, без запуска]
+
+- **Гонка дублей:** по коду `0x1733E70` (коммит в кольцо истории) вызывается из `state5_eval 0x126F60` в двух местах:
+  сразу при `stream+0x3AB == 1`, иначе в ветке `f94 == 2 && [S+0x61c] == stream+0x9c && провайдер (+0x340) != 0`.
+  `stream+0x3AB = 0x245B170(cat)` (`0x11B0BD0`), где `0x245B170` — жёсткий **whitelist 15 хешей категорий** (декомпил);
+  наш музыкальный `0x2BE42A81` вне списка. Все 15 class-28 объектов в `music_common` есть, но ни одна наша class-16-пара
+  не ссылается на их строки напрямую → data-рычаг «включить ранний коммит» требует подменить категорию на чужую
+  class-28 (чужие wrapper'ы/треки) — рискованно. `0x808300` case 1 копирует `stream+0x2f0/+0x2f8` в запрос и зовёт
+  `stream_pick 0x245E150`; `flags_byte=3` seq-ветка `0x245E880` берёт `ring[head]` (`0x1CC3E0`) → `list[(i+1)%N]`.
+  Прогон 62 даст миллисекундную цепочку (`resched`/`sched_fire`/`commit`/`seq_pick` с `ringT/ringS` до→после): кто
+  кого опережает на каждом переходе, почему дубль срабатывает не всегда; после этого — решение (рычаг или принять как
+  свойство «живого эфира»). Данные в сессии 121/122 **не менялись** (одна переменная на прогон).
+- **MOBLAND:** run 62 — полный круг 3 треков с логами (`d350` 264.8240/191.9130/300.1410, банки `0x1381`–`0x1383`),
+  HUD, громкость; при чистом круге цикл второй станции доказан логами.

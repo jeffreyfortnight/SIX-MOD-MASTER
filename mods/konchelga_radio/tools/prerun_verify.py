@@ -63,6 +63,11 @@ SIGNATURES = {
     0x7FC70:   ("voice_start", 1),
     # Session 108: voice-handle v writer FUN_140035c50(mgr,h,param_3,param_4) (cold, 4 args).
     0x35C50:   ("v_writer", 4),
+    # Session 121 (hooks v0.13.0): read-only race-chain observers.
+    0x808300:  ("resched", 4),           # (station, stream, double xmm2, double xmm3)
+    0x807870:  ("sched_fire", 2),        # (station, double xmm1)
+    0x1733E70: ("commit", 1),            # (stream) history commit wrapper
+    0x245E880: ("seq_pick", 3),          # (station, out_pair, cat_ptr_ptr)
 }
 OUR_STATION = 0xEC536D31; OUR_TL = 0x0F1BFFD1
 OUR_TRACK1 = 0x29C9079D; OUR_TRACK2 = 0x8F405242

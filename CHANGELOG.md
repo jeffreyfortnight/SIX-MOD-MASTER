@@ -1,3 +1,52 @@
+## Сессия 121/122 (25.12.2026) — прогон 62: хуки v0.13.0 (MOBLAND в фильтрах + наблюдатели гонки), проба v0.42.0 (цель `mob` + `mob1..mob3`), `session 122 READY`
+
+- **Слой данных не менялся:** v0.47.0, `audio.rpf` `54db809d…3ef6`; install не запускался (сессия 117 закрыта с
+  `archive_unchanged=true`). Игра не запускалась.
+- **Хуки `konchelga_runtime_hooks.asi` v0.13.0** (`838f7afcd8ae54320dc4038e871d363c774a745c810c191dad7d549bcd1ca35e`, 217 600 Б,
+  собран `build-runtime-hooks.cmd` `/W4 /WX`): `HOOK_COUNT` 22→**26**, всё read-only.
+  - MOBLAND `0x657C50D8` + TL `0x45E3F4FD` + треки `0x034A3480`/`0x61C25322`/`0x727BC545` добавлены в фильтры
+    (`is_watched_station`: `OUR_STATION`/`FLASH_STATION`/`MOBLAND_STATION`; `detour7/8/9/10/11/12/13/14/15/17`,
+    `mark_ours`, `scan_targets` маска `0x20/0x40/0x80/0x100/0x200`).
+  - `detour22 resched` (`0x808300`, 4 арг.: station, stream, xmm2, xmm3): поля потока-источника (`s90`,`s54`, `cat`/`trk`,
+    `out00`, `f88`, `d350`, `f94`, `d9c`, `f3ab`, `st61c`, `st650`), `list=lc0->lc1`, `newobj`/`newtrk`, `ringT`/`ringS`
+    до→после (`hist_lookup` — порт `0xD6AEB0`; `hist_ring_track` — `0x1CC3E0`), caller.
+  - `detour23 sched_fire` (`0x807870`, 2 арг.: station, xmm1): `st3a8`, `st3ab`, `st61c/st650/st655`, список потоков
+    станции (`streams=[i(obj ty= st= cat= trk=)…]` до 6), `list=lc0->lc1`, `ringT`/`ringS` до→после.
+  - `detour24 commit` (`0x1733E70`, 1 арг.: stream): при `+0x308/+0x310 != 0` пишет `T=[stream+0x78]`, `S=*T`, `p308/p310`
+    до/после, `cat_h`/`trk_h`, `state`, `f94`, `d9c`, `out00/f88/d350`, `f3ab`, `st61cT/st650T/st61cS/st650S`,
+    `histT/histS`, `ringT/ringS` до→после, caller, `ret`; иначе троттлится (`should_log(24)`), no-op путь — два чтения.
+  - `detour25 seq_pick` (`0x245E880`, 3 арг.: station, out_pair, cat_ptr_ptr): `cat`/`cat_h` до/после, `flags64f`, `st61c`,
+    `st650`, `st3a8`, `list`, `ringT/ringS` до→после, `out0/out1/out2`, `trk_h`, `ret`, caller.
+  - Прологи (инструкции целиком, без RIP-relative/call): `0x808300` 14 Б, `0x807870` 16 Б, `0x1733E70` 19 Б, `0x245E880` 16 Б.
+  - `prerun_verify.py`: `SIGNATURES` +4 (`resched`, `sched_fire`, `commit`, `seq_pick`); `evidence/hook-arity-callsites.json`
+    перегенерирован (26 функций; стековых аргументов в телах нет, `gate_ok=true`: resched 4 арг./2 call-site, sched_fire 2/1,
+    commit 1/2, seq_pick 3/3). `prerun_verify --profile v47` → **PASS** (26/26 прологов, `arity_errors: []`,
+    калибровка `0x245BA80` ok; `work/session121/gates/prerun_v47_v0130.json`).
+- **Проба v0.42.0** (`7626b598ef1d42f2fa5c4bfa5816af482f469145b7235bc7221cebc87a519ce3`, 342 016 Б):
+  `MOBLAND_HASH 0x657C50D8`, `MOB_TL_HASH 0x45E3F4FD`, `MOB_TRACK1/2/3_HASH 0x034A3480/0x61C25322/0x727BC545`;
+  третья цель `mob` в `leafwatch` (+`emit_handle_row`), `INITIAL`/`PERIODIC` (`mob_ptr=…`, снимки объекта),
+  `known_hash_label` (станция, TL, треки, контейнеры, волны `0xF324B741/0x81CC3168/0x2917F141`, листья
+  `0xE7003B03/0x188EF379/0xCFBFD04D`); `BANKMAP_KEYS` 11→**14**: `mob1 0xBA0E6C42`, `mob2 0xFEA5F498`, `mob3 0x4A1B5BC6`.
+  Новый Rust-тест `v0420_mobland_watch_target_and_bankmap_keys`; `rustc --test` → **35 passed, 0 failed**;
+  `probe_offset_audit.py` → **89/89 PASS**.
+- **Гейты/тесты:** `session.py tests` (Python 3.10, PIL/capstone) → **`Ran 309 tests … OK (skipped=56)`**, 175 с
+  (`work/session121/session_tests.log`; на Python 3.13 без PIL падает импорт `test_editor_build` — не ошибка кода).
+- **Установка (сессия 122):** `plugins/.disabled/konchelga_runtime_hooks.asi` заменён на v0.13.0; затем
+  `session.py prepare --closed --id 122 --probe work/probe/konchelga_probe_v0.42.0.dll` (без `--staging`) →
+  `state=READY`, `version="0.47.0"`, `audio_sha256=54db809d…3ef6`, probe `7626b598…19ce3`, hooks runtime `838f7afc…a35e`,
+  c208 `68cb67ce…7f24`, loader `0d09b392…`, VISE `75fbb1ac…`; `session.py check` → `STATUS: OK`. Логи run 61 уехали в
+  `work/session122/prior/`, бэкап — `work/session122/backup/` (прежняя проба v0.41.0 + c208 + v0.13.0 .asi).
+- **Протокол прогона 62** — `mods/konchelga_radio/evidence/run62/PROTOCOL.md`: владелец слушает PM (все 3 трека +
+  переходы), затем MOBLAND полный круг (3 трека), возврат на PM; логи MOBLAND (ожидание `d350` 264.8240/191.9130/300.1410,
+  банки `0x1381`–`0x1383`, `bankmap_key mob1..3 found size=loaded=9112064/6603248/10326544`), новые строки гонки
+  `sched_fire`/`resched`/`commit`/`seq_pick` с `ringT/ringS` до/после; решающая таблица §4. После закрытия —
+  `session.py finish --closed --id 122`, разбор и `evidence/run62/ANALYSIS.md`.
+- **Офлайн-разбор гонки (для следующего шага):** `0x245B170(cat)` (→ `stream+0x3AB` в `0x11B0BD0`) — жёсткий whitelist
+  **15** хешей категорий (декомпил; class-28 объекты `0xED092F33, 0xFD79E36E, 0x00D9F0A2, 0x41D8A917, 0x4F39F397,
+  0x588E8640, 0x6ACDAABE, 0x711FD128, 0x83E676B5, 0xA9C580A5, 0xB90D8504, 0xDF102503, 0xE78CFC33, 0xBE28A96B, 0xD74F5BB8`
+  — все есть в `music_common`), нашего `0x2BE42A81` в нём нет; ни одна class-16-пара не ссылается на эти строки напрямую
+  (`analyze_whitelist.py`, `analyze_st16.py`). Данные в этой сессии не менялись — сначала миллисекундная цепочка run 62.
+
 ## Сессия 120 (25.12.2026) — SIX Radio Editor: ступень 2 (сборщик слоя `editor_build.py`) и Electron-мост (main-процесс); игра и VODKA не трогались
 
 - **Сборщик слоя `mods/konchelga_radio/tools/editor_build.py` (новый, 2788 строк):** CLI `targets | plan | build |

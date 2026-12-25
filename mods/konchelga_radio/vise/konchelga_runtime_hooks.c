@@ -53,6 +53,25 @@
  *     movzx eax,dx; lock dec word [rcx+rax*2+0x1e08]; jne) — no RIP-relative, no call, ends on
  *     an instruction boundary. Logs h, param_3, param_4, r1 before/after, v/w after, caller RVA,
  *     and publishes the same record into Local\KonchelgaVWriterBridge.v1 for probe v0.40.0.
+ * Session 121 (v0.13.0), still 100% read-only:
+ *   - MOBLAND station 0x657C50D8 added to every station filter (ours + Flash FM + MOBLAND), to
+ *     scan_targets/mark_ours together with its TL 0x45E3F4FD and track hashes 0x034A3480 /
+ *     0x61C25322 / 0x727BC545 (run 61 showed MOBLAND internals were outside the v0.12.0 filters);
+ *   - detour22 (resched) observes FUN_140808300(station, stream, xmm2, xmm3) (0x808300, 4 args):
+ *     the reschedule path that builds a new request from stream+0x2f0/+0x2f8 and calls stream_pick;
+ *     logs stream fields, station list count before/after and history ring heads (T map and *T map);
+ *   - detour23 (sched_fire) observes FUN_140807870(station, xmm1) (0x807870, 2 args): the station
+ *     schedule fire that drains station+0x14/+0x18 and calls 0x808300 per pending stream;
+ *   - detour24 (commit) observes FUN_141733e70(stream) (0x1733E70, 1 arg): the history commit
+ *     wrapper (0x1733f00 -> 0x1733f70 -> 0x245b0f0 -> 0x1733fb0 ring head move). Logs pending node
+ *     pointers +0x308/+0x310, category/track hashes and ring head before/after on both history maps
+ *     (T = [stream+0x78] and S = *T, see RE_O1_SESSION116_CHECKPOINT 4.3);
+ *   - detour25 (seq_pick) observes FUN_14245e880(station, out_pair, cat_ptr_ptr) (0x245E880, 3 args):
+ *     the sequential (flags_byte=3) track pick that reads the history ring head (0x1cc3e0 port here);
+ *     logs ring head before/after on both maps, requested cat, chosen track hash and out pair.
+ *     Prologues: 0x808300 14 B (pushes + sub rsp,0x1a0); 0x807870 16 B (pushes + sub rsp,0x158);
+ *     0x1733E70 19 B (push rsi; sub rsp,0x20; mov rax,[rcx+0x310]; or rax,[rcx+0x308]);
+ *     0x245E880 16 B (pushes + sub rsp,0x78) - no RIP-relative, no call in any moved prefix.
  * Output:
  *   <runner dir>\konchelga_runtime_hooks.log
  *
@@ -87,7 +106,7 @@
 #include <intrin.h>
 
 #define LOG_NAME L"konchelga_runtime_hooks.log"
-#define HOOK_COUNT 22u
+#define HOOK_COUNT 26u
 #define THROTTLE_MS 250ull
 #define MAX_LOG_LINE 1200u
 
@@ -98,6 +117,11 @@
 #define MUSIC_CAT   0x2BE42A81u
 #define OUR_EXT_ROW 0x00017FAEu
 #define FLASH_STATION 0x89290E4Eu
+#define MOBLAND_STATION 0x657C50D8u
+#define MOB_TL      0x45E3F4FDu
+#define MOB_TRACK1  0x034A3480u
+#define MOB_TRACK2  0x61C25322u
+#define MOB_TRACK3  0x727BC545u
 
 static const uint8_t kExp0[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x81,0xEC,0x88};
 static const uint8_t kExp1[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x38,0x48,0x85,0xD2,0x0F};
@@ -138,6 +162,15 @@ static const uint8_t kExp20[16] = {0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x68,0x8B,
  * Moved prologue = 21 bytes (ends on instruction boundary after `jne`; no RIP-relative, no call). */
 static const uint8_t kExp21[21] = {0x66,0x81,0xFA,0xFF,0x02,0x77,0x21,0x0F,0xB7,0xC2,0x66,
                                    0xF0,0xFF,0x8C,0x41,0x08,0x1E,0x00,0x00,0x75,0x13};
+/* Session 121 (v0.13.0): race-chain observers (all read-only, cold paths).
+ * 0x808300 resched: push r15/r14/rsi/rdi/rbx; sub rsp,0x1a0 (14 B). */
+static const uint8_t kExp22[14] = {0x41,0x57,0x41,0x56,0x56,0x57,0x53,0x48,0x81,0xEC,0xA0,0x01,0x00,0x00};
+/* 0x807870 sched_fire: push r15/r14/r12/rsi/rdi/rbx; sub rsp,0x158 (16 B). */
+static const uint8_t kExp23[16] = {0x41,0x57,0x41,0x56,0x41,0x54,0x56,0x57,0x53,0x48,0x81,0xEC,0x58,0x01,0x00,0x00};
+/* 0x1733E70 commit: push rsi; sub rsp,0x20; mov rax,[rcx+0x310]; or rax,[rcx+0x308] (19 B). */
+static const uint8_t kExp24[19] = {0x56,0x48,0x83,0xEC,0x20,0x48,0x8B,0x81,0x10,0x03,0x00,0x00,0x48,0x0B,0x81,0x08,0x03,0x00,0x00};
+/* 0x245E880 seq_pick: push r15/r14/r13/r12/rsi/rdi/rbp/rbx; sub rsp,0x78 (16 B). */
+static const uint8_t kExp25[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x78};
 
 static const uint64_t kRva[HOOK_COUNT] = {
     0x242EA80ull, 0x14D88E0ull, 0x14D8AB0ull, 0x1CB250ull,
@@ -146,7 +179,8 @@ static const uint64_t kRva[HOOK_COUNT] = {
     0x1CB9C0ull, 0x1CB630ull,
     0x1140970ull,
     0x127320ull, 0x126F60ull, 0x4FC4550ull, 0x51D3B90ull,
-    0x4DDE700ull, 0x11B0BC0ull, 0x018350ull, 0x4DE1600ull, 0x7FC70ull, 0x35C50ull
+    0x4DDE700ull, 0x11B0BC0ull, 0x018350ull, 0x4DE1600ull, 0x7FC70ull, 0x35C50ull,
+    0x808300ull, 0x807870ull, 0x1733E70ull, 0x245E880ull
 };
 static const char* kName[HOOK_COUNT] = {
     "class14_walk", "wrapper_register_tl", "wrapper_add_item", "category_select",
@@ -155,16 +189,19 @@ static const char* kName[HOOK_COUNT] = {
     "category_avail", "weighted_list",
     "track_select",
     "kill", "state5_eval", "duration", "position",
-    "release_eval", "state_wr", "bundle_dtor", "state_set", "voice_start", "v_writer"
+    "release_eval", "state_wr", "bundle_dtor", "state_set", "voice_start", "v_writer",
+    "resched", "sched_fire", "commit", "seq_pick"
 };
 static const uint8_t* kExpected[HOOK_COUNT] = {
     kExp0, kExp1, kExp2, kExp3, kExp4, kExp5, kExp6,
     kExp7, kExp8, kExp9, kExp10, kExp11,
     kExp12, kExp13, kExp14, kExp15,
-    kExp16, kExp17, kExp18, kExp19, kExp20, kExp21
+    kExp16, kExp17, kExp18, kExp19, kExp20, kExp21,
+    kExp22, kExp23, kExp24, kExp25
 };
 static const uint32_t kExpectedLen[HOOK_COUNT] = {
-    16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16, 21
+    16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16, 21,
+    14,16,19,16
 };
 
 static const vise_host_api_v1* g_host = NULL;
@@ -305,6 +342,11 @@ static uint32_t scan_targets(const void* p, size_t n)
         if (v == OUR_TRACK1) mask |= 4u;
         if (v == OUR_TRACK2) mask |= 8u;
         if (v == MUSIC_CAT) mask |= 16u;
+        if (v == MOBLAND_STATION) mask |= 0x20u;
+        if (v == MOB_TL) mask |= 0x40u;
+        if (v == MOB_TRACK1) mask |= 0x80u;
+        if (v == MOB_TRACK2) mask |= 0x100u;
+        if (v == MOB_TRACK3) mask |= 0x200u;
     }
     return mask;
 }
@@ -323,8 +365,16 @@ static int should_log(unsigned idx)
 
 static void mark_ours(unsigned idx, uint32_t hash)
 {
-    if (hash == OUR_STATION || hash == OUR_TL || hash == OUR_TRACK1 || hash == OUR_TRACK2)
+    if (hash == OUR_STATION || hash == OUR_TL || hash == OUR_TRACK1 || hash == OUR_TRACK2 ||
+        hash == MOBLAND_STATION || hash == MOB_TL || hash == MOB_TRACK1 ||
+        hash == MOB_TRACK2 || hash == MOB_TRACK3)
         ++g_ours[idx];
+}
+
+/* v0.13.0: watched stations = ours (POSHLAYA MOLLY) + Flash FM + MOBLAND (0x657C50D8). */
+static int is_watched_station(uint32_t sh)
+{
+    return sh == OUR_STATION || sh == FLASH_STATION || sh == MOBLAND_STATION;
 }
 
 /* --- v0.5.2: small hex dump + RNG snapshot (cold fields) --- */
@@ -510,7 +560,7 @@ static uint64_t VISE_CALL detour6(void* a, void* b)
     mark_ours(6, th);
     uint64_t r = orig(a, b);
     uint32_t mask = scan_targets(b, 512);
-    if (mask & 0xC) ++g_ours[6];
+    if (mask & 0x3C4) ++g_ours[6];
     if (should_log(6))
         log_linef("%llu\t%lu\ttracklist_enum\tcontainer=%p\ttl_ptr=%p\ttl=0x%08x\tcls=%u\tbyte1=0x%02x\tcount=%u\tout=%p\tout_hashes_mask=0x%x\tret=0x%llx\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
@@ -540,7 +590,7 @@ static uint64_t VISE_CALL detour7(void* a, void* b)
         mark_ours(7, sh7);
         /* v0.4.2: our station and Flash FM are logged unthrottled (run 16 missed our
          * type=2/type=3 picks because other stations consumed the 250 ms throttle). */
-        if (sh7 == OUR_STATION || sh7 == FLASH_STATION) { if (!want7) ++g_logged[7]; want7 = 1; }
+        if (sh7 == OUR_STATION || sh7 == FLASH_STATION || sh7 == MOBLAND_STATION) { if (!want7) ++g_logged[7]; want7 = 1; }
         if (want7)
         log_linef("%llu\t%lu\tstream_pick\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw44=0x%04x\tw46=0x%04x\tret=%p\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
@@ -548,7 +598,7 @@ static uint64_t VISE_CALL detour7(void* a, void* b)
     }
     if (type == 2u) {
         uint32_t sht = station_hash(a);
-        if (sht == OUR_STATION || sht == FLASH_STATION) {
+        if (sht == OUR_STATION || sht == FLASH_STATION || sht == MOBLAND_STATION) {
             char ehex[2 * 0x140 + 2];
             uint16_t r618 = 0, r61a = 0; uint32_t r61c = 0; uint8_t b650 = 0, b655 = 0;
             uint8_t b122 = 0, b123 = 0; uint32_t d128 = 0, d12c = 0, d130 = 0;
@@ -659,7 +709,7 @@ static uint64_t VISE_CALL detour8(void* a, void* b, void* c)
         /* v0.7.0 (session 95): the v0.6.0 f88 write (obj+0x88 = 0) is REVERTED. D46: the f88
          * predicate branch of state5_eval is dead (slot+0x348 is always the empty sentinel);
          * the plugin is 100% read-only again. */
-        if (sh8 == OUR_STATION || sh8 == FLASH_STATION) { if (!want8) ++g_logged[8]; want8 = 1; }
+        if (sh8 == OUR_STATION || sh8 == FLASH_STATION || sh8 == MOBLAND_STATION) { if (!want8) ++g_logged[8]; want8 = 1; }
         if (want8)
         log_linef("%llu\t%lu\tstream_setup\tobj=%p\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw46=0x%04x\tret=0x%llx\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
@@ -706,7 +756,7 @@ static uint64_t VISE_CALL detour9(void* a, void* b)
     ++g_calls[9];
     uint32_t sh = station_hash(a);
     uint64_t r = orig(a, b);
-    if (sh == OUR_STATION || sh == FLASH_STATION) {
+    if (is_watched_station(sh)) {
         void* cat = NULL; uint32_t ch = 0; uint8_t cls = 0;
         if (rdptr(b, &cat) && cat && readable(cat, 0x10)) {
             cls = *(const volatile uint8_t*)cat;
@@ -734,7 +784,7 @@ static uint64_t VISE_CALL detour10(void* a, void* b, void* c)
     obj_info(b, &ph, &pcls, &pb1, &pcnt);
     if (readable((const char*)b + 5, 1)) nent = *(const volatile uint8_t*)((const char*)b + 5);
     uint64_t r = orig(a, b, c);
-    if ((sh == OUR_STATION || sh == FLASH_STATION) && should_log(10)) {
+    if (is_watched_station(sh) && should_log(10)) {
         char buf[900];
         int n = 0, i;
         void* arr = NULL;
@@ -776,7 +826,7 @@ static uint64_t VISE_CALL detour11(void* a, void* b, void* c, void* d)
     ++g_calls[11];
     uint64_t r = orig(a, b, c, d);
     uint32_t sh = station_hash(a);
-    if (sh == OUR_STATION || sh == FLASH_STATION) {
+    if (is_watched_station(sh)) {
         void* trk = NULL; void* cat2 = NULL; uint32_t ecnt = 0, rcnt = 0;
         static uint32_t last_entries = 0xFFFFFFFFu;
         static ULONGLONG last_t11 = 0;
@@ -963,7 +1013,7 @@ static uint64_t VISE_CALL detour12(void* a, void* b)
     safe_read(&h348, (const char*)a + 0x348, 8);
     watch_add_handle(h340, a);
     watch_add_handle(h348, a);
-    if (sh == OUR_STATION || sh == FLASH_STATION || (reason != 7u && should_log(12))) {
+    if (is_watched_station(sh) || (reason != 7u && should_log(12))) {
         uint64_t caller = (uint64_t)(uintptr_t)_ReturnAddress() - g_base;
         rd16((const char*)a + 0x50, &h);
         rd32((const char*)a + 0x54, &state);
@@ -974,7 +1024,7 @@ static uint64_t VISE_CALL detour12(void* a, void* b)
              a, sh, reason, (unsigned long long)caller, (unsigned)h, (unsigned)state, (unsigned)r58);
     }
     /* v0.5.5: deck fields for our station and Flash FM, reason 2 (fail) and 7 (normal end). */
-    if ((sh == OUR_STATION || sh == FLASH_STATION) && (reason == 2u || reason == 7u)) {
+    if (is_watched_station(sh) && (reason == 2u || reason == 7u)) {
         static ULONGLONG last_df = 0;
         static unsigned n_df = 0;
         ULONGLONG now = GetTickCount64();
@@ -1144,7 +1194,7 @@ static uint64_t VISE_CALL detour13(void* a)
     uint32_t nth = 99u;
     ++g_calls[13];
     sh = st_hash_cached(a);
-    if (sh == OUR_STATION || sh == FLASH_STATION) {
+    if (is_watched_station(sh)) {
         snap_deck(a, &b);
         nth = eval_seen_bump(a);
         snap = 1;
@@ -1298,7 +1348,7 @@ static uint64_t VISE_CALL detour17(void* a, void* b)
     uint16_t h = 0;
     ++g_calls[17];
     sh = st_hash_cached(a);
-    if (sh == OUR_STATION || sh == FLASH_STATION) {
+    if (is_watched_station(sh)) {
         rd32((const char*)a + 0x54, &old);
         rd16((const char*)a + 0x50, &h);
         ++g_logged[17];
@@ -1318,7 +1368,7 @@ static double VISE_CALL detour14(void* a)
     uint32_t sh;
     ++g_calls[14];
     sh = st_hash_cached(a);
-    if (sh != OUR_STATION && sh != FLASH_STATION) return r;
+    if (!is_watched_station(sh)) return r;
     if (!should_log(14)) return r;
     {
         void* p328 = NULL;
@@ -1342,7 +1392,7 @@ static double VISE_CALL detour15(void* a)
     uint32_t sh;
     ++g_calls[15];
     sh = st_hash_cached(a);
-    if (sh != OUR_STATION && sh != FLASH_STATION) return r;
+    if (!is_watched_station(sh)) return r;
     if (!should_log(15)) return r;
     {
         void* p340 = NULL;
@@ -1626,13 +1676,308 @@ static uint64_t VISE_CALL detour21(void* a, void* b, void* c, void* d)
     return r;
 }
 
+/* ---- Session 121 (v0.13.0): read-only race-chain observers + history ring probes ---- */
+typedef uint64_t (VISE_CALL *fn4dd_t)(void*, void*, double, double);
+typedef uint64_t (VISE_CALL *fn2d_t)(void*, double);
+
+/* Pure-read port of FUN_140d6aeb0 map lookup: station map at +0x3d0 (bucket array) / +0x3d8
+ * (count); node = {u32 hash; u32 pad; void* payload; void* next}. Returns the history object. */
+static void* hist_lookup(void* station, uint32_t cat_hash)
+{
+    uint32_t cnt = 0;
+    void* buckets = NULL;
+    void* node = NULL;
+    int i;
+    if (!station || !cat_hash) return NULL;
+    if (!rd32((const char*)station + 0x3d8, &cnt) || !cnt || cnt > 65536u) return NULL;
+    if (!rdptr((const char*)station + 0x3d0, &buckets) || !buckets) return NULL;
+    if (!rdptr((const char*)buckets + (size_t)(cat_hash % cnt) * 8u, &node) || !node) return NULL;
+    for (i = 0; i < 64 && node; ++i) {
+        uint32_t h = 0;
+        void* payload = NULL;
+        void* next = NULL;
+        if (!rd32(node, &h)) return NULL;
+        if (h == cat_hash) {
+            if (rdptr((const char*)node + 8, &payload)) return payload;
+            return NULL;
+        }
+        if (!rdptr((const char*)node + 0x10, &next)) return NULL;
+        node = next;
+    }
+    return NULL;
+}
+
+/* Ring head track pointer: hist +0x14 count, +0x18 head, +0x20 node-ptr array; node+8 = track. */
+static void* hist_ring_track(void* hist)
+{
+    uint32_t cnt = 0, head = 0;
+    void* arr = NULL;
+    void* node = NULL;
+    void* trk = NULL;
+    if (!hist) return NULL;
+    if (!rd32((const char*)hist + 0x14, &cnt) || !cnt) return NULL;
+    if (!rd32((const char*)hist + 0x18, &head)) return NULL;
+    if (!rdptr((const char*)hist + 0x20, &arr) || !arr) return NULL;
+    if (!rdptr((const char*)arr + (size_t)head * 8u, &node) || !node) return NULL;
+    if (!rdptr((const char*)node + 8, &trk)) return NULL;
+    return trk;
+}
+
+static uint32_t track_hash(void* trk)
+{
+    uint32_t h = 0;
+    if (trk) rd32((const char*)trk + 8, &h);
+    return h;
+}
+
+typedef struct {
+    void* p;
+    uint32_t sh;
+    int32_t st61c;
+    uint32_t st650, st655, hcnt;
+    void* hist;
+    void* ring;
+    uint32_t ring_h;
+} stinfo_t;
+
+static void stinfo_read(void* p, uint32_t cat_hash, stinfo_t* o)
+{
+    uint32_t v = 0;
+    uint8_t b = 0;
+    memset(o, 0, sizeof(*o));
+    o->p = p;
+    if (!p) return;
+    o->sh = station_hash(p);
+    rd32((const char*)p + 0x61c, &v); o->st61c = (int32_t)v;
+    if (safe_read(&b, (const char*)p + 0x650, 1)) o->st650 = b;
+    b = 0;
+    if (safe_read(&b, (const char*)p + 0x655, 1)) o->st655 = b;
+    rd32((const char*)p + 0x3d8, &o->hcnt);
+    o->hist = hist_lookup(p, cat_hash);
+    o->ring = hist_ring_track(o->hist);
+    o->ring_h = track_hash(o->ring);
+}
+
+/* 0x808300(station, stream, xmm2, xmm3): reschedule path; case 1 copies stream+0x2f0/+0x2f8
+ * into a request and calls stream_pick 0x245e150. Called only from 0x807870. Read-only. */
+static uint64_t VISE_CALL detour22(void* a, void* b, double x2, double x3)
+{
+    fn4dd_t orig = (fn4dd_t)g_orig[22];
+    uint32_t sh = station_hash(a);
+    int watch = is_watched_station(sh);
+    int want = should_log(22);
+    uint32_t s90 = 0, s54 = 0, cat_h = 0, trk_h = 0, f94 = 0, d9c = 0, f3ab = 0;
+    void* cat = NULL; void* trk = NULL; void* sa = NULL;
+    double out00 = 0.0, f88 = 0.0, d350 = 0.0;
+    uint32_t lc0 = 0, lc1 = 0, rbT = 0, rbS = 0, raT = 0, raS = 0;
+    void* newobj = NULL; uint32_t newtrk = 0;
+    uint64_t r;
+    stinfo_t tiT, tiS;
+    ++g_calls[22];
+    if (watch) { if (!want) ++g_logged[22]; want = 1; }
+    if (want) {
+        rd32((const char*)b + 0x90, &s90);
+        rd32((const char*)b + 0x54, &s54);
+        rdptr((const char*)b + 0x2f0, &cat);
+        rdptr((const char*)b + 0x2f8, &trk);
+        if (cat) rd32((const char*)cat + 8, &cat_h);
+        if (trk) rd32((const char*)trk + 8, &trk_h);
+        out00 = rdf64((const char*)b + 0x80);
+        f88 = rdf64((const char*)b + 0x88);
+        d350 = rdf64((const char*)b + 0x350);
+        rd32((const char*)b + 0x94, &f94);
+        rd32((const char*)b + 0x9c, &d9c);
+        safe_read(&f3ab, (const char*)b + 0x3ab, 1);
+        rd32((const char*)a + 0x14, &lc0);
+        rdptr(a, &sa);
+        stinfo_read(a, cat_h, &tiT); rbT = tiT.ring_h;
+        stinfo_read(sa, cat_h, &tiS); rbS = tiS.ring_h;
+    }
+    r = orig(a, b, x2, x3);
+    if (want) {
+        void* arr = NULL;
+        rd32((const char*)a + 0x14, &lc1);
+        if (lc1 && lc1 <= 64 && rdptr((const char*)a + 0x18, &arr) && arr) {
+            if (rdptr((const char*)arr + (size_t)(lc1 - 1) * 8u, &newobj) && newobj) {
+                void* nt = NULL;
+                if (rdptr((const char*)newobj + 0x2f8, &nt)) newtrk = track_hash(nt);
+            }
+        }
+        stinfo_read(a, cat_h, &tiT); raT = tiT.ring_h;
+        stinfo_read(sa, cat_h, &tiS); raS = tiS.ring_h;
+        log_linef("%llu\t%lu\tresched\tstation=0x%08x\tobj=%p\tstream=%p\tx2=%.4f\tx3=%.4f\ts90=%u\ts54=%u\tcat=%p\tcat_h=0x%08x\ttrk=%p\ttrk_h=0x%08x\tout00=%.4f\tf88=%.4f\td350=%.4f\tf94=%u\td9c=0x%08x\tf3ab=%u\tst61c=%d\tst650=%u\tlist=%u->%u\tnewobj=%p\tnewtrk=0x%08x\tringT=0x%08x->0x%08x\tringS=0x%08x->0x%08x\tcaller=0x%llx\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             sh, a, b, x2, x3, (unsigned)s90, (unsigned)s54, cat, cat_h, trk, trk_h,
+             out00, f88, d350, (unsigned)f94, d9c, (unsigned)f3ab, (int)tiT.st61c, (unsigned)tiT.st650,
+             (unsigned)lc0, (unsigned)lc1, newobj, newtrk, rbT, raT, rbS, raS,
+             (unsigned long long)((uint64_t)(uintptr_t)_ReturnAddress() - g_base));
+    }
+    return r;
+}
+
+/* 0x807870(station, xmm1): schedule fire; drains station+0x14/+0x18 and calls 0x808300 per
+ * pending stream. Read-only; logs the pending streams before and the station fields after. */
+static uint64_t VISE_CALL detour23(void* a, double t)
+{
+    fn2d_t orig = (fn2d_t)g_orig[23];
+    uint32_t sh = station_hash(a);
+    int watch = is_watched_station(sh);
+    int want = should_log(23);
+    char sbuf[768];
+    uint32_t lc0 = 0, lc1 = 0, cat_h = 0, st3ab = 0;
+    void* sa = NULL;
+    stinfo_t tiT, tiS;
+    uint32_t rbT = 0, rbS = 0, raT = 0, raS = 0;
+    uint64_t r;
+    ++g_calls[23];
+    sbuf[0] = 0;
+    if (watch) { if (!want) ++g_logged[23]; want = 1; }
+    if (want) {
+        uint32_t i;
+        void* arr = NULL;
+        rd32((const char*)a + 0x14, &lc0);
+        safe_read(&st3ab, (const char*)a + 0x3ab, 1);
+        if (lc0 && lc0 <= 64 && rdptr((const char*)a + 0x18, &arr) && arr) {
+            int n = 0;
+            for (i = 0; i < lc0 && i < 6u; ++i) {
+                void* o = NULL;
+                uint32_t ty = 0, stt = 0, cth = 0, tkh = 0;
+                void* cp = NULL; void* tp = NULL;
+                if (!rdptr((const char*)arr + (size_t)i * 8u, &o) || !o) continue;
+                rd32((const char*)o + 0x90, &ty);
+                rd32((const char*)o + 0x54, &stt);
+                if (rdptr((const char*)o + 0x2f0, &cp) && cp) { rd32((const char*)cp + 8, &cth); if (!cat_h) cat_h = cth; }
+                if (rdptr((const char*)o + 0x2f8, &tp)) tkh = track_hash(tp);
+                n += _snprintf(sbuf + n, sizeof(sbuf) - (size_t)n, "%s[%p ty=%u st=%u cat=0x%08x trk=0x%08x]",
+                               i ? ";" : "", o, (unsigned)ty, (unsigned)stt, cth, tkh);
+                if (n > (int)sizeof(sbuf) - 160) break;
+            }
+        }
+        rdptr(a, &sa);
+        stinfo_read(a, cat_h, &tiT); rbT = tiT.ring_h;
+        stinfo_read(sa, cat_h, &tiS); rbS = tiS.ring_h;
+    }
+    r = orig(a, t);
+    if (want) {
+        rd32((const char*)a + 0x14, &lc1);
+        stinfo_read(a, cat_h, &tiT); raT = tiT.ring_h;
+        stinfo_read(sa, cat_h, &tiS); raS = tiS.ring_h;
+        log_linef("%llu\t%lu\tsched_fire\tstation=0x%08x\tobj=%p\tt=%.4f\tst3a8=%.4f\tst3ab=%u\tst61c=%d\tst650=%u\tst655=%u\tlist=%u->%u\tcat_h=0x%08x\tstreams=%s\tringT=0x%08x->0x%08x\tringS=0x%08x->0x%08x\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             sh, a, t, rdf64((const char*)a + 0x3a8), (unsigned)st3ab, (int)tiT.st61c,
+             (unsigned)tiT.st650, (unsigned)tiT.st655, (unsigned)lc0, (unsigned)lc1, cat_h,
+             sbuf[0] ? sbuf : "-", rbT, raT, rbS, raS);
+    }
+    return r;
+}
+
+/* 0x1733e70(stream): history commit wrapper (0x1733f00 -> 0x1733f70 -> 0x245b0f0 -> 0x1733fb0).
+ * Hot on stock stations whose category is in the 0x245b170 whitelist (+0x3ab=1), so the no-op
+ * path is two direct loads (the original prologue loads the same fields) + throttle check. */
+static uint64_t VISE_CALL detour24(void* a)
+{
+    fn1_t orig = (fn1_t)g_orig[24];
+    uint64_t p308 = 0, p310 = 0;
+    int pending;
+    int want;
+    void* T = NULL; void* S = NULL;
+    uint32_t shT = 0, shS = 0, cat_h = 0, trk_h = 0, state = 0, f94 = 0, d9c = 0, f3ab = 0;
+    void* cat = NULL; void* trk = NULL;
+    double out00 = 0.0, f88 = 0.0, d350 = 0.0;
+    stinfo_t tiT, tiS;
+    uint32_t rbT = 0, rbS = 0, raT = 0, raS = 0;
+    uint64_t r;
+    ++g_calls[24];
+    if (!a) return orig(a);
+    p308 = *(const volatile uint64_t*)((const char*)a + 0x308);
+    p310 = *(const volatile uint64_t*)((const char*)a + 0x310);
+    pending = (p308 != 0 || p310 != 0);
+    if (pending) want = 1;
+    else want = should_log(24);
+    if (!want) return orig(a);
+    rdptr((const char*)a + 0x78, &T);
+    if (T) rdptr(T, &S);
+    shT = station_hash(T);
+    shS = station_hash(S);
+    rdptr((const char*)a + 0x2f0, &cat);
+    rdptr((const char*)a + 0x2f8, &trk);
+    if (cat) rd32((const char*)cat + 8, &cat_h);
+    if (trk) rd32((const char*)trk + 8, &trk_h);
+    rd32((const char*)a + 0x54, &state);
+    rd32((const char*)a + 0x94, &f94);
+    rd32((const char*)a + 0x9c, &d9c);
+    safe_read(&f3ab, (const char*)a + 0x3ab, 1);
+    out00 = rdf64((const char*)a + 0x80);
+    f88 = rdf64((const char*)a + 0x88);
+    d350 = rdf64((const char*)a + 0x350);
+    stinfo_read(T, cat_h, &tiT); rbT = tiT.ring_h;
+    stinfo_read(S, cat_h, &tiS); rbS = tiS.ring_h;
+    r = orig(a);
+    stinfo_read(T, cat_h, &tiT); raT = tiT.ring_h;
+    stinfo_read(S, cat_h, &tiS); raS = tiS.ring_h;
+    if (pending) ++g_logged[24];
+    log_linef("%llu\t%lu\tcommit\tobj=%p\tT=%p\tS=%p\tstationT=0x%08x\tstationS=0x%08x\tp308=0x%llx\tp310=0x%llx\tp308_after=0x%llx\tp310_after=0x%llx\tcat=%p\tcat_h=0x%08x\ttrk=%p\ttrk_h=0x%08x\tstate=%u\tf94=%u\td9c=0x%08x\tout00=%.4f\tf88=%.4f\td350=%.4f\tf3ab=%u\tst61cT=%d\tst650T=%u\tst61cS=%d\tst650S=%u\thistT=%p\thistS=%p\tringT=0x%08x->0x%08x\tringS=0x%08x->0x%08x\tcaller=0x%llx\tret=0x%llx\n",
+         (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+         a, T, S, shT, shS, (unsigned long long)p308, (unsigned long long)p310,
+         (unsigned long long)(*(const volatile uint64_t*)((const char*)a + 0x308)),
+         (unsigned long long)(*(const volatile uint64_t*)((const char*)a + 0x310)),
+         cat, cat_h, trk, trk_h, (unsigned)state, (unsigned)f94, d9c, out00, f88, d350,
+         (unsigned)f3ab, (int)tiT.st61c, (unsigned)tiT.st650, (int)tiS.st61c, (unsigned)tiS.st650,
+         tiT.hist, tiS.hist, rbT, raT, rbS, raS,
+         (unsigned long long)((uint64_t)(uintptr_t)_ReturnAddress() - g_base),
+         (unsigned long long)r);
+    return r;
+}
+
+/* 0x245e880(station, out_pair, cat_ptr_ptr): sequential pick (flags_byte=3) reading the history
+ * ring head via 0x1cc3e0. Logs cat, ring head before/after on both maps and the chosen track. */
+static uint64_t VISE_CALL detour25(void* a, void* b, void* c)
+{
+    fn3_t orig = (fn3_t)g_orig[25];
+    uint32_t sh = station_hash(a);
+    int watch = is_watched_station(sh);
+    int want = should_log(25);
+    void* cat0 = NULL; void* cat1 = NULL;
+    void* out0 = NULL; void* out1 = NULL; void* out2 = NULL;
+    void* S = NULL;
+    uint32_t cat_h0 = 0, cat_h1 = 0, trk_h = 0, f64f = 0, rbT = 0, rbS = 0, raT = 0, raS = 0;
+    stinfo_t tiT, tiS;
+    uint64_t r;
+    ++g_calls[25];
+    if (watch) { if (!want) ++g_logged[25]; want = 1; }
+    if (want) {
+        uint8_t b64 = 0;
+        if (c) { rdptr(c, &cat0); if (cat0) rd32((const char*)cat0 + 8, &cat_h0); }
+        rdptr(a, &S);
+        stinfo_read(a, cat_h0, &tiT); rbT = tiT.ring_h;
+        stinfo_read(S, cat_h0, &tiS); rbS = tiS.ring_h;
+        if (safe_read(&b64, (const char*)a + 0x64f, 1)) f64f = b64;
+    }
+    r = orig(a, b, c);
+    if (want) {
+        if (c) { rdptr(c, &cat1); if (cat1) rd32((const char*)cat1 + 8, &cat_h1); }
+        if (b) { rdptr(b, &out0); rdptr((const char*)b + 8, &out1); rdptr((const char*)b + 16, &out2); }
+        trk_h = track_hash(out0);
+        stinfo_read(a, cat_h0, &tiT); raT = tiT.ring_h;
+        stinfo_read(S, cat_h0, &tiS); raS = tiS.ring_h;
+        log_linef("%llu\t%lu\tseq_pick\tstation=0x%08x\tobj=%p\tcat=%p\tcat_h=0x%08x\tcat_after=%p\tcat_h_after=0x%08x\tflags64f=%u\tst61c=%d\tst650=%u\tst3a8=%.4f\tlist=%u\tringT=0x%08x->0x%08x\tringS=0x%08x->0x%08x\tout0=%p\tout1=%p\tout2=%p\ttrk_h=0x%08x\tret=0x%llx\tcaller=0x%llx\n",
+             (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+             sh, a, cat0, cat_h0, cat1, cat_h1, (unsigned)f64f, (int)tiT.st61c,
+             (unsigned)tiT.st650, rdf64((const char*)a + 0x3a8), (unsigned)tiT.hcnt,
+             rbT, raT, rbS, raS, out0, out1, out2, trk_h,
+             (unsigned long long)r,
+             (unsigned long long)((uint64_t)(uintptr_t)_ReturnAddress() - g_base));
+    }
+    return r;
+}
+
 static void* kDetour[HOOK_COUNT] = {
     (void*)&detour0, (void*)&detour1, (void*)&detour2, (void*)&detour3,
     (void*)&detour4, (void*)&detour5, (void*)&detour6,
     (void*)&detour7, (void*)&detour8, (void*)&detour9, (void*)&detour10, (void*)&detour11,
     (void*)&detour12, (void*)&detour13, (void*)&detour14, (void*)&detour15,
     (void*)&detour16, (void*)&detour17, (void*)&detour18, (void*)&detour19, (void*)&detour20,
-    (void*)&detour21
+    (void*)&detour21, (void*)&detour22, (void*)&detour23, (void*)&detour24, (void*)&detour25
 };
 
 static void log_host(vise_log_level_t level, const char* text)
@@ -1646,7 +1991,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.12.0";
+    static const char kVer[] = "0.13.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -1686,7 +2031,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.12.0 session 108 (22 hooks; ALL read-only; new detour21 v_writer on FUN_140035c50 0x35C50 4 args: h/param_3/param_4/r1/v/w/caller + shared bridge Local\\KonchelgaVWriterBridge.v1 for probe v0.40.0; detour20 voice_start + KonchelgaVoiceBridge.v1; detour19 state_set; detour18 bundle_dtor; detour16 release_eval v2; detour17 state_wr; detour13 state5_delta; seek_desc NOT hooked; kill_fields/kill_hex; id registry probe 0x764E3A0/0x4E66270)\n");
+    log_linef("# konchelga runtime hooks v0.13.0 session 121 (26 hooks; ALL read-only; new detour22 resched on 0x808300 4 args, detour23 sched_fire on 0x807870 2 args, detour24 commit on 0x1733E70 1 arg (hot, throttled unless pending), detour25 seq_pick on 0x245E880 3 args; MOBLAND station 0x657C50D8 + TL 0x45E3F4FD + 3 tracks added to watched filters and scan_targets mask 0x20/0x40/0x80/0x100/0x200; prior: detour21 v_writer on 0x35C50; detour20 voice_start; detour19 state_set; detour18 bundle_dtor; detour16 release_eval v2; detour17 state_wr; detour13 state5_delta; seek_desc NOT hooked)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);
