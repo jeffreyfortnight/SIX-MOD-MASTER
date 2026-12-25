@@ -45,13 +45,16 @@ import {
   download,
   readTrack,
   square,
+  LOCALES,
   type Station,
   type Track,
   type Build,
 } from "./studio";
 import { Player, Art } from "./Player";
+import { Release } from "./Release";
+import { getBridge, toArrayBuffer } from "./bridge";
 
-const tabs = ["Редактор", "Мои станции", "Сборки"];
+const tabs = ["Редактор", "Мои станции", "Сборки", "Release"];
 function Modal({
   name,
   children,
@@ -140,6 +143,8 @@ export default function App() {
     [editing, edit] = useState(""),
     [draft, write] = useState(""),
     [artist, credit] = useState(""),
+    [iconUrl, setIconUrl] = useState(""),
+    [urlBusy, setUrlBusy] = useState(false),
     [motion, animate] = useState(localStorage.sixMotion !== "no");
   const backup = useRef<HTMLInputElement>(null),
     photo = useRef<HTMLInputElement>(null),
@@ -257,6 +262,34 @@ export default function App() {
       work("");
     }
   }
+  async function loadIconFromUrl() {
+    const url = iconUrl.trim();
+    if (!url || urlBusy) return;
+    const bridge = getBridge();
+    if (!bridge) {
+      say("Icon from URL is available in the desktop app only");
+      return;
+    }
+    setUrlBusy(true);
+    try {
+      const res = await bridge.iconFromUrl(url);
+      if (!res.ok || !res.bytes) {
+        say(res.error || "Could not load the image");
+        return;
+      }
+      const blob = new Blob([toArrayBuffer(res.bytes)], {
+        type: res.contentType || "image/png",
+      });
+      update({ cover: await square(blob) });
+      close();
+      setIconUrl("");
+      say("Icon updated (768×768 PNG)");
+    } catch (err) {
+      say(err instanceof Error ? err.message : "Could not load the image");
+    } finally {
+      setUrlBusy(false);
+    }
+  }
   async function add(files: FileList | null) {
     hover("");
     if (!files?.length || busy) return;
@@ -311,7 +344,7 @@ export default function App() {
       <header>
         <Logo />
         <nav>
-          {[SlidersHorizontal, Radio, Boxes].map((Icon, i) => (
+          {[SlidersHorizontal, Radio, Boxes, CloudUpload].map((Icon, i) => (
             <button
               key={i}
               className={tab === i ? "active" : ""}
@@ -587,6 +620,8 @@ export default function App() {
               )}
             </section>
           </>
+        ) : tab === 3 ? (
+          <Release stations={stations} onNotice={say} />
         ) : (
           <section className="library">
             <div className="library-title">
@@ -771,6 +806,98 @@ export default function App() {
               </button>
             </>
           )}
+          {modal === "Station locales & loudness" && (
+            <>
+              <p>
+                Optional in-game station name per locale for{" "}
+                <b>{name || "this station"}</b>. Empty fields fall back to the
+                base name. 13 game locales.
+              </p>
+              <div className="locales">
+                {LOCALES.map((locale) => (
+                  <label key={locale}>
+                    {locale}
+                    <input
+                      value={station.nameLocales?.[locale] || ""}
+                      maxLength={36}
+                      placeholder={name}
+                      onChange={(e) =>
+                        update({
+                          nameLocales: {
+                            ...(station.nameLocales || {}),
+                            [locale]: e.target.value,
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+              <label className="toggle">
+                Keep original loudness
+                <input
+                  type="checkbox"
+                  checked={Boolean(station.keepOriginalLoudness)}
+                  onChange={() =>
+                    update({
+                      keepOriginalLoudness: !station.keepOriginalLoudness,
+                    })
+                  }
+                />
+              </label>
+              {station.keepOriginalLoudness && (
+                <p className="rel-warn">
+                  Normalization to −10.3 LUFS is skipped: this station&apos;s
+                  tracks may be quieter or louder than stock radio and may peak
+                  above −1 dBTP.
+                </p>
+              )}
+              <button
+                className="primary"
+                onClick={() => {
+                  const cleaned = Object.fromEntries(
+                    Object.entries(station.nameLocales || {}).filter(([, v]) =>
+                      v.trim(),
+                    ),
+                  );
+                  update({ nameLocales: cleaned });
+                  close();
+                  say("Station locales & loudness saved");
+                }}
+              >
+                Save
+              </button>
+            </>
+          )}
+          {modal === "Icon from URL" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                loadIconFromUrl();
+              }}
+            >
+              <label>
+                Image URL (http/https)
+                <input
+                  autoFocus
+                  value={iconUrl}
+                  onChange={(e) => setIconUrl(e.target.value)}
+                  placeholder="https://example.com/cover.png"
+                  spellCheck={false}
+                />
+              </label>
+              <p className="rel-hint">
+                The image is downloaded by the desktop app (private addresses
+                are rejected) and cropped to a 768×768 PNG icon.
+              </p>
+              <button
+                className="primary"
+                disabled={!iconUrl.trim() || urlBusy}
+              >
+                {urlBusy ? "Loading…" : "Load icon"}
+              </button>
+            </form>
+          )}
           {modal === "Станция" && (
             <>
               <button onClick={() => promptName(false)}>
@@ -785,6 +912,19 @@ export default function App() {
               >
                 <Camera />
                 Сменить иконку
+              </button>
+              <button
+                onClick={() => {
+                  setIconUrl("");
+                  show("Icon from URL");
+                }}
+              >
+                <CloudUpload />
+                Icon from URL
+              </button>
+              <button onClick={() => show("Station locales & loudness")}>
+                <Settings />
+                Translations &amp; loudness
               </button>
               <button
                 onClick={() =>
@@ -874,10 +1014,20 @@ export default function App() {
                 </div>
               </div>
               <p>
-                Сейчас доступен пакет исходников: иконка, аудио и station.json.
-                Нативный сборщик GTA VI ещё не подключён. Этот ZIP нельзя
-                установить в игру.
+                Собрать ZIP исходников одной станции (иконка, аудио,
+                station.json) для обмена и резервной копии. Настоящая сборка
+                слоя и установка в игру — на вкладке <b>Release</b> (сборка
+                всех станций проекта, проверка, установка и откат).
               </p>
+              <button
+                onClick={() => {
+                  close();
+                  go(3);
+                }}
+              >
+                <CloudUpload />
+                Открыть вкладку Release
+              </button>
               {!cover && (
                 <button
                   onClick={() => {

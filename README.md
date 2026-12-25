@@ -200,10 +200,12 @@ foggy снова), по желанию PM; после закрытия — `fini
   `trackid`, `WheelPosition`); мост `ui/six-radio-editor/{bridge-core.cjs,preload.cjs,desktop.cjs}` (sandboxed
   `window.sixBridge`, валидируемые IPC, `target_busy`, отмена, `iconFromUrl` с SSRF-проверками). Тесты: адаптер 50,
   сборщик 17, `session.py tests` 309 OK (skipped 56), node 12/12; изолированный smoke install/upgrade/rollback/
-  uninstall настоящим vicerpf — PASS; VODKA и игра не трогались. Renderer (`src/`) к мосту ещё не подключён.
-- [ ] **SIX Radio Editor — подключение renderer:** `window.sixBridge` в `ui/six-radio-editor/src/` (проверить /
-  собрать / установить / откатить, выбор цели, лог `six:event`, любая картинка → 768×768 PNG, чекбокс «оригинал»,
-  переводы 13 локалей, экспорт `project.json`).
+  uninstall настоящим vicerpf — PASS; VODKA и игра не трогались.
+- [x] **SIX Radio Editor — renderer подключён к `window.sixBridge` (сессия 123):** `src/bridge.ts`, вкладка
+  **Release** (`src/Release.tsx`: цель VODKA/custom, Check/Build/Verify/Install/Rollback/Cancel, лог `six:event`,
+  пины `trackid`, чекбокс «оригинал»), `projectBundle` (`six.radio.project/1`), модалки «Translations & loudness»
+  (13 локалей) и «Icon from URL» (768×768 PNG). Проверено: tsc 0 ошибок, `npm run build` OK, node 12/12, бандл
+  прогнан `editor_build.py plan --project` → `ok: true`. GUI-прогон Electron — за владельцем.
 - [x] **Прогон 62 + лечение дублей (сессии 121–123):** хуки v0.13.0/проба v0.42.0 сняли полную логику MOBLAND и
   миллисекундную гонку; причина доказана, хуки v0.14.0 (ранний коммит истории на входе `state5_eval`, opt-out
   `KONCHELGA_NO_FIX=1`) установлены, `session 123 READY` — короткий проверочный прогон 63 за владельцем.

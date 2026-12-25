@@ -1291,3 +1291,21 @@ SIX Radio Editor, плюс задача расширения UI колеса, е
   v0.13.0 из `work/session122/backup/disabled_konchelga_runtime_hooks.asi` (`838f7afc…a35e`).
 - **Не доказано (закроет run 63):** что ранний коммит успевает до предвыбора в живом запуске, что дублей нет на слух
   и в логах, и что write-путь не даёт побочных эффектов.
+
+### 20.5 SIX Radio Editor: renderer подключён к `window.sixBridge` (сессия 123) [код; проверено сборкой и планом]
+
+- `src/bridge.ts` — типизированный клиент моста (`getBridge()` возвращает `null` в обычном браузере; `targetFields`
+  не шлёт `customModsDir` для `vodka`; `issueLines`, `toArrayBuffer`).
+- `src/Release.tsx` — вкладка **Release** (англ.): цель `VODKA (mods/rpf)` / `Custom folder` + `targets`-статус,
+  чекбокс «keep original loudness» с предупреждением, переиспользование `trackid`-пинов (`pins` последнего
+  `plan`/`build`), версия слоя, кнопки Check (plan) / Build layer / Verify installed / Install to target / Rollback /
+  Cancel job (install/rollback — только с галочкой «The game is closed»), таблица плана, issues/warnings, сырой JSON,
+  лог событий `six:event`; экспорт проектного бандла.
+- `src/studio.ts`: `LOCALES` (13), `Station.nameLocales` / `keepOriginalLoudness`, `projectBundle(stations)` → ZIP
+  `six.radio.project/1` (`project.json` + `stations/<k>/station.json`, `icon.png` 768×768 RGBA, `audio/NNN.<ext>`).
+- `src/App.tsx`: 4-я вкладка Release; в меню станции — «Translations & loudness» (13 локалей + оригинал громкости) и
+  «Icon from URL» (`iconFromUrl` → 768×768 PNG); «Собрать мод» (ZIP исходников одной станции) ведёт на Release.
+- Проверено: `npx tsc --noEmit` 0 ошибок, `npm run build` OK (`dist/index.html` 2.15 МБ), `node --test
+  bridge-core.test.cjs` 12/12, ZIP по структуре `projectBundle` → `editor_build.py plan --project` `ok: true`
+  (`trackid 1013`, `nameLocales`, `original_loudness`, `pins`). GUI-запуск Electron и реальные build/install из
+  интерфейса не выполнялись; перевод старых русских подписей наброска на английский — следующий шаг UI.

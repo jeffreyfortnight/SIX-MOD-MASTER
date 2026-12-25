@@ -12,11 +12,31 @@ export type Track = {
   seconds: number;
   source?: string;
 };
+export const LOCALES = [
+  "american",
+  "brazilian",
+  "chinesesimp",
+  "chinesetrad",
+  "french",
+  "german",
+  "italian",
+  "japanese",
+  "korean",
+  "mexican",
+  "polish",
+  "russian",
+  "spanish",
+] as const;
+export type Locale = (typeof LOCALES)[number];
 export type Station = {
   id: string;
   name: string;
   cover: string;
   tracks: Track[];
+  /** Optional in-game station name per locale (schema six.radio.source/1 -> nameLocales). */
+  nameLocales?: Partial<Record<Locale, string>>;
+  /** Keep original track loudness (skip -10.3 LUFS normalization). */
+  keepOriginalLoudness?: boolean;
 };
 export type Build = {
   id: string;
@@ -129,6 +149,120 @@ export async function readTrack(file: File): Promise<Track> {
     source: file.name,
   };
 }
+export function cleanLocales(
+  src?: Partial<Record<Locale, string>>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const l of LOCALES) {
+    const v = (src?.[l] || "").trim();
+    if (v) out[l] = v;
+  }
+  return out;
+}
+
+export type ProjectBundle = {
+  blob: Blob;
+  filename: string;
+  stations: number;
+  tracks: number;
+};
+
+/**
+ * Build the project bundle consumed by `editor_build.py plan/build --project`:
+ *   project.json                     {"schema":"six.radio.project/1","stations":[{"dir":"stations/1"}...]}
+ *   stations/<k>/station.json        six.radio.source/1 (+ nameLocales, keepOriginalLoudness)
+ *   stations/<k>/icon.png            768x768 RGBA PNG (square())
+ *   stations/<k>/audio/NNN.<ext>     original audio bytes (no transcode here; builder encodes AWC)
+ * All stations in the project are included in editor order (order defines WheelPosition).
+ */
+export async function projectBundle(
+  stations: Station[],
+  progress: (message: string) => void,
+): Promise<ProjectBundle> {
+  if (!stations.length) throw Error("Add at least one station first");
+  const zip = new JSZip();
+  const dirs: { dir: string }[] = [];
+  let totalTracks = 0;
+  for (const [si, s] of stations.entries()) {
+    const label = s.name.trim() || `Station ${si + 1}`;
+    if (!s.name.trim()) throw Error(`Station ${si + 1}: name is empty`);
+    if (!s.cover) throw Error(`${label}: add a station icon first`);
+    if (!s.tracks.length) throw Error(`${label}: add at least one track`);
+    if (s.tracks.length > 5000)
+      throw Error(`${label}: more than 5000 tracks are not supported`);
+    const dir = `stations/${si + 1}`;
+    progress(
+      `Packing station ${si + 1}/${stations.length}: ${label} (${s.tracks.length} tracks)`,
+    );
+    const cover = await square(await load(s.cover));
+    zip.file(`${dir}/icon.png`, cover.split(",")[1], { base64: true });
+    const tracks = [];
+    for (const [i, t] of s.tracks.entries()) {
+      const ext = t.format.toLowerCase();
+      const path = `audio/${String(i + 1).padStart(3, "0")}.${ext}`;
+      if (!/^(mp3|wav|flac|ogg|m4a|opus|aac)$/.test(ext))
+        throw Error(`${label}: unsupported format of track ${i + 1}`);
+      if (!t.title.trim()) throw Error(`${label}: track ${i + 1} has no title`);
+      if (!t.artist.trim())
+        throw Error(`${label}: track ${i + 1} has no artist`);
+      if (!(t.seconds > 0)) throw Error(`${label}: track ${i + 1} has no duration`);
+      const data = typeof t.file === "string" ? await load(t.file) : t.file;
+      zip.file(`${dir}/${path}`, data);
+      const src = t.source && !/[\\/]/.test(t.source) ? t.source : undefined;
+      tracks.push({
+        id: t.id,
+        path,
+        artist: t.artist.trim().slice(0, 100),
+        title: t.title.trim().slice(0, 120),
+        durationMs: Math.round(t.seconds * 1000),
+        ...(src ? { source: src } : {}),
+      });
+      totalTracks++;
+    }
+    const nameLocales = cleanLocales(s.nameLocales);
+    zip.file(
+      `${dir}/station.json`,
+      JSON.stringify(
+        {
+          schema: "six.radio.source/1",
+          stationId: s.id,
+          name: s.name.trim(),
+          ...(Object.keys(nameLocales).length ? { nameLocales } : {}),
+          keepOriginalLoudness: Boolean(s.keepOriginalLoudness),
+          mode: "add",
+          icon: "icon.png",
+          tracks,
+        },
+        null,
+        2,
+      ),
+    );
+    dirs.push({ dir });
+  }
+  zip.file(
+    "project.json",
+    JSON.stringify(
+      {
+        schema: "six.radio.project/1",
+        stations: dirs,
+        keepOriginalLoudness: false,
+      },
+      null,
+      2,
+    ),
+  );
+  const blob = await zip.generateAsync(
+    { type: "blob", streamFiles: true },
+    (p) => progress(`Packing project: ${Math.floor(p.percent)}%`),
+  );
+  return {
+    blob,
+    filename: "six-radio-project.zip",
+    stations: stations.length,
+    tracks: totalTracks,
+  };
+}
+
 export function download(file: Blob, name: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file);

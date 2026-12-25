@@ -19,9 +19,25 @@
   `preload.cjs` (sandboxed `window.sixBridge`), `desktop.cjs` (каналы `six:info|targets|status|plan|build|verify|
   install|rollback|cancel|icon-from-url`, события `six:event`). Сборка слоя — `mods/konchelga_radio/tools/
   editor_build.py` (ступень 2, см. `docs/EDITOR_ADAPTER.md`), валидация/план — `editor_adapter.py`.
-  **Renderer (`src/`) к `window.sixBridge` ещё не подключён** — в интерфейсе по-прежнему только локальный
-  экспорт ZIP (кнопок «Проверить/Собрать/Установить/Откатить» и полей `nameLocales`/чекбокса громкости нет).
-  Тесты моста: `node --test bridge-core.test.cjs` — 12/12.
+  **Renderer подключён к `window.sixBridge` (сессия 123):** `src/bridge.ts` (типизированный клиент, в браузере
+  `null`), `src/Release.tsx` — вкладка **Release** (англ. подписи): цель `VODKA (mods/rpf)` / `Custom folder`,
+  статус цели (`installed`, `rollback available`, `game running`, база staging, tools/Python), опции (глобальный
+  чекбокс «keep original loudness» с предупреждением, переиспользование `trackid`-пинов из последнего
+  `plan`/`build`, необязательная версия слоя), кнопки **Check (plan) / Build layer / Verify installed / Install
+  to target / Rollback / Cancel job** (установка/откат требуют галочку «The game is closed»), таблица плана
+  (станции, `trackid`, `hash`, `wheel_pos`), issues/warnings, сырой JSON-отчёт, живой лог `six:event`.
+  В станции — модалка **«Translations & loudness»** (13 локалей имени + чекбокс «Keep original loudness»),
+  **«Icon from URL»** (через `iconFromUrl` моста, SSRF-фильтр; любая картинка → 768×768 PNG). `src/studio.ts`:
+  `LOCALES`, `Station.nameLocales` / `keepOriginalLoudness`, `projectBundle(stations)` → ZIP `six.radio.project/1`
+  (все станции проекта, `project.json` + `stations/<k>/…`). Кнопка «Собрать мод» по-прежнему экспортирует
+  исходники одной станции (`six.radio.source/1`) и ведёт на вкладку Release.
+  **Проверено:** `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (single-file `dist/index.html` 2.15 МБ);
+  `node --test bridge-core.test.cjs` — 12/12; ZIP по структуре `projectBundle` прогнан `editor_build.py plan
+  --project` → `ok: true` (1 станция/1 трек, `trackid 1013`, `nameLocales` приняты, `keepOriginalLoudness` →
+  `original_loudness`, `pins` получены). **GUI-запуск Electron и реальные build/install из интерфейса в сессии
+  123 не выполнялись** (VODKA/игра не трогались; для установки нужен закрытый клиент и готовность владельца).
+  Язык: новый блок Release/модалки — английский; полный перевод существующих русских подписей наброска
+  (`App.tsx`, `Player.tsx`) — отдельным шагом (ответ владельца: интерфейс — английский).
 - **Сборка (Windows x64):** `npm ci` → `npm run build` → `npx electron desktop.cjs` (или
   `build-windows.cmd` для portable EXE). Готовый `release/SIX-Radio-Editor.exe` в git **не входит**
   (в папке лежат только `release/SHA256.txt` и `release/.icon-ico/icon.ico`); `node_modules/` и
@@ -61,10 +77,11 @@
    (`targets`/`plan`/`build`/`verify`/`install`/`rollback`: AWC Opus 256k/20 мс −10.3 LUFS или оригинал, объекты
    `music_common`/`sounds_common`, `BankSizes`, ZMT, иконка 768→512 PNG, 13 локалей, гейты, бэкап/откат).
    Контракт, CLI и результаты проверок — [`docs/EDITOR_ADAPTER.md`](../docs/EDITOR_ADAPTER.md).
-2. **Renderer:** подключить `window.sixBridge` в `src/` — выбор цели (VODKA/папка), «Проверить», «Собрать»,
-   «Установить», «Откатить», лог `six:event`; любая картинка → 768×768 PNG; чекбокс «оставить громкость
-   оригинала» с предупреждением; переводы имени по 13 локалям; экспорт проектного бандла `project.json` +
-   `stations/<k>/…`. Успех не отмечать по одному факту создания ZIP.
+2. **Renderer — сделано в сессии 123** (см. «Статус» выше): `src/bridge.ts`, `src/Release.tsx`, `projectBundle`
+   и модалки локалей/иконки из URL. **Осталось по UI:** (а) GUI-проверка Electron-приложения владельцем
+   (`npx electron desktop.cjs` или portable EXE): Release → Check → Build → Install → Rollback на закрытой игре;
+   (б) перевести существующие русские подписи наброска на английский (ответ владельца — интерфейс английский);
+   (в) опционально: редактор пинов `trackid`, прогресс-бар сборки по строкам `six:event`.
 3. **Свой `.rpf` пак** вместо временного хоста `flash_fm.rpf` (`AWC_HOST`/`TABLE1_PREFIX`) — отдельным шагом.
 4. **Другие лаунчеры:** профили целей кроме `vodka`/`custom` (нужны их правила загрузки модов); слой
    лаунчер-агностичный (RPF-дельта + манифест).

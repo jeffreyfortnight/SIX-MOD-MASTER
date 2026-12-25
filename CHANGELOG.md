@@ -46,6 +46,28 @@
   переход на MOBLAND, по желанию PM; решающая таблица; откат `KONCHELGA_NO_FIX=1` или v0.13.0).
 - **Документы:** `evidence/run62/ANALYSIS.md` (новый), `evidence/run63/PROTOCOL.md` (новый), `evidence/README.md`
   (+3 строки), `docs/RADIO_FULL_PICTURE.md` §20, `docs/KONCHELGA_ROADMAP.md` D81, `PROJECT_STATE.md` (снимок).
+- **SIX Radio Editor — renderer к `window.sixBridge` (продолжение UI, сессия 123):** новые
+  `ui/six-radio-editor/src/bridge.ts` (типы `SixBridge`/`SixEvent`, `getBridge()` → `null` в браузере, `targetFields`,
+  `issueLines`, `toArrayBuffer`), `src/Release.tsx` (вкладка **Release**, англ. подписи): цель `vodka`/`custom` +
+  `targets`-статус (установленный мод, `rollback_available`, `game_running`, база staging, tools/Python), глобальный
+  чекбокс «keep original loudness» с предупреждением, переиспользование `trackid`-пинов (`pins` из последнего
+  `plan`/`build`), необязательная версия слоя, кнопки **Check (plan) / Build layer / Verify installed / Install to
+  target / Rollback / Cancel job** (install/rollback только при галочке «The game is closed» → `closedConfirmed:
+  true`), таблица плана (станции, `trackid`, `hash`, `wheel_pos`), issues/warnings, сырой JSON-отчёт, живой лог
+  событий `six:event` (`log`/`job-start`/`job-end`), экспорт проектного бандла. `src/studio.ts`: `LOCALES` (13),
+  `Station.nameLocales` / `Station.keepOriginalLoudness`, `cleanLocales`, `projectBundle(stations)` → ZIP
+  `six.radio.project/1` (`project.json` + `stations/<k>/station.json` + `icon.png` 768×768 RGBA + `audio/NNN.<ext>`
+  без перекодирования; валидация имени/иконки/треков/форматов/длительности; лимит 5000 треков). `src/App.tsx`:
+  4-я вкладка `Release` (иконка `CloudUpload`), модалки станции «Translations & loudness» (13 локалей имени +
+  чекбокс оригинала с предупреждением) и «Icon from URL» (`iconFromUrl` моста, байты → `square()` 768×768 PNG),
+  «Собрать мод» объясняет разницу ZIP исходников vs Release и ведёт на вкладку. `src/index.css`: блок `.rel-*`,
+  `.locales`, `.mono`. **Проверено:** `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (single-file
+  `dist/index.html` 2 153.49 КБ / 1 351.21 КБ gzip); `node --test bridge-core.test.cjs` — 12/12; ZIP, собранный по
+  точной структуре `projectBundle` (1 станция, `nameLocales` american/russian, `keepOriginalLoudness: true`, демо
+  `demo0.mp3`), прогнан `editor_build.py plan --project` (read-only) → `ok: true`, `trackid 1013`, `wheel_pos 26000`,
+  предупреждения `original_loudness`/`wheel_capacity_unproven`, `pins` получены. **Не проверено:** GUI-запуск
+  Electron и реальные build/install из интерфейса в этой сессии не выполнялись; VODKA и игра не трогались.
+  Документы: `ui/README.md`, `docs/EDITOR_ADAPTER.md` (статус и раздел «Renderer (сессия 123)»).
 
 ## Сессия 121/122 (25.12.2026) — прогон 62: хуки v0.13.0 (MOBLAND в фильтрах + наблюдатели гонки), проба v0.42.0 (цель `mob` + `mob1..mob3`), `session 122 READY`
 

@@ -1,0 +1,120 @@
+/**
+ * Typed client for the sandboxed `window.sixBridge` preload (see preload.cjs / bridge-core.cjs).
+ * In a plain browser (vite dev / preview without Electron) getBridge() returns null and the
+ * Release panel stays disabled — the draft editor still works locally.
+ */
+export type TargetProfile = "vodka" | "custom";
+
+export type TargetPayload = {
+  profile: TargetProfile;
+  customModsDir?: string;
+  layer?: string;
+};
+
+export type SixEvent =
+  | {
+      type: "job-start";
+      jobId: string;
+      requestId?: string | null;
+      op: string;
+    }
+  | {
+      type: "job-end";
+      jobId: string;
+      requestId?: string | null;
+      op: string;
+      ok: boolean;
+      exitCode: number;
+    }
+  | {
+      type: "log";
+      op: string;
+      jobId?: string | null;
+      requestId?: string | null;
+      stream: string;
+      line: string;
+    };
+
+export type BridgeResult = {
+  ok?: boolean;
+  error?: string;
+  code?: string;
+  exitCode?: number;
+  [key: string]: unknown;
+};
+
+export type IconFromUrlResult = BridgeResult & {
+  bytes?: Uint8Array | ArrayBuffer | number[];
+  contentType?: string;
+  finalUrl?: string;
+};
+
+export type SixBridge = {
+  isDesktop: boolean;
+  info(): Promise<BridgeResult>;
+  targets(payload?: TargetPayload): Promise<BridgeResult>;
+  status(payload?: { customModsDir?: string }): Promise<BridgeResult>;
+  plan(payload: Record<string, unknown>): Promise<BridgeResult>;
+  build(payload: Record<string, unknown>): Promise<BridgeResult>;
+  verify(payload: Record<string, unknown>): Promise<BridgeResult>;
+  install(payload: Record<string, unknown>): Promise<BridgeResult>;
+  rollback(payload: Record<string, unknown>): Promise<BridgeResult>;
+  cancel(payload: { requestId?: string; jobId?: string }): Promise<BridgeResult>;
+  iconFromUrl(url: string): Promise<IconFromUrlResult>;
+  onEvent(callback: (event: SixEvent) => void): () => void;
+};
+
+export function getBridge(): SixBridge | null {
+  const holder = window as unknown as { sixBridge?: SixBridge };
+  const b = holder.sixBridge;
+  if (
+    b &&
+    typeof b.isDesktop === "boolean" &&
+    typeof b.plan === "function" &&
+    typeof b.build === "function" &&
+    typeof b.install === "function" &&
+    typeof b.rollback === "function" &&
+    typeof b.onEvent === "function"
+  )
+    return b;
+  return null;
+}
+
+/** Target fields for bridge payloads: customModsDir is only valid for profile "custom". */
+export function targetFields(
+  profile: TargetProfile,
+  customModsDir: string,
+): TargetPayload {
+  return profile === "custom"
+    ? { profile, customModsDir: customModsDir.trim() }
+    : { profile };
+}
+
+export function issueLines(raw: unknown): { level: string; code: string; where: string; message: string }[] {
+  if (!Array.isArray(raw)) return [];
+  const out: { level: string; code: string; where: string; message: string }[] = [];
+  for (const i of raw) {
+    if (!i || typeof i !== "object") continue;
+    const o = i as Record<string, unknown>;
+    out.push({
+      level: String(o.level ?? "info"),
+      code: String(o.code ?? ""),
+      where: String(o.where ?? ""),
+      message: String(o.message ?? ""),
+    });
+  }
+  return out;
+}
+
+/** Copy arbitrary bytes into a fresh ArrayBuffer (BlobPart-safe, no SharedArrayBuffer typing). */
+export function toArrayBuffer(bytes: Uint8Array | ArrayBuffer | number[]): ArrayBuffer {
+  const u8 =
+    bytes instanceof Uint8Array
+      ? bytes
+      : bytes instanceof ArrayBuffer
+        ? new Uint8Array(bytes)
+        : new Uint8Array(bytes);
+  const buf = new ArrayBuffer(u8.byteLength);
+  new Uint8Array(buf).set(u8);
+  return buf;
+}

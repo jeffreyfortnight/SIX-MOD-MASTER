@@ -63,9 +63,12 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
   `vodka`/`custom` с бэкапом/откатом), адаптер `editor_adapter.py` расширен до ступени 2, мост
   `ui/six-radio-editor/{bridge-core.cjs,preload.cjs,desktop.cjs}`. Тесты: 309 OK (`skipped=56`), node 12/12;
   изолированный smoke install/upgrade/rollback/uninstall — PASS. См. `docs/EDITOR_ADAPTER.md`.
-- **Дальше — UI:** подключить renderer (`ui/six-radio-editor/src/`) к `window.sixBridge` (проверка, сборка,
-  установка, откат, выбор цели, лог `six:event`, любая картинка → 768×768 PNG, чекбокс «оригинал», переводы 13
-  локалей, экспорт `project.json`).
+- **UI (сессия 123):** renderer подключён к `window.sixBridge` — вкладка **Release** (`src/Release.tsx`: цель
+  VODKA/custom, Check/Build/Verify/Install/Rollback/Cancel, лог `six:event`, пины `trackid`, чекбокс «оригинал»),
+  `projectBundle` (`six.radio.project/1`), модалки «Translations & loudness» (13 локалей) и «Icon from URL»
+  (768×768 PNG). Проверено: tsc 0 ошибок, `npm run build` OK, node 12/12, бандл прогнан `editor_build.py plan
+  --project` → `ok: true`; GUI-прогон Electron и реальные build/install из интерфейса — за владельцем; перевод
+  старых русских подписей наброска на английский — следующий шаг UI.
 - **Потом:** свой отдельный `.rpf` пак вместо временного хоста `flash_fm.rpf`; короткий прогон 63 (проверка
   лечения дублей v0.14.0 — за владельцем, `evidence/run63/PROTOCOL.md`); полный круг MOBLAND/PM после лечения
   (по факту, если владелец захочет); свои джинглы (по желанию); локализация строк названий под каждую локаль;

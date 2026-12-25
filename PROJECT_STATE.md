@@ -30,7 +30,23 @@
   `session.py check` → `STATUS: OK`. Бэкап — `work/session123/backup/`, логи run 62 — `work/session123/prior/` и
   `work/session122/logs/`. Владельцу: перезапустить лаунчер VODKA и пройти короткий сценарий `evidence/run63/PROTOCOL.md`
   (один чистый переход на MOBLAND; по желанию PM) — ждать полный круг не нужно.
-- **Не сделано:** прогон 63 (за владельцем), renderer (`src/`) к `window.sixBridge`, свой `.rpf` пак, другие лаунчеры.
+- **SIX Radio Editor — renderer подключён к `window.sixBridge` (сессия 123):** новые `ui/six-radio-editor/src/
+  bridge.ts` (типизированный клиент `window.sixBridge`; в браузере `null`), `src/Release.tsx` — вкладка
+  **Release** (цель `VODKA (mods/rpf)` / `Custom folder` + статус `targets`, чекбокс «keep original loudness» с
+  предупреждением, пины `trackid` из последнего `plan`/`build`, версия слоя, кнопки Check (plan) / Build layer /
+  Verify installed / Install to target / Rollback / Cancel job с галочкой «The game is closed», таблица плана,
+  issues, сырой JSON, лог `six:event`); `studio.ts`: `LOCALES` (13), `Station.nameLocales` /
+  `keepOriginalLoudness`, `projectBundle(stations)` → ZIP `six.radio.project/1` (`project.json` +
+  `stations/<k>/station.json`, `icon.png` 768×768, `audio/NNN.<ext>`); `App.tsx`: 4-я вкладка Release, модалки
+  «Translations & loudness» (13 локалей + оригинал громкости) и «Icon from URL» (`iconFromUrl` моста → 768×768 PNG),
+  «Собрать мод» ведёт на Release; CSS-блок `.rel-*`/`.locales` в `index.css`. Проверено: `npx tsc --noEmit` — 0
+  ошибок; `npm run build` — OK (`dist/index.html` 2.15 МБ); `node --test bridge-core.test.cjs` — 12/12; ZIP по
+  структуре `projectBundle` прогнан `editor_build.py plan --project` → `ok: true` (`trackid 1013`, `nameLocales`
+  приняты, `original_loudness`, `pins`). **Игра/VODKA не трогались; GUI-запуск Electron и реальные
+  build/install из интерфейса не выполнялись.** Язык: новый блок — английский, перевод старых русских подписей
+  наброска — отдельным шагом.
+- **Не сделано:** прогон 63 (за владельцем); GUI-проверка Electron-редактора (Check/Build/Install/Rollback на
+  закрытой игре) и перевод подписей наброска на английский; свой `.rpf` пак; другие лаунчеры.
 
 Обновлено (сессия 121/122): (**Прогон 62 — инструментация v0.13.0/v0.42.0 собрана, проверена гейтами и установлена;
 `session 122 READY` для прогона 62; игра не запускалась, слой v0.47.0 в VODKA не менялся.**)

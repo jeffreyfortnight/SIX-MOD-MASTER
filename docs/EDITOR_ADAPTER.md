@@ -15,7 +15,7 @@ Electron-мост — [`ui/six-radio-editor/bridge-core.cjs`](../ui/six-radio-ed
 |---|---|---|
 | **1. Валидация + план идентификаторов + коллизии** | `validate` и `plan`: строгая проверка ZIP/манифеста/иконки/треков и лимитов редактора; детерминированные игровые имена, хеши и `trackid`; проверка каждого идентификатора на коллизии по текущему staging-слою (сток + наши станции) | **Сделано (сессия 118), офлайн, read-only.** 29 тестов (в сессии 120 расширены до **50**: `nameLocales`, `keepOriginalLoudness`, проектный бандл, план N станций, пины); `session.py tests` — **309 OK** / skipped 56 |
 | **2. Генерация слоя** | Мульти-станционный проект (`six.radio.project/1`), AWC (Opus CBR 256k / 20 мс, 640 Б, −10.3 LUFS / TP ≤ −1.0 dBTP по умолчанию или оригинал по флагу), объекты `music_common`/`sounds_common`, `BankSizes`, `radiostationmetadata.zmt`, иконка в `ttdb_ui.ttpf` (768×768 → 512×512), метки 13 локалей, staging + установка с бэкапом/откатом | **Сделано (сессия 120), офлайн.** `editor_build.py`: `plan`/`build`/`verify`/`install`/`rollback`/`targets`; 17 тестов (вкл. интеграционный build+rebuild с кэшем AWC); изолированный smoke install → upgrade → rollback → uninstall — PASS. VODKA и игра не трогались |
-| **3. Electron-мост** | `bridge-core.cjs` (pure Node, валидация всех IPC-полезных нагрузок, задания, блокировка цели, отмена, SSRF-проверки), `preload.cjs` (sandbox, `window.sixBridge`), `desktop.cjs` (IPC `six:*`) | **Сделано (сессия 120) на уровне main-процесса.** `node --test bridge-core.test.cjs` — **12/12**; реальный smoke `info`/`targets`/`plan` — ок. Renderer (`src/`) к `window.sixBridge` ещё не подключён |
+| **3. Electron-мост** | `bridge-core.cjs` (pure Node, валидация всех IPC-полезных нагрузок, задания, блокировка цели, отмена, SSRF-проверки), `preload.cjs` (sandbox, `window.sixBridge`), `desktop.cjs` (IPC `six:*`) | **Сделано (сессия 120) на уровне main-процесса.** `node --test bridge-core.test.cjs` — **12/12**; реальный smoke `info`/`targets`/`plan` — ок. **Renderer подключён в сессии 123** (`src/bridge.ts`, `src/Release.tsx`, `src/studio.ts` `projectBundle`): вкладка Release — цель (VODKA / custom), Check (plan), Build layer, Verify installed, Install to target, Rollback, Cancel, событийный лог `six:event`, пины `trackid`, чекбокс «оригинал»; в станции — 13 локалей имени, иконка из URL (SSRF-фильтр моста); tsc 0 ошибок, `vite build` OK, бандл `six.radio.project/1` из рендерера проверен `editor_build.py plan` (`ok: true`). GUI-прогон Electron — за владельцем |
 
 Адаптер (`editor_adapter.py`) ничего не пишет в игровую папку, в VODKA и в staging; единственная запись — `--json PATH`.
 Сборщик пишет только в новый `--out` (staging), кэш AWC (`--cache-dir`), state/journal/backup-корень вне `mods_dir`;
@@ -247,6 +247,23 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
   `cancel`, `iconFromUrl`, `onEvent(cb) → unsubscribe`. Никакого `fs`/`child_process` в renderer.
 - `desktop.cjs` — IPC-каналы `six:info|targets|status|plan|build|verify|install|rollback|cancel|icon-from-url` и
   события `six:event`; всё сводится в `Bridge`.
+- **Renderer (сессия 123):** `src/bridge.ts` — типизированный клиент `window.sixBridge` (`getBridge()` → `null` в
+  обычном браузере, тогда Release показывает баннер и доступен только экспорт проектного бандла); `src/Release.tsx`
+  — вкладка **Release** (англ. подписи): выбор цели `vodka`/`custom` + `targets` статус (установленный мод, наличие
+  отката, `game_running`, база staging, инструменты/Python), опции (глобальный чекбокс «keep original loudness» с
+  предупреждением, переиспользование `trackid`-пинов из последнего `plan`/`build`, необязательная версия слоя),
+  действия `Check (plan)` / `Build layer` / `Verify installed` / `Install to target` / `Rollback` / `Cancel job`
+  (установка и откат требуют галочку «The game is closed» → `closedConfirmed: true`), таблица плана (станции,
+  `trackid`, `hash`, `wheel_pos`), список issues/warnings, сырой JSON-отчёт и живой лог событий `six:event`
+  (строки `log`, `job-start`, `job-end`). `src/studio.ts`: `LOCALES` (13), `Station.nameLocales` /
+  `Station.keepOriginalLoudness`, `projectBundle(stations)` → ZIP `six.radio.project/1` (`project.json` +
+  `stations/<k>/station.json`, `icon.png` 768×768 RGBA, `audio/NNN.<ext>` байт-в-байт) — тот же контракт, что
+  принимает `editor_build.py plan/build --project`. `src/App.tsx`: вкладка Release, модалка станции
+  «Translations & loudness» (13 локалей + чекбокс оригинала), «Icon from URL» (через `iconFromUrl` моста → 768×768).
+  Проверено: `npx tsc --noEmit` — 0 ошибок, `npm run build` — OK (single-file `dist/index.html` 2.15 МБ), `node --test
+  bridge-core.test.cjs` — 12/12, ZIP, собранный по структуре `projectBundle`, прогнан `editor_build.py plan --project`
+  → `ok: true` (1 станция/1 трек, `trackid 1013`, `nameLocales` приняты, `keepOriginalLoudness` → предупреждение
+  `original_loudness`, `pins` получены). GUI-запуск Electron в сессии не выполнялся.
 
 ## Проверено в сессии 120
 
