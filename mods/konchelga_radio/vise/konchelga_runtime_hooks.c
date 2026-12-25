@@ -72,6 +72,23 @@
  *     Prologues: 0x808300 14 B (pushes + sub rsp,0x1a0); 0x807870 16 B (pushes + sub rsp,0x158);
  *     0x1733E70 19 B (push rsi; sub rsp,0x20; mov rax,[rcx+0x310]; or rax,[rcx+0x308]);
  *     0x245E880 16 B (pushes + sub rsp,0x78) - no RIP-relative, no call in any moved prefix.
+ * Session 123 (v0.14.0), first deliberate non-observer path (FIX, opt-out with env KONCHELGA_NO_FIX=1):
+ *   Run 62 logs proved the duplicate-track bug is an engine-side history-commit gating, not data:
+ *   0x126f60 (state5_eval) commits stream+0x308/+0x310 to the history ring only when
+ *   stream+0x3ab==1 (0x245b170 whitelist of 15 TALK category hashes; our music category 0x2be42a81
+ *   is not in it) or when the deck is audible (f94==2 && station+0x61c==stream+0x9c && live
+ *   provider). A deck that goes 4->5 while the station is inaudible (radio startup, background
+ *   station) therefore never commits before the next-slot pre-pick 16-265 ms later; the pre-pick
+ *   (0x245e880 seq) reads the stale ring head and picks the SAME track again (run 62: MOBLAND
+ *   Foggy Dew x2 at startup, PM beamer boy x2 at tune-in after a background loop).
+ *   FIX: in detour13, BEFORE calling the original 0x126f60, for OUR_STATION / MOBLAND_STATION
+ *   type-1 music streams (stream+0x90==1, cat hash 0x2be42a81) with state==5, +0x3ab==0 and a
+ *   pending node (+0x308|+0x310 != 0), call the engine's own commit FUN_141733e70(stream) under
+ *   the stream guard (FUN_140004b40(stream+0x2d0) / FUN_144d9dab0(stream+0x2d0)) - exactly what
+ *   the +0x3ab==1 path of 0x126f60 does (state setter FUN_140127220 writes state=5 and calls the
+ *   virtual state5 handler 0x126f60 synchronously, so the commit lands before the pre-pick).
+ *   Stock stations, Flash FM and type-3 companion streams are never touched. Logs one
+ *   `fix_commit` row per commit. With KONCHELGA_NO_FIX=1 the plugin stays 100% read-only.
  * Output:
  *   <runner dir>\konchelga_runtime_hooks.log
  *
@@ -223,6 +240,21 @@ typedef uint64_t (VISE_CALL *fn3_t)(void*, void*, void*);
 typedef uint64_t (VISE_CALL *fn4_t)(void*, void*, void*, void*);
 typedef double (VISE_CALL *fnd_t)(void*);
 typedef uint64_t (VISE_CALL *fn6_t)(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t);
+typedef void (VISE_CALL *fn1v_t)(void*);
+
+/* v0.14.0 (session 123) early-commit fix: engine functions called via g_base + RVA.
+ *   0x1733E70 FUN_141733e70(stream)  - history commit (same call 0x126f60 makes for +0x3ab==1)
+ *   0x4B40   FUN_140004b40(guard)    - stream guard lock (0x126f60 entry: stream+0x2d0)
+ *   0x4D9DAB0 FUN_144d9dab0(guard)   - stream guard unlock (0x126f60 exit) */
+static fn1v_t g_fix_commit_fn = NULL;
+static fn1v_t g_fix_lock_fn = NULL;
+static fn1v_t g_fix_unlock_fn = NULL;
+static int g_fix_enabled = 1;
+static uint64_t g_fix_commits = 0;
+/* Defined lower in this file (history ring readers); forward declarations for detour13. */
+static void* hist_lookup(void* station, uint32_t cat_hash);
+static void* hist_ring_track(void* hist);
+static uint32_t track_hash(void* trk);
 
 static FILE* g_log = NULL;
 static CRITICAL_SECTION g_log_cs;
@@ -1202,6 +1234,49 @@ static uint64_t VISE_CALL detour13(void* a)
         watch_add_handle(b.h340, a);
         watch_add_handle(b.h348, a);
     }
+    /* v0.14.0 (session 123) FIX: early history commit for OUR two stations only. Replicates the
+     * engine's own stream+0x3ab==1 (talk-category whitelist) path of 0x126f60: at state-5 entry
+     * with a pending history node and +0x3ab==0, commit under the stream guard before the
+     * next-slot pre-pick (16-265 ms later) can read the stale ring head. KONCHELGA_NO_FIX=1
+     * disables it (plugin stays a pure reader). Stock stations / Flash FM are never touched. */
+    if (snap && g_fix_enabled && (sh == OUR_STATION || sh == MOBLAND_STATION) &&
+        g_fix_commit_fn && g_fix_lock_fn && g_fix_unlock_fn) {
+        uint32_t st54 = 0, stype = 0, f3ab = 0, cat_h = 0, trk_h = 0, ring_b = 0, ring_a = 0, d9c0 = 0;
+        uint64_t p308 = 0, p310 = 0;
+        void* cat = NULL; void* trk = NULL; void* T = NULL;
+        rd32((const char*)a + 0x54, &st54);
+        rd32((const char*)a + 0x90, &stype);
+        safe_read(&f3ab, (const char*)a + 0x3ab, 1);
+        p308 = *(const volatile uint64_t*)((const char*)a + 0x308);
+        p310 = *(const volatile uint64_t*)((const char*)a + 0x310);
+        if (st54 == 5u && stype == 1u && f3ab == 0u && (p308 != 0 || p310 != 0)) {
+            uint64_t q308 = 0, q310 = 0;
+            uint32_t f94_0 = 0;
+            rdptr((const char*)a + 0x2f0, &cat);
+            rdptr((const char*)a + 0x2f8, &trk);
+            if (cat) rd32((const char*)cat + 8, &cat_h);
+            if (trk) rd32((const char*)trk + 8, &trk_h);
+            /* type-3 companion streams carry the current stream pointer as "track"; never commit them */
+            if (cat_h != 0x2BE42A81u) goto fix_done;
+            rd32((const char*)a + 0x94, &f94_0);
+            rd32((const char*)a + 0x9c, &d9c0);
+            rdptr((const char*)a + 0x78, &T);
+            ring_b = track_hash(hist_ring_track(hist_lookup(T, cat_h)));
+            g_fix_lock_fn((char*)a + 0x2d0);
+            g_fix_commit_fn(a);
+            g_fix_unlock_fn((char*)a + 0x2d0);
+            ring_a = track_hash(hist_ring_track(hist_lookup(T, cat_h)));
+            q308 = *(const volatile uint64_t*)((const char*)a + 0x308);
+            q310 = *(const volatile uint64_t*)((const char*)a + 0x310);
+            ++g_fix_commits;
+            log_linef("%llu\t%lu\tfix_commit\tobj=%p\tstation=0x%08x\tstate=%u\ttype=%u\tf3ab=%u\tp308=0x%llx\tp310=0x%llx\tp308_after=0x%llx\tp310_after=0x%llx\tcat_h=0x%08x\ttrk_h=0x%08x\tringT=0x%08x->0x%08x\tf94=%u\td9c=0x%08x\tst61c=%d\tout00=%.4f\tf88=%.4f\td350=%.4f\n",
+                 (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
+                 a, sh, (unsigned)st54, (unsigned)stype, (unsigned)f3ab, (unsigned long long)p308, (unsigned long long)p310,
+                 (unsigned long long)q308, (unsigned long long)q310, cat_h, trk_h, ring_b, ring_a,
+                 (unsigned)f94_0, d9c0, (int)b.st61c, b.out00, b.f88, b.d350);
+        }
+        fix_done: ;
+    }
     {
         uint64_t r = orig(a);
         if (!snap) {
@@ -1991,7 +2066,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.13.0";
+    static const char kVer[] = "0.14.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -2031,10 +2106,26 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.13.0 session 121 (26 hooks; ALL read-only; new detour22 resched on 0x808300 4 args, detour23 sched_fire on 0x807870 2 args, detour24 commit on 0x1733E70 1 arg (hot, throttled unless pending), detour25 seq_pick on 0x245E880 3 args; MOBLAND station 0x657C50D8 + TL 0x45E3F4FD + 3 tracks added to watched filters and scan_targets mask 0x20/0x40/0x80/0x100/0x200; prior: detour21 v_writer on 0x35C50; detour20 voice_start; detour19 state_set; detour18 bundle_dtor; detour16 release_eval v2; detour17 state_wr; detour13 state5_delta; seek_desc NOT hooked)\n");
+    log_linef("# konchelga runtime hooks v0.14.0 session 123 (26 hooks; 26 read-only observers + ONE deliberate fix path: early history commit FUN_141733e70 for OUR_STATION/MOBLAND type-1 music streams (cat 0x2BE42A81) with stream+0x3ab==0 at state5_eval entry, replicating the engine's own +0x3ab==1 whitelist commit; disable with env KONCHELGA_NO_FIX=1 -> 100%% observer; v0.13.0 observers: detour22 resched 0x808300, detour23 sched_fire 0x807870, detour24 commit 0x1733E70, detour25 seq_pick 0x245E880, MOBLAND 0x657C50D8 in watched filters and scan_targets mask 0x20/0x40/0x80/0x100/0x200; seek_desc NOT hooked)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);
+    /* v0.14.0 fix setup: env opt-out + engine function pointers (RVA from the RE copy of the exe). */
+    {
+        char envbuf[16];
+        DWORD en = GetEnvironmentVariableA("KONCHELGA_NO_FIX", envbuf, (DWORD)sizeof(envbuf));
+        if (en > 0 && en < sizeof(envbuf) && envbuf[0] != '0') g_fix_enabled = 0;
+        g_fix_commits = 0;
+        g_fix_commit_fn = (fn1v_t)(uintptr_t)(g_base + 0x1733E70ull);
+        g_fix_lock_fn = (fn1v_t)(uintptr_t)(g_base + 0x4B40ull);
+        g_fix_unlock_fn = (fn1v_t)(uintptr_t)(g_base + 0x4D9DAB0ull);
+        if (!g_base) { g_fix_enabled = 0; }
+        _snprintf(line, sizeof(line) - 1,
+                  "# fix early_commit=%d (KONCHELGA_NO_FIX opt-out) commit=0x%llx lock=0x%llx unlock=0x%llx scope=OUR_STATION|MOBLAND_STATION only, type==1, cat==0x2BE42A81, stream+0x3ab==0, state==5, pending(+0x308|+0x310)!=0\n",
+                  g_fix_enabled, (unsigned long long)(g_base + 0x1733E70ull),
+                  (unsigned long long)(g_base + 0x4B40ull), (unsigned long long)(g_base + 0x4D9DAB0ull));
+        append_line(line);
+    }
     if (host->query_capability) {
         vise_str_view_t cap; cap.data = "hooks"; cap.len = 5;
         host->query_capability(host->ctx, cap, &caps);
@@ -2084,6 +2175,10 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host)
                       (unsigned long long)g_logged[i], (unsigned long long)g_ours[i]);
             append_line(line);
         }
+        _snprintf(line, sizeof(line) - 1,
+                  "# summary fix_early_commit enabled=%d commits=%llu\n",
+                  g_fix_enabled, (unsigned long long)g_fix_commits);
+        append_line(line);
         LeaveCriticalSection(&g_cs);
         DeleteCriticalSection(&g_cs);
         g_cs_init = 0;

@@ -1,3 +1,52 @@
+## Сессия 123 (25.12.2026) — прогон 62 CLOSED VALID: причина дублей доказана; хуки v0.14.0 (ранний коммит истории `0x1733E70` на входе `state5_eval` — лечение дублей); `session 123 READY` к прогону 63
+
+- **Прогон 62 закрыт владельцем** (`work/session122/session.json`: `state=CLOSED`, `closed=15:38:20+02:00`,
+  `archive_unchanged=true`, `audio.rpf` `54db809d…3ef6`): хуки v0.13.0 26/26 `ok(0)`, проба v0.42.0, c208 2/2,
+  VISE `loaded=2, failed=0`; запись хуков 5 844 → 1 263 219 мс (20:57), 550 487 строк, 26 типов строк.
+  Разбор: `evidence/run62/ANALYSIS.md`, `summary.json` (43 721 Б), `scripts/run62_metrics.py` (в сессии 123 исправлен
+  фильтр коммитов по станции — черновик считал 0 для PM/MOB, добавлена секция `fix_replay`).
+- **Слух владельца ↔ логи:** MOBLAND foggy (40 203) → повторный предвыбор foggy (40 235, `ringT=0x034a3480`) →
+  окно foggy 128 282–320 250 → lust 320 219–620 391 → starburster 620 360–885 235 → foggy 885 203–1 077 110;
+  PM: владелец включил на окне 853 719 (beamer, предвыбор 853 750 `ringT=0x8f405242` снова beamer → второй beamer
+  в 1 033 813–1 213 953, слышан на ~16:00) → budu 1 213 922 (слышан на ~19:00). Всего **10 дублей предвыбора из
+  16** `type=1` окон (PM 7/9 сплошной цепочкой beamer с 40 172; MOB 3/7, третий — запланированный lust 1 077 141,
+  не прозвучал до закрытия). Служебные окна `type=3` (`93154780`/`93164f00`/`931543a0`) исключены.
+- **Причина (декомпилы + логи):** `0x11B0BD0` (`stream_setup`) ставит `+0x2F0 cat`, `+0x2F8 track`,
+  `+0x3AB = 0x245B170(cat)` (whitelist 15 категорий; `0x2BE42A81` ∉ → 0), `+0x308 = FUN_140BB1340(…)`,
+  `+0x310 = FUN_140D6AE60(*station, cat, …, track)` (узлы отложенной истории). `FUN_140127220` (состояние 4) зовёт
+  `FUN_1411B0BC0(stream, 5)` (хук `state_wr`, caller `0x1272D8`) и синхронно — виртуальный `state5_eval 0x126F60`
+  (в логах `state5_*` в `+0 мс` после `4→5`). `0x126F60` под замком `0x4B40(stream+0x2D0)` коммитит `0x1733E70`
+  сразу только при `+0x3AB==1` (`caller=0x126F94`), иначе — в поздней ветке `f94==2 && *(*station+0x61C)==stream+0x9C
+  && провайдер(+0x340)` (`caller=0x1270E6`); `0x1733E70` → `0x1733F00` → `0x1733F70` → `0x245B0F0` → `0x1733FB0`
+  переносит узел в голову кольца, `+0x308/+0x310=0`. У нас все коммиты — поздние: PM 4 вызова/3 с узлом (переносы
+  `946 360` `8f405242→2852675a`, `1 213 922` `→29c9079d`), MOB 15/5 (`71 094` `034a3480→61c25322`, `320 219`
+  `→727bc545`, `620 360` `→034a3480`, `885 203` `→61c25322`; `128 282` без смены). Предвыбор `0x245E880`
+  (`flags_byte=3`: `ring[head]` → `list[(i+1)%N]`) идёт через 16–265 мс после `4→5` и читает старую голову.
+  Контроль стока (`commit_caller_by_cat.effective`): `b90d8504`/`d74f5bb8`/`df102503` → `0x126f94` (немедленно),
+  `2be42a81`/`d4f555bd`/`949f37d0`/`68dcf72c`/`aca2a0c4` → `0x1270e6` (поздно).
+- **Хуки v0.14.0 (сессия 123, первый намеренный write-путь; opt-out `KONCHELGA_NO_FIX=1`):** в `detour13` до
+  оригинала для `OUR_STATION` (`0xEC536D31`) / `MOBLAND_STATION` (`0x657C50D8`) при `state==5`, `type==1`
+  (`stream+0x90`), `cat_h==0x2BE42A81`, `f3ab==0`, `(+0x308|+0x310)!=0` — вызов `0x1733E70(stream)` под замком
+  `0x4B40(stream+0x2D0)` … `0x4D9DAB0(stream+0x2D0)` (та же операция, что немедленная ветка `+0x3AB==1`; оригинал
+  после нас видит `p310==0` → поздняя ветка no-op). Сток, Flash FM и `type=3` не трогаются. Логи: шапка
+  `# fix early_commit=%d …`, строка `fix_commit` (obj/station/state/type/f3ab/p308/p310 до→после/cat_h/trk_h/
+  ringT до→после/f94/d9c/st61c/out00/f88/d350), `# summary fix_early_commit enabled=%d commits=%llu`. Сборка:
+  `work/build/hooks/konchelga_runtime_hooks.asi` 214 016 Б, sha256 `fc59bed25f8792ca3a1c62a18e67ecf831a5cf7ad21f447afb7f57345846116a`
+  (`/W4 /WX` чисто; маркеры `v0.14.0`, `fix early_commit=`, `fix_commit`, `cat==0x2BE42A81`, `KONCHELGA_NO_FIX`
+  проверены). `prerun_verify --profile v47` (источник) → `rc=0`, `PASS: true`, 26/26 прологов, `arity_errors: []`
+  (`work/session123/gates/prerun_v47_v0140.json`).
+- **Офлайн-реплей run 62 (`summary.json` `fix_replay`):** после раннего коммита стартовавшего трека `0x245E880`
+  берёт `list[(i+1)%3]` TL → дублей **0/16** (PM 0/9: beamer→budu→rayskiye; MOB 0/7: foggy→lust→starburster→foggy).
+- **Установка и подготовка прогона 63:** `VODKA\plugins\.disabled\konchelga_runtime_hooks.asi` = v0.14.0 (затем
+  `prepare` сделал активным); `session.py prepare --closed --id 123 --probe work/probe/konchelga_probe_v0.42.0.dll`
+  (без `--staging`; слой v0.47.0 не менялся) → `work/session123/session.json` `state=READY`, hooks `fc59bed2…116a`,
+  probe `7626b598…19ce3`, c208 `68cb67ce…7f24`; `session.py check` → `STATUS: OK`. Логи run 62 уехали в
+  `work/session123/prior/`; бэкап — `work/session123/backup/` (v0.14.0+c208+probe; v0.13.0 — в
+  `work/session122/backup/`). Протокол run 63 — `evidence/run63/PROTOCOL.md` (короткий сценарий: один чистый
+  переход на MOBLAND, по желанию PM; решающая таблица; откат `KONCHELGA_NO_FIX=1` или v0.13.0).
+- **Документы:** `evidence/run62/ANALYSIS.md` (новый), `evidence/run63/PROTOCOL.md` (новый), `evidence/README.md`
+  (+3 строки), `docs/RADIO_FULL_PICTURE.md` §20, `docs/KONCHELGA_ROADMAP.md` D81, `PROJECT_STATE.md` (снимок).
+
 ## Сессия 121/122 (25.12.2026) — прогон 62: хуки v0.13.0 (MOBLAND в фильтрах + наблюдатели гонки), проба v0.42.0 (цель `mob` + `mob1..mob3`), `session 122 READY`
 
 - **Слой данных не менялся:** v0.47.0, `audio.rpf` `54db809d…3ef6`; install не запускался (сессия 117 закрыта с

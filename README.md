@@ -10,16 +10,21 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY и MOBLAND
 
-**Прогон 62 — READY (сессия 122, 25.12.2026):** слой **v0.47.0** не менялся (`audio.rpf` `54db809d…3ef6`), установлена
-новая инструментация: **хуки v0.13.0** (`838f7afc…a35e`, 26 read-only — MOBLAND `0x657C50D8` добавлена во все фильтры +
-наблюдатели цепочки гонки `resched` `0x808300` / `sched_fire` `0x807870` / `commit` `0x1733E70` / `seq_pick` `0x245E880`
-с `ringT/ringS` до→после) и **проба v0.42.0** (`7626b598…19ce3` — цель `mob` в `leafwatch`/`handle`/`INITIAL`/`PERIODIC`,
-`BANKMAP_KEYS` 11→14 `mob1..mob3`). Гейты: Rust 35/35, аудит смещений 89/89, `prerun_verify --profile v47` PASS
-(26/26 прологов, `arity_errors: []`), `session.py tests` 309 OK (skipped 56). `work/session122/session.json` →
-`state=READY`, `session.py check` → `STATUS: OK`; игра не запускалась. **Протокол прогона 62** —
-[`run62/PROTOCOL.md`](mods/konchelga_radio/evidence/run62/PROTOCOL.md): владелец слушает `POSHLAYA MOLLY` (все 3 трека +
-переходы) и `MOBLAND` полный круг, возврат на PM; логи дадут цикл MOBLAND (`d350` 264.824/191.913/300.141, банки
-`0x1381`–`0x1383`) и миллисекундную цепочку дублей PM. Дальше: `finish --closed --id 122` → `run62/ANALYSIS.md`.
+**Прогон 63 — READY (сессия 123, 25.12.2026): дубль трека подряд побеждён в хуках v0.14.0, ждём короткую проверку.**
+Прогон 62 закрыт владельцем (`CLOSED VALID`): логи 20:57, хуки v0.13.0 26/26, проба v0.42.0 — причина дублей доказана
+([`run62/ANALYSIS.md`](mods/konchelga_radio/evidence/run62/ANALYSIS.md), [`summary.json`](mods/konchelga_radio/evidence/run62/summary.json)):
+у музыкальной категории `0x2BE42A81` `stream+0x3AB = 0x245B170(cat) = 0` (whitelist 15 категорий), поэтому коммит
+истории `0x1733E70` уходит в позднюю ветку `state5_eval` (`caller=0x1270e6`, через 31–93 с), а предвыбор следующего
+слота `0x245E880` (`flags_byte=3`, `list[(i+1)%3]`) читает старую голову кольца уже через 16–265 мс после `4→5` —
+отсюда 10 дублей из 16 окон (PM 7/9 — цепочка beamer, MOB 3/7 — foggy×2 на старте и запланированный lust-дубль).
+**Хуки v0.14.0** (`fc59bed2…116a`, 214 016 Б, `prerun_verify --profile v47` PASS 26/26): в `state5_eval` до оригинала
+для наших 2 станций, `type==1`, `cat 0x2BE42A81`, `state==5`, `f3ab==0`, при отложенном узле (`+0x308|+0x310`) —
+штатный `0x1733E70` под тем же замком потока; сток/Flash FM/`type=3` не трогаются, `KONCHELGA_NO_FIX=1` отключает.
+Офлайн-реплей run 62 (`fix_replay`): дублей **0/16**. Слой **v0.47.0** не менялся (`audio.rpf` `54db809d…3ef6`),
+`work/session123/session.json` → `state=READY` (hooks v0.14.0 + probe v0.42.0), `session.py check` → `STATUS: OK`; игра
+не запускалась. **Протокол прогона 63** — [`run63/PROTOCOL.md`](mods/konchelga_radio/evidence/run63/PROTOCOL.md):
+короткий — перезапустить лаунчер VODKA, на `MOBLAND` дослушать до одного чистого перехода (после foggy — lust, не
+foggy снова), по желанию PM; после закрытия — `finish --closed --id 123` → `run63/ANALYSIS.md`.
 - **SIX Radio Editor, ступень 2 + Electron-мост (сессия 120):** `editor_build.py` (сборка слоя из `six.radio.source/1`
   и бандла `six.radio.project/1`: AWC, объекты, `BankSizes`, ZMT, иконка 768→512, локали, install/rollback `vodka`/`custom`),
   адаптер ступени 2, `ui/six-radio-editor/{bridge-core,preload,desktop}.cjs`; `session.py tests` 309 OK, node 12/12,
@@ -199,10 +204,11 @@ RAGE 9 / RPF9).
 - [ ] **SIX Radio Editor — подключение renderer:** `window.sixBridge` в `ui/six-radio-editor/src/` (проверить /
   собрать / установить / откатить, выбор цели, лог `six:event`, любая картинка → 768×768 PNG, чекбокс «оригинал»,
   переводы 13 локалей, экспорт `project.json`).
-- [ ] **Инструментация v0.13.0/проба v0.42.0** — добавить `0x657C50D8` (MOBLAND) в фильтры наблюдения и один
-  прогон с полным прослушиванием обеих станций; **лечение гонки предвыбора** (`0x807870`/`0x808300`/`0x245E880`)
-  или фиксация как допустимого поведения «живого эфира»; свои джинглы/перебивки (по желанию); перенос AWC из
-  временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
+- [x] **Прогон 62 + лечение дублей (сессии 121–123):** хуки v0.13.0/проба v0.42.0 сняли полную логику MOBLAND и
+  миллисекундную гонку; причина доказана, хуки v0.14.0 (ранний коммит истории на входе `state5_eval`, opt-out
+  `KONCHELGA_NO_FIX=1`) установлены, `session 123 READY` — короткий проверочный прогон 63 за владельцем.
+- [ ] **После прогона 63:** закрыть D81 (`evidence/run63/ANALYSIS.md`); свои джинглы/перебивки (по желанию); перенос
+  AWC из временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
 
 [Дорожная карта и стены](docs/KONCHELGA_ROADMAP.md) · [Полная картина](docs/RADIO_FULL_PICTURE.md) · [Другие моды](docs/ROADMAP.md)
 
