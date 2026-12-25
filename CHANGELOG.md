@@ -73,7 +73,7 @@
   при переносе → fallback-удаление на месте в `_cleanup_temp_tree`), и системный Python без Pillow в
   UI-джобе (добавлены `actions/setup-python` 3.12 и `pip install pillow`). Третий прогон: тест `setup()`
   ждал `ready: true` в зависимости от найденных на машине ffmpeg/names — в фикстуру легаси-конфига
-  добавлены `ffmpegDir`/`namesFile`, результат детерминирован.
+  добавлены `ffmpegDir`/`namesFile`, результат детерминирован. Итог: CI на `dba223f` — оба джоба зелёные.
 - **Не делалось:** игра и VODKA не запускались; GUI Build/Install/Rollback с нуля и сетевой
   `install_python` не перепроверялись (за владельцем); правка базовых станций — ступень 3.
 - **Резервная копия уборки (вне репозитория):** `C:\unreal_project\six-cleanup-backup` — `repo-mirror.git`,
