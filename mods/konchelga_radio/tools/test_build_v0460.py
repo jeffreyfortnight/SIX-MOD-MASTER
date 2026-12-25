@@ -45,8 +45,13 @@ def _cleanup_temp_tree(tmp_root: Path) -> None:
     target = Path(tempfile.gettempdir()) / (path.name + "_rm")
     if target.exists():
         shutil.rmtree(target, onerror=_onerr)
-    os.rename(path, target)
-    shutil.rmtree(target, onerror=_onerr)
+    try:
+        os.rename(path, target)
+    except OSError:
+        # Different drive (e.g. CI workspace on D:, %TEMP% on C:): remove in place.
+        shutil.rmtree(path, onerror=_onerr)
+    else:
+        shutil.rmtree(target, onerror=_onerr)
     if path.exists():
         raise AssertionError(f"temp dir still present after cleanup: {path}")
 

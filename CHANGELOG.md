@@ -69,6 +69,9 @@
   `test_build_v0430/440` и `build_v0470.build_zmt_bytes`). Проверено в чистом клоне с GitHub:
   `session.py tests` — `Ran 184 tests`, OK (skipped=88); `node --test bridge-core.test.cjs` — 26 pass,
   1 skip; `probe_offset_audit.py` — 89/89 PASS; Rust — 35 passed. Локально: 184 OK (skipped=56), node 27/27.
+  Второй прогон вскрыл ещё две особенности раннера: рабочая папка на `D:`, а `%TEMP%` на `C:` (WinError 17
+  при переносе → fallback-удаление на месте в `_cleanup_temp_tree`), и системный Python без Pillow в
+  UI-джобе (добавлены `actions/setup-python` 3.12 и `pip install pillow`).
 - **Не делалось:** игра и VODKA не запускались; GUI Build/Install/Rollback с нуля и сетевой
   `install_python` не перепроверялись (за владельцем); правка базовых станций — ступень 3.
 - **Резервная копия уборки (вне репозитория):** `C:\unreal_project\six-cleanup-backup` — `repo-mirror.git`,
