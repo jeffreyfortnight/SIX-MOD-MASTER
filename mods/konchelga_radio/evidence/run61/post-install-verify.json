@@ -1,0 +1,321 @@
+{
+  "session_json": {
+    "id": 117,
+    "state": "READY",
+    "version": "0.47.0",
+    "audio_sha256": "54db809d58289f27827703fdf94614de32644c40a80e5bb8a0a586efbf687ef6",
+    "probe": "805f2ecb0cd9421a916ef6516b8298343bb1937d98f7f0d947442881a992513b",
+    "hooks": {
+      "konchelga_runtime_hooks.asi": "44783a5d3e813ce98365a9e3110ec14fd48743b3c76058f6c21bf9da0dcedf3a",
+      "konchelga_c208_hook.asi": "68cb67ce4c82bacda3cd8aef305469714d2c2d1d8491007b0ff7c7bb54d27f24"
+    }
+  },
+  "session_ready_v047": true,
+  "mods_json": {
+    "built_for": "1.0.2.1",
+    "deployed": [
+      "audio.rpf",
+      "data.rpf",
+      "data/ttdb/ui/ttdb_ui.ttpf"
+    ],
+    "mods_count": 1,
+    "version": "0.47.0",
+    "files_len": 38
+  },
+  "mods_json_ok": true,
+  "installed_audio_sha256": "54db809d58289f27827703fdf94614de32644c40a80e5bb8a0a586efbf687ef6",
+  "installed_audio_size": 28587491824,
+  "audio_sha_matches_session": true,
+  "packlist_rel_sha256": "2d39123d7ec9b01da15bfb958fbaf99132ed795122ef594db9b6f198fb77067c",
+  "packlist_matches_stock": true,
+  "top_level_installed": 103,
+  "top_level_stock": 103,
+  "top_level_added_vs_stock": [],
+  "top_level_removed_vs_stock": [],
+  "stray_e03bf3d2440c477d_present": false,
+  "flash_fm_entries_count": 175,
+  "eea904bacae41bbe_sha256": "6dac0c886e414a2e11038e55fba09c11cf001fab5410e07f25d35c83ea1c7f6f",
+  "eea904bacae41bbe_size": 15575283,
+  "eea904bacae41bbe_matches_staging": true,
+  "721304c4e3b39fd6_sha256": "fd3f8603f1237419e2e5be078f9fa231a7ff2d80a4b12b78e85478021106bf93",
+  "721304c4e3b39fd6_size": 11035052,
+  "721304c4e3b39fd6_matches_staging": true,
+  "85428c98e5b4a8a6_sha256": "2aa7444f5536eb7153e8bf14a9fa23ef9bc15078e64b638c9ac7d25d1ecd1291",
+  "85428c98e5b4a8a6_size": 399684,
+  "85428c98e5b4a8a6_matches_staging": true,
+  "metadata_all_match_staging": true,
+  "awc_readback": {
+    "budu_tvoim_pesikom.awc": {
+      "entry_hash": "6effc19377dcb13d",
+      "joaat_in_ls": "ec406d91",
+      "joaat_expected": "ec406d91",
+      "size": 6754800,
+      "expected_size": 6754800,
+      "unique_candidate": true,
+      "joaat_ok": true,
+      "sha256": "9eec87db86da98fce642180161b62457b23710eec88ca44d12e46f7c2f134152",
+      "matches_staging": true,
+      "ok": true
+    },
+    "rayskiye_tsvety.awc": {
+      "entry_hash": "d72bb06613dfc763",
+      "joaat_in_ls": "e9df0ab4",
+      "joaat_expected": "e9df0ab4",
+      "size": 4768224,
+      "expected_size": 4768224,
+      "unique_candidate": true,
+      "joaat_ok": true,
+      "sha256": "3da2be11f2fab1b82d7212089e56ca818972ff32e7252b8191311c1a060d37f6",
+      "matches_staging": true,
+      "ok": true
+    },
+    "beamer_boy.awc": {
+      "entry_hash": "25dfd3838644e746",
+      "joaat_in_ls": "5fa2f2df",
+      "joaat_expected": "5fa2f2df",
+      "size": 6195696,
+      "expected_size": 6195696,
+      "unique_candidate": true,
+      "joaat_ok": true,
+      "sha256": "e4dc94a78af04b97e13988cc9c0c4df24940bb061844e0fa8a9ddc568393c519",
+      "matches_staging": true,
+      "ok": true
+    },
+    "mobland_starburster.awc": {
+      "entry_hash": "b3245f255eb5aad9",
+      "joaat_in_ls": "a6c0e44c",
+      "joaat_expected": "a6c0e44c",
+      "size": 9112064,
+      "expected_size": 9112064,
+      "unique_candidate": true,
+      "joaat_ok": true,
+      "sha256": "7d3f63ba20bf88fa5d97bbac81c7c4db789a142035c93f3bae343551ed58bbee",
+      "matches_staging": true,
+      "ok": true
+    },
+    "mobland_foggy_dew.awc": {
+      "entry_hash": "5df4e150fb7f1f9b",
+      "joaat_in_ls": "854c48ab",
+      "joaat_expected": "854c48ab",
+      "size": 6603248,
+      "expected_size": 6603248,
+      "unique_candidate": true,
+      "joaat_ok": true,
+      "sha256": "15ac058af16d3756fcc2366ac5eaf9ead826e9ab1257f527c0700a108c87a64e",
+      "matches_staging": true,
+      "ok": true
+    },
+    "mobland_lust_for_life.awc": {
+      "entry_hash": "21380e7d2743f4a8",
+      "joaat_in_ls": "9d49beb3",
+      "joaat_expected": "9d49beb3",
+      "size": 10326544,
+      "expected_size": 10326544,
+      "unique_candidate": true,
+      "joaat_ok": true,
+      "sha256": "6ff7e4a8e903ea2f3d618a6eb54a84fced7cf1d89e65cd658c2b76db01e76f6c",
+      "matches_staging": true,
+      "ok": true
+    }
+  },
+  "all_6_awc_match_staging": true,
+  "labels_installed_binary_readback": {
+    "american": {
+      "trackid_keys": 1715,
+      "global_keys": 36909,
+      "global_expected": 36909,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "brazilian": {
+      "trackid_keys": 1715,
+      "global_keys": 36850,
+      "global_expected": 36850,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "chinesesimp": {
+      "trackid_keys": 1715,
+      "global_keys": 36909,
+      "global_expected": 36909,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "chinesetrad": {
+      "trackid_keys": 1715,
+      "global_keys": 36735,
+      "global_expected": 36735,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "french": {
+      "trackid_keys": 1715,
+      "global_keys": 36655,
+      "global_expected": 36655,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "german": {
+      "trackid_keys": 1715,
+      "global_keys": 36729,
+      "global_expected": 36729,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "italian": {
+      "trackid_keys": 1715,
+      "global_keys": 36254,
+      "global_expected": 36254,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "japanese": {
+      "trackid_keys": 1715,
+      "global_keys": 36849,
+      "global_expected": 36849,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "korean": {
+      "trackid_keys": 1715,
+      "global_keys": 36838,
+      "global_expected": 36838,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "mexican": {
+      "trackid_keys": 1715,
+      "global_keys": 36847,
+      "global_expected": 36847,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "polish": {
+      "trackid_keys": 1715,
+      "global_keys": 36684,
+      "global_expected": 36684,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "russian": {
+      "trackid_keys": 1715,
+      "global_keys": 36228,
+      "global_expected": 36228,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    },
+    "spanish": {
+      "trackid_keys": 1715,
+      "global_keys": 36732,
+      "global_expected": 36732,
+      "staged_trackid_all_kept": true,
+      "staged_global_all_kept": true,
+      "sample_starburster": "Starburster",
+      "sample_fontaines": "Fontaines D.C.",
+      "sample_mobland": "MOBLAND",
+      "ok": true
+    }
+  },
+  "labels_all_locales_ok": true,
+  "zmt_installed": {
+    "size": 2432,
+    "sha256": "5a207de23cc5d6a275e492599eac05d439a41e97fceca5bf24b26f9d73a4a8c7",
+    "matches_staging": true,
+    "sha_expected": "5a207de23cc5d6a275e492599eac05d439a41e97fceca5bf24b26f9d73a4a8c7",
+    "xml_rc": 0,
+    "item_count": 26,
+    "n_attr": "26",
+    "found_custom_items": {
+      "0xEC536D31": "28a4f366bed61b0f",
+      "0x657C50D8": "c5dc7a28feba5498"
+    },
+    "xml_ok": true,
+    "ok": true
+  },
+  "ttpf_installed": {
+    "path": "C:\\unreal_project\\VODKA\\mods\\rpf\\data\\ttdb\\ui\\ttdb_ui.ttpf",
+    "exists": true,
+    "size": 845248256,
+    "verify_rc": 0,
+    "verify_out": "1 texture store: 0 problems",
+    "verify_ok": true,
+    "textures": {
+      "0f1bd6be66f3a428": {
+        "convert_rc": 0,
+        "png_count": 1,
+        "size": [
+          512,
+          512
+        ],
+        "max_channel_diff": 7,
+        "mean_abs_max": 0.0018,
+        "rms_max": 0.0523,
+        "ok": true
+      },
+      "9854bafe287adcc5": {
+        "convert_rc": 0,
+        "png_count": 1,
+        "size": [
+          512,
+          512
+        ],
+        "max_channel_diff": 12,
+        "mean_abs_max": 0.1815,
+        "rms_max": 0.6065,
+        "ok": true
+      }
+    },
+    "ok": true
+  },
+  "prerun_v47_installed_archive_rc": 0,
+  "prerun_v47_installed_archive_PASS": true,
+  "ALL_PASS": true
+}

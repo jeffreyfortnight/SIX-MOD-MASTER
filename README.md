@@ -8,27 +8,42 @@ RAGE 9 / RPF9).
 - Игра (только чтение): `C:\unreal_project\jeff_alpha_project`
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`
 
-## Сейчас · POSHLAYA MOLLY
+## Сейчас · POSHLAYA MOLLY и MOBLAND
 
-**Слой v0.46.0 установлен — READY к прогону 60 (сессия 116, игра после установки не запускалась)**
-([`run60/PROTOCOL.md`](mods/konchelga_radio/evidence/run60/PROTOCOL.md),
-[`build-v0.46.0.json`](mods/konchelga_radio/evidence/run60/build-v0.46.0.json),
-[`post-install-verify.json`](mods/konchelga_radio/evidence/run60/post-install-verify.json)):
-- **3 трека в порядке TL:** 1 «Буду твоим пёсиком» (budu, `trackid 1003`) → 2 «Райские цветы» (rayskiye,
-  `trackid 1005`) → 3 **«Beamer Boy»** (`beamer_boy`, `trackid 1006`, AWC 6 195 696 Б, Opus CBR 256k/20 мс
-  9006×640 Б, 180.094 с, −10.3 LUFS, банк ID **4992 = 0x1380**).
-- **Циклический порядок и «живой эфир» (O1):** `flags_byte 2→3` в нашем `class-16` (`+0x184`): бит 1 —
-  случайный первый трек при пустой истории, бит 0 — штатный последовательный путь `0x245E880`
-  (`list[(i+1) % 3]` по кольцу истории, **без `track_select`**). Ожидается: вход на любой трек → строго
-  1→2→3→1, после здорового `kill(7)` новый трек приходит без длинной тишины.
-- **Теги исполнителя разведены:** у каждого трека свой class-7 объект (`0x2EEBD017` / `0xE53E38CB` /
-  `0x95E3B5A7`, текст «POSHLAYA MOLLY») — тег-фильтр (сравнивает указатели) не отклоняет наши треки.
-- **Гейты:** 16 новых тестов OK, `session.py tests` 224 OK (после гигиены skipped=56 — исторические),
-  `prerun_verify --profile v46` PASS на staging и на извлечённых из VODKA файлах, негативы v45/v46 FAIL,
-  `vicerpf mod check` 34 files / 0 errors / 4 известных warning, `probe_offset_audit` 89/89, Rust 34/34,
-  post-install read-back **`ALL_PASS: true`** (установленный `audio.rpf` SHA `f5960d59…5cac6`).
-- **Ждёт прогона 60 (владелец, по факту):** все 3 трека, порядок 1→2→3→1, HUD «Beamer Boy» / `POSHLAYA MOLLY`,
-  без перебивок, программа 100 % music. **Откат:** `work/session113/staging-v0.45.0` + проба v0.41.0.
+**Слой v0.47.0 установлен — READY к прогону 61 (сессия 117, игра после установки не запускалась)**
+([`run61/PROTOCOL.md`](mods/konchelga_radio/evidence/run61/PROTOCOL.md),
+[`build-v0.47.0.json`](mods/konchelga_radio/evidence/run61/build-v0.47.0.json),
+[`post-install-verify.json`](mods/konchelga_radio/evidence/run61/post-install-verify.json)):
+- **Станция №1 `POSHLAYA MOLLY` побайтно без правок к run 60:** те же 3 трека (`budu 1003` → `rayskiye 1005` →
+  `beamer_boy 1006`) и `flags_byte = 3` — проверяем на чистом старте игры, повторяется ли стартовый дубль трека №1.
+- **Новая вторая станция `MOBLAND`** (`radio_mobland`, `0x657C50D8`, `name64` `0x9854BAFE287ADCC5`,
+  `WheelPosition = 25000`, `flags_byte = 3`, свой плейлист `0x45E3F4FD`):
+  1. **Starburster — Fontaines D.C.** (опенинг MobLand, `trackid 1008`, 264.824 с, банк **4993/`0x1381`**);
+  2. **The Foggy Dew — The Young Dubliners** (`trackid 1010`, 191.913 с, банк **4994/`0x1382`**);
+  3. **Lust For Life (The Prodigy Remix) — Iggy Pop** (`trackid 1012`, 300.141 с, банк **4995/`0x1383`**).
+  Все AWC Opus CBR 256k/20 мс (640 Б), −10.3 LUFS, TP ≤ −1.0 dBTP, свои class-7 теги исполнителей; иконка в
+  `ttdb_ui.ttpf`, запись в `radiostationmetadata.zmt` (26 станций), `class-14` 143 станции, метки 13 локалей
+  (`trackid` 1715, `global` +10 на локаль).
+- **Гейты:** `test_build_v0470.py` 18/18 OK, `session.py tests` 242 OK (skipped=56), `prerun_verify --profile v47`
+  PASS (staging и извлечённое из VODKA), негативы `v47↔v46` FAIL, `v46` регрессия PASS, `vicerpf mod check`
+  0 errors / 8 штатных added-entry warnings, `probe_offset_audit` 89/89, Rust 34/34, post-install read-back
+  **`ALL_PASS: true`** (установленный `audio.rpf` SHA `54db809d…3ef6`). Проба v0.41.0 и хуки v0.12.0 не менялись.
+- **Ждёт прогона 61 (владелец, по факту, 1 запуск):** A — старт `POSHLAYA MOLLY` (дубль трека №1? цикл?);
+  B — появится ли **26-я станция на колесе UI** (`atArray` был 25/25), иконка/`MOBLAND`, эфир из 3 треков по кругу
+  на свежей истории, HUD; C — возврат на `POSHLAYA MOLLY` (кросс-помехи общего `class-30`).
+  **Откат на подтверждённый run 60 слой:** `work/session116/staging-v0.46.0` + проба v0.41.0.
+- **Безопасность лаунчера:** `C:\unreal_project\VODKA\vodka-launcher.exe` полностью заблокирован от интернета
+  правилами брандмауэра Windows по пути `.exe` (вход + исход, все профили; доменная подмена не обойдёт).
+
+**Прогон 60 (сессия 116, слой v0.46.0) — CLOSED, VALID, одна стартовая аномалия**
+([`run60/ANALYSIS.md`](mods/konchelga_radio/evidence/run60/ANALYSIS.md),
+[`summary.json`](mods/konchelga_radio/evidence/run60/summary.json),
+[`логи .log.gz`](mods/konchelga_radio/evidence/run60/logs/)): 1 запуск ~15 мин 11 с, `finish --closed --id 116`,
+`archive_unchanged=true`. **O1 закрыт вживую:** `flags_byte=3` дал штатный цикл `0x245E880` без `track_select` —
+все 3 трека звучат (`beamer` с банком `0x1380`), со 2-го трека строго `beamer → budu → rayskiye → beamer → budu`
+(след. `rayskiye`), `kill(7)` 10/10, `kill(2)=0`, `track_select` = 0, `weighted_list` 100 % музыка, 0 перебивок.
+Единственная аномалия: трек №1 `beamer` (62.26 с) повторился полным 2-м — перепланирование тюнинга `0x808300` /
+`0x807870` до коммита трека №1 в историю (`0x1733E70`).
 
 **Прогон 59 (сессия 113/115, слой v0.45.0) — CLOSED, VALID, повтор не нужен**
 ([`run59/ANALYSIS.md`](mods/konchelga_radio/evidence/run59/ANALYSIS.md),
@@ -118,19 +133,19 @@ RAGE 9 / RPF9).
   `beamer_boy.awc` в `flash_fm.rpf`, банк ID 4992 (`0x1380`), `BankSizes` +строка, table1 4993, метки
   13 локалей 1709 ключей (1006S/1006A, `0xB417AB3E` «Beamer Boy»). Отчёт — `evidence/run60/build-v0.46.0.json`,
   read-back `ALL_PASS: true` — `evidence/run60/post-install-verify.json`.
-- [ ] **Прогон 60 (v0.46.0, владелец, по факту):** все 3 трека; вход на любой трек → строгий цикл 1→2→3→1;
-  после здорового `kill(7)` новый поток без длинной тишины; HUD «Beamer Boy» / `POSHLAYA MOLLY`; без
-  перебивок. Протокол — [`run60/PROTOCOL.md`](mods/konchelga_radio/evidence/run60/PROTOCOL.md).
-- [ ] **Плейлисты N > 2 — «живой эфир» с циклическим порядком плейлиста (принцип владельца):** точка входа
-  любая (не обязательно первая песня и не обязательно с начала трека), но порядок дальше строго по плейлисту
-  («после №4 идёт №5»). Механика найдена (`0x245E880`, `0x1140970`, `0xF3D4F0`, `0x1BE0D70`, `0x245F090`) —
-  план в `docs/KONCHELGA_ROADMAP.md`; зависит от RE O1 и пилота 3–4 трека.
-- [ ] **Вторая станция → прогон 61:** проверить рост UI-таблицы колеса (сейчас `atArray` 25/25, запас 0) и
-  счётчик станций class-14 (байт, до 255); свой музыкальный` program` повторяем нашей схемой class-30/31.
-- [ ] Свои джинглы/перебивки (по желанию владельца — сейчас стоковые перебивки убраны); перенос AWC из
-  временного хоста `flash_fm.rpf` в финальный собственный пак; адаптер SIX Radio Editor (UI-работу можно
-  начинать сейчас, «сборка мода» в редакторе — после RE O1, пилота N=3–4 и второй станции); покрытие
-  `VOICE_WATCH`; A2 (D66) при рецидиве.
+- [x] **Прогон 60 (v0.46.0, владелец, по факту) — CLOSED VALID:** все 3 трека звучат, цикл 1→2→3→1 работает
+  через `flags_byte=3` без `track_select`, стойла нет, перебивок нет. Зафиксирован и разобран стартовый дубль
+  трека №1 (гонка `0x808300`/`0x807870` до коммита истории). Отчёт — `evidence/run60/ANALYSIS.md`.
+- [x] **Плейлисты N > 2 — «живой эфир» с циклическим порядком плейлиста (принцип владельца):** точка входа
+  любая, порядок дальше строго по плейлисту — подтверждено в прогоне 60 (`flags_byte=3`, `0x245E880`).
+- [x] **Сборка и установка второй станции (v0.47.0, сессия 117):** `MOBLAND` (`0x657C50D8`, 3 трека сериала,
+  иконка, ZMT 26, `class-14` 143, метки 13 локалей); станция №1 побайтно не тронута. Все гейты и read-back зелёные.
+- [ ] **Прогон 61 (v0.47.0, владелец, по факту):** старт `POSHLAYA MOLLY` без аномалии + рост UI-колеса
+  (проверить `atArray` 25/25 на 26-й станции) + эфир `MOBLAND` + отсутствие кросс-помех при переключении.
+  Протокол — [`run61/PROTOCOL.md`](mods/konchelga_radio/evidence/run61/PROTOCOL.md).
+- [ ] Свои джинглы/перебивки (по желанию владельца — сейчас переходы беззвучные); перенос AWC из
+  временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; адаптер SIX Radio Editor («сборка мода»
+  в редакторе — после прогона 61); покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
 
 [Дорожная карта и стены](docs/KONCHELGA_ROADMAP.md) · [Полная картина](docs/RADIO_FULL_PICTURE.md) · [Другие моды](docs/ROADMAP.md)
 
@@ -172,7 +187,7 @@ SIX MOD MASTER/
 │  ├─ RADIO_RESEARCH.md   как устроено радио GTA VI и нативный путь
 │  ├─ RADIO_PRIOR_ART.md  обзор чужих радио-модов GTA VI (кто что сделал, что взять)
 │  ├─ KONCHELGA_ROADMAP.md стены, реестр опровергнутого, страховка от кругов
-│  ├─ RADIO_FULL_PICTURE.md полная картина по радио через v0.46.0 / сессию 116 (§15–§16): перебивки, треки, названия, эфир, лимиты
+│  ├─ RADIO_FULL_PICTURE.md полная картина по радио через v0.47.0 / сессию 117 (§15–§17): перебивки, треки, названия, эфир, 2-я станция, лимиты
 │  └─ ROADMAP.md          будущие моды: пропсы, одежда, машины, город
 ├─ tools/                 общие скрипты (fetch-tools.ps1, аудит AWC/банков/цепочек)
 ├─ mods/
@@ -192,8 +207,8 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (сессия 116: 224 OK, 0 fail/error; после гигиены skipped=56 — исторические, тесты v0.46.0 — 0 skip; нужен Python 3.10 с capstone)
-# v0.46.0 установлен (session 116 READY, ждёт прогона 60); prepare нужен только для новой сборки NN:
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (сессия 117: 242 OK, 0 fail/error, skipped=56 исторические; нужен Python 3.10 с capstone)
+# v0.47.0 установлен (session 117 READY, ждёт прогона 61); prepare нужен только для новой сборки NN:
 python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> --staging work\session<NN>\staging-vX.Y.Z --probe work\probe\konchelga_probe_vX.Y.Z.dll
 python mods\konchelga_radio\tools\session.py finish --closed --id <NN>
 ```

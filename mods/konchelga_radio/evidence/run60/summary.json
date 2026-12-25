@@ -1,0 +1,1388 @@
+{
+ "run": 60,
+ "session": 116,
+ "version": "0.46.0",
+ "date": "2026-12-24",
+ "verdict": "CLOSED VALID (one launch; startup single-track repeat anomaly documented)",
+ "audio_sha256": "f5960d59e7e8b655cad58a3458c2168b09ad88267444f0b485455bee44a5cac6",
+ "closed_at": "2026-12-25T06:01:10+02:00",
+ "archive_unchanged": true,
+ "hooks_version": "v0.12.0",
+ "hooks_ok": 22,
+ "hooks_total": 22,
+ "hook_log_t_first_ms": 9484,
+ "hook_log_t_last_ms": 920672,
+ "probe_version": "0.41.0",
+ "probe_attach_count": 1,
+ "probe_attach_first": "=== konchelga probe attach pid=0.41.0 tid=22332 hinst=0x7ff9969f0000 v=19500 ===",
+ "probe_initial_bank_lines": [
+  "INITIAL bankmap_key: ours key=0xcd340973 notfound bucket=7604 h2=0x47 empty_seen=true probes=0",
+  "INITIAL bankmap_key: new key=0x4309e344 found handle=0x1b310 bucket=6961 slot=0 probes=0 size=6754800 loaded=6754800 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: ray key=0x5ad782c9 found handle=0x1ce20 bucket=7394 slot=0 probes=0 size=4768224 loaded=4768224 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: good4u key=0x819ecf49 found handle=0x7281 bucket=1832 slot=1 probes=0 size=2908736 loaded=2908736 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: 2phones key=0xb28a65e1 found handle=0xf7f0 bucket=3967 slot=0 probes=0 size=3658112 loaded=3658112 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: f1901 key=0xa38835ed found handle=0x1a351 bucket=6709 slot=1 probes=0 size=3267184 loaded=3267184 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: candy key=0xf0af6aeb found handle=0x14cc1 bucket=5324 slot=1 probes=0 size=3582416 loaded=3582416 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: dvno key=0x7fbcbd7c found handle=0x1eca0 bucket=7882 slot=0 probes=0 size=3951040 loaded=3951040 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: friends key=0xa55b962d found handle=0x12a70 bucket=4775 slot=0 probes=0 size=3158432 loaded=3158432 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: heat key=0x9ab40c44 found handle=0x5250 bucket=1317 slot=0 probes=0 size=3330432 loaded=3330432 header=771242887 group=0x00000800 flag=2",
+  "INITIAL bankmap_key: wild key=0xadd33aae found handle=0x1920 bucket=402 slot=0 probes=0 size=2435488 loaded=2435488 header=771242887 group=0x00000800 flag=2"
+ ],
+ "probe_q1c0_low32_by_duration": {},
+ "probe_p1c0_low32": {},
+ "vise_loaded": [
+  "[INFO] plugin directory load complete: loaded=2, failed=0, plain=0"
+ ],
+ "our_setups_by_type": {
+  "1": 9,
+  "3": 7
+ },
+ "our_kill_reasons": {
+  "7": 10
+ },
+ "other_stations_type3_setups_count": 27,
+ "track_select_calls_our_station": 0,
+ "track_select_calls_by_station_top": [
+  [
+   "0x89290e4e",
+   14
+  ]
+ ],
+ "weighted_list_ours_count": 9,
+ "weighted_list_ours_prog_hist": {
+  "prog_entries=1,list_count=1": 9
+ },
+ "setups": [
+  {
+   "t_ms": 44625,
+   "t_s": 44.625,
+   "obj": "0x930f8420",
+   "type": 1,
+   "track_ptr": "0x0eb066fc",
+   "out20": "0x00000000",
+   "out00": 0.0,
+   "ret": "0x1",
+   "name": "ptr=0eb066fc",
+   "deck_durations": [
+    180.094,
+    196.341
+   ]
+  },
+  {
+   "t_ms": 47797,
+   "t_s": 47.797,
+   "obj": "0x93116730",
+   "type": 1,
+   "track_ptr": "0x0eb066fc",
+   "out20": "0x00000000",
+   "out00": 87.3666,
+   "ret": "0x1",
+   "name": "ptr=0eb066fc",
+   "deck_durations": []
+  },
+  {
+   "t_ms": 47797,
+   "t_s": 47.797,
+   "obj": "0x93153fc0",
+   "type": 3,
+   "track_ptr": "0x930f8420",
+   "out20": "0x93116730",
+   "out00": 87.3666,
+   "ret": "0x7ff8eaffa101",
+   "name": "transition_type3",
+   "deck_durations": []
+  },
+  {
+   "t_ms": 51109,
+   "t_s": 51.109,
+   "obj": "0x930f8420",
+   "type": 1,
+   "track_ptr": "0x0eb066fc",
+   "out20": "0x00000000",
+   "out00": 4.2507,
+   "ret": "0x1",
+   "name": "ptr=0eb066fc",
+   "deck_durations": [
+    180.094,
+    196.341
+   ]
+  },
+  {
+   "t_ms": 51859,
+   "t_s": 51.859,
+   "obj": "0x93115c20",
+   "type": 1,
+   "track_ptr": "0x0eb066fc",
+   "out20": "0x00000000",
+   "out00": 122.5136,
+   "ret": "0x1",
+   "name": "ptr=0eb066fc",
+   "deck_durations": [
+    138.513,
+    180.094
+   ]
+  },
+  {
+   "t_ms": 51859,
+   "t_s": 51.859,
+   "obj": "0x93153420",
+   "type": 3,
+   "track_ptr": "0x930f8420",
+   "out20": "0x93115c20",
+   "out00": 122.5136,
+   "ret": "0x7ff8eaffa101",
+   "name": "transition_type3",
+   "deck_durations": []
+  },
+  {
+   "t_ms": 169844,
+   "t_s": 169.844,
+   "obj": "0x930f8420",
+   "type": 1,
+   "track_ptr": "0x0eb0624b",
+   "out20": "0x00000000",
+   "out00": 302.6076,
+   "ret": "0x1",
+   "name": "ptr=0eb0624b",
+   "deck_durations": [
+    180.094,
+    196.341
+   ]
+  },
+  {
+   "t_ms": 169844,
+   "t_s": 169.844,
+   "obj": "0x93153420",
+   "type": 3,
+   "track_ptr": "0x93115c20",
+   "out20": "0x930f8420",
+   "out00": 302.6076,
+   "ret": "0x7ff8eaffa101",
+   "name": "transition_type3",
+   "deck_durations": []
+  },
+  {
+   "t_ms": 349828,
+   "t_s": 349.828,
+   "obj": "0x93115c20",
+   "type": 1,
+   "track_ptr": "0x0eb0625f",
+   "out20": "0x00000000",
+   "out00": 498.9486,
+   "ret": "0x1",
+   "name": "ptr=0eb0625f",
+   "deck_durations": [
+    138.513,
+    180.094
+   ]
+  },
+  {
+   "t_ms": 349828,
+   "t_s": 349.828,
+   "obj": "0x93153420",
+   "type": 3,
+   "track_ptr": "0x930f8420",
+   "out20": "0x93115c20",
+   "out00": 498.9486,
+   "ret": "0x7ff8eaffa101",
+   "name": "transition_type3",
+   "deck_durations": []
+  },
+  {
+   "t_ms": 546187,
+   "t_s": 546.187,
+   "obj": "0x930f8420",
+   "type": 1,
+   "track_ptr": "0x0eb066fc",
+   "out20": "0x00000000",
+   "out00": 637.4616,
+   "ret": "0x1",
+   "name": "ptr=0eb066fc",
+   "deck_durations": [
+    180.094,
+    196.341
+   ]
+  },
+  {
+   "t_ms": 546187,
+   "t_s": 546.187,
+   "obj": "0x93153420",
+   "type": 3,
+   "track_ptr": "0x93115c20",
+   "out20": "0x930f8420",
+   "out00": 637.4616,
+   "ret": "0x7ff8eaffa101",
+   "name": "transition_type3",
+   "deck_durations": []
+  },
+  {
+   "t_ms": 684703,
+   "t_s": 684.703,
+   "obj": "0x93115c20",
+   "type": 1,
+   "track_ptr": "0x0eb0624b",
+   "out20": "0x00000000",
+   "out00": 817.5556,
+   "ret": "0x1",
+   "name": "ptr=0eb0624b",
+   "deck_durations": [
+    138.513,
+    180.094
+   ]
+  },
+  {
+   "t_ms": 684703,
+   "t_s": 684.703,
+   "obj": "0x93153420",
+   "type": 3,
+   "track_ptr": "0x930f8420",
+   "out20": "0x93115c20",
+   "out00": 817.5556,
+   "ret": "0x7ff8eaffa101",
+   "name": "transition_type3",
+   "deck_durations": []
+  },
+  {
+   "t_ms": 864797,
+   "t_s": 864.797,
+   "obj": "0x930f8420",
+   "type": 1,
+   "track_ptr": "0x0eb0625f",
+   "out20": "0x00000000",
+   "out00": 1013.8966,
+   "ret": "0x1",
+   "name": "ptr=0eb0625f",
+   "deck_durations": [
+    180.094,
+    196.341
+   ]
+  },
+  {
+   "t_ms": 864797,
+   "t_s": 864.797,
+   "obj": "0x93153420",
+   "type": 3,
+   "track_ptr": "0x93115c20",
+   "out20": "0x930f8420",
+   "out00": 1013.8966,
+   "ret": "0x7ff8eaffa101",
+   "name": "transition_type3",
+   "deck_durations": []
+  }
+ ],
+ "kills": [
+  {
+   "t_ms": 169687,
+   "t_s": 169.687,
+   "obj": "0x93153420",
+   "reason": 7,
+   "handle": "0x0111",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 169797,
+   "t_s": 169.797,
+   "obj": "0x930f8420",
+   "reason": 7,
+   "handle": "0x009d",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 349781,
+   "t_s": 349.781,
+   "obj": "0x93153420",
+   "reason": 7,
+   "handle": "0x012f",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 349812,
+   "t_s": 349.812,
+   "obj": "0x93115c20",
+   "reason": 7,
+   "handle": "0x00a0",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 546125,
+   "t_s": 546.125,
+   "obj": "0x93153420",
+   "reason": 7,
+   "handle": "0x00bd",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 546156,
+   "t_s": 546.156,
+   "obj": "0x930f8420",
+   "reason": 7,
+   "handle": "0x00ac",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 684640,
+   "t_s": 684.64,
+   "obj": "0x93153420",
+   "reason": 7,
+   "handle": "0x0109",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 684672,
+   "t_s": 684.672,
+   "obj": "0x93115c20",
+   "reason": 7,
+   "handle": "0x00b6",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 864734,
+   "t_s": 864.734,
+   "obj": "0x93153420",
+   "reason": 7,
+   "handle": "0x00e8",
+   "state": "6",
+   "caller": "0x4fd405c"
+  },
+  {
+   "t_ms": 864781,
+   "t_s": 864.781,
+   "obj": "0x930f8420",
+   "reason": 7,
+   "handle": "0x00c7",
+   "state": "6",
+   "caller": "0x4fd405c"
+  }
+ ],
+ "states": [
+  {
+   "t_ms": 46484,
+   "obj": "0x930f8420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 46484,
+   "obj": "0x930f8420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 46969,
+   "obj": "0x930f8420",
+   "state": "3->4",
+   "handle": "0x00b0",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 47765,
+   "obj": "0x930f8420",
+   "state": "4->5",
+   "handle": "0x00b0",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 51109,
+   "obj": "0x930f8420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 51109,
+   "obj": "0x930f8420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 51156,
+   "obj": "0x930f8420",
+   "state": "3->4",
+   "handle": "0x009d",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 51844,
+   "obj": "0x930f8420",
+   "state": "4->5",
+   "handle": "0x009d",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 164703,
+   "obj": "0x93153420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 164703,
+   "obj": "0x93153420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 164703,
+   "obj": "0x93115c20",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 164734,
+   "obj": "0x93153420",
+   "state": "3->4",
+   "handle": "0x0111",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 164765,
+   "obj": "0x93115c20",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 164765,
+   "obj": "0x93115c20",
+   "state": "3->4",
+   "handle": "0x00a0",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 169687,
+   "obj": "0x93153420",
+   "state": "4->5",
+   "handle": "0x0111",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 169687,
+   "obj": "0x93153420",
+   "state": "5->6",
+   "handle": "0x0111",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 169687,
+   "obj": "0x93115c20",
+   "state": "4->5",
+   "handle": "0x00a0",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 169797,
+   "obj": "0x930f8420",
+   "state": "5->6",
+   "handle": "0x009d",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 344781,
+   "obj": "0x93153420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 344781,
+   "obj": "0x93153420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 344781,
+   "obj": "0x930f8420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 344828,
+   "obj": "0x93153420",
+   "state": "3->4",
+   "handle": "0x012f",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 344906,
+   "obj": "0x930f8420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 344906,
+   "obj": "0x930f8420",
+   "state": "3->4",
+   "handle": "0x00ac",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 349781,
+   "obj": "0x93153420",
+   "state": "4->5",
+   "handle": "0x012f",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 349781,
+   "obj": "0x93153420",
+   "state": "5->6",
+   "handle": "0x012f",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 349781,
+   "obj": "0x930f8420",
+   "state": "4->5",
+   "handle": "0x00ac",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 349812,
+   "obj": "0x93115c20",
+   "state": "5->6",
+   "handle": "0x00a0",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 541125,
+   "obj": "0x93153420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 541125,
+   "obj": "0x93153420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 541125,
+   "obj": "0x93115c20",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 541156,
+   "obj": "0x93153420",
+   "state": "3->4",
+   "handle": "0x00bd",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 541219,
+   "obj": "0x93115c20",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 541219,
+   "obj": "0x93115c20",
+   "state": "3->4",
+   "handle": "0x00b6",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 546125,
+   "obj": "0x93153420",
+   "state": "4->5",
+   "handle": "0x00bd",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 546125,
+   "obj": "0x93153420",
+   "state": "5->6",
+   "handle": "0x00bd",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 546125,
+   "obj": "0x93115c20",
+   "state": "4->5",
+   "handle": "0x00b6",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 546156,
+   "obj": "0x930f8420",
+   "state": "5->6",
+   "handle": "0x00ac",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 679656,
+   "obj": "0x93153420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 679656,
+   "obj": "0x93153420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 679656,
+   "obj": "0x930f8420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 679687,
+   "obj": "0x93153420",
+   "state": "3->4",
+   "handle": "0x0109",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 679765,
+   "obj": "0x930f8420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 679765,
+   "obj": "0x930f8420",
+   "state": "3->4",
+   "handle": "0x00c7",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 684640,
+   "obj": "0x93153420",
+   "state": "4->5",
+   "handle": "0x0109",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 684640,
+   "obj": "0x93153420",
+   "state": "5->6",
+   "handle": "0x0109",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 684640,
+   "obj": "0x930f8420",
+   "state": "4->5",
+   "handle": "0x00c7",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 684672,
+   "obj": "0x93115c20",
+   "state": "5->6",
+   "handle": "0x00b6",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 859734,
+   "obj": "0x93153420",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 859734,
+   "obj": "0x93153420",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 859734,
+   "obj": "0x93115c20",
+   "state": "1->2",
+   "handle": "0xffff",
+   "caller": "0x127708"
+  },
+  {
+   "t_ms": 859765,
+   "obj": "0x93153420",
+   "state": "3->4",
+   "handle": "0x00e8",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 859844,
+   "obj": "0x93115c20",
+   "state": "2->3",
+   "handle": "0xffff",
+   "caller": "0x127729"
+  },
+  {
+   "t_ms": 859844,
+   "obj": "0x93115c20",
+   "state": "3->4",
+   "handle": "0x00b0",
+   "caller": "0xc40ec5"
+  },
+  {
+   "t_ms": 864734,
+   "obj": "0x93153420",
+   "state": "4->5",
+   "handle": "0x00e8",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 864734,
+   "obj": "0x93153420",
+   "state": "5->6",
+   "handle": "0x00e8",
+   "caller": "0x12733b"
+  },
+  {
+   "t_ms": 864734,
+   "obj": "0x93115c20",
+   "state": "4->5",
+   "handle": "0x00b0",
+   "caller": "0x1272d8"
+  },
+  {
+   "t_ms": 864781,
+   "obj": "0x930f8420",
+   "state": "5->6",
+   "handle": "0x00c7",
+   "caller": "0x12733b"
+  }
+ ],
+ "state5_delta_count": 16,
+ "state5_delta_ret1": [
+  {
+   "t_ms": 169797,
+   "obj": "0x930f8420",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "4.2507",
+   "f88": "61.8311",
+   "prov_st": "2->2",
+   "prov_id": "0x0000246e"
+  },
+  {
+   "t_ms": 349812,
+   "obj": "0x93115c20",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "122.5136",
+   "f88": "0.0000",
+   "prov_st": "2->2",
+   "prov_id": "0x0000c117"
+  },
+  {
+   "t_ms": 546156,
+   "obj": "0x930f8420",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "196.3410",
+   "out00": "302.6076",
+   "f88": "0.0000",
+   "prov_st": "2->2",
+   "prov_id": "0x00021320"
+  },
+  {
+   "t_ms": 684672,
+   "obj": "0x93115c20",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "138.5130",
+   "out00": "498.9486",
+   "f88": "0.0000",
+   "prov_st": "2->2",
+   "prov_id": "0x0003b6c4"
+  },
+  {
+   "t_ms": 864781,
+   "obj": "0x930f8420",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "637.4616",
+   "f88": "0.0000",
+   "prov_st": "2->2",
+   "prov_id": "0x0004bf9d"
+  }
+ ],
+ "state5_delta_sample": [
+  {
+   "t_ms": 47765,
+   "obj": "0x930f8420",
+   "ret": "0x0",
+   "f94": "0->0",
+   "st61c": "-1->-1",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "0.0000",
+   "f88": "92.7274",
+   "prov_st": "0->0",
+   "prov_id": "0x00000000"
+  },
+  {
+   "t_ms": 49875,
+   "obj": "0x930f8420",
+   "ret": "0x0",
+   "f94": "0->0",
+   "st61c": "-1->-1",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "0.0000",
+   "f88": "92.7274",
+   "prov_st": "0->0",
+   "prov_id": "0x00000000"
+  },
+  {
+   "t_ms": 50000,
+   "obj": "0x930f8420",
+   "ret": "0x0",
+   "f94": "0->0",
+   "st61c": "-1->-1",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "0.0000",
+   "f88": "92.7274",
+   "prov_st": "0->0",
+   "prov_id": "0x00000000"
+  },
+  {
+   "t_ms": 76828,
+   "obj": "0x930f8420",
+   "ret": "0x0",
+   "f94": "0->1",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "4.2507",
+   "f88": "61.8311",
+   "prov_st": "0->1",
+   "prov_id": "0x00000000"
+  },
+  {
+   "t_ms": 76922,
+   "obj": "0x930f8420",
+   "ret": "0x0",
+   "f94": "1->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "4.2507",
+   "f88": "61.8311",
+   "prov_st": "1->1",
+   "prov_id": "0x000020d7"
+  },
+  {
+   "t_ms": 82734,
+   "obj": "0x930f8420",
+   "ret": "0x0",
+   "f94": "2->0",
+   "st61c": "-1->-1",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "4.2507",
+   "f88": "61.8311",
+   "prov_st": "1->2",
+   "prov_id": "0x000020d7"
+  },
+  {
+   "t_ms": 83344,
+   "obj": "0x930f8420",
+   "ret": "0x0",
+   "f94": "0->1",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "4.2507",
+   "f88": "61.8311",
+   "prov_st": "2->1",
+   "prov_id": "0x000020d7"
+  },
+  {
+   "t_ms": 83390,
+   "obj": "0x930f8420",
+   "ret": "0x0",
+   "f94": "1->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "4.2507",
+   "f88": "61.8311",
+   "prov_st": "1->1",
+   "prov_id": "0x0000246e"
+  },
+  {
+   "t_ms": 169687,
+   "obj": "0x93115c20",
+   "ret": "0x0",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "122.5136",
+   "f88": "0.0000",
+   "prov_st": "1->1",
+   "prov_id": "0x0000c117"
+  },
+  {
+   "t_ms": 169719,
+   "obj": "0x93115c20",
+   "ret": "0x0",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "122.5136",
+   "f88": "0.0000",
+   "prov_st": "1->1",
+   "prov_id": "0x0000c117"
+  },
+  {
+   "t_ms": 169765,
+   "obj": "0x93115c20",
+   "ret": "0x0",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "122.5136",
+   "f88": "0.0000",
+   "prov_st": "1->1",
+   "prov_id": "0x0000c117"
+  },
+  {
+   "t_ms": 169797,
+   "obj": "0x930f8420",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "4.2507",
+   "f88": "61.8311",
+   "prov_st": "2->2",
+   "prov_id": "0x0000246e"
+  },
+  {
+   "t_ms": 349812,
+   "obj": "0x93115c20",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "122.5136",
+   "f88": "0.0000",
+   "prov_st": "2->2",
+   "prov_id": "0x0000c117"
+  },
+  {
+   "t_ms": 546156,
+   "obj": "0x930f8420",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "196.3410",
+   "out00": "302.6076",
+   "f88": "0.0000",
+   "prov_st": "2->2",
+   "prov_id": "0x00021320"
+  },
+  {
+   "t_ms": 684672,
+   "obj": "0x93115c20",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "138.5130",
+   "out00": "498.9486",
+   "f88": "0.0000",
+   "prov_st": "2->2",
+   "prov_id": "0x0003b6c4"
+  },
+  {
+   "t_ms": 864781,
+   "obj": "0x930f8420",
+   "ret": "0x1",
+   "f94": "2->2",
+   "st61c": "6->6",
+   "state": "5->5",
+   "d350": "180.0940",
+   "out00": "637.4616",
+   "f88": "0.0000",
+   "prov_st": "2->2",
+   "prov_id": "0x0004bf9d"
+  }
+ ],
+ "active_windows_ms": {
+  "0x93153420": [
+   [
+    169687,
+    169687
+   ],
+   [
+    349781,
+    349781
+   ],
+   [
+    546125,
+    546125
+   ],
+   [
+    684640,
+    684640
+   ],
+   [
+    864734,
+    864734
+   ]
+  ],
+  "0x930f8420": [
+   [
+    51844,
+    169797
+   ],
+   [
+    349781,
+    546156
+   ],
+   [
+    684640,
+    864781
+   ]
+  ],
+  "0x93115c20": [
+   [
+    169687,
+    349812
+   ],
+   [
+    546125,
+    684672
+   ]
+  ]
+ },
+ "position_ticks_per_deck": {
+  "0x930f8420": 1689,
+  "0x93115c20": 1339
+ },
+ "position_ranges": {
+  "0x930f8420": {
+   "first": [
+    47765,
+    94.0554
+   ],
+   "last": [
+    864562,
+    179.9251
+   ]
+  },
+  "0x93115c20": {
+   "first": [
+    169859,
+    0.1798
+   ],
+   "last": [
+    920500,
+    55.7618
+   ]
+  }
+ },
+ "track_ptr_to_name": {
+  "0x0eb066fc": "beamer_boy",
+  "0x0ea1bca0": "dur_188.218",
+  "0x0eb0624b": "budu_tvoim_pesikom",
+  "0x0ea23e90": "dur_29.572",
+  "0x0ea1c928": "dur_6.03",
+  "0x0ea1c434": "dur_9.501",
+  "0x0ea1bea8": "dur_265.135",
+  "0x0eb0625f": "rayskiye_tsvety"
+ },
+ "logs": {
+  "hooks.log": {
+   "bytes": 59287594,
+   "sha256": "ea984b4da43df0b5cf35a1f882ae6104c508b6a7520bfb6f6fda8bbab12e3c9b"
+  },
+  "probe.log": {
+   "bytes": 30681199,
+   "sha256": "781f6298044b089afa50d0013fe7136a2f58a3ea8c7d9b2d0f9c5b03376938f2"
+  },
+  "c208.log": {
+   "bytes": 70019,
+   "sha256": "58952d9801f488ee6843f98275a317bd656109e68ba7e8d7c0eb6960130bcc35"
+  },
+  "vise.log": {
+   "bytes": 6856,
+   "sha256": "207e011b1999cc82972351c8c7f8333d36c6b4d39a3977af9bcdc1fa4b40fd50"
+  },
+  "launcher.log": {
+   "bytes": 6857847,
+   "sha256": "a799fd572fce9a8fd878f63d92e0d756f1e4aa8200c57ff8897da0d104625f78"
+  },
+  "vicerpf_mods.log": {
+   "bytes": 88979,
+   "sha256": "f744c28a5d52e4bc04f16d6ce87f041a26d2811ec17e40259a70bd10f5656bdc"
+  }
+ },
+ "playback_windows": [
+  {
+   "n": 1,
+   "window": "A",
+   "obj": "0x930f8420",
+   "handle": "0x009d",
+   "t_4_5_ms": 51844,
+   "t_5_6_ms": 169797,
+   "name": "beamer_boy",
+   "title_ru": "Beamer Boy",
+   "d350": 180.094,
+   "dur_slot": 180.094,
+   "out00": 4.2507,
+   "pos_first": 62.2631,
+   "pos_last_tick": 180.0338,
+   "pos_last_t_ms": 169609,
+   "audible_span_s": 117.953,
+   "note": "Вход с середины живого эфира (~62.26 с позиции трека), доигран до EOF (180.094 с), kill(7)."
+  },
+  {
+   "n": 2,
+   "window": "B",
+   "obj": "0x93115c20",
+   "handle": "0x00a0",
+   "t_4_5_ms": 169687,
+   "t_5_6_ms": 349812,
+   "name": "beamer_boy",
+   "title_ru": "Beamer Boy",
+   "d350": 180.094,
+   "dur_slot": 180.094,
+   "out00": 122.5136,
+   "pos_first": 0.1798,
+   "pos_last_tick": 180.0571,
+   "pos_last_t_ms": 349734,
+   "audible_span_s": 180.125,
+   "note": "СТАРТОВЫЙ ДУБЛЬ: Beamer Boy повторно, на этот раз от начала (0.0 -> 180.057 с) до EOF, kill(7). Поток предвыбран в t=51859 (через 15 мс после 4->5 Track #1)."
+  },
+  {
+   "n": 3,
+   "window": "C",
+   "obj": "0x930f8420",
+   "handle": "0x00ac",
+   "t_4_5_ms": 349781,
+   "t_5_6_ms": 546156,
+   "name": "budu_tvoim_pesikom",
+   "title_ru": "Буду твоим пёсиком",
+   "d350": 196.341,
+   "dur_slot": 196.341,
+   "out00": 302.6076,
+   "pos_first": 0.2298,
+   "pos_last_tick": 196.0378,
+   "pos_last_t_ms": 545812,
+   "audible_span_s": 196.375,
+   "note": "Полный трек от начала до конца (0.18 -> 196.34 с), kill(7). Предвыбор в t=169844."
+  },
+  {
+   "n": 4,
+   "window": "D",
+   "obj": "0x93115c20",
+   "handle": "0x00b6",
+   "t_4_5_ms": 546125,
+   "t_5_6_ms": 684672,
+   "name": "rayskiye_tsvety",
+   "title_ru": "Райские цветы",
+   "d350": 138.513,
+   "dur_slot": 138.513,
+   "out00": 498.9486,
+   "pos_first": 0.1981,
+   "pos_last_tick": 138.4434,
+   "pos_last_t_ms": 684562,
+   "audible_span_s": 138.547,
+   "note": "Полный трек от начала до конца (138.51 с), kill(7). Предвыбор в t=349828."
+  },
+  {
+   "n": 5,
+   "window": "E",
+   "obj": "0x930f8420",
+   "handle": "0x00c7",
+   "t_4_5_ms": 684640,
+   "t_5_6_ms": 864781,
+   "name": "beamer_boy",
+   "title_ru": "Beamer Boy",
+   "d350": 180.094,
+   "dur_slot": 180.094,
+   "out00": 637.4616,
+   "pos_first": 0.1704,
+   "pos_last_tick": 179.9251,
+   "pos_last_t_ms": 864562,
+   "audible_span_s": 180.141,
+   "note": "Полный трек от начала до конца (180.09 с), kill(7). Предвыбор в t=546187."
+  },
+  {
+   "n": 6,
+   "window": "F",
+   "obj": "0x93115c20",
+   "handle": "0x00b0",
+   "t_4_5_ms": 864734,
+   "t_5_6_ms": null,
+   "name": "budu_tvoim_pesikom",
+   "title_ru": "Буду твоим пёсиком",
+   "d350": 196.341,
+   "dur_slot": 196.341,
+   "out00": 817.5556,
+   "pos_first": 0.0764,
+   "pos_last_tick": 55.7618,
+   "pos_last_t_ms": 920500,
+   "audible_span_s": 55.938,
+   "note": "Начался с 0.0 с и играл 1:1 до закрытия игры владельцем (~55.8 с из 196.341 с; подтверждено probe leafwatch d350=196.3410, q1c0=0x137e=4990). Предвыбор в t=684703."
+  }
+ ],
+ "preselected_next_picks_type1": [
+  {
+   "slot": 2,
+   "t_ms": 51859,
+   "track_hash_ptr": "0x10eb066fc",
+   "name": "beamer_boy",
+   "out00": 122.5136,
+   "played_in_window": "B"
+  },
+  {
+   "slot": 3,
+   "t_ms": 169844,
+   "track_hash_ptr": "0x10eb0624b",
+   "name": "budu_tvoim_pesikom",
+   "out00": 302.6076,
+   "played_in_window": "C"
+  },
+  {
+   "slot": 4,
+   "t_ms": 349828,
+   "track_hash_ptr": "0x10eb0625f",
+   "name": "rayskiye_tsvety",
+   "out00": 498.9486,
+   "played_in_window": "D"
+  },
+  {
+   "slot": 5,
+   "t_ms": 546187,
+   "track_hash_ptr": "0x10eb066fc",
+   "name": "beamer_boy",
+   "out00": 637.4616,
+   "played_in_window": "E"
+  },
+  {
+   "slot": 6,
+   "t_ms": 684703,
+   "track_hash_ptr": "0x10eb0624b",
+   "name": "budu_tvoim_pesikom",
+   "out00": 817.5556,
+   "played_in_window": "F"
+  },
+  {
+   "slot": 7,
+   "t_ms": 864797,
+   "track_hash_ptr": "0x10eb0625f",
+   "name": "rayskiye_tsvety",
+   "out00": 1013.8966,
+   "played_in_window": null,
+   "note": "Следующий после F слот (budu -> rayskiye по циклу); игра не дошла (закрыта владельцем)."
+  }
+ ],
+ "type3_silent_transitions": {
+  "stream_pick_type3_logged": 7,
+  "reached_state5": 5,
+  "all_4to5_and_5to6_same_ms": true,
+  "state5_window_ms_values": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "instant_kill7_count": 5,
+  "audible_interjections": 0
+ },
+ "probe_bank_ids_live_q1c0": {
+  "budu_0x4309E344": {
+   "bank_id": 4990,
+   "hex": "0x137e",
+   "leafwatch_ticks_d350_196_341": 306
+  },
+  "rayskiye_0x5AD782C9": {
+   "bank_id": 4991,
+   "hex": "0x137f",
+   "leafwatch_ticks_d350_138_513": 186
+  },
+  "beamer_0xB1FA7D86": {
+   "bank_id": 4992,
+   "hex": "0x1380",
+   "leafwatch_ticks_d350_180_094": 541
+  },
+  "note": "Проба v0.41.0 не знает имени ключа 0xb1fa7d86 в bankmap_key (BANKMAP_KEYS), поэтому ID банка beamer подтверждён полем q1c0 листа в leafwatch (0x...1380 для d350=180.0940)."
+ },
+ "game_shutdown": {
+  "launcher_log_last_utc": "2026-12-24T17:26:52.595613Z",
+  "local_time": "2026-12-24T19:26:52+02:00",
+  "clean_lifecycle_end": true,
+  "launcher_tail": "title: ending ... TerminateProcess ... [launcher] Play finished",
+  "finish_command_executed_at": "2026-12-25T06:01:10+02:00"
+ },
+ "startup_repeat_analysis": {
+  "track_select_calls_our_station": 0,
+  "flags_byte": 3,
+  "tl_order": [
+   "budu_tvoim_pesikom (0x29C9079D, TL idx 0)",
+   "rayskiye_tsvety (0x8F405242, TL idx 1)",
+   "beamer_boy (0x2852675A, TL idx 2)"
+  ],
+  "facts_from_logs": [
+   "Все 4 ранних stream_pick type=1 (t=44625, 47797, 51109, 51859 мс) вернули track=0x10EB066FC (beamer_boy).",
+   "Track #1 (handle 0x009d) вошёл в state=5 (4->5) в t=51844 мс: f94=0, st61c=-1 (кольцо истории ещё без Track #1).",
+   "Предвыбор Track #2 (slot out00=122.5136) случился в t=51859 мс — через 15 мс после 4->5 Track #1, задолго до появления провайдера и коммита.",
+   "st61c стал 6 уже к первой строке f94=0->1 в t=76828 мс; f94=1->2 в t=76922 мс (коммит 0x1733E70 произошёл между 51.844 и 76.828 с — точнее в логах не разрешено, т.к. state5_delta не логирует st61c-переход внутри вызова).",
+   "out00 слота Track #2 = 122.5136 = out00 Track #1 (4.2507) + (duration 180.094 - f88 61.8311) — точная формула case 1 функции 0x808300.",
+   "out00 слота Track #1 предыдущего перехода: 87.3666 (t=47797) = out00 0.0 + (duration 180.094 - f88 92.7274) на t=47765 — тоже точная формула 0x808300 case 1.",
+   "Все последующие слоты образуют непрерывную цепочку out00[k+1] = out00[k] + duration[k]: 122.5136 + 180.094 = 302.6076; 302.6076 + 196.341 = 498.9486; 498.9486 + 138.513 = 637.4616; 637.4616 + 180.094 = 817.5556; 817.5556 + 196.341 = 1013.8966.",
+   "track_select (0x1140970) для нашей станции не вызывался ни разу за весь запуск (0 вызовов) — ни на старте, ни на переходах."
+  ],
+  "code_facts": [
+   "0x808300 case 1 (декомпиляция FUN_140808300, d73_batch3.txt) копирует в новый запрос src->track = [stream+0x2F8] и cat = [stream+0x2F0] напрямую, минуя 0x245E880 и track_select, и вычисляет out00 из (stream.out00 - stream.f88) + смещение эфира.",
+   "0x807870 (reschedule очереди станции) вызывает 0x808300 для потоков в очереди (сначала +0x90==1, затем остальные) и удаляет потоки с +0x90==3.",
+   "0x11B0A90 (stream_setup, 68 Б) пишет obj+0x80 из *request и вызывает виртуальную инициализацию [vtbl+0xB0](obj, request); хук логирует поля request (+0 out00, +8 type, +0x18 track) после orig.",
+   "0x245E880 (FUN_14245e880) при flags&1 идёт по ring[head]->track и берёт list[(i+1)%count]; вызов 0x1140970 происходит ТОЛЬКО если *param_2 остался 0 (при count==3). Поскольку 0x1140970 не вызван ни разу, выбор либо шёл последовательной веткой 0x245E880 с непустым ring[head], либо пришёл готовым через 0x808300 reschedule."
+  ],
+  "interpretation_verified_vs_inferred": "ФАКТ [запуск+код]: стартовый повтор Beamer Boy вызван тем, что второй слот эфира (NEXT) построен до коммита первого трека в историю и до старта живого провайдера — reschedule-путь копирует track текущего потока (beamer), поэтому Track #1 и Track #2 совпадают. Как только первый трек стартует по-настоящему (f94=2) и попадает в кольцо истории (st61c=6), последовательный путь flags_byte=3 идёт строго по TL [(i+1)%3]: beamer -> budu -> rayskiye -> beamer -> budu (-> rayskiye предвыбран). ИНФЕРЕНЦИЯ (не измерено напрямую): содержимое ring[head] в момент 44.6–51.8 с хуками не логируется; гипотеза ранней сессии о «сохранённой с run 59 голове кольца rayskiye» НЕ подтверждена логами и не требуется для объяснения — точная копия out00 по формуле 0x808300 указывает на копирование потока reschedule-путём. Различить 100% «0x245E880 по старой голове» vs «0x808300 копия» можно только хуком на 0x245E880/0x808300 (сейчас они не хукаются).",
+  "why_not_fixed_in_v0470": "POSHLAYA MOLLY в v0.47.0 оставлена без изменений (те же объекты, flags_byte=3). Все data-only рычаги для принудительного коммита до Pick NEXT либо требуют чужой stock category hash из whitelist 0x245B170 (риск global wrapper / чужих треков / правки stock), либо не контролируются данными (порядок тиков state=5, провайдер +0x340, флаг +0x3ab). Рисковать доказанной станцией в одном прогоне с добавлением второй станции нельзя. В прогоне 61 измеряем: повторится ли стартовый дубль на Mobland при первом настройке (новая станция, пустая история) и на POSHLAYA MOLLY."
+ }
+}

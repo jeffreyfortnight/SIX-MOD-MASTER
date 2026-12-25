@@ -1,3 +1,76 @@
+## Сессия 117 (25.12.2026) — прогон 60 CLOSED VALID; сборка и установка v0.47.0 (вторая станция MOBLAND, 3 трека) READY к прогону 61; блокировка сети VODKA
+
+- **Прогон 60 закрыт штатно (`CLOSED VALID`, разбор `evidence/run60/ANALYSIS.md` + `summary.json` + `logs/*.log.gz`):**
+  - Игра запускалась владельцем один раз 24.12 вечером (~15 мин 11 с телеметрии, `hooks` до 920 672 мс), штатный выход
+    по логу `launcher.log` (19:26:52 местного), без краша. Сессия 116 закрыта `finish --closed --id 116` в 06:01 25.12:
+    `archive_unchanged=true`, `audio_sha256_after == audio_sha256` (`f5960d59…5cac6`), диагностика выключена.
+  - **Инструментация [запуск]:** хуки v0.12.0 22/22 `ok(0)` (1 заголовок `v0.12.0`, 1 `image_base`), проба v0.41.0
+    1 attach (`BANKMAP_KEYS` без beamer — банк подтверждён `q1c0` в `leafwatch`), VISE `loaded=2, failed=0`.
+  - **Цели v0.46.0 достигнуты [запуск]:** все 3 трека `POSHLAYA MOLLY` звучат, включая `beamer_boy` (`d350=180.0940`,
+    bank ID **4992 = `0x1380`** через `q1c0`); с трека №2 строгий цикл `beamer → budu → rayskiye → beamer → budu`
+    (следующий предвыбран `rayskiye`) — штатный последовательный путь `flags_byte=3` (`0x245E880`, `list[(i+1)%3]`)
+    работает и стойла после `kill(7)` нет. `kill(7)` 10/10, **`kill(2)=0`**, **`track_select` на нашей станции = 0**,
+    `weighted_list` 100 % музыка (`0x2be42a81`), **0 слышимых перебивок** (10 тихих `type=3` без окна `state=5`).
+  - **Единственная аномалия — стартовый дубль трека №1:** `beamer` играл 62.26 с из 180.09 и сразу повторился 2-м
+    полностью (180.09 с); дальше цикл идеальный. Разобрано по логам и дизасму: перепланирование тюнинга `0x808300`
+    (`+0x90==1`, копия `track` из `[stream+0x2F8]`) через `0x807870` строит слот NEXT по истории **до коммита**
+    первого трека в историю (`0x1733E70`), поэтому в кольце ещё нет трека №1 и выбирается тот же `beamer`.
+- **Сборка v0.47.0 (`tools/build_v0470.py`, тесты `tools/test_build_v0470.py`, профиль `v47` в `tools/prerun_verify.py`):**
+  - Слой поверх `work/session116/staging-v0.46.0` → `work/session117/staging-v0.47.0` (manifest `0.47.0`, 38 файлов
+    манифеста, 39 в дереве; `changed=31`, `added=4` — 3 AWC Mobland + `radio_mobland.png`, `removed=0`).
+  - **Станция №1 неизменна:** `OUR_STATION` (`0xEC536D31`) и `OUR_TL` (`0x0F1BFFD1`) и все старые объекты `music_common`,
+    кроме `class-14`, побайтно равны v0.46.0 (проверено содержимым всех 86 734 объектов и гейтом `station1_preserved_unchanged`).
+  - **Новая станция MOBLAND (`0x657C50D8`):**
+    - `class-14` 142→143: вставка указателя на ext 98242 (`(0x657C50D8, 4)`) в `insert_at = 0x11201C` (`b[5]=143`,
+      размер `class-14` 576→580), сдвиг индексов `>= insert_at` на +4 и `ext_rel` `>= shift_at` на +4 (+1 строка).
+    - 17 новых 4-выравненных объектов (по 292 Б на трек ×3 + TL 200 Б + class-16 408 Б = +1 484 Б к `data`): у каждого
+      трека свой class-7 tag (своё имя исполнителя), class-12 title (108 Б), class-15 track (20 Б), RTT (20 Б,
+      `trackid` 1008/1010/1012), RTB (68 Б, 7 меток `cue_grid`). Mobland TL `0x45E3F4FD` (`mobland_music_tracklist`):
+      строки треков `[98238,98239,98240]` → `0x034A3480` / `0x61C25322` / `0x727BC545`, `+0x5C=0x657C50D8`,
+      `+0x60=25000` (`WheelPosition`), `+0x94=98241`, 12 relocs. Mobland `class-16` — клон `OUR_STATION` (408 Б)
+      с новыми `+0x08`/`+0x0C` и 19 указателями слотов на ext `98241` (47 relocs, `flags_byte=3`, `+0x38=6`, 10 пар `(178,10485)`).
+    - `music_common`: `objects` 86 734→86 751, `ext` 98 229→98 243 (+14 строк, ни одна старая не тронута), `ext_rel`
+      599 107→599 176 (+69), `data_len` `0x6D1B08` (`+1 488`), размер файла 11 035 052 Б (`+2 012`), SHA
+      `fd3f8603f1237419e2e5be078f9fa231a7ff2d80a4b12b78e85478021106bf93`.
+  - **`sounds_common`:** +3 пары class-8 (25 Б, `dur_ms` 264 824 / 191 913 / 300 141) и leaf (21 Б, container
+    `0xBA0E6C42` / `0xFEA5F498` / `0x4A1B5BC6`, wave = полный `joaat(stream)`, leaf hash = `joaat("<sound_label>__wave")`),
+    data `0x922EF9..0x922F83`; секция 1 51 816→51 819, `sref` 198 196→198 199 (новые строки `(leaf_hash, 2)`),
+    `ext_rel` 363 171→363 180; table1 4993→4996 (добавлены `Core.RadioStation.flash_fm\mobland_starburster`,
+    `...\mobland_foggy_dew`, `...\mobland_lust_for_life`); ID банков по `intern_ids(reloc_keys)` = **4993 (`0x1381`) /
+    4994 (`0x1382`) / 4995 (`0x1383`)**, совпадают с индексами table1. SHA `6dac0c886e414a2e11038e55fba09c11cf001fab5410e07f25d35c83ea1c7f6f`, 15 575 283 Б.
+  - **`BankSizes`:** +3 строки `<6I>` 24 Б по индексам 5958–5960 (`count` 5958→5961), объект 143 076 Б, следующие объекты
+    сдвинуты +72 Б, порядок индекса сохранён; SHA `2aa7444f5536eb7153e8bf14a9fa23ef9bc15078e64b638c9ac7d25d1ecd1291`, 399 684 Б.
+  - **Аудио Mobland (`tools/prep_mobland_audio.py`, provenance `evidence/run61/audio_prep.json`):**
+    1) **Starburster — Fontaines D.C.** (открывающая тема MobLand, YouTube `KHocVRUlvkk`): trackid **1008**,
+       `MK_TRACKID=1008.0`, AWC 9 112 064 Б sha `7d3f63ba…b8ee`, `d350=264.8240`;
+    2) **The Foggy Dew — The Young Dubliners** (`QtQE0Q6Vj8o`): trackid **1010**, AWC 6 603 248 Б sha `15ac058a…7a64e`, `d350=191.9130`;
+    3) **Lust For Life (The Prodigy Remix) — Iggy Pop** (`VyQgNdxtGiQ`): trackid **1012**, AWC 10 326 544 Б sha `6ff7e4a8…7f6c`, `d350=300.1410`.
+    Все — Opus CBR 256k / 20 мс (пакеты строго 640 Б), −10.3 LUFS (лимитер + подбор gain), TP ≤ −1.0 dBTP, по 7 маркеров бита = `cue_grid`. Все 3 AWC размещены в `core.radiostation.flash_fm.rpf` (`flash_fm` 172→175 записей; сток и корень 103 записи не тронуты, `packlist_rel.txt` = сток).
+  - **Иконка и метаданные станций:** иконка `icon-mobland.png` (512×512 RGBA, сгенерирована `tools/make_mobland_icon.py`)
+    идёт в `data/ttdb/ui/ttdb_ui.ttpf/radio_mobland.png` → текстура `9854bafe287adcc5`; `radiostationmetadata.zmt` собирается детерминированно через `vicerpf mod pack` из XML стока + оба наших `<Item>` (станция №1 `(0xEC536D31, 0x0F1BD6BE66F3A428)` и Mobland `(0x657C50D8, 0x9854BAFE287ADCC5)`; `name64` — порт MurmurHash3 x64_128 low64 seed 0 от lowercase, сверен на векторах `hash.rs`): 26 `<Item>`, `n="26"`, 2 432 Б, sha `5a207de23cc5d6a275e492599eac05d439a41e97fceca5bf24b26f9d73a4a8c7` (25-пунктный контроль побайтно равен ZMT v0.46.0 2 416 Б sha `bf5482c6…`). Метки 13 локалей: `trackid` 1709→**1715** (6 S/A ключей), `global` ровно **+10** на каждую локаль (базовые количества `global` в разных локалях различаются в стоке — все 13 точных целевых значений закреплены в профиле `v47`).
+- **Гейты v0.47.0 (все пройдены):** `test_build_v0470.py` **18/18 OK**; `session.py tests` **Ran 242 OK** (`skipped=56`);
+  `prerun_verify --profile v47` **PASS** на staging и на извлечённых из установленных архивов файлах (rc=0); негативы
+  `v47` на v0.46.0 → rc=1 FAIL и `v46` на v0.47.0 → rc=1 FAIL; регрессия `v46` на v0.46.0 → PASS (rc=0);
+  `vicerpf mod check` — **38 files, 0 errors, 8 warnings** (только добавление 6 новых AWC и 2 иконок); `probe_offset_audit.py`
+  **89/89 PASS**, Rust unit-тесты пробы **34/34 ok**, SHA пробы `805f2ecb…2513` прежний (проба и хуки не пересобирались).
+- **Установка и read-back:** `session.py prepare --closed --id 117 --staging work/session117/staging-v0.47.0 --probe
+  work/probe/konchelga_probe_v0.41.0.dll` → rc=0, `session.json` `state="READY"`, `version="0.47.0"`,
+  `audio_sha256=54db809d58289f27827703fdf94614de32644c40a80e5bb8a0a586efbf687ef6`; `session.py check` → `STATUS: OK`
+  (loader/VISE активны, проба и хуки включены). Пост-установочная сверка `work/session117/verify_installed.py`
+  (чтение независимо из установленных архивов VODKA через `cat`/`convert`/`verify`): **`ALL_PASS: True`**
+  (`evidence/run61/post-install-verify.json`). Игра после установки **не запускалась** — ждёт владельца (прогон 61,
+  протокол `mods/konchelga_radio/evidence/run61/PROTOCOL.md`).
+- **Гигиена `work/`:** `work_hygiene.py` dry-run (0 лишних верхнеуровневых папок), удаление scratch-подпапок
+  `work/session117/{zmt_tmp (919 МБ),verify_zmt_tmp,build (403 МБ),src (195 МБ)}` выполнено через PowerShell .NET
+  (`[System.IO.Directory]::Delete`); `prep_mobland_audio.py` перенесён в `tools/` с параметрами CLI (пересборка возможна
+  из сохранённых `_src.m4a`). Сохранены активный `session117`, `session116` (`staging-v0.46.0` — rollback и база тестов),
+  `session113` (`staging-v0.45.0` — база тестов `v46`), `probe`, `re`, `vicerpf-src`.
+- **Боковая задача владельца — интернет-блок `vodka-launcher.exe` (выполнено, проверено):** в брандмауэре Windows
+  активны правила `VODKA Launcher - Block ALL Outbound` (`VODKA-Launcher-Block-Out`) и `VODKA Launcher - Block ALL Inbound`
+  (`VODKA-Launcher-Block-In`), оба `Enabled=True`, `Action=Block`, привязаны к пути `C:\unreal_project\VODKA\vodka-launcher.exe`,
+  протокол `Any`, адреса/порты любые, профили Домен/Частный/Публичный (проверено через `Get-NetFirewallRule`,
+  `Get-NetFirewallApplicationFilter` и `netsh ... show rule name="..." verbose`). Другие процессы (игра) не затрагиваются.
+
 ## Сессия 116 · СБОРКА v0.46.0 (вечер, 24.12.2026) — 3 трека (beamer_boy 1006), разведение тегов, flags_byte=3; гейты, prepare READY, протокол run 60
 
 - **Сделано (проверено инструментами; игра НЕ запускалась):** `tools/build_v0460.py` поверх `staging-v0.45.0` →

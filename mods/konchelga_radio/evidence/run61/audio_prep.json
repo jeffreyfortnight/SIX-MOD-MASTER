@@ -1,0 +1,709 @@
+{
+  "target_lufs": -10.3,
+  "tp_ceiling_dbtp": -1.0,
+  "tracks": [
+    {
+      "key": "starburster",
+      "youtube_id": "KHocVRUlvkk",
+      "source": "work\\session117\\src\\KHocVRUlvkk.mp4",
+      "source_audio": {
+        "codec": "aac",
+        "sample_rate": 44100,
+        "channels": 2,
+        "bitrate": 127999,
+        "duration_s": 264.824
+      },
+      "wav_measure": {
+        "I": -10.6,
+        "LRA": 9.9,
+        "TP": 0.9
+      },
+      "gain_db": 1.8,
+      "plan": {
+        "gain_db": -1.9,
+        "want_gain_db": 0.3,
+        "tp_headroom_db": -1.9,
+        "tp_limited": true,
+        "predicted_I": -12.5,
+        "predicted_TP": -1.0
+      },
+      "limiter": "alimiter=limit=0.82:attack=10:release=100:level=disabled",
+      "iterations": [
+        {
+          "iter": 0,
+          "gain_db": -1.9,
+          "I": -12.5,
+          "TP": -1.3,
+          "LRA": 9.9
+        },
+        {
+          "iter": 1,
+          "gain_db": 0.3,
+          "I": -11.0,
+          "TP": -1.1,
+          "LRA": 8.9
+        },
+        {
+          "iter": 2,
+          "gain_db": 1.0,
+          "I": -10.7,
+          "TP": -1.1,
+          "LRA": 8.4
+        },
+        {
+          "iter": 3,
+          "gain_db": 1.4,
+          "I": -10.5,
+          "TP": -1.0,
+          "LRA": 8.1
+        },
+        {
+          "iter": 4,
+          "gain_db": 1.6,
+          "I": -10.5,
+          "TP": -1.0,
+          "LRA": 7.9
+        },
+        {
+          "iter": 5,
+          "gain_db": 1.8,
+          "I": -10.4,
+          "TP": -1.0,
+          "LRA": 7.8
+        }
+      ],
+      "opus": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_starburster.opus",
+        "bytes": 8521897,
+        "measured": {
+          "I": -10.4,
+          "LRA": 7.8,
+          "TP": -1.0
+        }
+      },
+      "awc": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_starburster.awc",
+        "bytes": 9112064,
+        "sha256": "7d3f63ba20bf88fa5d97bbac81c7c4db789a142035c93f3bae343551ed58bbee",
+        "cid": "0x1324b741",
+        "ns": 25423064,
+        "samples": 12711532,
+        "duration_ms": 264824,
+        "blocks": 18,
+        "channels": 2,
+        "markers": 21,
+        "trackid": 1008.0,
+        "mark_trackid": 1008,
+        "beat_markers": [
+          [
+            2661,
+            32
+          ],
+          [
+            38141,
+            80
+          ],
+          [
+            83293,
+            32
+          ],
+          [
+            118774,
+            112
+          ],
+          [
+            181968,
+            16
+          ],
+          [
+            200049,
+            113
+          ],
+          [
+            263827,
+            2
+          ]
+        ],
+        "cue_grid_match": true,
+        "packets": {
+          "packets": 13242,
+          "min": 640,
+          "max": 640,
+          "over_gate": 0,
+          "unique": 1,
+          "pages_first_over_gate": 0,
+          "pages_first_max": 640,
+          "pages": 4414,
+          "ns": 25423064,
+          "cid": 321173313,
+          "blocks": 18,
+          "data_size": 9111552,
+          "markers": [
+            [
+              2799252038,
+              1148977152,
+              0
+            ],
+            [
+              3666829139,
+              0,
+              0
+            ],
+            [
+              977420264,
+              0,
+              90285
+            ],
+            [
+              3902465932,
+              1107296256,
+              127728
+            ],
+            [
+              148611320,
+              1150715834,
+              244813
+            ],
+            [
+              148611320,
+              751231070,
+              995938
+            ],
+            [
+              3902465932,
+              1117782016,
+              1830768
+            ],
+            [
+              1960865708,
+              0,
+              1960001
+            ],
+            [
+              977420264,
+              0,
+              3829754
+            ],
+            [
+              3902465932,
+              1107296256,
+              3998064
+            ],
+            [
+              1960865708,
+              0,
+              5699405
+            ],
+            [
+              3902465932,
+              1121976320,
+              5701152
+            ],
+            [
+              977420264,
+              0,
+              7569240
+            ],
+            [
+              3902465932,
+              1098907648,
+              8734464
+            ],
+            [
+              1960865708,
+              0,
+              9438855
+            ],
+            [
+              3902465932,
+              1122107392,
+              9602352
+            ],
+            [
+              977420264,
+              0,
+              11308388
+            ],
+            [
+              148611320,
+              2110693280,
+              11746560
+            ],
+            [
+              148611320,
+              1910037677,
+              12564637
+            ],
+            [
+              1564521101,
+              0,
+              12663532
+            ],
+            [
+              3902465932,
+              1073741824,
+              12663696
+            ]
+          ]
+        }
+      },
+      "m4a_src": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_starburster_src.m4a",
+        "bytes": 4283632
+      },
+      "stream": "mobland_starburster",
+      "stream_id": "0x1324b741",
+      "title_id": 1008
+    },
+    {
+      "key": "foggy_dew",
+      "youtube_id": "QtQE0Q6Vj8o",
+      "source": "work\\session117\\src\\foggy_dew.mp4",
+      "source_audio": {
+        "codec": "aac",
+        "sample_rate": 44100,
+        "channels": 2,
+        "bitrate": 127998,
+        "duration_s": 191.913
+      },
+      "wav_measure": {
+        "I": -8.6,
+        "LRA": 2.3,
+        "TP": 1.9
+      },
+      "gain_db": -1.7,
+      "plan": {
+        "gain_db": -2.9,
+        "want_gain_db": -1.7,
+        "tp_headroom_db": -2.9,
+        "tp_limited": true,
+        "predicted_I": -11.5,
+        "predicted_TP": -1.0
+      },
+      "limiter": "alimiter=limit=0.82:attack=10:release=100:level=disabled",
+      "iterations": [
+        {
+          "iter": 0,
+          "gain_db": -2.9,
+          "I": -11.5,
+          "TP": -1.3,
+          "LRA": 2.3
+        },
+        {
+          "iter": 1,
+          "gain_db": -1.7,
+          "I": -10.4,
+          "TP": -1.0,
+          "LRA": 2.2
+        }
+      ],
+      "opus": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_foggy_dew.opus",
+        "bytes": 6175548,
+        "measured": {
+          "I": -10.4,
+          "LRA": 2.2,
+          "TP": -1.0
+        }
+      },
+      "awc": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_foggy_dew.awc",
+        "bytes": 6603248,
+        "sha256": "15ac058af16d3756fcc2366ac5eaf9ead826e9ab1257f527c0700a108c87a64e",
+        "cid": "0x01cc3168",
+        "ns": 18423642,
+        "samples": 9211821,
+        "duration_ms": 191913,
+        "blocks": 13,
+        "channels": 2,
+        "markers": 21,
+        "trackid": 1010.0,
+        "mark_trackid": 1010,
+        "beat_markers": [
+          [
+            1928,
+            32
+          ],
+          [
+            27640,
+            80
+          ],
+          [
+            60361,
+            32
+          ],
+          [
+            86073,
+            112
+          ],
+          [
+            131869,
+            16
+          ],
+          [
+            144972,
+            113
+          ],
+          [
+            191191,
+            2
+          ]
+        ],
+        "cue_grid_match": true,
+        "packets": {
+          "packets": 9596,
+          "min": 640,
+          "max": 640,
+          "over_gate": 0,
+          "unique": 1,
+          "pages_first_over_gate": 0,
+          "pages_first_max": 640,
+          "pages": 3199,
+          "ns": 18423642,
+          "cid": 30159208,
+          "blocks": 13,
+          "data_size": 6602752,
+          "markers": [
+            [
+              2799252038,
+              1149009920,
+              0
+            ],
+            [
+              3666829139,
+              0,
+              0
+            ],
+            [
+              977420264,
+              0,
+              65428
+            ],
+            [
+              3902465932,
+              1107296256,
+              92544
+            ],
+            [
+              148611320,
+              1150715834,
+              177412
+            ],
+            [
+              148611320,
+              751231070,
+              721739
+            ],
+            [
+              3902465932,
+              1117782016,
+              1326720
+            ],
+            [
+              1960865708,
+              0,
+              1420378
+            ],
+            [
+              977420264,
+              0,
+              2775354
+            ],
+            [
+              3902465932,
+              1107296256,
+              2897328
+            ],
+            [
+              1960865708,
+              0,
+              4130257
+            ],
+            [
+              3902465932,
+              1121976320,
+              4131504
+            ],
+            [
+              977420264,
+              0,
+              5485293
+            ],
+            [
+              3902465932,
+              1098907648,
+              6329712
+            ],
+            [
+              1960865708,
+              0,
+              6840171
+            ],
+            [
+              3902465932,
+              1122107392,
+              6958656
+            ],
+            [
+              977420264,
+              0,
+              8194987
+            ],
+            [
+              148611320,
+              2110693280,
+              8512523
+            ],
+            [
+              148611320,
+              1910037677,
+              9105369
+            ],
+            [
+              1564521101,
+              0,
+              9163821
+            ],
+            [
+              3902465932,
+              1073741824,
+              9177168
+            ]
+          ]
+        }
+      },
+      "m4a_src": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_foggy_dew_src.m4a",
+        "bytes": 3104462
+      },
+      "stream": "mobland_foggy_dew",
+      "stream_id": "0x01cc3168",
+      "title_id": 1010
+    },
+    {
+      "key": "lust_for_life",
+      "youtube_id": "VyQgNdxtGiQ",
+      "source": "work\\session117\\src\\lust_for_life.mp4",
+      "source_audio": {
+        "codec": "aac",
+        "sample_rate": 44100,
+        "channels": 2,
+        "bitrate": 128007,
+        "duration_s": 300.149
+      },
+      "wav_measure": {
+        "I": -8.0,
+        "LRA": 8.1,
+        "TP": 1.8
+      },
+      "gain_db": -2.3,
+      "plan": {
+        "gain_db": -2.8,
+        "want_gain_db": -2.3,
+        "tp_headroom_db": -2.8,
+        "tp_limited": true,
+        "predicted_I": -10.8,
+        "predicted_TP": -1.0
+      },
+      "limiter": "alimiter=limit=0.82:attack=10:release=100:level=disabled",
+      "iterations": [
+        {
+          "iter": 0,
+          "gain_db": -2.8,
+          "I": -10.8,
+          "TP": -1.1,
+          "LRA": 8.1
+        },
+        {
+          "iter": 1,
+          "gain_db": -2.3,
+          "I": -10.4,
+          "TP": -1.0,
+          "LRA": 8.1
+        }
+      ],
+      "opus": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_lust_for_life.opus",
+        "bytes": 9658407,
+        "measured": {
+          "I": -10.4,
+          "LRA": 8.1,
+          "TP": -1.0
+        }
+      },
+      "awc": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_lust_for_life.awc",
+        "bytes": 10326544,
+        "sha256": "6ff7e4a8e903ea2f3d618a6eb54a84fced7cf1d89e65cd658c2b76db01e76f6c",
+        "cid": "0x0917f141",
+        "ns": 28813550,
+        "samples": 14406775,
+        "duration_ms": 300141,
+        "blocks": 20,
+        "channels": 2,
+        "markers": 21,
+        "trackid": 1012.0,
+        "mark_trackid": 1012,
+        "beat_markers": [
+          [
+            3016,
+            32
+          ],
+          [
+            43227,
+            80
+          ],
+          [
+            94401,
+            32
+          ],
+          [
+            134614,
+            112
+          ],
+          [
+            206236,
+            16
+          ],
+          [
+            226728,
+            113
+          ],
+          [
+            299012,
+            2
+          ]
+        ],
+        "cue_grid_match": true,
+        "packets": {
+          "packets": 15008,
+          "min": 640,
+          "max": 640,
+          "over_gate": 0,
+          "unique": 1,
+          "pages_first_over_gate": 0,
+          "pages_first_max": 640,
+          "pages": 5003,
+          "ns": 28813550,
+          "cid": 152564033,
+          "blocks": 20,
+          "data_size": 10326016,
+          "markers": [
+            [
+              2799252038,
+              1149042688,
+              0
+            ],
+            [
+              3666829139,
+              0,
+              0
+            ],
+            [
+              977420264,
+              0,
+              102326
+            ],
+            [
+              3902465932,
+              1107296256,
+              144768
+            ],
+            [
+              148611320,
+              1150715834,
+              277462
+            ],
+            [
+              148611320,
+              751231070,
+              1128759
+            ],
+            [
+              3902465932,
+              1117782016,
+              2074896
+            ],
+            [
+              1960865708,
+              0,
+              2221392
+            ],
+            [
+              977420264,
+              0,
+              4340499
+            ],
+            [
+              3902465932,
+              1107296256,
+              4531248
+            ],
+            [
+              1960865708,
+              0,
+              6459492
+            ],
+            [
+              3902465932,
+              1121976320,
+              6461472
+            ],
+            [
+              977420264,
+              0,
+              8578693
+            ],
+            [
+              3902465932,
+              1098907648,
+              9899328
+            ],
+            [
+              1960865708,
+              0,
+              10697646
+            ],
+            [
+              3902465932,
+              1122107392,
+              10882944
+            ],
+            [
+              977420264,
+              0,
+              12816504
+            ],
+            [
+              148611320,
+              2110693280,
+              13313112
+            ],
+            [
+              148611320,
+              1910037677,
+              14240290
+            ],
+            [
+              3902465932,
+              1073741824,
+              14352576
+            ],
+            [
+              1564521101,
+              0,
+              14358775
+            ]
+          ]
+        }
+      },
+      "m4a_src": {
+        "path": "mods\\konchelga_radio\\assets\\audio\\mobland_lust_for_life_src.m4a",
+        "bytes": 4855074
+      },
+      "stream": "mobland_lust_for_life",
+      "stream_id": "0x0917f141",
+      "title_id": 1012
+    }
+  ]
+}

@@ -1,0 +1,674 @@
+{
+  "status": "STAGED_ONLY",
+  "src": "C:\\unreal_project\\SIX MOD MASTER\\work\\session116\\staging-v0.46.0",
+  "dst": "C:\\unreal_project\\SIX MOD MASTER\\work\\session117\\staging-v0.47.0",
+  "version": "0.47.0",
+  "changed": [
+    "audio.rpf/core.metadata.rpf/721304c4e3b39fd6",
+    "audio.rpf/core.metadata.rpf/85428c98e5b4a8a6",
+    "audio.rpf/core.metadata.rpf/eea904bacae41bbe",
+    "data.rpf/data/audio/radiostationmetadata.zmt",
+    "data.rpf/data/lang/american_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/american_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/brazilian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/brazilian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/chinesesimp_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/chinesesimp_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/chinesetrad_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/chinesetrad_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/french_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/french_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/german_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/german_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/italian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/italian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/japanese_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/japanese_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/korean_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/korean_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/mexican_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/mexican_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/polish_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/polish_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/russian_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/russian_final.rpf/trackid.zldbmt.json",
+    "data.rpf/data/lang/spanish_final.rpf/global.zldbmt.json",
+    "data.rpf/data/lang/spanish_final.rpf/trackid.zldbmt.json",
+    "vicerpf-mod.json"
+  ],
+  "added": [
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/mobland_foggy_dew.awc",
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/mobland_lust_for_life.awc",
+    "audio.rpf/sfx/core.radiostation.flash_fm.rpf/mobland_starburster.awc",
+    "data/ttdb/ui/ttdb_ui.ttpf/radio_mobland.png"
+  ],
+  "removed": [],
+  "files": 39,
+  "manifest_files_count": 38,
+  "readback": "PASS",
+  "tree_readback": "PASS",
+  "source_sha256_verified": {
+    "sounds": "21b400664e91f5a838abb45685037e43e2ba6df387c21fed0dab0636f93efc32",
+    "music": "f3ab51b2a1b785fed7bf1352c02f838b7ff9f222708dc0953ccc360a96e90213",
+    "bank_sizes": "8b7200677dbb8e7416cd1a9cd46c22595cf94cf8b6174b152dcbb15a298d420c",
+    "budu_awc": "9eec87db86da98fce642180161b62457b23710eec88ca44d12e46f7c2f134152",
+    "rayskiye_awc": "3da2be11f2fab1b82d7212089e56ca818972ff32e7252b8191311c1a060d37f6",
+    "beamer_awc": "e4dc94a78af04b97e13988cc9c0c4df24940bb061844e0fa8a9ddc568393c519",
+    "zmt": "bf5482c6e39b708bc742b1c830b73b8bbdf6392c1adff3d459c0ae9f7b3a3dd0",
+    "icon_st1": "358dbb2867f1cafe1e9e0b26fad14c3f3b3635a56bc43dd1b5793512695d8c92"
+  },
+  "station1_preserved_unchanged": true,
+  "mob_awcs": [
+    {
+      "name": "mobland_starburster",
+      "sha256": "7d3f63ba20bf88fa5d97bbac81c7c4db789a142035c93f3bae343551ed58bbee",
+      "size": 9112064,
+      "cid": "0x1324b741",
+      "ns": 25423064,
+      "duration_ms": 264824,
+      "packets": 13242,
+      "packet_size": 640,
+      "blocks": 18,
+      "markers": 21,
+      "mk_trackid": 1008.0,
+      "beat_markers": [
+        [
+          2661,
+          32
+        ],
+        [
+          38141,
+          80
+        ],
+        [
+          83293,
+          32
+        ],
+        [
+          118774,
+          112
+        ],
+        [
+          181968,
+          16
+        ],
+        [
+          200049,
+          113
+        ],
+        [
+          263827,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "mobland_foggy_dew",
+      "sha256": "15ac058af16d3756fcc2366ac5eaf9ead826e9ab1257f527c0700a108c87a64e",
+      "size": 6603248,
+      "cid": "0x01cc3168",
+      "ns": 18423642,
+      "duration_ms": 191913,
+      "packets": 9596,
+      "packet_size": 640,
+      "blocks": 13,
+      "markers": 21,
+      "mk_trackid": 1010.0,
+      "beat_markers": [
+        [
+          1928,
+          32
+        ],
+        [
+          27640,
+          80
+        ],
+        [
+          60361,
+          32
+        ],
+        [
+          86073,
+          112
+        ],
+        [
+          131869,
+          16
+        ],
+        [
+          144972,
+          113
+        ],
+        [
+          191191,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "mobland_lust_for_life",
+      "sha256": "6ff7e4a8e903ea2f3d618a6eb54a84fced7cf1d89e65cd658c2b76db01e76f6c",
+      "size": 10326544,
+      "cid": "0x0917f141",
+      "ns": 28813550,
+      "duration_ms": 300141,
+      "packets": 15008,
+      "packet_size": 640,
+      "blocks": 20,
+      "markers": 21,
+      "mk_trackid": 1012.0,
+      "beat_markers": [
+        [
+          3016,
+          32
+        ],
+        [
+          43227,
+          80
+        ],
+        [
+          94401,
+          32
+        ],
+        [
+          134614,
+          112
+        ],
+        [
+          206236,
+          16
+        ],
+        [
+          226728,
+          113
+        ],
+        [
+          299012,
+          2
+        ]
+      ]
+    }
+  ],
+  "icon": {
+    "sha256": "9dfee776f83812cdca48313d91fc301a8f0730bcb689e75c2f9c67220abb2d01",
+    "size": 92196,
+    "width": 512,
+    "height": 512,
+    "ttpf_texture_hash": "0x9854bafe287adcc5",
+    "staging_rel": "data/ttdb/ui/ttdb_ui.ttpf/radio_mobland.png"
+  },
+  "zmt": {
+    "roundtrip_25_matches_v0460": true,
+    "size": 2432,
+    "sha256": "5a207de23cc5d6a275e492599eac05d439a41e97fceca5bf24b26f9d73a4a8c7",
+    "stock_items": 24,
+    "items_before": 25,
+    "items_after": 26,
+    "stations": [
+      {
+        "hash": "0xec536d31",
+        "name64": "0x0f1bd6be66f3a428"
+      },
+      {
+        "hash": "0x657c50d8",
+        "name64": "0x9854bafe287adcc5"
+      }
+    ],
+    "equals_repo_asset": true
+  },
+  "music": {
+    "sha256_before": "f3ab51b2a1b785fed7bf1352c02f838b7ff9f222708dc0953ccc360a96e90213",
+    "sha256_after": "fd3f8603f1237419e2e5be078f9fa231a7ff2d80a4b12b78e85478021106bf93",
+    "size_before": 11033040,
+    "size_after": 11035052,
+    "size_delta": 2012,
+    "data_len_before": 7148856,
+    "data_len_after": 7150344,
+    "data_delta": 1488,
+    "objects_before": 86734,
+    "objects_after": 86751,
+    "ext_count_before": 98229,
+    "ext_count_after": 98243,
+    "ext_rel_before": 599107,
+    "ext_rel_after": 599176,
+    "class14": {
+      "before_count": 142,
+      "after_count": 143,
+      "before_size": 576,
+      "after_size": 580,
+      "insert_at": 1122332,
+      "shift_at": 1122340,
+      "entry141_row": 98222,
+      "entry142_row": 98242
+    },
+    "mob_tl": {
+      "hash": "0x45e3f4fd",
+      "off": 7149736,
+      "ext_row": 98241,
+      "rows": [
+        98238,
+        98239,
+        98240
+      ],
+      "track_hashes": [
+        "0x034a3480",
+        "0x61c25322",
+        "0x727bc545"
+      ],
+      "station_hash": "0x657c50d8",
+      "wheel_pos": 25000
+    },
+    "mob_station": {
+      "hash": "0x657c50d8",
+      "off": 7149936,
+      "ext_row": 98242,
+      "wheel_pos": 25000,
+      "slots": 19,
+      "pairs": 10,
+      "flags_byte": 3,
+      "tag_depth": 6
+    },
+    "mob_tracks": [
+      {
+        "key": "starburster",
+        "track": "0x034a3480",
+        "title": "0xd6b3d465",
+        "tag": "0x3257a260",
+        "sound": "0x1cc30012",
+        "trackid": 1008,
+        "tag_text": "FONTAINES D.C.",
+        "cue": [
+          [
+            2661,
+            32
+          ],
+          [
+            38141,
+            80
+          ],
+          [
+            83293,
+            32
+          ],
+          [
+            118774,
+            112
+          ],
+          [
+            181968,
+            16
+          ],
+          [
+            200049,
+            113
+          ],
+          [
+            263827,
+            2
+          ]
+        ]
+      },
+      {
+        "key": "foggy_dew",
+        "track": "0x61c25322",
+        "title": "0xb392d9e4",
+        "tag": "0xd8c0dbf3",
+        "sound": "0xedf1e44e",
+        "trackid": 1010,
+        "tag_text": "THE YOUNG DUBLINERS",
+        "cue": [
+          [
+            1928,
+            32
+          ],
+          [
+            27640,
+            80
+          ],
+          [
+            60361,
+            32
+          ],
+          [
+            86073,
+            112
+          ],
+          [
+            131869,
+            16
+          ],
+          [
+            144972,
+            113
+          ],
+          [
+            191191,
+            2
+          ]
+        ]
+      },
+      {
+        "key": "lust_for_life",
+        "track": "0x727bc545",
+        "title": "0x77699c8a",
+        "tag": "0xb1e2a0f4",
+        "sound": "0x62064363",
+        "trackid": 1012,
+        "tag_text": "IGGY POP",
+        "cue": [
+          [
+            3016,
+            32
+          ],
+          [
+            43227,
+            80
+          ],
+          [
+            94401,
+            32
+          ],
+          [
+            134614,
+            112
+          ],
+          [
+            206236,
+            16
+          ],
+          [
+            226728,
+            113
+          ],
+          [
+            299012,
+            2
+          ]
+        ]
+      }
+    ],
+    "station1_and_tl_byte_identical": true,
+    "all_old_objects_byte_identical": true,
+    "tables_sections_unchanged": true
+  },
+  "sounds": {
+    "sha256_before": "21b400664e91f5a838abb45685037e43e2ba6df387c21fed0dab0636f93efc32",
+    "sha256_after": "6dac0c886e414a2e11038e55fba09c11cf001fab5410e07f25d35c83ea1c7f6f",
+    "size_before": 15574865,
+    "size_after": 15575283,
+    "size_delta": 418,
+    "data_len_before": 9580281,
+    "data_len_after": 9580419,
+    "sref_count_before": 198196,
+    "sref_count_after": 198199,
+    "ext_rel_count_before": 363171,
+    "ext_rel_count_after": 363180,
+    "mob_offsets": [
+      {
+        "sound_off": "0x922ef9",
+        "leaf_off": "0x922f12",
+        "class8_hash": "0x1cc30012",
+        "leaf_hash": "0xe7003b03",
+        "sref_row": 198196,
+        "duration_ms": 264824,
+        "container_key": "0xba0e6c42",
+        "wave_key": "0xf324b741"
+      },
+      {
+        "sound_off": "0x922f27",
+        "leaf_off": "0x922f40",
+        "class8_hash": "0xedf1e44e",
+        "leaf_hash": "0x188ef379",
+        "sref_row": 198197,
+        "duration_ms": 191913,
+        "container_key": "0xfea5f498",
+        "wave_key": "0x81cc3168"
+      },
+      {
+        "sound_off": "0x922f55",
+        "leaf_off": "0x922f6e",
+        "class8_hash": "0x62064363",
+        "leaf_hash": "0xcfbfd04d",
+        "sref_row": 198198,
+        "duration_ms": 300141,
+        "container_key": "0x4a1b5bc6",
+        "wave_key": "0x2917f141"
+      }
+    ],
+    "mob_ext_rel_offsets": [
+      "0x922f16",
+      "0x922f27",
+      "0x922f2b",
+      "0x922f44",
+      "0x922f55",
+      "0x922f59",
+      "0x922f72",
+      "0x922f83",
+      "0x922f87"
+    ],
+    "sec1_count_before": 51816,
+    "sec1_count_after": 51819,
+    "sec1_added_hex": [
+      "0x922f1c",
+      "0x922f4a",
+      "0x922f78"
+    ],
+    "sec1_new_last_hex": "0x922f78",
+    "distinct_bank_ids_before": 4993,
+    "distinct_bank_ids_after": 4996,
+    "mob_bank_ids": [
+      4993,
+      4994,
+      4995
+    ],
+    "existing_bank_ids_unchanged": true,
+    "table1_count_before": 4993,
+    "table1_count_after": 4996,
+    "table1_new_names": [
+      "Core.RadioStation.flash_fm\\mobland_starburster",
+      "Core.RadioStation.flash_fm\\mobland_foggy_dew",
+      "Core.RadioStation.flash_fm\\mobland_lust_for_life"
+    ],
+    "table1_len1_before": 250892,
+    "table1_len1_after": 251052,
+    "table1_payload_before": 250888,
+    "table1_payload_after": 251048,
+    "table1_strings_before": 230916,
+    "table1_strings_after": 231064,
+    "table1_roundtrip": true,
+    "other_objects_unchanged": true
+  },
+  "bank": {
+    "sha256_before": "8b7200677dbb8e7416cd1a9cd46c22595cf94cf8b6174b152dcbb15a298d420c",
+    "sha256_after": "2aa7444f5536eb7153e8bf14a9fa23ef9bc15078e64b638c9ac7d25d1ecd1291",
+    "size_before": 399612,
+    "size_after": 399684,
+    "size_delta": 72,
+    "obj_off": 174200,
+    "obj_size_before": 143004,
+    "obj_size_after": 143076,
+    "insert_at": 317204,
+    "rows_before": 5958,
+    "rows_after": 5961,
+    "new_rows": [
+      {
+        "key": "0xba0e6c42",
+        "size": 9112064
+      },
+      {
+        "key": "0xfea5f498",
+        "size": 6603248
+      },
+      {
+        "key": "0x4a1b5bc6",
+        "size": 10326544
+      }
+    ],
+    "new_row_file_offsets": {
+      "starburster": 317212,
+      "foggy_dew": 317236,
+      "lust_for_life": 317260
+    },
+    "objects_shifted_after_insert": 2,
+    "tables_tail_unchanged": true,
+    "other_objects_unchanged": true
+  },
+  "labels": {
+    "locales": [
+      "american",
+      "brazilian",
+      "chinesesimp",
+      "chinesetrad",
+      "french",
+      "german",
+      "italian",
+      "japanese",
+      "korean",
+      "mexican",
+      "polish",
+      "russian",
+      "spanish"
+    ],
+    "locale_count": 13,
+    "added_global_keys": {
+      "0x8B7D242C": "Starburster",
+      "0x09C2A04D": "Fontaines D.C.",
+      "0xD6B3D465": "Starburster",
+      "0x6D26F1BF": "The Foggy Dew",
+      "0xDDC652DC": "The Young Dubliners",
+      "0xB392D9E4": "The Foggy Dew",
+      "0xB043F5B8": "Lust for Life (The Prodigy Remix)",
+      "0x02B41A77": "Iggy Pop",
+      "0x77699C8A": "Lust for Life (The Prodigy Remix)",
+      "0x657C50D8": "MOBLAND"
+    },
+    "added_trackid_keys": {
+      "0x8B7D242C": "Starburster",
+      "0x09C2A04D": "Fontaines D.C.",
+      "0x6D26F1BF": "The Foggy Dew",
+      "0xDDC652DC": "The Young Dubliners",
+      "0xB043F5B8": "Lust for Life (The Prodigy Remix)",
+      "0x02B41A77": "Iggy Pop"
+    },
+    "trackid_keys": 1715,
+    "trackid_keys_before": 1709,
+    "global_keys_by_locale": {
+      "american": 36909,
+      "brazilian": 36850,
+      "chinesesimp": 36909,
+      "chinesetrad": 36735,
+      "french": 36655,
+      "german": 36729,
+      "italian": 36254,
+      "japanese": 36849,
+      "korean": 36838,
+      "mexican": 36847,
+      "polish": 36684,
+      "russian": 36228,
+      "spanish": 36732
+    },
+    "global_keys_before_by_locale": {
+      "american": 36899,
+      "brazilian": 36840,
+      "chinesesimp": 36899,
+      "chinesetrad": 36725,
+      "french": 36645,
+      "german": 36719,
+      "italian": 36244,
+      "japanese": 36839,
+      "korean": 36828,
+      "mexican": 36837,
+      "polish": 36674,
+      "russian": 36218,
+      "spanish": 36722
+    },
+    "global_keys_delta": 10,
+    "per_locale": {
+      "american": {
+        "trackid_keys": 1715,
+        "global_keys": 36909,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "brazilian": {
+        "trackid_keys": 1715,
+        "global_keys": 36850,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "chinesesimp": {
+        "trackid_keys": 1715,
+        "global_keys": 36909,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "chinesetrad": {
+        "trackid_keys": 1715,
+        "global_keys": 36735,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "french": {
+        "trackid_keys": 1715,
+        "global_keys": 36655,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "german": {
+        "trackid_keys": 1715,
+        "global_keys": 36729,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "italian": {
+        "trackid_keys": 1715,
+        "global_keys": 36254,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "japanese": {
+        "trackid_keys": 1715,
+        "global_keys": 36849,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "korean": {
+        "trackid_keys": 1715,
+        "global_keys": 36838,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "mexican": {
+        "trackid_keys": 1715,
+        "global_keys": 36847,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "polish": {
+        "trackid_keys": 1715,
+        "global_keys": 36684,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "russian": {
+        "trackid_keys": 1715,
+        "global_keys": 36228,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      },
+      "spanish": {
+        "trackid_keys": 1715,
+        "global_keys": 36732,
+        "starburster": "Starburster",
+        "station_name": "MOBLAND"
+      }
+    }
+  },
+  "run61_observables": [
+    "Station 1 (POSHLAYA MOLLY) is byte-identical to v0.46.0 -> tests tune-away-and-back with existing history: startup repeat on fresh boot vs clean sequential cycling after re-tune.",
+    "Station 2 (MOBLAND 0x657C50D8) is a brand-new station hash with empty history at start and flags_byte=3 -> tests whether fresh-history station still duplicates track #1 (Starburster) at startup / first tune.",
+    "UI radio wheel capacity: stock atArray was 25/25 full; Mobland is registered in class-14 (143 entries) with ZMT item 26 and icon 0x9854bafe287adcc5 -> checks whether 26th station appears on the wheel / can be tuned to, and whether icons/names show.",
+    "Mobland 3 distinct tag objects (FONTAINES D.C. / THE YOUNG DUBLINERS / IGGY POP) -> pointer tag filter cannot reject any Mobland track; cyclic order expected Starburster -> The Foggy Dew -> Lust for Life (or startup duplicate before settling into cycle).",
+    "Bank IDs: Mobland containers map to 4993 (0x1381), 4994 (0x1382), 4995 (0x1383) -> verify via probe leafwatch q1c0 low16 (0x1381/0x1382/0x1383) and d350 durations (264.824/191.913/300.141 s)."
+  ]
+}

@@ -11,8 +11,8 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 |---|---|
 | Регистрация в радиоколесе (142 станции), имя POSHLAYA MOLLY, иконка | **Проверено запуском** |
 | **Наш трек «Буду твоим пёсиком» звучит нативно и доигрывает до конца (196.341 с), повторяется** | **Проверено запуском** (прогон 55: 3 проигрывания подряд, без обрывов; v0.41.0, D67) |
-| Второй трек «Райские цветы» (rayskiye): в TL (`98220`), AWC внутри `flash_fm.rpf`, банк загружен в память, выбирается планировщиком | **Проверено запуском (run 59, v0.45.0):** в L3 rayskiye прозвучал **полностью 138.5 с** (`0.18 → 138.73 с`), `kill(2)` = 0, `p1c0=0x137f`; в L1 доигран до EOF. В v0.46.0 (READY к run 60) добавлен третий трек **«Beamer Boy»** (`trackid 1006`, банк ID 4992/`0x1380`, AWC в `flash_fm.rpf`) |
-| Название трека в UI | **Проверено запуском (run 59):** владелец видел «Буду твоим пёсиком» и «Райские цветы» + исполнитель `POSHLAYA MOLLY` (скриншоты `061953`, `062439`). HUD ищет `joaat(f"{trackid}S")` / `joaat(f"{trackid}A")` в **`trackid.zldbmt`** по `trackid` из RTT. В v0.46.0 (READY к run 60): третий трек `trackid 1006`, ключи `1006S` → «Beamer Boy» / `1006A` → `POSHLAYA MOLLY` (все 13 локалей, 1709 ключей) |
+| Второй и третий треки «Райские цветы» (rayskiye) и «Beamer Boy» (beamer_boy) на POSHLAYA MOLLY | **Проверено запуском (run 59 — rayskiye 138.5 с полностью; run 60 — все 3 трека и цикл `flags_byte=3` без `track_select`):** в run 60 `beamer` прозвучал с банком 4992 (`0x1380`), со 2-го трека строгий цикл `beamer → budu → rayskiye → beamer → budu`, `kill(2)=0`, перебивок 0. В **v0.47.0** (READY к run 61) станция №1 побайтно не менялась и добавлена **вторая станция MOBLAND** (`0x657C50D8`, 3 трека Starburster / The Foggy Dew / Lust For Life) |
+| Название трека в UI | **Проверено запуском (run 59):** владелец видел «Буду твоим пёсиком» и «Райские цветы» + исполнитель `POSHLAYA MOLLY` (скриншоты `061953`, `062439`). HUD ищет `joaat(f"{trackid}S")` / `joaat(f"{trackid}A")` в **`trackid.zldbmt`** по `trackid` из RTT. В **v0.47.0** метки `trackid` 1715 ключей (13 локалей): станция №1 (1003/1005/1006, ключи в т.ч. `0xB417AB3E` «Beamer Boy» в `global`) + Mobland (`trackid` 1008/1010/1012 → `0x8B7D242C`/`0x09C2A04D`, `0x6D26F1BF`/`0xDDC652DC`, `0xB043F5B8`/`0x02B41A77` и заголовки в `global`); надпись станции `MOBLAND` (`0x657C50D8`) в `global` |
 | AWC-формат: наши AWC звучат нативно (подмена стокового банка Flash FM, прогон 4) | **Проверено запуском** |
 | Планировщик, class-32 (type=1), class-208 (голос), state-машина, kill(7) | **Проверено запуском** (прогоны 13–24) |
 | Стоковый entry 1 «2 PHONES» звучит на нашей станции (в т.ч. мировой звук) | **Проверено запуском** (прогоны 24, 27–31, 34 зап. 1) |
@@ -26,7 +26,8 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 | **run 57 (CLOSED, VALID, сессия 111/112, 23.12.2026, 1 запуск 13 мин 18 с)** — слой **v0.43.0** (`audio.rpf` `eed785b7…f3187`), хуки v0.12.0 + проба v0.41.0 | **Громкость = сток на слух.** **Программа music-only победила на 100 % (D70 подтверждён):** наш `cls16+0x18` → новый class-30 `0xEB1CEDD0` (98224) → новый class-31 `0x08316417` (98223, 1 запись music 178 вес 1.0f) → 72/72 `category_select` и `program_select` = `0x2be42a81`, 81/81 `weighted_list` `prog_entries=1 list_count=1`; `category_avail` спрашивает только music; **0 news/рекламы/dj-вставок в эфире**. Budu — 4 полных проигрывания по 196.34 с (`kill(7)` EOF). **D71 подтверждён частично:** rayskiye AWC внутри `flash_fm.rpf` (`d72bb06613dfc763`), `packlist_rel.txt` = сток, банк в памяти (`0x5AD782C9` loaded=4768224), но **трек не звучит из-за D72** — 3 смещения полей его class-8 отсутствуют в `sounds_common` `ext_rel` (`0x922EBA`/`0x922ECB`/`0x922ECF`), сырой индекс `198194` уходит в store 0 вне диапазона (`112077`) → 363 `kill(2)` на NEXT, 0 `bundle p1c0=0x137f`. **Короткие перебивки — отдельный механизм `type=3` на `THIRD` (D73)**, минует `program_select`. Названия в UI нет (D26) | [`evidence/run57/ANALYSIS.md`](evidence/run57/ANALYSIS.md), [`run57/RUN57_OBSERVATION.md`](evidence/run57/RUN57_OBSERVATION.md), [`run57/summary.json`](evidence/run57/summary.json), [`run57/logs/`](evidence/run57/logs/), [`run57/RE/BREAKS_TYPE3.md`](evidence/run57/RE/BREAKS_TYPE3.md) |
 | **run 58 (CLOSED, VALID, сессия 112/113, 24.12.2026, 1 запуск ~9 мин 30 с без Flash FM)** — слой **v0.44.0** (`audio.rpf` `4cca042e…f39efbc7`) + хуки v0.12.0 + проба v0.41.0 | **Прогон валиден, повтор не нужен:** 22/22 `ok(0)`, проба v0.41.0, штатное закрытие без краша; часы владельца и логов синхронны < 1 с (`1:55`, `5:11`, `8:28` = окна `THIRD B state=5` `4.125/6.406/4.890 с`, закрытие `9:30` совпало). Громкость = сток, программа 100 % music. «Буду» играл 4 круга (первый с `pos=52.44 с`), хотя `track_select` выбрал rayskiye **75 раз против 4 budu**. Причины трёх проблем найдены полностью: **D72** — `ext_rel` починен, но `leaf.bank` (`0x922EC0`) не попал в **секцию 1** `sounds_common` → сырой ключ `0x5AD782C9` вместо ID `4991` (`0x137F`) → 137 `kill(2)`; **D73** — пары `(178, 10361)` → class-23 `0x27E7EF58` → class-3 `0x292FC1F6` → 6 стоковых диджейских джинглов Flash FM (длины `3341–6360 мс`); **D26** — `trackid` из RTT → `joaat("%dS"/"%dA")` ищется в **`trackid.zldbmt`**, а у обоих треков был `1003` без ключей в таблице | [`evidence/run58/ANALYSIS.md`](evidence/run58/ANALYSIS.md), [`run58/RUN58_OBSERVATION.md`](evidence/run58/RUN58_OBSERVATION.md), [`run58/summary.json`](evidence/run58/summary.json), [`run58/logs/`](evidence/run58/logs/) |
 | **run 59 (CLOSED, VALID, сессия 113/115, 24.12.2026, 3 запуска по факту)** — слой **v0.45.0** (`work/session113/staging-v0.45.0`, `audio.rpf` `0916eca3…e97e9cd`, 33 файла манифеста) + хуки v0.12.0 + проба v0.41.0 | **Все три правки подтверждены [запуск]:** D72 — rayskiye прозвучал полностью 138.5 с в L3, `kill(2)` = 0; D73 — `type=3` с одним тихим `cat`, окна `state=5` нет, чистый переход budu → rayskiye; D26 — на HUD оба названия + `POSHLAYA MOLLY`. Программа 100 % music, 22/22 `ok(0)` ×3, VISE `loaded=2`. **Открыто (O1–O3, D76):** после здорового `kill(7)` новый поток не запрошен (123/43/25 с тишины) | [`evidence/run59/ANALYSIS.md`](evidence/run59/ANALYSIS.md), [`run59/summary.json`](evidence/run59/summary.json), [`run59/PROTOCOL.md`](evidence/run59/PROTOCOL.md) |
-| **run 60 (READY, сессия 116, 24.12.2026, игра после установки не запускалась)** — слой **v0.46.0** (`work/session116/staging-v0.46.0`, `audio.rpf` `f5960d59…5cac6`, 34 файла манифеста) + хуки v0.12.0 + проба v0.41.0 | **Третий трек + циклический порядок:** 3 трека в TL [budu 1003, rayskiye 1005, **beamer_boy 1006**], `flags_byte 2→3` (`+0x184`: бит 1 — случайный первый трек, бит 0 — `list[(i+1)%N]` в `0x245E880` без `track_select`), class-7 теги разведены (`0x2EEBD017`/`0xE53E38CB`/`0x95E3B5A7`), AWC `beamer_boy.awc` (6 195 696 Б, CBR 256k 640 Б ×9006, 180.094 с, −10.3 LUFS) в `flash_fm.rpf` (172 записи), банк ID **4992 (0x1380)**, `BankSizes` +строка, table1 4993, метки 13 локалей 1709 (`1006S` «Beamer Boy», `1006A` `POSHLAYA MOLLY`, global `0xB417AB3E`). Гейты: 16 тестов OK, `session.py tests` 224 OK, `prerun_verify v46` PASS, `mod check` 0/4, audit 89/89, Rust 34/34, read-back **`ALL_PASS: true`**. **Ждёт прогона владельца по факту:** цикл 1→2→3→1, без стойла после `kill(7)`, HUD «Beamer Boy» | [`evidence/run60/PROTOCOL.md`](evidence/run60/PROTOCOL.md), [`run60/build-v0.46.0.json`](evidence/run60/build-v0.46.0.json), [`run60/post-install-verify.json`](evidence/run60/post-install-verify.json), [`docs/RADIO_FULL_PICTURE.md` §16](../../docs/RADIO_FULL_PICTURE.md) |
+| **run 60 (CLOSED, VALID, сессия 116, 24.12.2026 вечером; 1 запуск ~15 мин 11 с)** — слой **v0.46.0** (`audio.rpf` `f5960d59…5cac6`, 34 файла манифеста) + хуки v0.12.0 (22/22 `ok(0)`) + проба v0.41.0 | **O1 закрыт вживую:** 3 трека в TL [budu 1003, rayskiye 1005, beamer_boy 1006], `flags_byte=3` → штатный цикл `0x245E880` (`list[(i+1)%3]`) без `track_select`. Все 3 трека звучат (`beamer` банк **4992 = `0x1380`** по `q1c0`), со 2-го трека строго `beamer → budu → rayskiye → beamer → budu` (след. `rayskiye`), `kill(7)` 10/10, `kill(2)=0`, `track_select` = 0, `weighted_list` 100 % музыка, 0 перебивок. **Аномалия старта:** трек №1 `beamer` сыграл 62.26 с и повторился полным 2-м (гонка перепланирования тюнинга `0x808300` / `0x807870` до коммита истории `0x1733E70`). Закрыто `finish --closed --id 116` (`archive_unchanged=true`), логи `.log.gz` с проверенными SHA в git | [`evidence/run60/ANALYSIS.md`](evidence/run60/ANALYSIS.md), [`run60/summary.json`](evidence/run60/summary.json), [`run60/logs/`](evidence/run60/logs/), [`docs/RADIO_FULL_PICTURE.md` §17](../../docs/RADIO_FULL_PICTURE.md) |
+| **run 61 (READY, сессия 117, 25.12.2026, игра после установки не запускалась)** — слой **v0.47.0** (`work/session117/staging-v0.47.0`, `audio.rpf` `54db809d…3ef6`, 38 файлов манифеста) + хуки v0.12.0 + проба v0.41.0 | **POSHLAYA MOLLY побайтно без правок + новая 2-я станция MOBLAND:** `radio_mobland` `0x657C50D8` (name64 `0x9854BAFE287ADCC5`, `WheelPosition=25000`, клон `class-16` `flags_byte=3` на свой TL `0x45E3F4FD`); треки **Starburster** (Fontaines D.C., опенинг MobLand, `trackid` 1008, 264.824 с, банк 4993/`0x1381`), **The Foggy Dew** (The Young Dubliners, 1010, 191.913 с, 4994/`0x1382`), **Lust For Life (The Prodigy Remix)** (Iggy Pop, 1012, 300.141 с, 4995/`0x1383`); 3 своих тега, AWC CBR 256k 640 Б −10.3 LUFS, `class-14` 143, ZMT 26 станций, иконка `9854bafe287adcc5` в `ttdb_ui.ttpf`, метки `trackid` 1715 и `global` +10 в 13 локалях. Гейты: 18 новых тестов OK, `session.py tests` 242 OK, `prerun_verify v47` PASS (staging + installed), `mod check` 0/8, audit 89/89, Rust 34/34, read-back **`ALL_PASS: true`**. **Ждёт прогона владельца по факту:** старт `POSHLAYA MOLLY`, колесо UI 25/25 (26-я станция?), эфир MOBLAND, возврат на `POSHLAYA MOLLY` | [`evidence/run61/PROTOCOL.md`](evidence/run61/PROTOCOL.md), [`run61/build-v0.47.0.json`](evidence/run61/build-v0.47.0.json), [`run61/post-install-verify.json`](evidence/run61/post-install-verify.json), [`docs/RADIO_FULL_PICTURE.md` §17](../../docs/RADIO_FULL_PICTURE.md) |
 
 Подробности — [`evidence/run59/PROTOCOL.md`](evidence/run59/PROTOCOL.md),
 [`evidence/run58/ANALYSIS.md`](evidence/run58/ANALYSIS.md),
@@ -45,19 +46,21 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 [`evidence/run35/CRASH.md`](evidence/run35/CRASH.md), [`evidence/run34/ANALYSIS.md`](evidence/run34/ANALYSIS.md)
 и корневой [`PROJECT_STATE.md`](../../PROJECT_STATE.md), PLAN B — [`docs/PLAN_B_DECODER.md`](../../docs/PLAN_B_DECODER.md).
 
-## После run 59 — что дальше (полная картина — [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md) §15–§16)
+## После run 60 — что дальше (полная картина — [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md) §16–§17)
 
-- **Прогон 60 (сейчас READY на установленном v0.46.0):** проверяем третий трек «Beamer Boy» (`trackid 1006`,
-  банк ID 4992/`0x1380`, HUD «Beamer Boy» / `POSHLAYA MOLLY`) и **циклический порядок 1→2→3→1** после входа
-  на любой трек: `flags_byte=3` включает штатный последовательный путь `0x245E880` (`list[(i+1)%N]` по
-  кольцу истории, без `track_select`) — он же должен убрать стойло после здорового `kill(7)` (O1/D76).
-  Теги исполнителя разведены на разные class-7 объекты. Сценарий — [`evidence/run60/PROTOCOL.md`](evidence/run60/PROTOCOL.md):
-  **по факту** (услышать все три трека и переходы по кругу, без 10–12 минут), **Flash FM не обязателен**,
-  1–3 скриншота по желанию. После закрытия игры: `session.py finish --closed --id 116`, разбор `radio81.py`.
-- **Дальше:** вторая станция → прогон 61 (проверка ёмкости UI-колеса 25/25 и счётчика class-14 до 255);
-  адаптер SIX Radio Editor 0.1.0; свои джинглы (по желанию владельца — сейчас переходы беззвучные); перенос
-  AWC из временного хоста `flash_fm.rpf` в финальный собственный пак; локализация строк названий под каждую
-  локаль (сейчас во всех 13 русские названия + «Beamer Boy»); покрытие `VOICE_WATCH` (проба v0.41.0 не знает
+- **Прогон 61 (сейчас READY на установленном v0.47.0):** 1 запуск **по факту**, три этапа (сценарий —
+  [`evidence/run61/PROTOCOL.md`](evidence/run61/PROTOCOL.md)):
+  - **A — `POSHLAYA MOLLY` сразу после загрузки игры:** станция №1 намеренно не менялась — смотрим, повторится ли
+    стартовый дубль трека №1 (в run 60 `beamer` 62 с → полный `beamer` 2-м) и чистый ли цикл дальше;
+  - **B — колесо UI и MOBLAND:** видна ли **26-я станция** на колесе (стоковый `atArray` был 25/25), её иконка и
+    надпись `MOBLAND`, включается ли, идут ли все 3 трека (Starburster → The Foggy Dew → Lust For Life → по кругу
+    от точки входа) на свежей пустой истории, HUD названий/исполнителей, громкость, без перебивок;
+  - **C — возврат на `POSHLAYA MOLLY`:** звучит ли её собственный плейлист (проверка общего `class-30` `0xEB1CEDD0`).
+  Flash FM не обязателен. После штатного закрытия игры владельцем агент делает `session.py finish --closed --id 117`
+  и пишет `evidence/run61/ANALYSIS.md` + `summary.json`.
+- **Дальше:** свой отдельный `.rpf` пак вместо временного хоста `flash_fm.rpf`; адаптер SIX Radio Editor 0.1.0
+  (после прогона 61); при необходимости — RE расширения UI-колеса, если 26-я станция не помещается; свои джинглы
+  (по желанию владельца — сейчас переходы беззвучные); локализация строк названий под каждую локаль; покрытие `VOICE_WATCH` (проба v0.41.0 не знает
   ключ beamer `0xB1FA7D86` — его банк виден по `p1c0=0x1380`); A2 (D66) при рецидиве.
 
 ## Цепочка звука (что известно)
@@ -139,15 +142,15 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
-python mods\konchelga_radio\tools\session.py check     # STATUS OK (сейчас v0.46.0 READY)
-python mods\konchelga_radio\tools\session.py tests     # Python 224 теста OK (0 fail/error; после гигиены сессии 116 skipped=56 — исторические; тесты v0.46.0 — 0 skip; нужен Python 3.10 с capstone); Rust 34/34 отдельно
+python mods\konchelga_radio\tools\session.py check     # STATUS OK (сейчас v0.47.0 READY)
+python mods\konchelga_radio\tools\session.py tests     # Python 242 теста OK (0 fail/error, skipped=56 исторические; нужен Python 3.10 с capstone); Rust 34/34 отдельно
 # гейт анти-INVALID перед новой пробой/prepare: синтетические тесты Rust + аудит offset'ов
 python mods\konchelga_radio\tools\probe_offset_audit.py
 
-# === ПРОГОН 60 (текущий): prepare НЕ НУЖЕН, v0.46.0 уже установлен ===
-# Владелец запускает игру сам, слушает ПО ФАКТУ (все 3 трека + переходы по кругу 1→2→3→1 + названия, Flash FM не обязателен)
-# по evidence/run60/PROTOCOL.md и закрывает игру. После закрытия игры это делает агент:
-python mods\konchelga_radio\tools\session.py finish --closed --id 116
+# === ПРОГОН 61 (текущий): prepare НЕ НУЖЕН, v0.47.0 уже установлен ===
+# Владелец запускает игру сам, слушает ПО ФАКТУ (этапы A/B/C по evidence/run61/PROTOCOL.md, Flash FM не обязателен)
+# и закрывает игру. После закрытия игры это делает агент:
+python mods\konchelga_radio\tools\session.py finish --closed --id 117
 
 # === Шаблон для будущей новой сборки NN (только когда нужен новый слой/проба) ===
 # python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> `
@@ -165,6 +168,7 @@ python mods\konchelga_radio\tools\radio81.py work\session113\logs --out work\ses
 # удалять проверенный список из dry-run через PowerShell .NET FileInfo.Delete()/DirectoryInfo.Delete($false)
 # (короткими командами, лимит длины командной строки — см. docs/WORK_HYGIENE.md).
 python tools\work_hygiene.py `
+  --keep work/session117 `
   --keep work/session116 `
   --keep work/session113 `
   --keep work/probe/konchelga_probe_v0.41.0.dll `
@@ -179,13 +183,13 @@ python mods\konchelga_radio\tools\session.py check     # STATUS OK
 копирует логи в `work/sessionNN/logs/` и сверяет SHA слоя. Без `--closed` команды не выполняются.
 
 `session.py prepare` плодит `backup/` в каждой сессии: пока текущая сессия в `READY`, её `backup/`
-(`work/session116/backup/`) нужен `finish` — не удаляем. Рабочий набор `work/` после гигиены сессии 116
-(правило «один rollback-staging»): `work/session116` (READY v0.46.0: `staging-v0.46.0` + `backup/` +
-`gates/` + `session.json` + `verify_installed.py` и артефакты `gates/`), единственный rollback-слой
-**`work/session113/staging-v0.45.0`** (он же нужен `SRC_STAGING` в `test_build_v0460.py`, чтобы тесты
-v0.46.0 шли без skip; папка `session112` удалена гигиеной сессии 116 — исторические тесты v0.45.0 теперь
-пропускаются), активная проба `work/probe/konchelga_probe_v0.41.0.dll`, `work/vicerpf-src` (`vicerpf.exe` +
-исходники, без Cargo `deps`/`build`) и `work/re` (RE-проект `game87` и скрипты/выводы Ghidra; скрипты RE
+(`work/session117/backup/`) нужен `finish` — не удаляем. Рабочий набор `work/` после гигиены сессии 117:
+`work/session117` (READY v0.47.0: `staging-v0.47.0` + `backup/` + `gates/` + `session.json` +
+`verify_installed.py`), `work/session116` (`staging-v0.46.0` — **rollback-слой** на подтверждённый прогоном 60
+слой и одновременно `SRC_STAGING` для `test_build_v0470.py`), `work/session113/staging-v0.45.0` (нужен
+`SRC_STAGING` в `test_build_v0460.py`, чтобы тесты v0.46.0 шли без skip), активная проба
+`work/probe/konchelga_probe_v0.41.0.dll`, `work/vicerpf-src` (`vicerpf.exe` + исходники, без Cargo `deps`/`build`)
+и `work/re` (RE-проект и скрипты/выводы Ghidra; скрипты RE
 run 57/116 сохранены в git в `evidence/run57/RE/ghidra_scripts/` и `evidence/re_session116/`). Удалённые
 гигиеной стейджинги (`session110/staging-v0.42.0`, `session111/staging-v0.43.0`, `session112/staging-v0.44.0`,
 `beamer_build`) и старые исторические пути вроде `session92`, `session108` в нижних разделах не использовать

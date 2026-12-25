@@ -1,16 +1,48 @@
 # Состояние проекта
 
-Обновлено: 2026-12-24, вечер (**сессия 116: v0.46.0 СОБРАН и УСТАНОВЛЕН — `work/session116/session.json`
-`state=READY`, `version=0.46.0`, `audio_sha256=f5960d59…5cac6`; игра после установки НЕ запускалась —
-прогон 60 за владельцем.** Сделано: 3 трека в порядке 1 budu (1003) → 2 rayskiye (1005) → 3 beamer_boy (1006),
-разведение class-7 тегов, `flags_byte=3` (`+0x184`) для последовательного `list[(i+1)%N]` без `track_select`,
-AWC `beamer_boy.awc` (6 195 696 Б, CBR 256k 640 Б ×9006, 180.094 с, −10.3 LUFS, MK_TRACKID 1006.0) в
-`flash_fm.rpf` (172 записи), банк ID **4992 (0x1380)**, `BankSizes` +строка, table1 4993, метки 13 локалей
-1709 ключей. Гейты: 16 новых тестов OK, `session.py tests` 224 OK, `prerun_verify v46` PASS (staging и
-извлечённые из VODKA), v45/v46 негативы FAIL, `vicerpf mod check` 0 errors, audit 89/89, Rust 34/34,
-post-install read-back **`ALL_PASS: true`**. Протокол — `mods/konchelga_radio/evidence/run60/PROTOCOL.md`,
-отчёт — `evidence/run60/build-v0.46.0.json`, read-back — `evidence/run60/post-install-verify.json`.
-Гигиена `work/`: удалены `beamer_build` и `session112`, rollback — `work/session113/staging-v0.45.0`.**)
+Обновлено: 2026-12-25 (**сессия 117: v0.47.0 СОБРАН, гейты зелёные и УСТАНОВЛЕН — `work/session117/session.json`
+`state=READY`, `version="0.47.0"`, `audio_sha256=54db809d58289f27827703fdf94614de32644c40a80e5bb8a0a586efbf687ef6`,
+`session.py check` `STATUS: OK`; игра после установки НЕ запускалась — прогон 61 за владельцем по факту.**)
+- **Прогон 60 закрыт (`CLOSED VALID`):** сессия 116 закрыта `finish --closed --id 116` (`archive_unchanged=true`).
+  1 запуск ~15 мин 11 с: `POSHLAYA MOLLY` (`flags_byte=3`) дала 5 полных + 1 частичный трек всех 3 треков, со 2-го
+  трека строгий цикл `beamer → budu → rayskiye → beamer → budu` (дальше `rayskiye`), `kill(7)` 10/10, `kill(2)=0`,
+  `track_select` на нашей станции = 0, `weighted_list` 100 % музыка, 0 слышимых перебивок, `beamer` играл с банком
+  `0x1380` (4992). Единственная аномалия — трек №1 `beamer` (62.26 с) повторился полным 2-м: гонка перепланирования
+  тюнинга до коммита в историю (`0x808300`, `+0x90==1` → `0x807870`). Разбор: `evidence/run60/ANALYSIS.md` +
+  `summary.json` + `logs/*.log.gz` (SHA проверены).
+- **Состав v0.47.0 (`tools/build_v0470.py`):**
+  - Станция №1 `POSHLAYA MOLLY` (`0xEC536D31`) и её TL (`0x0F1BFFD1`) и все старые объекты `music_common`, кроме
+    `class-14`, **побайтно идентичны содержимому v0.46.0** (`class-14` 142→143: вставка `p32(98242)` в `0x11201C`, `b[5]=143`).
+  - Вторая станция **MOBLAND** (`radio_mobland`, `0x657C50D8`, `name64` `0x9854BAFE287ADCC5`, `WheelPosition=25000`):
+    `class-16` клон `OUR_STATION` (`flags_byte=3`, 19 слотов → TL `0x45E3F4FD`), `mobland_music_tracklist` (3 строки):
+    1) **Starburster — Fontaines D.C.** (опенинг MobLand, trackid **1008**, `d350` **264.8240**, банк **4993/`0x1381`**, container `0xBA0E6C42`, ключи HUD `0x8B7D242C`/`0x09C2A04D`, title-key `0xD6B3D465`),
+    2) **The Foggy Dew — The Young Dubliners** (trackid **1010**, `191.9130`, банк **4994/`0x1382`**, container `0xFEA5F498`, ключи `0x6D26F1BF`/`0xDDC652DC`, title-key `0xB392D9E4`),
+    3) **Lust For Life (The Prodigy Remix) — Iggy Pop** (trackid **1012**, `300.1410`, банк **4995/`0x1383`**, container `0x4A1B5BC6`, ключи `0xB043F5B8`/`0x02B41A77`, title-key `0x77699C8A`).
+    Все 3 AWC — Opus CBR 256k/20 мс (640 Б), −10.3 LUFS, пик ≤ −1.0 dBTP; 3 разных тега (`0x3257A260`, `0xD8C0DBF3`, `0xB1E2A0F4`).
+  - Метаданные: `music_common` `+17` объектов (86 734→86 751), ext +14 (98 243), ext_rel +69 (599 176), размер файла
+    +2 012 Б (SHA установленного `fd3f8603…6bf93`); `sounds_common` 3 пары class-8/leaf, секция 1 51 816→51 819,
+    sref 198 199, ext_rel 363 180, table1 4993→4996 (SHA `6dac0c88…1c7f6`); `BankSizes` строки 5958–5960 (`count` 5961,
+    SHA `2aa7444f…d1291`); ZMT `radiostationmetadata.zmt` **26 станций** (2 432 Б, SHA `5a207de2…7a4c7`); иконка Mobland
+    в `ttdb_ui.ttpf` (ключ `9854bafe287adcc5`, `verify` 0 problems, BC7 декодирование совпадает с исходником); метки
+    13 локалей: `trackid` 1715 ключей, `global` ровно +10 на локаль (точные per-locale числа в `prerun_verify v47`).
+- **Гейты (все зелёные):** `test_build_v0470.py` 18/18 OK; `session.py tests` **242 OK** (skipped 56);
+  `prerun_verify --profile v47` PASS (staging и извлечённое из установленных архивов), негативы `v47→v46` и `v46→v47` FAIL,
+  регрессия `v46→v46` PASS; `vicerpf mod check` **0 errors**, 38 files, 8 ожидаемых added-entry warnings (6 AWC + 2 иконки);
+  `probe_offset_audit` 89/89, Rust-тесты пробы 34/34 (проба v0.41.0 `805f2ecb…` и хуки v0.12.0 не менялись);
+  post-install read-back (`work/session117/verify_installed.py`) **`ALL_PASS: true`** (`evidence/run61/post-install-verify.json`).
+- **Протокол прогона 61:** `mods/konchelga_radio/evidence/run61/PROTOCOL.md` (по факту, 1 запуск, этапы A/B/C:
+  старт `POSHLAYA MOLLY` без правок → колесо 25/25 и MOBLAND → возврат на `POSHLAYA MOLLY`). После закрытия игры
+  владельцем — `session.py finish --closed --id 117`, разбор `ANALYSIS.md` + `summary.json`.
+- **Боковая задача владельца (выполнена и проверена):** `C:\unreal_project\VODKA\vodka-launcher.exe` полностью заблокирован
+  от интернета двумя правилами брандмауэра Windows по пути `.exe` (`VODKA Launcher - Block ALL Outbound` /
+  `... Inbound`, Block, Any protocol/IP/port, все профили); доменная привязка не обойдёт, другие процессы не затронуты.
+- **Гигиена `work/`:** `work_hygiene.py` dry-run 0 лишних верхнеуровневых папок; через PowerShell .NET удалены только
+  scratch-подпапки `work/session117/{zmt_tmp,verify_zmt_tmp,build,src}` (~1.5 ГБ временных WAV/mp4/тестовых RPF); скрипт
+  подготовки аудио и provenance сохранены в git (`tools/prep_mobland_audio.py`, `evidence/run61/audio_prep.json`).
+  Сохранены `work/session117`, rollback `work/session116/staging-v0.46.0`, тестовая база `work/session113/staging-v0.45.0`,
+  `work/probe`, `work/vicerpf-src`, `work/re`.
+
+### История (сессия 116, сборка v0.46.0 — слой уже заменён на v0.47.0)
 
 **Сессия 116 — сборка v0.46.0 (вечер, 24.12.2026):**
 - `build_v0460.py` → `work/session116/staging-v0.46.0` (34 файла манифеста): `music_common` `f3ab51b2…0213`

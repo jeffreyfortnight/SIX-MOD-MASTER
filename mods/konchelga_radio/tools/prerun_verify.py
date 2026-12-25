@@ -332,6 +332,121 @@ PROFILES = {
                                             "0x3A9C04A7": "0xB417AB3E", "0x479B9EAA": "0x2EEBD017"},
                                     title_text={"0xB417AB3E": "Beamer Boy"}),
                 desc="run60 v0.46.0: 3 tracks (beamer_boy 1006), tags split, flags_byte=3, table1 4993, bank 0xb1fa7d86"),
+    # Session 117 run61: v0.47.0 = v0.46.0 (POSHLAYA MOLLY 0xEC536D31 + TL 0x0F1BFFD1 byte-identical) +
+    # second station MOBLAND (radio_mobland 0x657C50D8, TL 0x45E3F4FD, WheelPosition 25000, flags_byte=3,
+    # 3 tracks: starburster 1008, foggy_dew 1010, lust_for_life 1012; 3 distinct artist tags). Class-14
+    # 142 -> 143 refs (entry 142 -> ext row 98242); +14 ext rows 98229..98242; music ext_rel 599176;
+    # sounds 3 pairs (class-8 + leaf), sref 198199, sec1 51819 (bank ids 4993/4994/4995), ext_rel 363180,
+    # table1 4996; BankSizes 3 rows (5958..5960 -> count 5961); ZMT 26 items, Mobland icon, 13 locales
+    # trackid 1715 / global 36909 keys.
+    "v47": dict(rtt_key=0x03EB, container=0x4309E344, wave=0xD7082B91, sref_row=198193,
+                leaf=0x3A80D69F, leaf_kind=2, class8_duration_ms=196341,
+                class14_count=143,
+                tl_count=3, tl_rows=[98219, 98220, 98228],
+                tl_hashes=["0x29c9079d", "0x8f405242", "0x2852675a"],
+                all_slots_row=98221, all_pairs=[178, 10485],
+                cls30_hash=OUR_CLASS30, cls31_hash=OUR_CLASS31,
+                rayskiye_leaf=dict(hash=0x70AF47E1, container=0x5AD782C9, wave=0x08DE8DA2, sref_row=198194, kind=2),
+                beamer_leaf=dict(hash=0x42B453EF, container=0xB1FA7D86, wave=0x1C520DDD, sref_row=198195, kind=2,
+                                 duration=180094),
+                bank_sizes={"0x4309e344": 6754800, "0x5ad782c9": 4768224, "0xb1fa7d86": 6195696,
+                            "0xba0e6c42": 9112064, "0xfea5f498": 6603248, "0x4a1b5bc6": 10326544},
+                table1_count=4996,
+                table1_name4991=r"Core.RadioStation.flash_fm\rayskiye_tsvety",
+                table1_name4992=r"Core.RadioStation.flash_fm\beamer_boy",
+                table1_names=[(4993, r"Core.RadioStation.flash_fm\mobland_starburster"),
+                              (4994, r"Core.RadioStation.flash_fm\mobland_foggy_dew"),
+                              (4995, r"Core.RadioStation.flash_fm\mobland_lust_for_life")],
+                forbid_old_ray_container=0x7CA79C8F,
+                sounds_ext_rel=dict(n_rel=363180, rayskiye_offsets=[0x922EBA, 0x922ECB, 0x922ECF],
+                                    budu_offsets=[0x922E8C, 0x922E9D, 0x922EA1],
+                                    beamer_offsets=[0x922EE8, 0x922EF9, 0x922EFD],
+                                    mobland_offsets=[0x922F16, 0x922F27, 0x922F2B,
+                                                     0x922F44, 0x922F55, 0x922F59,
+                                                     0x922F72, 0x922F83, 0x922F87],
+                                    sref_count=198199, data_len=0x922F83),
+                pair_second_rows_relocated=True,
+                silent_cat_check=dict(row=10485, hash=0xE8110925, kind=4, cls=22, sound=0xE38FCF16),
+                rayskiye_rtt=dict(hash=0x0A554F83, key=0x3ED, ms_pos=1),
+                beamer_rtt=dict(hash=0xC5EC0C89, key=0x3EE, ms_pos=1),
+                awc_trackids={"budu_tvoim_pesikom.awc": 1003.0, "rayskiye_tsvety.awc": 1005.0,
+                              "beamer_boy.awc": 1006.0, "mobland_starburster.awc": 1008.0,
+                              "mobland_foggy_dew.awc": 1010.0, "mobland_lust_for_life.awc": 1012.0},
+                awc_sha256_sizes={
+                    "beamer_boy.awc": ("e4dc94a78af04b97e13988cc9c0c4df24940bb061844e0fa8a9ddc568393c519", 6195696),
+                    "mobland_starburster.awc": ("7d3f63ba20bf88fa5d97bbac81c7c4db789a142035c93f3bae343551ed58bbee", 9112064),
+                    "mobland_foggy_dew.awc": ("15ac058af16d3756fcc2366ac5eaf9ead826e9ab1257f527c0700a108c87a64e", 6603248),
+                    "mobland_lust_for_life.awc": ("6ff7e4a8e903ea2f3d618a6eb54a84fced7cf1d89e65cd658c2b76db01e76f6c", 10326544),
+                },
+                sounds_section1=dict(count=51819, last_offset=0x922F78, ray_key=0x5AD782C9, ray_id=4991,
+                                     budu_key=0x4309E344, budu_id=4990, beamer_key=0xB1FA7D86,
+                                     beamer_id=4992, distinct_ids=4996,
+                                     extra_bank_ids={"0xba0e6c42": 4993, "0xfea5f498": 4994, "0x4a1b5bc6": 4995}),
+                flags_byte=3,
+                title_tags={0x7D90A808: 0x2EEBD017, 0x3AB8B6E1: 0xE53E38CB, 0xB417AB3E: 0x95E3B5A7,
+                            0xD6B3D465: 0x3257A260, 0xB392D9E4: 0xD8C0DBF3, 0x77699C8A: 0xB1E2A0F4},
+                class12_hashes=(0x7D90A808, 0x3AB8B6E1, 0xB417AB3E, 0xD6B3D465, 0xB392D9E4, 0x77699C8A),
+                trackid_labels=dict(trackid_keys=1715,
+                                    global_keys={"american": 36909, "brazilian": 36850, "chinesesimp": 36909,
+                                                 "chinesetrad": 36735, "french": 36655, "german": 36729,
+                                                 "italian": 36254, "japanese": 36849, "korean": 36838,
+                                                 "mexican": 36847, "polish": 36684, "russian": 36228,
+                                                 "spanish": 36732},
+                                    labels={"0x6AFEAE2D": "0x7D90A808", "0xF0FBBA4D": "0x2EEBD017",
+                                            "0x6EA6EDA0": "0x3AB8B6E1", "0xAEAAED9F": "0x2EEBD017",
+                                            "0x3A9C04A7": "0xB417AB3E", "0x479B9EAA": "0x2EEBD017",
+                                            "0x8B7D242C": "0xD6B3D465", "0x6D26F1BF": "0xB392D9E4",
+                                            "0xB043F5B8": "0x77699C8A"},
+                                    title_text={"0xB417AB3E": "Beamer Boy", "0xD6B3D465": "Starburster",
+                                                "0xB392D9E4": "The Foggy Dew",
+                                                "0x77699C8A": "Lust for Life (The Prodigy Remix)"},
+                                    exact_labels={"0x8B7D242C": "Starburster", "0x09C2A04D": "Fontaines D.C.",
+                                                  "0x6D26F1BF": "The Foggy Dew", "0xDDC652DC": "The Young Dubliners",
+                                                  "0xB043F5B8": "Lust for Life (The Prodigy Remix)",
+                                                  "0x02B41A77": "Iggy Pop"},
+                                    global_exact={"0x657C50D8": "MOBLAND", "0xEC536D31": "POSHLAYA MOLLY"}),
+                mobland_station=dict(
+                    class14=dict(count=143, size=580, st1_row=98222, mob_row=98242),
+                    station=dict(hash=0x657C50D8, size=408, hash_field=0x657C50D8, wheel_pos=25000,
+                                 ext30_row=98224, cls30_hash=OUR_CLASS30, tag_depth=6, slots=19,
+                                 slot_tl_row=98241, npairs=10, pair=(178, 10485), flags_byte=3),
+                    tl=dict(hash=0x45E3F4FD, size=200, count=3, rows=[98238, 98239, 98240],
+                            track_hashes=[0x034A3480, 0x61C25322, 0x727BC545],
+                            station_hash=0x657C50D8, wheel_pos=25000, self_row=98241, cat_row=98218),
+                    tracks=[
+                        dict(track=0x034A3480, sound=0x1CC30012, title=0xD6B3D465, tag=0x3257A260,
+                             tag_text="FONTAINES D.C.", tag_row=98235, title_row=98232, sound_row=98229,
+                             rtt=0x31E8B647, rtb=0xD7E1440A, trackid=1008,
+                             cue=[[2661, 32], [38141, 80], [83293, 32], [118774, 112], [181968, 16], [200049, 113], [263827, 2]],
+                             sound_dur_ms=264824, sref_row=198196, leaf=0xE7003B03,
+                             container=0xBA0E6C42, wave=0xF324B741, bank_id=4993,
+                             sec1_file_off=0x922F1C,
+                             ext_rel_offsets=[0x922F16, 0x922F27, 0x922F2B]),
+                        dict(track=0x61C25322, sound=0xEDF1E44E, title=0xB392D9E4, tag=0xD8C0DBF3,
+                             tag_text="THE YOUNG DUBLINERS", tag_row=98236, title_row=98233, sound_row=98230,
+                             rtt=0x8E9BBC0B, rtb=0xA491877E, trackid=1010,
+                             cue=[[1928, 32], [27640, 80], [60361, 32], [86073, 112], [131869, 16], [144972, 113], [191191, 2]],
+                             sound_dur_ms=191913, sref_row=198197, leaf=0x188EF379,
+                             container=0xFEA5F498, wave=0x81CC3168, bank_id=4994,
+                             sec1_file_off=0x922F4A,
+                             ext_rel_offsets=[0x922F44, 0x922F55, 0x922F59]),
+                        dict(track=0x727BC545, sound=0x62064363, title=0x77699C8A, tag=0xB1E2A0F4,
+                             tag_text="IGGY POP", tag_row=98237, title_row=98234, sound_row=98231,
+                             rtt=0xA1EF0D48, rtb=0xD3950662, trackid=1012,
+                             cue=[[3016, 32], [43227, 80], [94401, 32], [134614, 112], [206236, 16], [226728, 113], [299012, 2]],
+                             sound_dur_ms=300141, sref_row=198198, leaf=0xCFBFD04D,
+                             container=0x4A1B5BC6, wave=0x2917F141, bank_id=4995,
+                             sec1_file_off=0x922F78,
+                             ext_rel_offsets=[0x922F72, 0x922F83, 0x922F87]),
+                    ],
+                ),
+                packaging=dict(
+                    version="0.47.0", manifest_files=38,
+                    zmt_size=2432, zmt_sha256="5a207de23cc5d6a275e492599eac05d439a41e97fceca5bf24b26f9d73a4a8c7",
+                    icon_mob_sha256="9dfee776f83812cdca48313d91fc301a8f0730bcb689e75c2f9c67220abb2d01",
+                    icon_st1_sha256="358dbb2867f1cafe1e9e0b26fad14c3f3b3635a56bc43dd1b5793512695d8c92",
+                ),
+                desc="run61 v0.47.0: POSHLAYA MOLLY unchanged + new MOBLAND station (3 tracks, tags, ZMT 26, icon, 13 locales)"),
 }
 
 # Session 113 D26: 13 locales and 4 new title/artist label keys (values sourced from staged global).
@@ -355,7 +470,8 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
         cnt = b[5]; ref = struct.unpack_from("<I", b, 8 + 141*4)[0] if o.size >= 8+142*4 else None
         report["music"]["class14_count"] = cnt
         report["music"]["class14_our_ref_at_0x23C"] = (f"0x{ref:x}" if ref is not None else None)
-        if cnt != 142: fail("class14_count_expected_142", cnt)
+        exp_c14 = prof.get("class14_count", 142)
+        if cnt != exp_c14: fail(f"class14_count_expected_{exp_c14}", cnt)
     else:
         fail("class14_missing", True)
     # our class-16: class-30 present at +0x18, alignment, slots
@@ -705,6 +821,18 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                         report["music"]["table1_name4992"] = s4992
                         if s4992 != prof["table1_name4992"]:
                             fail("table1_name4992_unexpected", s4992)
+                if prof.get("table1_names"):
+                    got_names = {}
+                    for idx, want_nm in prof["table1_names"]:
+                        if idx >= cnt:
+                            got_names[idx] = None
+                            fail("table1_extra_name_index_missing", {"idx": idx, "count": cnt})
+                        else:
+                            nm = strings[offs[idx]:].split(b"\x00", 1)[0].decode("ascii")
+                            got_names[idx] = nm
+                            if nm != want_nm:
+                                fail("table1_extra_name_unexpected", {"idx": idx, "got": nm, "want": want_nm})
+                    report["music"]["table1_names_extra"] = got_names
         except Exception as e:  # noqa: BLE001
             fail("rayskiye_chain_check_error", str(e))
     bank_p = music.parent / "85428c98e5b4a8a6"
@@ -738,6 +866,7 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 "rayskiye_offsets_present": [x in relset for x in spec_e["rayskiye_offsets"]],
                 "budu_offsets_present": [x in relset for x in spec_e["budu_offsets"]],
                 "beamer_offsets_present": [x in relset for x in spec_e.get("beamer_offsets", [])],
+                "mobland_offsets_present": [x in relset for x in spec_e.get("mobland_offsets", [])],
                 "sref_count": len(srows), "data_len": len(sm.data),
                 "census_missing_class8": census["class8_missing_sref_reloc"],
                 "census_missing_leaf": census["leaf_missing_def_relocs"],
@@ -746,7 +875,7 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             if n_rel != spec_e["n_rel"]:
                 fail("sounds_ext_rel_count_expected", info)
             if (not all(info["rayskiye_offsets_present"]) or not all(info["budu_offsets_present"])
-                    or not all(info["beamer_offsets_present"])):
+                    or not all(info["beamer_offsets_present"]) or not all(info["mobland_offsets_present"])):
                 fail("sounds_ext_rel_offsets_missing", info)
             if len(srows) != spec_e["sref_count"] or len(sm.data) != spec_e["data_len"]:
                 fail("sounds_shape_changed_unexpectedly", info)
@@ -787,7 +916,15 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             if spec_s1.get("beamer_key") is not None:
                 info_s1["beamer_bank_id"] = ids.get(spec_s1["beamer_key"])
                 info_s1["beamer_bank_id_expected"] = spec_s1["beamer_id"]
-            if (len(ids) != spec_s1["distinct_ids"]
+            extra_ok = True
+            if spec_s1.get("extra_bank_ids"):
+                info_s1["extra_bank_ids"] = {}
+                for khex, wid in spec_s1["extra_bank_ids"].items():
+                    got_id = ids.get(int(khex, 16))
+                    info_s1["extra_bank_ids"][khex] = {"got": got_id, "want": wid}
+                    if got_id != wid:
+                        extra_ok = False
+            if (len(ids) != spec_s1["distinct_ids"] or not extra_ok
                     or ids.get(spec_s1["ray_key"]) != spec_s1["ray_id"]
                     or ids.get(spec_s1["budu_key"]) != spec_s1["budu_id"]
                     or (spec_s1.get("beamer_key") is not None
@@ -815,6 +952,27 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             report["music"]["awc_trackids"] = got_awc
         except Exception as e:  # noqa: BLE001
             fail("awc_trackids_check_error", str(e))
+    if prof.get("awc_sha256_sizes"):
+        try:
+            import hashlib as _hl
+            awc_dir = music.resolve().parent.parent / "sfx" / "core.radiostation.flash_fm.rpf"
+            got_s = {}
+            all_sok = True
+            for name, (want_sha, want_sz) in prof["awc_sha256_sizes"].items():
+                ap = awc_dir / name
+                if not ap.is_file():
+                    got_s[name] = {"error": "missing"}; all_sok = False; continue
+                ab = ap.read_bytes()
+                h = _hl.sha256(ab).hexdigest()
+                ok = (len(ab) == want_sz and h == want_sha)
+                got_s[name] = {"size": len(ab), "sha256": h, "ok": ok}
+                if not ok:
+                    all_sok = False
+            report["music"]["awc_sha256_sizes"] = got_s
+            if not all_sok:
+                fail("awc_sha256_or_size_mismatch", got_s)
+        except Exception as e:  # noqa: BLE001
+            fail("awc_sha256_check_error", str(e))
     if prof.get("trackid_labels"):
         try:
             tl_spec = prof["trackid_labels"]
@@ -841,7 +999,15 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 if tl_spec.get("title_text"):
                     lok = lok and all(gj.get(k) == v for k, v in tl_spec["title_text"].items())
                 if tl_spec.get("global_keys") is not None:
-                    lok = lok and len(gj) == tl_spec["global_keys"]
+                    gk_spec = tl_spec["global_keys"]
+                    if isinstance(gk_spec, dict):
+                        lok = lok and (gk_spec.get(loc) == len(gj))
+                    else:
+                        lok = lok and len(gj) == gk_spec
+                if tl_spec.get("exact_labels"):
+                    lok = lok and all(tj.get(k) == v and gj.get(k) == v for k, v in tl_spec["exact_labels"].items())
+                if tl_spec.get("global_exact"):
+                    lok = lok and all(gj.get(k) == v for k, v in tl_spec["global_exact"].items())
                 loc_info[loc] = {"trackid_keys": len(tj), "global_keys": len(gj), "ok": lok}
                 if not lok:
                     all_lok = False
@@ -850,6 +1016,238 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
                 fail("trackid_labels_invalid", {k: v for k, v in loc_info.items() if not v.get("ok")})
         except Exception as e:  # noqa: BLE001
             fail("trackid_labels_check_error", str(e))
+    # session 117 run61: second custom station MOBLAND end-to-end graph + packaging gates
+    if prof.get("mobland_station"):
+        try:
+            import hashlib as _hl
+            ms = prof["mobland_station"]
+            st_spec = ms["station"]; tl_spec_m = ms["tl"]; c14_spec = ms["class14"]
+            rel_m = set(m.ext_rel)
+
+            # class-14: 143 entries, entry 141 = station 1 row, entry 142 = Mobland station row, all relocated
+            co = m.objects[m.by_hash[CLASS14]]; cb = m.obj_bytes(co)
+            c141 = struct.unpack_from("<I", cb, 8 + 141 * 4)[0]
+            c142 = struct.unpack_from("<I", cb, 8 + 142 * 4)[0]
+            c14_miss = [i for i in range(c14_spec["count"])
+                        if (8 + co.off + 8 + 4 * i) not in rel_m]
+            c14_info = {"count": cb[5], "size": co.size, "entry141": c141, "entry142": c142,
+                        "missing_relocs": len(c14_miss)}
+            report["music"]["mobland_class14"] = c14_info
+            if (cb[5] != c14_spec["count"] or co.size != c14_spec["size"]
+                    or c141 != c14_spec["st1_row"] or c142 != c14_spec["mob_row"]
+                    or c14_miss or c14_spec["mob_row"] >= len(m.ext)
+                    or m.ext[c14_spec["mob_row"]] != (st_spec["hash"], 4)):
+                fail("mobland_class14_registration_bad", c14_info)
+
+            # Mobland class-16
+            if st_spec["hash"] not in m.by_hash:
+                fail("mobland_station_missing", True)
+            else:
+                so = m.objects[m.by_hash[st_spec["hash"]]]; sb = m.obj_bytes(so)
+                nsl = struct.unpack_from("<I", sb, 0x3C)[0]
+                npairs = struct.unpack_from("<I", sb, 0x124)[0]
+                slot_vals = [struct.unpack_from("<I", sb, 0x40 + 12 * i)[0] for i in range(min(nsl, 64))]
+                pair_vals = [tuple(struct.unpack_from("<II", sb, 0x128 + 8 * i)) for i in range(min(npairs, 64))]
+                v18 = struct.unpack_from("<I", sb, 0x18)[0]
+                st_info = dict(cls=so.cls, size=so.size, off_mod4=so.off % 4,
+                               hash_field=f"0x{struct.unpack_from('<I', sb, 0x08)[0]:08x}",
+                               wheel_pos=struct.unpack_from("<I", sb, 0x0C)[0],
+                               plus38=struct.unpack_from("<I", sb, 0x38)[0], slots=nsl, npairs=npairs,
+                               flags_byte=sb[0x184],
+                               ext30_row=v18,                                slots_all_tl=all(v == st_spec["slot_tl_row"] for v in slot_vals),
+                               pairs_all_music=all(p == tuple(st_spec["pair"]) for p in pair_vals))
+                st_rel_missing = []
+                for doff in ([0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x30, 0x17C]
+                             + [0x40 + 12 * i for i in range(19)]
+                             + [0x128 + 4 * j for j in range(20)]):
+                    if (8 + so.off + doff) not in rel_m:
+                        st_rel_missing.append(doff)
+                st_info["missing_relocs"] = st_rel_missing
+                report["music"]["mobland_station"] = st_info
+                exp_sb = bytearray(m.obj_bytes(m.objects[m.by_hash[OUR_STATION]]))
+                struct.pack_into("<I", exp_sb, 0x08, st_spec["hash_field"])
+                struct.pack_into("<I", exp_sb, 0x0C, st_spec["wheel_pos"])
+                for si in range(19):
+                    struct.pack_into("<I", exp_sb, 0x40 + 12 * si, st_spec["slot_tl_row"])
+                st_info["byte_identical_to_expected_clone"] = (sb == bytes(exp_sb))
+                if (so.cls != 16 or so.size != st_spec["size"] or so.off % 4 != 0
+                        or struct.unpack_from("<I", sb, 0x08)[0] != st_spec["hash_field"]
+                        or struct.unpack_from("<I", sb, 0x0C)[0] != st_spec["wheel_pos"]
+                        or st_info["plus38"] != st_spec["tag_depth"] or nsl != st_spec["slots"]
+                        or npairs != st_spec["npairs"] or sb[0x184] != st_spec["flags_byte"]
+                        or v18 != st_spec["ext30_row"] or st_info["ext30_row"] >= len(m.ext)
+                        or m.ext[v18] != (st_spec["cls30_hash"], 4)
+                        or not st_info["slots_all_tl"] or not st_info["pairs_all_music"]
+                        or sb != bytes(exp_sb)
+                        or struct.unpack_from("<III", sb, 0x17C) != (178, 64, st_spec["flags_byte"])
+                        or struct.unpack_from("<I", sb, 0x188)[0] != 0
+                        or st_rel_missing):
+                    fail("mobland_class16_structure_bad", st_info)
+
+            # Mobland TL (class-17 direct)
+            if tl_spec_m["hash"] not in m.by_hash:
+                fail("mobland_tl_missing", True)
+            else:
+                to = m.objects[m.by_hash[tl_spec_m["hash"]]]; tb = m.obj_bytes(to)
+                cnt = struct.unpack_from("<I", tb, 0x48)[0]
+                rows = [struct.unpack_from("<I", tb, 0x4C + 4 * i)[0] for i in range(min(cnt, 8))]
+                t_hashes = [m.ext[r][0] if r < len(m.ext) else None for r in rows]
+                tl_rel_miss = [doff for doff in [0x8, 0x4C, 0x50, 0x54, 0x68, 0x6C, 0x84, 0x94, 0xA4, 0xA8, 0xAC, 0xB0]
+                               if (8 + to.off + doff) not in rel_m]
+                tl_info = dict(cls=to.cls, size=to.size, byte1=f"0x{tb[1]:02x}", count=cnt,
+                               plus44=f"0x{struct.unpack_from('<I', tb, 0x44)[0]:08x}", rows=rows,
+                               track_hashes=[f"0x{h:08x}" if h is not None else None for h in t_hashes],
+                               station_hash=f"0x{struct.unpack_from('<I', tb, 0x5C)[0]:08x}",
+                               wheel_pos=struct.unpack_from("<I", tb, 0x60)[0],
+                               self_row=struct.unpack_from("<I", tb, 0x94)[0],
+                               cat_row=struct.unpack_from("<I", tb, 0x08)[0], missing_relocs=tl_rel_miss)
+                exp_tb = bytearray(m.obj_bytes(m.objects[m.by_hash[OUR_TL]]))
+                struct.pack_into("<III", exp_tb, 0x4C, *tl_spec_m["rows"])
+                struct.pack_into("<I", exp_tb, 0x5C, tl_spec_m["station_hash"])
+                struct.pack_into("<I", exp_tb, 0x60, tl_spec_m["wheel_pos"])
+                struct.pack_into("<I", exp_tb, 0x94, tl_spec_m["self_row"])
+                tl_info["byte_identical_to_expected_clone"] = (tb == bytes(exp_tb))
+                report["music"]["mobland_tl"] = tl_info
+                if (to.cls != 17 or to.size != tl_spec_m["size"] or tb[1] != 0x04 or (tb[1] & 3) == 1
+                        or struct.unpack_from("<I", tb, 0x44)[0] != 0xFFFFFFFF or cnt != tl_spec_m["count"]
+                        or rows != tl_spec_m["rows"] or t_hashes != tl_spec_m["track_hashes"]
+                        or any(r >= len(m.ext) or m.ext[r][1] != 4 for r in rows)
+                        or struct.unpack_from("<I", tb, 0x5C)[0] != tl_spec_m["station_hash"]
+                        or struct.unpack_from("<I", tb, 0x60)[0] != tl_spec_m["wheel_pos"]
+                        or struct.unpack_from("<I", tb, 0x94)[0] != tl_spec_m["self_row"]
+                        or struct.unpack_from("<I", tb, 0x08)[0] != tl_spec_m["cat_row"]
+                        or tb != bytes(exp_tb)
+                        or tl_rel_miss):
+                    fail("mobland_tl_structure_bad", tl_info)
+
+            # per-track music + sounds chains
+            sm = na.Meta((music.parent / "eea904bacae41bbe").read_bytes(), "sounds")
+            _, srows = na.sound_ref_table(sm)
+            sp_b44 = importlib.util.spec_from_file_location("b44_mob", HERE / "build_v0440.py")
+            b44_mob = importlib.util.module_from_spec(sp_b44); sys.modules["b44_mob"] = b44_mob; sp_b44.loader.exec_module(b44_mob)
+            _, _, srel_list = b44_mob.ext_rel_span(sm)
+            srel_set = set(srel_list)
+            raw_sounds_bytes = (music.parent / "eea904bacae41bbe").read_bytes()
+            sp_r78 = importlib.util.spec_from_file_location("radio78_mob", HERE / "radio78.py")
+            r78_mob = importlib.util.module_from_spec(sp_r78); sys.modules["radio78_mob"] = r78_mob; sp_r78.loader.exec_module(r78_mob)
+            sids = r78_mob.intern_ids(r78_mob.reloc_keys(raw_sounds_bytes))
+            sdata_len = len(sm.data)
+
+            tag_ptrs = []
+            tr_info = []
+            tr_all_ok = True
+            for ts in ms["tracks"]:
+                one_ok = True
+                def chk(cond, why):
+                    nonlocal one_ok
+                    if not cond:
+                        one_ok = False
+                # track class-15
+                chk(ts["track"] in m.by_hash, "track missing")
+                if ts["track"] in m.by_hash:
+                    tro = m.objects[m.by_hash[ts["track"]]]; trb = m.obj_bytes(tro)
+                    srow, trow = struct.unpack_from("<II", trb, 0x0C)
+                    chk(tro.cls == 15 and tro.size == 20, "track shape")
+                    chk(srow == ts["sound_row"] and trow == ts["title_row"], "track ext rows")
+                    chk(srow < len(m.ext) and m.ext[srow] == (ts["sound"], 2), "track->sound ext")
+                    chk(trow < len(m.ext) and m.ext[trow] == (ts["title"], 4), "track->title ext")
+                    chk((8 + tro.off + 0x0C) in rel_m and (8 + tro.off + 0x10) in rel_m, "track relocs")
+                # title class-12 + tag class-7
+                chk(ts["title"] in m.by_hash and ts["tag"] in m.by_hash, "title/tag missing")
+                if ts["title"] in m.by_hash and ts["tag"] in m.by_hash:
+                    tio = m.objects[m.by_hash[ts["title"]]]; tib = m.obj_bytes(tio)
+                    gto = m.objects[m.by_hash[ts["tag"]]]; gtb = m.obj_bytes(gto)
+                    tag_row = struct.unpack_from("<I", tib, 0x64)[0]
+                    tag_txt = gtb[5:5 + len(ts["tag_text"])]
+                    chk(tio.cls == 12 and len(tib) == 108 and tib[0x50:0x60] == b"\xff" * 16, "title sentinel/shape")
+                    chk(struct.unpack_from("<I", tib, 0x60)[0] == 1 and tag_row == ts["tag_row"], "title tag count/row")
+                    chk(tag_row < len(m.ext) and m.ext[tag_row] == (ts["tag"], 4), "title->tag ext")
+                    chk((8 + tio.off + 0x64) in rel_m, "title tag reloc")
+                    chk(gto.cls == 7 and len(gtb) == 76 and tag_txt.decode("ascii", "replace") == ts["tag_text"], "tag text")
+                    tag_ptrs.append(ts["tag"])
+                # RTT / RTB
+                chk(ts["rtt"] in m.by_hash and ts["rtb"] in m.by_hash, "rtt/rtb missing")
+                if ts["rtt"] in m.by_hash and ts["rtb"] in m.by_hash:
+                    rrb = m.obj_bytes(m.objects[m.by_hash[ts["rtt"]]])
+                    tbb = m.obj_bytes(m.objects[m.by_hash[ts["rtb"]]])
+                    exp_rtt = bytes([0x13, 0xAA, 0xAA, 0xAA, 0xAA, 0, 0, 0]) + struct.pack("<III", 1, 1, ts["trackid"])
+                    chk(bytes(rrb) == exp_rtt, "rtt bytes")
+                    exp_rtb = bytearray(bytes([0x13, 0xAA, 0xAA, 0xAA, 0xAA, 0, 0, 0])) + bytearray(struct.pack("<I", len(ts["cue"])))
+                    for ms_c, fl_c in ts["cue"]:
+                        exp_rtb += struct.pack("<II", ms_c, fl_c)
+                    chk(bytes(tbb) == bytes(exp_rtb), "rtb bytes/cue grid")
+                # sounds class-8 + sref + leaf + bank id
+                chk(ts["sound"] in sm.by_hash and ts["leaf"] in sm.by_hash, "sound/leaf missing")
+                if ts["sound"] in sm.by_hash and ts["leaf"] in sm.by_hash:
+                    c8o = sm.objects[sm.by_hash[ts["sound"]]]; c8b = sm.obj_bytes(c8o)
+                    lfo = sm.objects[sm.by_hash[ts["leaf"]]]; lfb = sm.obj_bytes(lfo)
+                    srow_c8 = struct.unpack_from("<I", c8b, 21)[0]
+                    cont_c, wave_c = struct.unpack_from("<II", lfb, 2)
+                    chk(len(c8b) == 25 and c8b[:15] == na.SOUND_CLASS8_HEADER and c8b[19:21] == b"\x0c\x01", "c8 header")
+                    chk(struct.unpack_from("<I", c8b, 15)[0] == ts["sound_dur_ms"] and srow_c8 == ts["sref_row"], "c8 dur/sref row")
+                    chk(srow_c8 < len(srows) and srows[srow_c8] == (ts["leaf"], 2), "sref->leaf")
+                    chk(len(lfb) == 21 and lfb[:2] == b"\x0c\x00" and lfb[10:13] == b"\x00\x00\x02", "leaf header")
+                    chk((cont_c, wave_c) == (ts["container"], ts["wave"]), "leaf cont/wave")
+                    chk(struct.unpack_from("<II", lfb, 13) == (177187, 177188), "leaf def rows")
+                    chk((8 + c8o.off + 21) in srel_set and (8 + lfo.off + 13) in srel_set and (8 + lfo.off + 17) in srel_set, "sounds ext_rel entries")
+                    # container key in section 1 relocation offsets and bank id
+                    s1_fo = ts["sec1_file_off"]
+                    chk(s1_fo + 4 <= len(raw_sounds_bytes) and struct.unpack_from("<I", raw_sounds_bytes, s1_fo)[0] == ts["container"], "section 1 points to container")
+                    chk(sids.get(ts["container"]) == ts["bank_id"], "bank id")
+                    for er in ts["ext_rel_offsets"]:
+                        chk(er in srel_set, "expected ext_rel offset missing")
+                tr_info.append({"key": f"0x{ts['track']:08x}", "trackid": ts["trackid"], "ok": one_ok})
+                if not one_ok:
+                    tr_all_ok = False
+            report["music"]["mobland_tracks"] = tr_info
+            if not tr_all_ok:
+                fail("mobland_track_chains_bad", tr_info)
+            if len(tag_ptrs) == 3 and len(set(tag_ptrs)) != 3:
+                fail("mobland_tags_not_distinct_pointers", tag_ptrs)
+
+            # packaging gates (staging root or extracted mirror)
+            pk = prof.get("packaging")
+            if pk:
+                staging_root = music.resolve().parents[2]
+                pk_info = {}
+                man_p = staging_root / "vicerpf-mod.json"
+                if not man_p.is_file():
+                    fail("packaging_manifest_missing", str(man_p))
+                else:
+                    man = json.loads(man_p.read_text(encoding="utf-8-sig"))
+                    files_ok = len(man.get("files", [])) == pk["manifest_files"]
+                    pk_info["manifest"] = {"version": man.get("version"), "files_len": len(man.get("files", [])),
+                                           "files_ok": files_ok}
+                    if man.get("version") != pk["version"] or not files_ok:
+                        fail("packaging_manifest_mismatch", pk_info["manifest"])
+                zmt_p = staging_root / "data.rpf/data/audio/radiostationmetadata.zmt"
+                if not zmt_p.is_file():
+                    fail("packaging_zmt_missing", str(zmt_p))
+                else:
+                    zb = zmt_p.read_bytes()
+                    zh = _hl.sha256(zb).hexdigest()
+                    has_hashes = (struct.pack("<I", 0xEC536D31) in zb and struct.pack("<I", 0x657C50D8) in zb
+                                  and struct.pack("<Q", 0x0F1BD6BE66F3A428) in zb
+                                  and struct.pack("<Q", 0x9854BAFE287ADCC5) in zb)
+                    pk_info["zmt"] = {"size": len(zb), "sha256": zh, "has_station_keys": has_hashes}
+                    if len(zb) != pk["zmt_size"] or zh != pk["zmt_sha256"] or not has_hashes:
+                        fail("packaging_zmt_mismatch", pk_info["zmt"])
+                for key_nm, rel_ic, want_h in (
+                        ("icon_mob", "data/ttdb/ui/ttdb_ui.ttpf/radio_mobland.png", pk["icon_mob_sha256"]),
+                        ("icon_st1", "data/ttdb/ui/ttdb_ui.ttpf/radio_konchelga_fm.png", pk["icon_st1_sha256"])):
+                    ic_p = staging_root / rel_ic
+                    if not ic_p.is_file():
+                        fail("packaging_icon_missing", rel_ic)
+                        pk_info[key_nm] = {"error": "missing"}
+                    else:
+                        ib = ic_p.read_bytes()
+                        ih = _hl.sha256(ib).hexdigest()
+                        pk_info[key_nm] = {"size": len(ib), "sha256": ih, "ok": ih == want_h}
+                        if ih != want_h:
+                            fail("packaging_icon_hash_mismatch", pk_info[key_nm])
+                report["music"]["packaging"] = pk_info
+        except Exception as e:  # noqa: BLE001
+            fail("mobland_station_check_error", str(e))
     return ok
 
 

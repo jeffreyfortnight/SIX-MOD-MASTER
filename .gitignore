@@ -40,11 +40,12 @@ extracted/
 mods/konchelga radio/native/audio/*
 !mods/konchelga radio/native/audio/.gitkeep
 
-# --- OS / editor noise ---
+# --- OS / editor noise / local secrets ---
 Thumbs.db
 desktop.ini
 .DS_Store
 *.log
+/cookies.txt
 
 # --- Session 30 round10 temporary evidence bundle (rule 3: temporary, owner-approved) ---
 !mods/konchelga radio/external-native-radio/round10/**

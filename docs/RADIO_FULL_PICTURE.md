@@ -1014,3 +1014,62 @@ class-14 (141 → 142, максимум **255**, т.е. формально ещ�
   `POSHLAYA MOLLY`; `kill(2)` = 0.
 - **Без регресса:** программа 100 % music (`0x2be42a81`), `type=3` тихий (1 `cat`, без окон `state=5` 3–6.5 с),
   громкость −10.3 LUFS.
+
+## §17 · Прогон 60 CLOSED VALID и слой v0.47.0 READY к прогону 61 (сессия 117, 25.12.2026)
+
+### 17.1 Итог прогона 60 (`v0.46.0`, `CLOSED VALID`)
+
+Полный разбор: `mods/konchelga_radio/evidence/run60/ANALYSIS.md`, `summary.json`, `logs/*.log.gz` (SHA проверены),
+`scripts/run60_metrics.py`. Один запуск игры 24.12 вечером (~15 мин 11 с), штатное закрытие владельцем без краша;
+`finish --closed --id 116` дал `archive_unchanged=true`. Хуки v0.12.0 22/22 `ok(0)`, проба v0.41.0 1 attach, VISE `loaded=2`.
+
+- **[запуск] O1 закрыт:** `flags_byte=3` дал штатный последовательный путь `0x245E880` (`list[(i+1)%3]`, без
+  `track_select`). Все три трека звучат: `beamer_boy` (`trackid` 1006, `d350=180.0940`, банк **4992 = `0x1380`**
+  подтверждён `q1c0` в `leafwatch`, 541 тик; `BANKMAP_KEYS` пробы этот ключ не содержит — это норма покрытия),
+  `budu` (1003, `0x137e`), `rayskiye` (1005, `0x137f`). После трека №1 порядок строго `beamer → budu → rayskiye →
+  beamer → budu`, следующий предвыбран `rayskiye`; 5 полных + 1 частичный трек; `kill(7)` 10/10, `kill(2)=0`,
+  `track_select` на нашей станции = 0, `weighted_list` 100 % музыка, 10 тихих `type=3` — 0 слышимых перебивок.
+- **[запуск + код] Единственная аномалия — повтор трека №1 на старте:** `beamer` прозвучал 62.26 с из 180.09
+  и сразу повторился полным 2-м. Цепочка по логам и дизасму: при тюнинге до живого коммита истории срабатывает
+  перепланирование `0x808300` (`+0x90 == 1` у stream, копия `track = [stream+0x2F8]`), которое через `0x807870`
+  пересобирает слот NEXT по истории **до того, как трек №1 попал в кольцо истории** (`0x1733E70`) — поэтому
+  история ещё пустая/не содержит трек №1 и на NEXT снова выбирается тот же `beamer`. Данные `POSHLAYA MOLLY`
+  в `v0.47.0` намеренно оставлены неизменными, чтобы проверить частоту/условие этой гонки на чистом старте.
+
+### 17.2 Слой `v0.47.0` (сессия 117) — POSHLAYA MOLLY + вторая станция MOBLAND
+
+- **Станция №1 побайтно сохранена:** `OUR_STATION` (`0xEC536D31`) и `OUR_TL` (`0x0F1BFFD1`), все 3 AWC станции №1,
+  её банки `0x137e/0x137f/0x1380` и все старые объекты `music_common`, кроме `class-14`, идентичны v0.46.0
+  (в `class-14` только +4 Б вставки нового указателя станции).
+- **Вторая станция MOBLAND (`radio_mobland`):**
+  - `class-16` `0x657C50D8` (`name64` `0x9854BAFE287ADCC5`), `WheelPosition=25000` (после станции №1 `24000`),
+    клон `OUR_STATION` (`flags_byte=3`, тег-глубина `+0x38=6`, 10 пар `(178,10485)`), 19 слотов → свой TL
+    `0x45E3F4FD` (`mobland_music_tracklist`, 3 строки: `0x034A3480`, `0x61C25322`, `0x727BC545`, `+0x08` music `0x2BE42A81`).
+  - Зарегистрирована 143-м пунктом `class-14` (ext 98242) и 26-м пунктом `radiostationmetadata.zmt` (2 432 Б,
+    sha `5a207de2…7a4c7`, детерминированный `vicerpf mod pack`); иконка `radio_mobland.png` в `ttdb_ui.ttpf`
+    (текстура `9854bafe287adcc5`, `vicerpf verify` 0 problems); метка `0x657C50D8 = "MOBLAND"` в `global` 13 локалей.
+  - Плейлист (заказ владельца — 1-й трек обязательно опенинг каждой серии MobLand):
+    1. **Starburster — Fontaines D.C.** (`trackid` 1008, `d350` 264.824 с, банк **4993 / `0x1381`**, container `0xBA0E6C42`,
+       HUD `Starburster` / `Fontaines D.C.`, tag `0x3257A260` с текстом `FONTAINES D.C.`);
+    2. **The Foggy Dew — The Young Dubliners** (`trackid` 1010, `d350` 191.913 с, банк **4994 / `0x1382`**, container `0xFEA5F498`,
+       HUD `The Foggy Dew` / `The Young Dubliners`, tag `0xD8C0DBF3`);
+    3. **Lust For Life (The Prodigy Remix) — Iggy Pop** (`trackid` 1012, `d350` 300.141 с, банк **4995 / `0x1383`**, container `0x4A1B5BC6`,
+       HUD `Lust for Life (The Prodigy Remix)` / `Iggy Pop`, tag `0xB1E2A0F4`).
+    Все AWC Opus CBR 256k/20 мс (640 Б), −10.3 LUFS, TP ≤ −1.0 dBTP, `MK_TRACKID` = `trackid`, 7 маркеров бита;
+    лежат в `core.radiostation.flash_fm.rpf` (175 записей, временный хост — отдельный пак позже).
+- **Гейты:** `build_v0470.py` + `test_build_v0470.py` (18 OK), `session.py tests` 242 OK (skipped 56),
+  `prerun_verify` профиль `v47` PASS (staging и installed extract), негативы `v47↔v46` FAIL, `v46` регрессия PASS;
+  `mod check` 0 errors / 8 штатных added-entry warnings; audit 89/89, Rust 34/34; `prepare --closed --id 117` →
+  `session.json` `state="READY"`, `audio.rpf` SHA `54db809d…3ef6`, `session.py check` `STATUS: OK`, read-back
+  `evidence/run61/post-install-verify.json` **`ALL_PASS: true`**. Игра не запускалась.
+
+### 17.3 Прогон 61 (за владельцем, протокол `evidence/run61/PROTOCOL.md`) и дальнейший план
+
+Прогон по факту в 1 запуск, этапы: **A** — первое включение `POSHLAYA MOLLY` после загрузки игры (повторяется ли
+дубль трека №1? дальше цикл и чистые стыки?); **B** — колесо UI (видна ли 26-я `MOBLAND` при стоковом `atArray`
+25/25, иконка/`MOBLAND`), эфир `MOBLAND` (все 3 трека, строгий цикл от точки входа, нет ли дубля старта на пустой
+истории, HUD названий/исполнителей, громкость); **C** — переключение обратно на `POSHLAYA MOLLY` (проверка
+независимости плейлистов при общем `class-30` `0xEB1CEDD0`). После закрытия игры агент делает `finish --closed --id 117`,
+разбор `ANALYSIS.md`/`summary.json` и отвечает на вопрос владельца «последняя ли это проблема для идеальной картины»
+(для аудиоэфира станции — да; далее инженерные этапы: свой отдельный `.rpf` пак вместо хоста `flash_fm.rpf` и адаптер
+SIX Radio Editor, плюс задача расширения UI колеса, если 26-я станция не помещается).
