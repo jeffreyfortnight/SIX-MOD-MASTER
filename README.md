@@ -143,6 +143,10 @@ RAGE 9 / RPF9).
 - [ ] **Прогон 61 (v0.47.0, владелец, по факту):** старт `POSHLAYA MOLLY` без аномалии + рост UI-колеса
   (проверить `atArray` 25/25 на 26-й станции) + эфир `MOBLAND` + отсутствие кросс-помех при переключении.
   Протокол — [`run61/PROTOCOL.md`](mods/konchelga_radio/evidence/run61/PROTOCOL.md).
+- [x] **Набросок интерфейса SIX Radio Editor 0.1.0 — в репозитории (сессия 118):**
+  [`ui/six-radio-editor/`](ui/six-radio-editor/README.md) — побайтная копия исходников
+  `C:\unreal_project\UI\arcane-style-radio-builder (2)` (36 файлов); только UI и локальный экспорт ZIP
+  с `station.json` (`six.radio.source/1`), без установки в игру.
 - [ ] Свои джинглы/перебивки (по желанию владельца — сейчас переходы беззвучные); перенос AWC из
   временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; адаптер SIX Radio Editor («сборка мода»
   в редакторе — после прогона 61); покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
@@ -190,6 +194,9 @@ SIX MOD MASTER/
 │  ├─ RADIO_FULL_PICTURE.md полная картина по радио через v0.47.0 / сессию 117 (§15–§17): перебивки, треки, названия, эфир, 2-я станция, лимиты
 │  └─ ROADMAP.md          будущие моды: пропсы, одежда, машины, город
 ├─ tools/                 общие скрипты (fetch-tools.ps1, аудит AWC/банков/цепочек)
+├─ ui/
+│  ├─ README.md           SIX Radio Editor: статус, происхождение, сборка
+│  └─ six-radio-editor/   набросок интерфейса редактора станций 0.1.0 (React/Vite + Electron, ZIP-манифест six.radio.source/1)
 ├─ mods/
 │  ├─ README.md           список модов
 │  └─ konchelga_radio/    ★ мод «POSHLAYA MOLLY» (нативная радиостанция)

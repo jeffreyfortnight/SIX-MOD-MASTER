@@ -1,0 +1,20 @@
+appId: studio.six.radio
+productName: SIX Radio Editor
+electronLanguages: [ru, en-US]
+artifactName: SIX-Radio-Editor.${ext}
+extraMetadata:
+  main: desktop.cjs
+  name: six-radio-editor
+  version: 0.1.0
+directories:
+  output: release
+files:
+  - dist/**
+  - desktop.cjs
+  - '!node_modules/**'
+win:
+  icon: public/icon.png
+  signAndEditExecutable: false
+  target:
+    - target: portable
+      arch: [x64]

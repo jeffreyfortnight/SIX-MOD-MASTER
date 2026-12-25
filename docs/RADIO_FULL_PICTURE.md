@@ -221,8 +221,10 @@ class-14 (141 → 142, максимум **255**, т.е. формально ещ�
    `VOICE_WATCH` не попали). Долг: увеличить кольцо/не терять наши `voice_start`; `cache` для нашей
    деки — `wave_not_found` (путь `parent_wave_handle`).
 6. **Заголовок трека в UI (§5)** — RE таблицы названий.
-7. **UI-конструктор станций:** прототип `C:\unreal_project\UI\arcane-style-radio-builder (2)`
-   («SIX Radio Editor 0.1.0») уже отдаёт ZIP-манифест `station.json` (`six.radio.source/1`):
+7. **UI-конструктор станций:** прототип «SIX Radio Editor 0.1.0» (в репозитории —
+   [`ui/six-radio-editor/`](../ui/six-radio-editor/README.md), добавлен сессией 118; исходник —
+   `C:\unreal_project\UI\arcane-style-radio-builder (2)`) уже отдаёт ZIP-манифест `station.json`
+   (`six.radio.source/1`):
    `stationId`, `name` (≤36), `icon` (768×768 PNG), `tracks[]` (`id`, `title`, `artist`,
    `durationMs`, `path audio/NNN.mp3`), лимиты самого редактора 5000 треков / 500 МБ на файл /
    2 МБ манифест / 8 МБ PNG; сборка мода в нём пока не реализована. Наш адаптер должен принимать

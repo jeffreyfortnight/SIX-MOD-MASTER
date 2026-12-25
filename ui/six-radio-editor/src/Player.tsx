@@ -1,0 +1,234 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Pause,
+  Play,
+  Repeat,
+  Volume2,
+  VolumeX,
+  Music2,
+} from "lucide-react";
+import { time, type Track } from "./studio";
+
+export function Art({ track }: { track?: Track }) {
+  return track?.art ? (
+    <img className="thumb" src={track.art} alt="" />
+  ) : (
+    <span className="thumb">
+      <Music2 size={20} />
+    </span>
+  );
+}
+export function Player({
+  tracks,
+  track,
+  playing,
+  setPlaying,
+  select,
+}: {
+  tracks: Track[];
+  track?: Track;
+  playing: boolean;
+  setPlaying: (v: boolean) => void;
+  select: (id: string) => void;
+}) {
+  const audio = useRef<HTMLAudioElement>(null),
+    [pos, seek] = useState(0),
+    [volume, volumeTo] = useState(Number(localStorage.sixVolume ?? 0.7)),
+    [mute, muted] = useState(false),
+    [shuffle, mix] = useState(false),
+    [loop, repeat] = useState(false),
+    [error, fail] = useState(false);
+  const [peaks, setPeaks] = useState<number[]>([]);
+  const length = track?.seconds || 0;
+  function step(dir: number) {
+    if (!track) return;
+    const i = tracks.indexOf(track);
+    const n =
+      shuffle && tracks.length > 1
+        ? 1 + Math.floor(Math.random() * (tracks.length - 1))
+        : dir;
+    select(tracks[(i + n + tracks.length) % tracks.length].id);
+    audio.current!.currentTime = 0;
+    setPlaying(true);
+  }
+  useEffect(() => {
+    const a = audio.current!;
+    seek(0);
+    fail(false);
+    setPeaks([]);
+    if (!track) {
+      a.removeAttribute("src");
+      a.load();
+      return;
+    }
+    const file = track.file;
+    const src = typeof file === "string" ? file : URL.createObjectURL(file);
+    a.src = src;
+    let cancel = false;
+    if (track.size < 16000000 && track.seconds < 420)
+      fetch(src)
+        .then((r) => r.arrayBuffer())
+        .then((b) => new OfflineAudioContext(1, 1, 10000).decodeAudioData(b))
+        .then((buffer) => {
+          if (cancel) return;
+          const data = buffer.getChannelData(0);
+          const values = Array.from({ length: 156 }, (_, i) => {
+            let sum = 0;
+            for (let j = 0; j < 150; j++)
+              sum += Math.abs(
+                data[Math.floor((data.length * (i + j / 150)) / 156)],
+              );
+            return sum;
+          });
+          const max = Math.max(...values, 1);
+          setPeaks(values.map((x) => x / max));
+        })
+        .catch(() => {});
+    return () => {
+      cancel = true;
+      a.pause();
+      if (typeof file !== "string") URL.revokeObjectURL(src);
+    };
+  }, [track?.id]);
+  useEffect(() => {
+    const a = audio.current!;
+    if (playing && track) {
+      fail(false);
+      a.play().catch((e) => {
+        if (e.name !== "AbortError") {
+          fail(true);
+          setPlaying(false);
+        }
+      });
+    } else a.pause();
+  }, [playing, track?.id]);
+  useEffect(() => {
+    audio.current!.volume = mute ? 0 : volume;
+    localStorage.sixVolume = String(volume);
+  }, [volume, mute]);
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        e.code === "Space" &&
+        track &&
+        document.activeElement === document.body &&
+        !document.querySelector("dialog")
+      ) {
+        e.preventDefault();
+        setPlaying(!playing);
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [track, playing]);
+  return (
+    <footer>
+      <audio
+        ref={audio}
+        preload="metadata"
+        loop={loop}
+        onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
+        onEnded={() => step(1)}
+      />
+      <div className="now">
+        <Art track={track} />
+        <div>
+          <strong>{track?.title || "Нет треков"}</strong>
+          <small>
+            {error
+              ? "Ошибка воспроизведения"
+              : track?.artist || "Добавьте музыку"}
+          </small>
+        </div>
+      </div>
+      <div className="transport">
+        <button
+          title="Случайный порядок"
+          className={shuffle ? "on" : ""}
+          onClick={() => mix(!shuffle)}
+        >
+          <Shuffle size={17} />
+        </button>
+        <button title="Предыдущий" disabled={!track} onClick={() => step(-1)}>
+          <SkipBack size={21} fill="currentColor" />
+        </button>
+        <button
+          className="play"
+          title={playing ? "Пауза" : "Воспроизвести"}
+          disabled={!track}
+          onClick={() => setPlaying(!playing)}
+        >
+          {playing ? (
+            <Pause fill="currentColor" />
+          ) : (
+            <Play size={22} fill="currentColor" />
+          )}
+        </button>
+        <button title="Следующий" disabled={!track} onClick={() => step(1)}>
+          <SkipForward size={21} fill="currentColor" />
+        </button>
+        <button
+          title="Повтор трека"
+          className={loop ? "on" : ""}
+          onClick={() => repeat(!loop)}
+        >
+          <Repeat size={17} />
+        </button>
+      </div>
+      <div className="progress">
+        <span>{time(pos)}</span>
+        <div className="wave">
+          {Array.from({ length: 156 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                height: `${track ? 10 + (peaks[i] ?? 0.4) * (0.38 + Math.abs(Math.sin(i * 77)) * 0.63) * 90 : 6}%`,
+                backgroundColor:
+                  i / 156 < pos / length ? "var(--pink)" : undefined,
+              }}
+            />
+          ))}
+          <input
+            aria-label="Позиция"
+            type="range"
+            min="0"
+            max={length}
+            step="0.1"
+            value={pos}
+            onChange={(e) => {
+              audio.current!.currentTime = +e.target.value;
+              seek(+e.target.value);
+            }}
+          />
+        </div>
+        <span>{time(length)}</span>
+      </div>
+      <div className="volume">
+        <button
+          title={mute ? "Включить звук" : "Без звука"}
+          onClick={() => muted(!mute)}
+        >
+          {mute || volume === 0 ? <VolumeX /> : <Volume2 />}
+        </button>
+        <input
+          aria-label="Громкость"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value={mute ? 0 : volume}
+          style={{
+            background: `linear-gradient(to right,var(--cyan) ${mute ? 0 : volume * 100}%,#393c49 0)`,
+          }}
+          onChange={(e) => {
+            volumeTo(+e.target.value);
+            muted(false);
+          }}
+        />
+      </div>
+    </footer>
+  );
+}
