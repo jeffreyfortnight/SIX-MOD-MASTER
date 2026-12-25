@@ -108,7 +108,8 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   `build_dbg_tl1.py`, `radio70.py`, `build_control.py`), гейты (`prerun_verify.py` с профилями `v44`/`v45`, `stock_integrity.py`, `arity_check.py`,
   `sref_range_check.py`, `companion_census.py`, `check_owner_audio.py`, `chain_audit.py`,
   `chain_diff.py`), анализ прогонов (`radio72.py`…`radio81.py`, `audit71.py`, `audit_run26.py`,
-  `timeline70.py`, `control71.py`), `session.py` (жизненный цикл прогона), `patches/` (патч vicerpf),
+  `timeline70.py`, `control71.py`), `session.py` (жизненный цикл прогона), `editor_adapter.py`
+  (адаптер SIX Radio Editor `six.radio.source/1`: `validate`/`plan`, см. `docs/EDITOR_ADAPTER.md`), `patches/` (патч vicerpf),
   тесты `test_*.py`. `radio78.py` — legacy (его внутренний `radio73.py` требует хуки v0.5.5 / один
   запуск и даёт `HOOKS_UNAVAILABLE`; долг, чинить отдельно).
 - `vise/` — `konchelga_runtime_hooks.c` **v0.12.0** (22 read-only хуков: регистрация/категория/
@@ -143,7 +144,7 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # STATUS OK (сейчас v0.47.0 READY)
-python mods\konchelga_radio\tools\session.py tests     # Python 242 теста OK (0 fail/error, skipped=56 исторические; нужен Python 3.10 с capstone); Rust 34/34 отдельно
+python mods\konchelga_radio\tools\session.py tests     # Python 271 тест OK (0 fail/error, skipped=56 исторические; нужен Python 3.10 с capstone); Rust 34/34 отдельно
 # гейт анти-INVALID перед новой пробой/prepare: синтетические тесты Rust + аудит offset'ов
 python mods\konchelga_radio\tools\probe_offset_audit.py
 

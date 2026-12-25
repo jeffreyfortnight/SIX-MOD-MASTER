@@ -147,9 +147,14 @@ RAGE 9 / RPF9).
   [`ui/six-radio-editor/`](ui/six-radio-editor/README.md) — побайтная копия исходников
   `C:\unreal_project\UI\arcane-style-radio-builder (2)` (36 файлов); только UI и локальный экспорт ZIP
   с `station.json` (`six.radio.source/1`), без установки в игру.
+- [x] **Адаптер SIX Radio Editor — ступень 1 (сессия 118):** `mods/konchelga_radio/tools/editor_adapter.py`
+  (`validate`/`plan`: лимиты и структура ZIP, PNG 768×768, треки; детерминированные игровые имена, хеши,
+  `trackid` и проверка коллизий по staging v0.47.0; 29 тестов, `session.py tests` 271 OK). Контракт и CLI —
+  [`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md). Генерация слоя (AWC/объекты/`BankSizes`/ZMT/иконка/локали →
+  staging) — ступень 2, после прогона 61.
 - [ ] Свои джинглы/перебивки (по желанию владельца — сейчас переходы беззвучные); перенос AWC из
-  временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; адаптер SIX Radio Editor («сборка мода»
-  в редакторе — после прогона 61); покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
+  временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; адаптер SIX Radio Editor — ступень 2
+  («сборка мода» в редакторе — после прогона 61); покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
 
 [Дорожная карта и стены](docs/KONCHELGA_ROADMAP.md) · [Полная картина](docs/RADIO_FULL_PICTURE.md) · [Другие моды](docs/ROADMAP.md)
 
@@ -192,6 +197,7 @@ SIX MOD MASTER/
 │  ├─ RADIO_PRIOR_ART.md  обзор чужих радио-модов GTA VI (кто что сделал, что взять)
 │  ├─ KONCHELGA_ROADMAP.md стены, реестр опровергнутого, страховка от кругов
 │  ├─ RADIO_FULL_PICTURE.md полная картина по радио через v0.47.0 / сессию 117 (§15–§17): перебивки, треки, названия, эфир, 2-я станция, лимиты
+│  ├─ EDITOR_ADAPTER.md   адаптер SIX Radio Editor: манифест six.radio.source/1, игровые идентификаторы, коллизии (ступень 1)
 │  └─ ROADMAP.md          будущие моды: пропсы, одежда, машины, город
 ├─ tools/                 общие скрипты (fetch-tools.ps1, аудит AWC/банков/цепочек)
 ├─ ui/

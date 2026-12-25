@@ -1,6 +1,16 @@
 # Состояние проекта
 
-Обновлено: 2026-12-25 (**сессия 117: v0.47.0 СОБРАН, гейты зелёные и УСТАНОВЛЕН — `work/session117/session.json`
+Обновлено: 2026-12-25 (**сессия 118: в репозиторий добавлен набросок интерфейса SIX Radio Editor 0.1.0 —
+`ui/six-radio-editor/` (36 файлов побайтно из `C:\unreal_project\UI\arcane-style-radio-builder (2)`,
+4,6 МБ; только UI и локальный ZIP `six.radio.source/1`, установки в игру нет) — и сделана ступень 1
+адаптера редактора: `mods/konchelga_radio/tools/editor_adapter.py` (`validate`/`plan`: строгая проверка
+ZIP/манифеста/иконки 768×768/треков и лимитов, детерминированные игровые имена/хеши/`trackid`,
+проверка коллизий по staging v0.47.0; 29 новых тестов, `session.py tests` 271 OK / skipped 56; контракт —
+`docs/EDITOR_ADAPTER.md`). Генерация слоя (AWC/объекты/`BankSizes`/ZMT/иконка/локали → staging) —
+ступень 2, после прогона 61. Игра не запускалась; в VODKA по-прежнему v0.47.0 READY к прогону 61
+(сессия 117).**)
+
+Обновлено (сессия 117): (**v0.47.0 СОБРАН, гейты зелёные и УСТАНОВЛЕН — `work/session117/session.json`
 `state=READY`, `version="0.47.0"`, `audio_sha256=54db809d58289f27827703fdf94614de32644c40a80e5bb8a0a586efbf687ef6`,
 `session.py check` `STATUS: OK`; игра после установки НЕ запускалась — прогон 61 за владельцем по факту.**)
 - **Прогон 60 закрыт (`CLOSED VALID`):** сессия 116 закрыта `finish --closed --id 116` (`archive_unchanged=true`).

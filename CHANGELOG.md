@@ -1,3 +1,42 @@
+## Сессия 118 (25.12.2026) — набросок интерфейса SIX Radio Editor в репозитории; адаптер манифеста `six.radio.source/1`, ступень 1 (валидация + план идентификаторов + коллизии)
+
+- **Хвост сессии 117 закоммичен и запушен:** незакоммиченные (staged) файлы сессии 117 (v0.47.0, run 60/61,
+  MOBLAND-ассеты, документация) закоммичены как `3d2b346` и отправлены в `origin/main`; `session.py check` перед
+  коммитом — `STATUS: OK`, установленный слой `54db809d…3ef6` (v0.47.0, 38 файлов) не менялся.
+- **UI-набросок в репозитории:** `C:\unreal_project\UI\arcane-style-radio-builder (2)` → `ui/six-radio-editor/`
+  **побайтно** (36 файлов, 4,6 МБ; SHA-256 всех файлов сверены с исходником), добавлен `ui/README.md`
+  (происхождение, статус, сборка, что не входит в git: `node_modules/`, `dist/`, `release/SIX-Radio-Editor.exe`).
+  Ссылки в `README.md`, `docs/KONCHELGA_ROADMAP.md`, `docs/RADIO_FULL_PICTURE.md`, `PROJECT_STATE.md` переведены
+  на путь в репозитории. Коммит `59cff4a`, запушен.
+- **Адаптер `mods/konchelga_radio/tools/editor_adapter.py` (ступень 1, офлайн, read-only):**
+  - `validate <zip|dir> [--deep] [--json]`: ZIP/папка редактора (`station.json` `six.radio.source/1`, `mode=add`,
+    `icon.png` 768×768 PNG, `audio/NNN.<ext>`), лимиты редактора (2 МБ манифест, 8 МБ иконка, 500 МБ файл,
+    5000 треков, title 120, artist 100, name 36), запрет лишних/небезопасных записей и несвязанных аудио,
+    уникальность `id`/`path`, `source` — имя файла, а не путь; `--deep` — потоковая проверка CRC/размера;
+    предупреждения (`trimmed`, `dup_title_artist`, `dup_source_size`, `large_station`, `icon_format`).
+  - `plan <zip|dir> [--staging DIR] [--json]`: детерминированные игровые имена/хеши по контракту станций
+    №1/№2 (`radio_<slug>`, `<slug>_music_tracklist`, `<slug>_<track_slug>`, `_track_/_tag_/_sound_`, `RTT_`/`RTB_`,
+    `container = joaat("core.radiostation.flash_fm/"+stream)`, `table1 name`, `name64` = ключ иконки, `wave = joaat(stream)`),
+    `title_text = title.upper()`, `tag_text = artist.upper()`; `trackid` — наименьшие свободные в 1001..15102
+    (свободен = ключи S/A отсутствуют в `trackid.zldbmt` и `global.zldbmt` всех 13 локалей; в v0.47.0 занято 860,
+    первые свободные после 1012 — 1013, 1014, 1018, 1020, 1022…). Коллизии проверяются по staging
+    (`StagingRegistry`: объекты+ext `music_common`, объекты+`sref`+сырые байты `sounds_common`, сырые байты
+    `BankSizes`, хеши станций `class-14`, декодированные имена `table1` через `build_v0430._decode_t1`, JSON меток
+    13 локалей) — коды `station_taken`, `tl_hash_taken`, `music_hash_taken`, `sound_hash_taken`, `sound_ext_taken`,
+    `container_taken`, `wave_taken`, `title_key_taken`, `label_key_taken`, `table1_taken`, `plan_dup_*`.
+  - Golden-тесты воспроизводят все хеши MOBLAND из v0.47.0 (`0x657C50D8`, name64 `0x9854BAFE287ADCC5`, TL
+    `0x45E3F4FD`, `starburster`: track `0x034A3480`, title `0xD6B3D465`, tag `0x3257A260`, sound `0x1CC30012`,
+    leaf `0xE7003B03`, RTT `0x31E8B647`, RTB `0xD7E1440A`, container `0xBA0E6C42`, wave `0xF324B741`).
+  - **Проверено:** `test_editor_adapter.py` — **29 тестов OK**; `session.py tests` — **271 OK** (`skipped=56`,
+    0 fail/error); ручной прогон на staging v0.47.0: свежая `Night Drive FM` (2 трека) — `plan: OK`,
+    `trackid` 1013/1014; копия `MOBLAND` — `plan: FAIL`, 20 коллизий; `Ночной Драйв` → `radio_nochnoy_drayv`.
+  - **Документация:** `docs/EDITOR_ADAPTER.md` (контракт, таблицы коллизий, CLI, коды возврата, ступень 2);
+    `ui/README.md`; обновлены `README.md` (структура + ROADMAP), `PROJECT_STATE.md`, `docs/KONCHELGA_ROADMAP.md`,
+    `docs/RADIO_FULL_PICTURE.md` (ссылки на репозиторий и статус адаптера), `mods/konchelga_radio/README.md`.
+- **Не делалось:** игра не запускалась (прогон 61 за владельцем, слой v0.47.0 не менялся); ступень 2 адаптера
+  (AWC/объекты/`BankSizes`/ZMT/иконка/локали/staging) не начиналась; `work/session118/` — только временные
+  примеры/логи проверки (в git не входят).
+
 ## Сессия 117 (25.12.2026) — прогон 60 CLOSED VALID; сборка и установка v0.47.0 (вторая станция MOBLAND, 3 трека) READY к прогону 61; блокировка сети VODKA
 
 - **Прогон 60 закрыт штатно (`CLOSED VALID`, разбор `evidence/run60/ANALYSIS.md` + `summary.json` + `logs/*.log.gz`):**
