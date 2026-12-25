@@ -12,7 +12,7 @@ Stage 1 (single station):
   validate        strict check of archive layout, manifest fields, editor limits, PNG header, audio entries
   plan            validate + derive the deterministic game identity (labels, hashes, trackids) + check every
                   derived identifier for collisions against the current staging layer (default
-                  work/session117/staging-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND)
+                  work/base-layer-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND)
 
 Stage 2 planning (N stations or one multi-station project bundle "six.radio.project/1"):
   validate-project / plan-project
@@ -113,7 +113,7 @@ def _default_staging() -> Path:
     bundled = MOD / "base-layer"
     if (bundled / "vicerpf-mod.json").is_file():
         return bundled
-    return WORK / "session117/staging-v0.47.0"
+    return WORK / "base-layer-v0.47.0"
 
 
 # Current verified layer (session 117, v0.47.0). Override with --staging or SIX_BASE_STAGING for a newer layer.

@@ -1,6 +1,6 @@
 # Игровое окружение
 
-Проверено 17.12.2026 на машине владельца.
+Проверено на машине владельца (снимок 17.12.2026, состояние VODKA — сессия 126/127, 25.12.2026).
 
 ## Игра
 
@@ -33,7 +33,7 @@
 
 ## Лаунчер и слой
 
-- Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe` (GUI, WebView2).
+- Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe` (GUI, WebView2). Исходящий доступ лаунчера заблокирован правилами брандмауэра Windows `VODKA-Launcher-Block-Out` / `VODKA-Launcher-Block-In` (сессия 117).
 - Слой: `C:\unreal_project\VODKA\vodka.exe` — **VODKA 0.9.0-rc.1** (GPL-3.0, форк `larp`, автор skuza; обновилась в ходе прогона 34): трансляция Xbox-сборки на Windows/D3D12, DLSS/FSR/генерация кадров.
 - Портативный режим: рядом лежит `vodka-portable.txt`.
 - Конфиг лаунчера: `C:\unreal_project\VODKA\launcher-config.json` (`paths.gameDir` = `C:\unreal_project\jeff_alpha_project`, `paths.larpExe` = `...\vodka.exe`).
@@ -50,38 +50,41 @@
 | Моды vicerpf (`vicerpf_mods.dll`) | `--layer vodka` + `--mods <папка>` (по умолчанию VODKA берёт `LARP_MODS_DIR`, иначе папку рядом с `vodka.exe`) | vicerpf docs/REFERENCE.md |
 | VISE | плагины `.asi` в `C:\unreal_project\VODKA\plugins\`; свои секции в лаунчере VODKA (лоадер, плагины, скрипты) | README VODKA |
 
-### Что сейчас установлено в VODKA (23.12.2026, сессия 104: run 52 READY)
+### Что установлено в VODKA сейчас (после прогона 63 и установки из редактора, сессия 126)
 
-- **VISE v0.8.0** (платформа модов): `C:\unreal_project\VODKA\vise_core.dll`, `ViceHook.dll`, прокси
-  `xinput1_4.dll` (VISE). Трейсер выключен (`vise.ini`: `[tracer] enabled=false`), опциональные
-  плагины — в `plugins\.disabled`.
-- **Наши read-only плагины VISE** — `konchelga_runtime_hooks.asi` **v0.12.0** (`44783a5d…df3a`,
-  **22 хука**, включая `detour20 voice_start FUN_14007fc70` + бридж `Local\KonchelgaVoiceBridge.v1`
-  и `detour21 v_writer FUN_140035c50` + бридж `Local\KonchelgaVWriterBridge.v1`)
-  и `konchelga_c208_hook.asi` v0.1.0 (`68cb67ce…`, конструкторы class-208 `0x11746D0`/`0x807D40`).
-  Для run54 оба **активны** в `VODKA\plugins`.
-- **vicerpf mod loader** `C:\unreal_project\VODKA\mods\vicerpf_mods.dll` v0.1.1 (`0d09b392…`, active)
-  и read-only probe `C:\unreal_project\VODKA\mods\konchelga_probe.dll` — **v0.40.0** (`c7b3ec42…44ef`,
-  33/33 Rust-тестов), активна для run54; исходник/сборка — `mods/konchelga_radio/probe/` и
-  `work/probe/konchelga_probe_v0.40.0.dll`.
-- **Наш нативный мод** «Konchelga FM native demo» **v0.40.0** (21 файл) в
-  `VODKA\mods\vicerpf\packages\` и развёрнутые архивы `VODKA\mods\rpf\{audio.rpf, data.rpf,
-  data\ttdb\ui\ttdb_ui.ttpf}`; для run54 установлен стейджинг **dbg-TL1** (`audio.rpf` SHA
-  `c7d21510…5d19`: в нашем TL только наш трек, сток не тронут; `vicerpf mod list` → `0.40.0`;
-  исходный `work/session92/staging-v0.40.0` не менялся).
+- **VISE** (`letilav0/VISE`): `C:\unreal_project\VODKA\vise_core.dll`, `ViceHook.dll`, прокси
+  `xinput1_4.dll`. Трейсер выключен (`vise.ini`: `[tracer] enabled=false`), опциональные плагины — в
+  `plugins\.disabled`. Обновляется через VODKA launcher (Mods → VISE) или `Install-VISE.cmd`.
+- **Наш нативный мод** «Konchelga FM native demo» **0.48.359212013** (41 файл) — слой, собранный
+  SIX Radio Editor 0.2.0 (база v0.47.0 [POSHLAYA MOLLY, MOBLAND] + KONCHELGA), установлен
+  владельцем из GUI в сессии 126; в `VODKA\mods\vicerpf\packages\` и развёрнутые архивы
+  `VODKA\mods\rpf\{audio.rpf, data.rpf, data\ttdb\ui\ttdb_ui.ttpf}`. `audio.rpf` SHA
+  `b6a4028268b86a20ed99c2ecefde59ae204f92108d6e161b79defb5d6d24153c`. `session.py check` →
+  `STATUS: OK`.
+- **vicerpf mod loader** `C:\unreal_project\VODKA\mods\vicerpf_mods.dll` (`0d09b392…`, active).
+- **Диагностика после `finish --closed` прогона 63 выключена:** `konchelga_runtime_hooks.asi` **v0.14.0**
+  (`fc59bed2…116a`, 26 хуков) и `konchelga_c208_hook.asi` v0.1.0 (`68cb67ce…`) лежат в
+  `VODKA\plugins\.disabled\`, проба `konchelga_probe.dll` **v0.42.0** (`7626b598…19ce3`) — disabled.
+  Включаются только на время прогона (`session.py prepare`). Исходники/сборка —
+  `mods/konchelga_radio/vise/` и `mods/konchelga_radio/probe/`, бинарники — `work/probe/` и `work/build/hooks/`.
 - **Старые не нативные компоненты удалены** 18.12.2026 по требованию владельца: сторонний рантайм
   Custom Radio (bbc-mods), `custom-radios\`, `mods.ini`, WASAPI-плеер и студия пакетов. В репозитории
   и VODKA их больше нет; путь только нативный (аудиодвижок игры).
 
 ## Полезные команды
 
-```powershell
-# посмотреть архив (нужен vicerpf в tools\bin, см. tools\fetch-tools.ps1)
-tools\bin\vicerpf\vicerpf-v0.4.0-windows-x64\vicerpf.exe info C:\unreal_project\jeff_alpha_project\audio.rpf
+`vicerpf` **v0.13.0** ставится скриптом `tools/fetch-tools.ps1` в `tools\bin\vicerpf\vicerpf.exe`
+(официальный релиз `0x000NULL/vicerpf`, SHA-256 сверяется). Патченный `vicerpf` с поддержкой
+`.patch.json` и сортировки TOC — `work\vicerpf-src\target\release\vicerpf.exe`.
 
-# список имён (строится один раз, ~8 минут по всей игре; результат — names.txt в data-папке vicerpf)
-tools\bin\vicerpf\vicerpf-v0.4.0-windows-x64\vicerpf.exe names build C:\unreal_project\jeff_alpha_project
+```powershell
+$vp = "tools\bin\vicerpf\vicerpf.exe"
+& $vp info C:\unreal_project\jeff_alpha_project\audio.rpf
+& $vp ls   C:\unreal_project\jeff_alpha_project\audio.rpf | Select-Object -First 20
+
+# список имён (строится один раз по всей игре; результат — names.txt в data-папке vicerpf)
+& $vp names build C:\unreal_project\jeff_alpha_project --json
 
 # что-то достать — только в work\ (в git не попадёт)
-tools\bin\vicerpf\vicerpf-v0.4.0-windows-x64\vicerpf.exe extract C:\unreal_project\jeff_alpha_project\common.rpf -p data/version.txt -o work\extract
+& $vp extract C:\unreal_project\jeff_alpha_project\common.rpf -p data/version.txt -o work\extract
 ```

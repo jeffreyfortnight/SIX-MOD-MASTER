@@ -17,9 +17,8 @@ sys.path.insert(0, str(HERE))
 import build_v0470 as b  # noqa: E402
 import build_v0460 as b46  # noqa: E402
 import native_author as na  # noqa: E402
-import radio78 as r78  # noqa: E402
 
-SRC_STAGING = b.WORK / "session116/staging-v0.46.0"
+SRC_STAGING = b.WORK / "build/staging-v0.46.0"
 
 
 def _cleanup_temp_tree(tmp_root: Path) -> None:
@@ -226,7 +225,7 @@ class PatchSoundsTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<I", c8, 15)[0], t["dur_ms"])
             self.assertEqual(struct.unpack_from("<I", c8, 21)[0], 198196 + k)
             self.assertEqual(struct.unpack_from("<II", lf, 2), (b.mob_container(t["stream"]), b.mob_wave(t["stream"])))
-        ids = r78.intern_ids(r78.reloc_keys(out))
+        ids = na.intern_ids(na.reloc_keys(out))
         self.assertEqual(ids[b.mob_container("mobland_starburster")], 4993)
         self.assertEqual(ids[b.mob_container("mobland_foggy_dew")], 4994)
         self.assertEqual(ids[b.mob_container("mobland_lust_for_life")], 4995)
@@ -313,6 +312,10 @@ class PatchBankTests(unittest.TestCase):
 
 
 class CheckAwcAndIconTests(unittest.TestCase):
+    @unittest.skipUnless(
+        all((b.MOD / "assets/audio" / (t["stream"] + ".awc")).is_file() for t in b.MOB_TRACKS),
+        "optional mobland .awc source assets not present",
+    )
     def test_all_three_awc_gates(self):
         for t in b.MOB_TRACKS:
             raw = (b.MOD / "assets/audio" / (t["stream"] + ".awc")).read_bytes()
@@ -321,6 +324,8 @@ class CheckAwcAndIconTests(unittest.TestCase):
             self.assertEqual(info["duration_ms"], t["dur_ms"])
             self.assertEqual(info["packet_size"], 640)
 
+    @unittest.skipUnless((b.MOD / "assets/audio" / (b.MOB_TRACKS[0]["stream"] + ".awc")).is_file(),
+                         "optional mobland .awc source assets not present")
     def test_refuses_wrong_trackid_marker(self):
         t = b.MOB_TRACKS[0]
         raw = bytearray((b.MOD / "assets/audio" / (t["stream"] + ".awc")).read_bytes())

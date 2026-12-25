@@ -535,7 +535,7 @@ class Bridge {
       const tools = walkUpForTools(root);
       if (!tools) continue;
       const repo = path.resolve(tools, "..", "..", "..");
-      cands.push(path.join(repo, "work", "session117", "staging-v0.47.0"));
+      cands.push(path.join(repo, "work", "base-layer-v0.47.0"));
     }
     for (const p of cands) {
       const r = path.resolve(p);

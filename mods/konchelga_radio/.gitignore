@@ -1,15 +1,20 @@
-# Generated files and all local game-derived material stay out of git.
+# Generated files, audio and game-derived material stay out of git.
 dist/
 work/
 *.rpf
 *.awc
 *.zmt
 *.zldbmt
+*.opus
+*.mp3
+*.m4a
 *.exe
 *.dll
 *.asi
+*.log
 vicerpf-mod.json
-!vicerpf-mod.json.example
-# Owner's AWC assets used by build_c.py (temporary, owner-approved rule 3)
-!assets/
-!assets/**
+
+# Explicitly tracked runtime inputs (metadata template + station icons)
+!assets/data/radiostationmetadata.zmt
+!assets/icons/
+!assets/icons/**

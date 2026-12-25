@@ -323,5 +323,11 @@ class NativeRoundTrip(unittest.TestCase):
         self.assertEqual(rc, 2)
 
 
+class InternIdsTests(unittest.TestCase):
+    def test_first_appearance_order(self):
+        self.assertEqual(nr.intern_ids([0xAA, 0xBB, 0xAA, 0xCC, 0xBB]), {0xAA: 0, 0xBB: 1, 0xCC: 2})
+        self.assertEqual(nr.intern_ids([]), {})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

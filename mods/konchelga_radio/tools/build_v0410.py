@@ -21,9 +21,11 @@ Both Opus streams are CBR 128 kbps, 20 ms frames, -application audio (pre_skip 3
 default markers are byte-identical. Defect proof: evidence/AWC_DEFECT.md.
 
 Usage:
-  python build_v0410.py [--src work/session92/staging-v0.40.0]
-                        [--dst work/session108/staging-v0.41.0]
-                        [--report evidence/run55/build-v0.41.0.json]
+  python build_v0410.py --src <local-staging-v0.40.0>
+                        [--dst work/build/staging-v0.41.0]
+                        [--report work/build/build-v0.41.0-report.json]
+Note: historical builder and shared helper module (imported by editor_build.py).
+Needs local AWC assets (mods/konchelga_radio/assets/audio is not in git).
 """
 from __future__ import annotations
 
@@ -292,9 +294,9 @@ def build(src: Path, dst: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", type=Path, default=WORK / "session92/staging-v0.40.0")
-    ap.add_argument("--dst", type=Path, default=WORK / "session108/staging-v0.41.0")
-    ap.add_argument("--report", type=Path, default=MOD / "evidence/run55/build-v0.41.0.json")
+    ap.add_argument("--src", type=Path, required=True, help="source staging directory (local-only)")
+    ap.add_argument("--dst", type=Path, default=WORK / "build" / "staging-v0.41.0")
+    ap.add_argument("--report", type=Path, default=WORK / "build" / "build-v0.41.0-report.json")
     a = ap.parse_args()
     info = build(a.src, a.dst)
     a.report.parent.mkdir(parents=True, exist_ok=True)

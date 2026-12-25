@@ -16,12 +16,12 @@
 Папка `ui/six-radio-editor/release-dist/` (в `.gitignore`, собирается локально) после `build-windows.cmd` или `npm run pack:dist`:
 
 - `SIX RADIO EDITOR\` — готовая распакованная папка; запуск — `SIX Radio Editor.exe`. Внутри `resources\runtime\`:
-  - `tools\` — `editor_build.py` и всё замыкание локальных Python-модулей (20 файлов, нужен pip-пакет Pillow);
+  - `tools\` — `editor_build.py` и всё замыкание локальных Python-модулей (12 модулей, нужен pip-пакет Pillow);
   - `base-layer\` — проверенный базовый слой **v0.47.0** (`vicerpf-mod.json`, POSHLAYA MOLLY и MOBLAND);
   - `vicerpf\` — официальный релиз **`vicerpf` v0.13.0** (`0x000NULL/vicerpf`, zip проверен по SHA-256 `9ba3f8a6…9df28`), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `VERSION.txt`;
-  - `editor_library.json`, `assets\icons\`, `evidence\build-v0330.json`, `runtime-manifest.json`.
-- `SIX-Radio-Editor-win-x64.zip` — тот же контент одним архивом с **единственным корнем `SIX RADIO EDITOR/`** (удобно переслать: распаковал в любое место → запустил `SIX Radio Editor.exe`).
-- `SIX-Radio-Editor-Setup.exe` — установщик NSIS (не «oneClick»: пользователь выбирает папку установки, ярлыки на рабочем столе и в меню «Пуск», деинсталлятор в «Установке и удалении программ»). Без цифровой подписи кода — SmartScreen покажет предупреждение («Подробнее» → «Выполнить в любом случае»).
+  - `editor_library.json`, `assets\icons\`, `runtime-manifest.json`.
+- `SIX-Radio-Editor-win-x64.zip` — тот же контент одним архивом с **единственным корнем `SIX RADIO EDITOR/`**.
+- `SIX-Radio-Editor-Setup.exe` — установщик NSIS (выбор папки, ярлыки, деинсталлятор). Без подписи кода — SmartScreen покажет предупреждение («Подробнее» → «Выполнить в любом случае»).
 
 ## Первый запуск: CONNECT SIX RADIO EDITOR
 
@@ -29,13 +29,13 @@
 
 Мастер из 5 шагов (пункт «SIX MOD MASTER folder» удалён в принципе — репозиторий не нужен):
 
-1. **Папка VODKA** — автоопределение; принимается и путь `...\VODKA`, и `...\VODKA\mods` (нормализуется в корень `VODKA`). Ошибкой считается только отсутствие папки VODKA/лаунчера; отсутствие `mods/rpf` или `vicerpf_mods.dll` — **предупреждение (`warnings: ["loader"]`), а не ошибка**, `ready` остаётся `true` (при сборке `mods/rpf` создаётся; загрузчик ставится кнопкой «Установить загрузчик» — `vicerpf mod loader --mods ... --exe ... --layer vodka --yes --json` официального `vicerpf`, который скачивает свежий `vicerpf_mods.dll` из `0x000NULL/vicerpf-modloader` и проверяет SHA-256; работает только при закрытой игре).
+1. **Папка VODKA** — автоопределение; принимается и путь `...\VODKA`, и `...\VODKA\mods` (нормализуется в корень `VODKA`). Ошибка — только отсутствие папки VODKA/лаунчера; отсутствие `mods/rpf` или `vicerpf_mods.dll` — **предупреждение (`warnings: ["loader"]`)**, `ready` остаётся `true`. Загрузчик ставится кнопкой «Установить загрузчик» (`vicerpf mod loader` официального `vicerpf`, качает свежий `vicerpf_mods.dll` из `0x000NULL/vicerpf-modloader` с проверкой SHA-256; только при закрытой игре).
 2. **Папка игры** — автоопределение; принимается папка или прямой путь к `game_scarlett_master.exe` (нормализуется до папки). Игра **только читается**, программа туда никогда не пишет.
 3. **Python 3.10+ и Pillow** — автоопределение в PATH и стандартных местах + проверка импорта `PIL` (Pillow — обязательная скрытая зависимость обложек/иконок). Кнопка «Установить в 1 клик» скачивает Python **3.12.10** с `python.org` (SHA-256 зафиксирован: `67b5635e…2b328b95fb`) и ставит per-user в `<home>/tools/python` (`InstallAllUsers=0 TargetDir=...`, существующие Python пользователя не трогаются), затем ставит туда Pillow. Пустое поле = автоопределение (путь показан в placeholder).
 4. **ffmpeg и ffprobe** — автоопределение (`PATH`, `C:\ffmpeg\bin`, `<home>/tools/ffmpeg/bin`, `SIX_FFMPEG`/`SIX_FFPROBE`). Кнопка «Установить в 1 клик» скачивает `ffmpeg-release-essentials.zip` с `gyan.dev`, сверяет SHA-256 с опубликованным `.sha256` и распаковывает **только** `ffmpeg.exe` и `ffprobe.exe` в `<home>/tools/ffmpeg/bin` (чистый Node-распаковщик `zip-extract.cjs` с проверкой CRC32 и защитой от zip-slip; архив после установки удаляется).
 5. **Список имён (`names.txt`)** — автоопределение (`SIX_VICERPF_NAMES`/`VICERPF_NAMES`, `%LOCALAPPDATA%\vicerpf\names.txt` и др.). Кнопка «Создать список имён» запускает `vicerpf names build <папка> --exe <игровой exe> --names <файл> --json` в выбранной папке (или `<home>/tools` по умолчанию) → `<home>/tools/names.txt`. Встроенный `vicerpf` v0.13.0 пишет в `.zldbmt` JSON названия лейблов, а `editor_build.py` через `_canon_label_map` + `joaat` сравнивает по хэшам и TOC.
 
-Проверки идут «на лету» по **текущему тексту полей ввода** (`bridge.checkSetup(draft)` с debounce ~320 мс и защитой от гонок), **без записи `bridge-config.json`**. Раньше в инпутах показывались автоопределённые пути, а проверялся старый сохранённый `bridge-config.json` — отсюда ложные ошибки VODKA/игры на скриншотах владельца. Встроенные компоненты (`tools`, `base-layer`, `vicerpf`) показаны отдельным баннером; если они на месте, мастер всё равно открывается при первом запуске (`setupDone !== true`).
+Проверки идут «на лету» по **текущему тексту полей** (`bridge.checkSetup(draft)`, debounce ~320 мс, защита от гонок) **без записи `bridge-config.json`** — отсюда живой статус шагов и отсутствие ложных ошибок VODKA/игры. Встроенные компоненты (`tools`, `base-layer`, `vicerpf`) показаны отдельным баннером; мастер всё равно открывается при первом запуске (`setupDone !== true`).
 
 ## Чистый старт нового пользователя (никакой «Династии» и лишней иконки)
 
@@ -67,13 +67,13 @@
 3. **Python 3.10+ + Pillow (`PIL`)** — запускает `editor_build.py`. Ставится в 1 клик внутрь `<home>/tools/python` (изолированно, не трогает системный Python).
 4. **ffmpeg / ffprobe** — перекодирование музыки в Opus и чтение длительности. В 1 клик — в `<home>/tools/ffmpeg/bin`. Кодеки/форматы входа зависят от сборки ffmpeg essentials.
 5. **Системные утилиты Windows** (`tasklist` для проверки, что игра закрыта; обычные файловые операции WinAPI/Node). Никаких сторонних утилит распаковки ZIP не требуется — распаковка встроена в `zip-extract.cjs` (CRC32, zip-slip, только выбранные файлы).
-6. **VISE (`https://github.com/letilav0/VISE`, на 25.12.2026 последний `v0.9.10`)** — **не используется сборщиком радио и НЕ встраивается в редактор**. Это скриптовый расширитель для Luau/`.asi` в слое VODKA (`vise_core.dll` / `xinput1_4.dll`); он нужен для работы хуков и проб внутри игры при прогонах радио (в VODKA владельца VISE уже стоит и обновляется через **VODKA launcher → Mods → VISE** или его `Install-VISE.cmd`). Обновлять VISE отдельно от мастера не нужно — достаточно следить за ним в лаунчере VODKA.
+6. **VISE (`https://github.com/letilav0/VISE`, на 25.12.2026 `v0.9.10`)** — **не используется сборщиком и не встраивается в редактор**: это скриптовый расширитель Luau/`.asi` для хуков и проб в игре (в VODKA владельца уже стоит; обновляется через VODKA launcher → Mods → VISE или `Install-VISE.cmd`).
 
 Переменные окружения, которые мост передаёт в дочерний Python (`configEnv()` из `bridge-config.json` + явный `env` вызова имеет приоритет): `SIX_EDITOR_HOME`, `SIX_GAME_DIR`, `SIX_VODKA_MODS`, `SIX_VICERPF`, `SIX_BASE_STAGING`, `SIX_FFMPEG`/`SIX_FFPROBE`, `SIX_VICERPF_NAMES` (и `VICERPF_NAMES`), `SIX_EDITOR_CACHE_DIR`/`SIX_EDITOR_STATE_DIR`/`SIX_EDITOR_BACKUP_DIR`. `cwd` дочернего Python — `<home>` (чтобы относительные пути и временные папки не писались в репозиторий и не зависели от места запуска).
 
 ## Разработка и пересборка дистрибутива
 
-Требования машины разработчика: Node.js 22 LTS, npm, Python 3.10+ с Pillow (для self-check `prepare:runtime`), staging `work/session117/staging-v0.47.0` (базовый слой v0.47.0). Перед командами в окружении WorkBuddy обязательно снять `ELECTRON_RUN_AS_NODE` и `NODE_OPTIONS` (иначе Electron стартует как Node, а safe-delete shim ломает удаление временных папок). В `build-windows.cmd` эти переменные сбрасываются сам.
+Требования: Node.js 22 LTS, npm, Python 3.10+ с Pillow (для self-check `prepare:runtime`), базовый слой v0.47.0 в `work/base-layer-v0.47.0` (или путь в `SIX_BASE_STAGING`). Перед командами в окружении WorkBuddy обязательно снять `ELECTRON_RUN_AS_NODE` и `NODE_OPTIONS` (иначе Electron стартует как Node, а safe-delete shim ломает удаление временных папок). В `build-windows.cmd` эти переменные сбрасываются сам.
 
 ```powershell
 # В PowerShell (или build-windows.cmd):
@@ -93,14 +93,20 @@ node scripts/pack-dist.mjs  # -> release-dist/SIX RADIO EDITOR/, SIX-Radio-Edito
 
 Ручной запуск для разработки: `npm run dev` (только браузерное превью UI, без моста) или `npm run build` → `npx electron desktop.cjs` (`SIX_EDITOR_HOME` задать во временную папку, чтобы не трогать профиль владельца).
 
-## Проверено в сессии 125 (без запуска игры и без изменения VODKA)
+## Проверено (сессии 125–127)
 
-- `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (`dist/index.html` 2 236.67 КБ); RU/EN по **352 ключа** (паритет проверен).
-- `node --test bridge-core.test.cjs` — **27/27 PASS** (`setup`/`checkSetup`/`saveSetup` без `repoDir`, BOM/legacy-конфиг, `VODKA\mods` и `.exe`-нормализация, `SIX_*` env в Python, CRC32/zip-slip в `zip-extract`, `storageInfo`/`cleanupTemp` с сохранностью сентинелов и `task_running`, мок `install_ffmpeg` с проверкой `.sha256` и защита от битого хэша, гарды `build_names`/`install_loader`).
-- `session.py tests` — **313 OK** (`skipped=56`); интеграция с официальным `vicerpf` v0.13.0 (`test_vicerpf013.log`) — **18 OK**.
-- NSIS Setup (`/S /D=<временная папка>`) и деинсталлятор (`/S`): коды выхода `0`, программа и `resources/runtime` встают в выбранную папку, после удаления ярлыков, ключей реестра и папок не остаётся.
-- Playwright-смоук упакованного `release-dist/SIX RADIO EDITOR/SIX Radio Editor.exe` (`work/session125/smoke-packaged.cjs`, свежие профили `SIX_EDITOR_HOME` в `%TEMP%` — **PASS, `SMOKE_ALL_OK`**):
-  - Run 1 (новый пользователь): заголовок `CONNECT SIX RADIO EDITOR`, 5 зелёных шагов сразу, `setupDone: false`, `ready: true`, `missing: []`, Python 3.10.11 + Pillow, ffmpeg и names автодетектятся; `SIX MOD MASTER` нигде в UI нет; 0 выходов кнопок/полей за рамки и 0 `nowrap`-подсказок при 1500×960 и 980×680; ввод неверного VODKA → красный шаг и `bridge-config.json` не создаётся; ввод `VODKA\mods` + пути к `.exe` → 5 зелёных; после «Сохранить» в «Редакторе» нет нижнего плеера (`<footer>` отсутствует, `--foot: 0px`), нет «Династии», нет иконки/названия станции; «Настройки» → 8 строк диска, EN/RU переключение, кнопка чистки реально удаляет `cache/test-junk.awc` и не трогает `backups/keep-dir/keep-me.bak`; повторное открытие мастера из настроек → «Назад».
-  - Run 2 (тот же `SIX_EDITOR_HOME`): повторный запуск сразу открывает редактор без мастера, плеера и музыки.
-  - Run 3 (другой новый `SIX_EDITOR_HOME`): снова мастер, ни плеера, ни «Династии».
-- **Проверено владельцем (сессия 126):** сборка и установка из GUI пройдены — слой `0.48.359212013` (v0.47.0 + KONCHELGA), третья станция работает в игре (всего 27 на колесе; логи не снимались). **Не проверено вживую:** пересобранный в сессии 126 EXE вручную не запускался; однокликовый `install_python` в реальную сеть (проверен код-ревью и исправлением URL; SHA-256 пин сверен с `python.org`); колесо > 27; правка/отключение базовых станций (POSHLAYA MOLLY, MOBLAND) по-прежнему невозможна: сборщик работает в режиме `add` поверх базового слоя, план ступени 3 — в `docs/KONCHELGA_ROADMAP.md`.
+- `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (single-file `dist/index.html`); RU/EN — 371 ключ
+  (паритет проверяет `tools/repo_guard.py`); `node --test bridge-core.test.cjs` — **27/27 PASS**;
+  `session.py tests` — 184 OK (Python 3.10); `test_vicerpf013` — 18 OK (официальный vicerpf v0.13.0).
+- NSIS Setup (`/S /D=<папка>`) и деинсталлятор (`/S`): rc=0, после удаления ярлыков/ключей/папок не остаётся.
+- Playwright-смоук упакованного `release-dist/SIX RADIO EDITOR/SIX Radio Editor.exe` (изолированные
+  `SIX_EDITOR_HOME` в `%TEMP%`, свежие профили) — **`SMOKE_ALL_OK`**: мастер `CONNECT SIX RADIO EDITOR`
+  на первом запуске, 5 зелёных шагов, `SIX MOD MASTER` нигде в UI, 0 переполнений на 1500×960 и 980×680,
+  live-проверка не пишет конфиг, после сохранения пустой «Редактор» без плеера/иконки/названия/«Династии»,
+  8 строк диска и безопасная чистка, RU/EN, повторный запуск без мастера.
+- **Проверено владельцем (сессия 126):** сборка и установка из GUI пройдены — слой `0.48.359212013`
+  (v0.47.0 + KONCHELGA), третья станция работает в игре (всего 27 на колесе; логи не снимались).
+  **Не проверено вживую:** пересобранный в сессии 126 EXE вручную не запускался; однокликовый
+  `install_python` в реальную сеть (проверен код-ревью, SHA-256 пин сверен с `python.org`); колесо > 27;
+  правка/отключение базовых станций (сборщик работает в режиме `add` поверх базового слоя, план
+  ступени 3 — в `docs/KONCHELGA_ROADMAP.md`).

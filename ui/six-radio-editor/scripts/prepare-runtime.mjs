@@ -37,7 +37,9 @@ const VICERPF_URL = `https://github.com/0x000NULL/vicerpf/releases/download/v${V
 // Verified against the release's published SHA256SUMS on 2026-12-25 (cross-checked again below when online).
 const VICERPF_ZIP_SHA256 = "9ba3f8a6313f943589366c3df5107cd8bef8e7ff44d7a54f8a5495ea0129df28";
 
-const BASE_STAGING_SRC = path.join(REPO, "work", "session117", "staging-v0.47.0");
+const BASE_STAGING_SRC = process.env.SIX_BASE_STAGING
+  ? path.resolve(process.env.SIX_BASE_STAGING)
+  : path.join(REPO, "work", "base-layer-v0.47.0");
 
 function rmDirSafe(dir, expectedParent) {
   const r = path.resolve(dir);
@@ -117,8 +119,8 @@ async function ensureVicerpfZip() {
     if ((await sha256File(zipPath)) === VICERPF_ZIP_SHA256) return zipPath;
     rmDirSafe(zipPath, CACHE_DIR); // single file path; fs.rmSync handles files too
   }
-  // Also reuse the session125 verified download if present and hash-verified.
-  const prior = path.join(REPO, "work", "session125", "vicerpf-test", VICERPF_ZIP_NAME);
+  // Also reuse the local verified cache if present and hash-verified.
+  const prior = path.join(REPO, "work", "cache", "vicerpf", VICERPF_ZIP_NAME);
   if (fs.existsSync(prior) && (await sha256File(prior)) === VICERPF_ZIP_SHA256) {
     fs.copyFileSync(prior, zipPath);
     return zipPath;
@@ -156,14 +158,9 @@ async function main() {
   fs.cpSync(BASE_STAGING_SRC, path.join(OUT_RT, "base-layer"), { recursive: true });
   console.log("copied base layer staging v0.47.0 into runtime/base-layer");
 
-  // 3. Library manifest + icons + module-level evidence file read by radio72.py at import time
+  // 3. Library manifest + icons
   fs.copyFileSync(path.join(MOD_DIR, "editor_library.json"), path.join(OUT_RT, "editor_library.json"));
   fs.cpSync(path.join(MOD_DIR, "assets", "icons"), path.join(OUT_RT, "assets", "icons"), { recursive: true });
-  fs.mkdirSync(path.join(OUT_RT, "evidence"), { recursive: true });
-  fs.copyFileSync(
-    path.join(MOD_DIR, "evidence", "build-v0330.json"),
-    path.join(OUT_RT, "evidence", "build-v0330.json"),
-  );
 
   // 4. Official vicerpf binary (SHA256-verified)
   const zipPath = await ensureVicerpfZip();
@@ -193,7 +190,6 @@ async function main() {
   delete env.SIX_KONCHELGA_TOOLS_DIR;
   const pyCandidates = [
     process.env.SIX_TEST_PYTHON,
-    "C:\\Users\\ItcyP\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
     process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Programs", "Python", "Python310", "python.exe") : null,
     "python",
   ].filter(Boolean);

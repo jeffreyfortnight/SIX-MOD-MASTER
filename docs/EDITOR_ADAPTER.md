@@ -1,6 +1,6 @@
 # SIX Radio Editor → Konchelga Radio: адаптер и сборка слоя (ступени 1–2)
 
-Обновлено: 2026-12-25 (сессия 120). Исходники редактора — [`ui/six-radio-editor/`](../ui/six-radio-editor/README.md),
+Обновлено: 2026-12-25 (сессия 127). Исходники редактора — [`ui/six-radio-editor/`](../ui/six-radio-editor/README.md),
 адаптер (валидация + план, read-only) — [`mods/konchelga_radio/tools/editor_adapter.py`](../mods/konchelga_radio/tools/editor_adapter.py),
 сборщик слоя (build/verify/install/rollback) — [`mods/konchelga_radio/tools/editor_build.py`](../mods/konchelga_radio/tools/editor_build.py),
 Electron-мост — [`ui/six-radio-editor/bridge-core.cjs`](../ui/six-radio-editor/bridge-core.cjs),
@@ -13,7 +13,7 @@ Electron-мост — [`ui/six-radio-editor/bridge-core.cjs`](../ui/six-radio-ed
 
 | Ступень | Что | Статус |
 |---|---|---|
-| **1. Валидация + план идентификаторов + коллизии** | `validate` и `plan`: строгая проверка ZIP/манифеста/иконки/треков и лимитов редактора; детерминированные игровые имена, хеши и `trackid`; проверка каждого идентификатора на коллизии по текущему staging-слою (сток + наши станции) | **Сделано (сессия 118), офлайн, read-only.** 29 тестов (в сессии 120 расширены до **50**: `nameLocales`, `keepOriginalLoudness`, проектный бандл, план N станций, пины); `session.py tests` — **309 OK** / skipped 56 |
+| **1. Валидация + план идентификаторов + коллизии** | `validate` и `plan`: строгая проверка ZIP/манифеста/иконки/треков и лимитов редактора; детерминированные игровые имена, хеши и `trackid`; проверка каждого идентификатора на коллизии по текущему staging-слою (сток + наши станции) | **Сделано (сессия 118), офлайн, read-only.** 29 тестов (в сессии 120 расширены до **50**: `nameLocales`, `keepOriginalLoudness`, проектный бандл, план N станций, пины); входит в `session.py tests` (**184 OK** / skipped 56 на сессию 127) |
 | **2. Генерация слоя** | Мульти-станционный проект (`six.radio.project/1`), AWC (Opus CBR 256k / 20 мс, 640 Б, −10.3 LUFS / TP ≤ −1.0 dBTP по умолчанию или оригинал по флагу), объекты `music_common`/`sounds_common`, `BankSizes`, `radiostationmetadata.zmt`, иконка в `ttdb_ui.ttpf` (768×768 → 512×512), метки 13 локалей, staging + установка с бэкапом/откатом | **Сделано (сессия 120), офлайн.** `editor_build.py`: `plan`/`build`/`verify`/`install`/`rollback`/`targets`; 17 тестов (вкл. интеграционный build+rebuild с кэшем AWC); изолированный smoke install → upgrade → rollback → uninstall — PASS. VODKA и игра не трогались |
 | **3. Electron-мост** | `bridge-core.cjs` (pure Node, валидация всех IPC-полезных нагрузок, задания, блокировка цели, отмена, SSRF-проверки), `preload.cjs` (sandbox, `window.sixBridge`), `desktop.cjs` (IPC `six:*`) | **Сделано (сессия 120) на уровне main-процесса.** `node --test bridge-core.test.cjs` — **12/12**; реальный smoke `info`/`targets`/`plan` — ок. **Renderer подключён в сессии 123** (`src/bridge.ts`, `src/Release.tsx`, `src/studio.ts` `projectBundle`): вкладка Release — цель (VODKA / custom), Check (plan), Build layer, Verify installed, Install to target, Rollback, Cancel, событийный лог `six:event`, пины `trackid`, чекбокс «оригинал»; в станции — 13 локалей имени, иконка из URL (SSRF-фильтр моста); tsc 0 ошибок, `vite build` OK, бандл `six.radio.project/1` из рендерера проверен `editor_build.py plan` (`ok: true`). GUI-прогон Electron — за владельцем |
 
@@ -83,7 +83,8 @@ audio/NNN.<ext>   треки в порядке воспроизведения; m
 
 ### Проверки коллизий (`StagingRegistry`)
 
-Реестр читается из staging-слоя (по умолчанию `work/session117/staging-v0.47.0`; другой — `--staging`):
+Реестр читается из staging-слоя (по умолчанию `work/base-layer-v0.47.0` = сток + POSHLAYA MOLLY + MOBLAND;
+другой — `--staging`):
 `music_common` (объекты + `ext`), `sounds_common` (объекты + `sref` + сырые байты), `BankSizes` (сырые байты),
 `class-14` (хеши зарегистрированных станций), `table1` (имена контейнеров), JSON меток 13 локалей.
 
@@ -107,27 +108,14 @@ audio/NNN.<ext>   треки в порядке воспроизведения; m
 
 ```powershell
 $py = "C:\Users\ItcyP\AppData\Local\Programs\Python\Python310\python.exe"
-& $py mods\konchelga_radio\tools\editor_adapter.py validate station.zip --deep --json work\session118\validate.json
-& $py mods\konchelga_radio\tools\editor_adapter.py plan station.zip --json work\session118\plan.json
+& $py mods\konchelga_radio\tools\editor_adapter.py validate station.zip --deep --json validate.json
+& $py mods\konchelga_radio\tools\editor_adapter.py plan station.zip --json plan.json
 # другой слой для проверки коллизий:
-& $py mods\konchelga_radio\tools\editor_adapter.py plan station.zip --staging work\sessionNN\staging-vX.Y.Z
+& $py mods\konchelga_radio\tools\editor_adapter.py plan station.zip --staging D:\layer\staging-vX.Y.Z
 ```
 
 Коды возврата: `0` — ок; `1` — ошибки валидации или коллизии; `2` — использование / ввод-вывод /
 реестр staging недоступен. `plan` при ошибках валидации ничего не планирует и возвращает `1`.
-
-## Проверено в сессии 118
-
-- `test_editor_adapter.py` — **29 тестов OK**: golden-хеши MOBLAND (станция, TL, трек `starburster`: все 9
-  хешей + имя table1 + ключи меток), `slugify`/`assign_track_slugs`, аллокация `trackid`, 14 негативных
-  кейсов валидации, лимиты, `--deep` CRC, предупреждения, коллизии на синтетическом реестре, реальный
-  staging v0.47.0 (13 локалей, 143 станции, 1 715 ключей `trackid`, 4 996 имён table1, `is_trackid_taken`
-  для 1003/1005/1006/1008/1010/1012 и свободный 1013), CLI (`validate`/`plan`, коды 0/1/2).
-- `session.py tests` — **271 OK** (`skipped=56`, 0 fail/error): 242 прежних + 29 новых.
-- Ручная проверка на staging v0.47.0: свежая станция `Night Drive FM` (2 трека) — `plan: OK`, `trackid`
-  1013/1014, коллизий 0; копия `MOBLAND` с теми же треками — `plan: FAIL`, 20 коллизий (`station_taken`,
-  `tl_hash_taken`, `container_taken`, `wave_taken`, `table1_taken`, `title_key_taken`, `music_hash_taken`,
-  `sound_hash_taken` и др.); кириллическое имя `Ночной Драйв` → `radio_nochnoy_drayv`.
 
 ## Ступень 2: проект, переводы имён, громкость, пины
 
@@ -189,7 +177,7 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
 ### `build` — что делает
 
 Вход: один или несколько источников (`sources...` или `--project PATH`), база `--staging` (по умолчанию
-`work/session117/staging-v0.47.0` = сток + POSHLAYA MOLLY + MOBLAND), `--out` (новая папка, должна не существовать),
+`work/base-layer-v0.47.0` = сток + POSHLAYA MOLLY + MOBLAND), `--out` (новая папка, должна не существовать),
 `--cache-dir`, `--pins`, `--keep-original-loudness`, `--version`.
 
 1. **Аудио:** ffmpeg декодирует в 48 кГц стерео float WAV (`-vn`) → EBU R128 замер → цикл нормализации
@@ -290,61 +278,14 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
   добавляет станции (`mode: "add"`) поверх базового слоя; правка POSHLAYA MOLLY / MOBLAND (режим `replace`)
   не реализована.
 
-## Проверено в сессии 120
-
-- `test_editor_adapter.py` — **50 тестов OK** (+21 к сессии 118): `nameLocales` (псевдонимы, дубли, лимиты,
-  неизвестная локаль), `keepOriginalLoudness`, проектный бандл (`project.json`, порядок, безопасность `dir`,
-  посторонние файлы), стабильные `track_slug` при перестановке, `WheelPosition`, `class14_limit`,
-  `wheel_capacity_unproven`, пины (`pins_from_report`: секции `identity`/`project`/`pins`, отказ bool/0/>15102/дублей).
-- `test_editor_build.py` — **17 тестов OK**: нормализация иконки (768→512, RGBA, ошибки), чистый TL, безопасность
-  целей/путей, AWC-гейты на реальном staged `budu`, `plan_layer`, интеграционный `BuildIntegrationTests`
-  (2 станции / 3 трека → пересборка с перестановкой и новыми треками + пины: попадания/промахи кэша 3/2,
-  неизменные AWC байт-в-байт, trackid 1020/1022, порядок TL).
-- `bridge-core.test.cjs` — **12/12** (`node --test`): валидация нагрузок и пинов (в т.ч. `__proto__`), полный
-  жизненный цикл plan→build→verify→install→rollback на фейковом Python, `target_busy` при параллельной установке
-  на ту же цель, отмена, SSRF-отказы `iconFromUrl`.
-- `session.py tests` — **309 OK** (`skipped=56`, 0 fail/error): 242 прежних + 29 (сессия 118) + 21 + 17.
-- Изолированный smoke установки (`work/session120/smoke_install.py`, профиль `custom`, папки в `work/session120`,
-  настоящий `vicerpf` и 2 собранных staging: 2 станции, 4 трека): свежая установка `0.48.359114526` (10 AWC,
-  13 локалей, иконки, ZMT) → обновление до `0.48.359114551` (бэкап вне `mods_dir`) → откат restore_package
-  (версия `0.48.359114526`, `ALL_PASS`) → повторный откат отказ `no_rollback_point` → установка + откат-удаление
-  (`verify_uninstalled` ок). Семь негативных проверок (без `--closed`, `mods_dir` = папка игры/репозиторий,
-  неизвестный профиль, нет точки отката) — все отказы с кодом 2. Реальный VODKA-фингерпринт не изменился.
-- Реальный smoke моста (Electron main-процесс без окна): `info` → `toolsReady=true, pythonReady=true`,
-  `targets` (профиль `custom`) → `game_running=false, base_exists=true`, `plan(null)` → `invalid_payload` без
-  создания папок.
-
-## Проверено в сессии 124
-
-- `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (single-file `dist/index.html` 2.19 МБ).
-- `node --test bridge-core.test.cjs` — **15/15** (+3: `library()` — валидный манифест с data-URL иконкой, отсев
-  path traversal и битых треков без запуска Python; fail-closed при отсутствующем/битом манифесте, чужой схеме и
-  пустом `toolsDir`; реальный `editor_library.json` репозитория → POSHLAYA MOLLY + MOBLAND, иконки > 1 КБ).
-- `session.py tests` — **312 OK** (`skipped=56`, 0 fail/error): +3 (`test_editor_library.py`).
-- Изолированный Playwright-смоук Electron-окна (`work/session124/ui_smoke.cjs`; `--user-data-dir` + APPDATA/
-  LOCALAPPDATA/`SIX_EDITOR_HOME` внутри `work/session124`, профиль владельца не затрагивается): онбординг →
-  «Мои радиостанции» (POSHLAYA MOLLY, MOBLAND, карточка MOBLAND с треками) → новая станция «Night Drive FM» (иконка
-  512 PNG → 768, 3 демо-mp3) → клик по строке выделяет, `Del` удаляет (3→2 трека), тост «Вернуть» возвращает трек на
-  прежнее место → `Del` в поле поиска игнорируется → «Собрать мод» открывает Release без модалки → **реальный
-  `plan` через мост и Python** (`ok`, `Night Drive FM`: хэш `0x3B0E9731`, колесо `26000`, TL `0x0CBB33D2`, trackid
-  `1013/1014/1018`, локализованное предупреждение `wheel_capacity_unproven`) → вторая станция «Second FM» →
-  `plan` двух станций сразу (`Second FM` 26000 / `Night Drive FM` 27000, 6 треков) и пины первого плана
-  переиспользованы (1013/1014/1018) → чекбокс «В сборке» меняет предупреждение (28 → 27 станций) → переключение
-  EN/RU (вкладки, настройки, библиотека) → 0 ошибок консоли. Скриншоты — `work/session124/shots/`.
-- Упакованная сборка: `release/SIX-Radio-Editor.exe` (portable x64, 82 682 701 Б, sha256
-  `ef7b19cf87d86dd9c5420d81e06507f649d00d3e305de29e4f0335dffe07091d`, `release/SHA256.txt`); Playwright-смоук
-  `release/win-unpacked/SIX Radio Editor.exe` — окно «SIX RADIO EDITOR», 3 вкладки, `window.sixBridge.library()`,
-  POSHLAYA MOLLY и MOBLAND с иконками (data-URL, `naturalWidth > 0`) — PASS (`work/session124/pkg_smoke.cjs`).
-- **Не проверено:** реальные Build/Install/Rollback из GUI; правка базовых станций.
-
 ## Мост сессии 125 (0.2.0, самодостаточная раздача `SIX RADIO EDITOR`)
 
 - **Самодостаточность:** `editor_adapter.py` и `editor_build.py` больше не жёстко привязаны к репозиторию:
-  `DEFAULT_STAGING` = `SIX_BASE_STAGING` → `<runtime>/base-layer` → `work/session117/staging-v0.47.0`;
+  `DEFAULT_STAGING` = `SIX_BASE_STAGING` → `<runtime>/base-layer` → `work/base-layer-v0.47.0`;
   `DEFAULT_VICERPF` = `SIX_VICERPF` → `<runtime>/vicerpf/vicerpf.exe` → dev-билд; `SIX_GAME_DIR`, `SIX_VODKA_MODS`,
   `SIX_FFMPEG`/`SIX_FFPROBE`, `SIX_VICERPF_NAMES`/`VICERPF_NAMES`, `SIX_EDITOR_HOME`, `SIX_EDITOR_CACHE_DIR`/
   `SIX_EDITOR_STATE_DIR`/`SIX_EDITOR_BACKUP_DIR`. В пакете `MOD` = `<папка>/resources/runtime` (`tools/`, `base-layer/`,
-  `vicerpf/`, `editor_library.json`, `assets/icons/`, `evidence/build-v0330.json`, `runtime-manifest.json`).
+  `vicerpf/`, `editor_library.json`, `assets/icons/`, `runtime-manifest.json`).
   Встроен официальный **`vicerpf` v0.13.0** (zip SHA-256 `9ba3f8a6313f943589366c3df5107cd8bef8e7ff44d7a54f8a5495ea0129df28`);
   `editor_build.py` нормализует ключи `.zldbmt` JSON через `_canon_label_map` (поддерживает и имена лейблов из нового
   vicerpf, и `0x…` ключи — сравнение по `joaat` хэшам). Проверено интеграционным прогоном с v0.13.0 (18 OK).
@@ -378,25 +319,36 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
   Старый `%APPDATA%\SIX Radio Editor` с IndexedDB «Династии» больше не читается. При `showSetup` или отсутствии
   треков `<Player>` не монтируется, `.studio.no-player` ставит `--foot: 0px`.
 
-## Проверено в сессии 125
+## Проверено (сессии 118–127)
 
-- `npx tsc --noEmit` 0 ошибок; `npm run build` OK (2 236.67 КБ); RU/EN 352/352 ключа.
-- `node --test bridge-core.test.cjs` **27/27 PASS** (см. `ui/six-radio-editor/README.md`).
-- `session.py tests` **313 OK** (`skipped=56`, Python 3.10); интеграция `editor_build` с официальным `vicerpf` v0.13.0
-  — **18 OK** (`work/session125/test_vicerpf013.log`).
-- Playwright-смоук упакованного `release-dist/SIX RADIO EDITOR/SIX Radio Editor.exe` на изолированных `SIX_EDITOR_HOME`
-  в `%TEMP%` (`work/session125/smoke-packaged.cjs`) — **`SMOKE_ALL_OK`** (3 прогона: новый пользователь → повторный с
-  тем же HOME → новый HOME). Проверены зелёный 5-шаговый мастер с `CONNECT SIX RADIO EDITOR`, отсутствие `SIX MOD MASTER`
-  в UI, отсутствие переполнений и усечённых подсказок на 1500×960 и 980×680, live-отказ на неверном VODKA без записи
-  конфига, приём `VODKA\mods` и пути `.exe`, пустой «Редактор» без плеера/иконки/названия/«Династии», 8 строк диска в
-  «Настройках», RU/EN, реальное удаление мусора из `cache/` с сохранностью `backups/`. Артефакты `release-dist/`:
-  `SIX-Radio-Editor-win-x64.zip` sha256 `61f55c831134c26e70302e702df6fb96a00dd1d3e59ebe1962cd9ad247f44274` (корень в
-  архиве — только `SIX RADIO EDITOR`), `SIX-Radio-Editor-Setup.exe` sha256 `d895d1e988cc745760462b73158271d1e94e6e6c3bbce77fa131628c6e418308`
-  (проверен реальный тихий `/S /D=...` в темп-папку и `/S` деинсталлятор — оба rc=0, без остатков ярлыков и реестра).
-- **Не проверено:** GUI Build/Install/Rollback владельцем; реальный сетевой `install_python` с нуля (пин и путь исправлены
-  и проверены статически); колесо 27+ в игре.
+Полная хронология — `CHANGELOG.md` (сессии 118–127). Сводка на 25.12.2026 (сессия 127):
 
-## Дальше (после сессии 126)
+- **Тесты:** `test_editor_adapter.py` — 50 OK (golden-хеши MOBLAND: станция, TL, трек `starburster` — все 9 хешей,
+  имя table1, ключи меток; `nameLocales`, `keepOriginalLoudness`, проектный бандл, стабильные `track_slug`,
+  `WheelPosition`, пины, 14 негативных кейсов валидации, реальный staging v0.47.0: 13 локалей, 143 станции,
+  1 715 ключей `trackid`, 4 996 имён table1); `test_editor_build.py` — 17 OK (иконка 768→512, чистый TL, AWC-гейты
+  на реальном `budu`, интеграционный build+rebuild с кэшем AWC, пины, trackid 1020/1022);
+  `test_editor_library.py` — 3 OK (манифест против staging v0.47.0); `session.py tests` — **184 OK**
+  (`skipped=56`, Python 3.10; после чистки сессии 127 удалены тесты снятых build-скриптов, локальные
+  аудио-ассеты `assets/audio/` на месте — 6 тестов с ними снова выполняются);
+  `node --test bridge-core.test.cjs` — **27/27**; `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK;
+  RU/EN — 371/371 ключ (проверяет `repo_guard.py`).
+- **Сборка и установка (сессия 120, офлайн):** изолированный smoke `custom`-профиля с настоящим `vicerpf` и 2
+  собранными staging (2 станции, 4 трека): установка → обновление (бэкап вне `mods_dir`) → откат (`ALL_PASS`) →
+  повторный откат `no_rollback_point` → удаление (`verify_uninstalled` ок); 7 негативных проверок — отказы с кодом 2;
+  реальный VODKA-фингерпринт не изменился. Мост без окна: `info`/`targets`/`plan(null)` → `invalid_payload`.
+- **GUI-прогон владельцем (сессия 126):** базовый сценарий 0.2.0 пройден — сборка `0.48.359212013`
+  (v0.47.0 + KONCHELGA) установлена, третья станция работает в игре (колесо 27; логи не снимались).
+- **Упакованная раздача (сессия 125, актуальные артефакты — `ui/README.md`):** Playwright-смоук
+  `SIX RADIO EDITOR/SIX Radio Editor.exe` на изолированных `SIX_EDITOR_HOME` в `%TEMP%` — `SMOKE_ALL_OK` (3 прогона:
+  новый пользователь, повторный вход, новый HOME): зелёный 5-шаговый мастер, нет `SIX MOD MASTER` в UI, нет
+  переполнений на 1500×960 и 980×680, live-отказ на неверном VODKA без записи конфига, пустой «Редактор» без плеера,
+  8 строк диска, RU/EN, реальное удаление `cache/` с сохранностью `backups/`. NSIS `/S /D=` и деинсталлятор `/S` — rc=0
+  без остатков. Интеграция `editor_build` с официальным `vicerpf` v0.13.0 — 18 OK.
+- **Не проверено:** GUI Build/Install/Rollback без базовых станций; реальный сетевой `install_python` с нуля;
+  колесо 27+ (доказано 27); правка существующих станций (`replace`).
+
+## Дальше (после сессии 127)
 
 1. **GUI-прогон владельцем:** базовый сценарий 0.2.0 уже пройден — сборка `0.48.359212013` (v0.47.0 + KONCHELGA)
    установлена, третья станция работает в игре (со слов владельца, логи не снимались; колесо 27). Осталось: чистая

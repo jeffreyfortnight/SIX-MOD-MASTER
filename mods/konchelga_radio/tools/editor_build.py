@@ -2,7 +2,7 @@
 """SIX Radio Editor -> Konchelga Radio stage 2: layer builder, gates, install/rollback.
 
 Stage 2 builds a Konchelga vicerpf staging layer on top of `base_staging` (default
-work/session117/staging-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND) from one or more editor
+work/base-layer-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND) from one or more editor
 stations (ZIP/folder six.radio.source/1 or a multi-station bundle six.radio.project/1):
 
   - audio: source (mp3|wav|flac|ogg|m4a|opus|aac) -> 48 kHz stereo float WAV (ffmpeg, -vn)
@@ -68,7 +68,6 @@ import tempfile
 import time
 import uuid
 import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 from typing import Any, Callable
 
@@ -95,7 +94,6 @@ import build_v0460 as b46  # noqa: E402
 import build_v0470 as b47  # noqa: E402
 import make_awc as ma  # noqa: E402
 import loudness_measure as lm  # noqa: E402
-import radio78 as r78  # noqa: E402
 
 from PIL import Image, ImageChops, ImageStat  # noqa: E402
 
@@ -487,7 +485,7 @@ def encode_track_awc(src_audio: Path, stream: str, trackid: int, *,
             if not (math.isfinite(m1["TP"]) and m1["TP"] <= TP_CEIL + 1e-9):
                 raise BuildFailure(f"{stream}: true peak {m1['TP']} dBTP above ceiling {TP_CEIL} dBTP after normalization")
 
-        # build_awc with explicit stock-shaped markers (identical to prep_mobland_audio.py)
+        # build_awc with explicit stock-shaped markers
         raw_opus = opus.read_bytes()
         _ch, pre_skip, _packets, granule = ma.parse_ogg(raw_opus)
         samples = granule - pre_skip
@@ -1043,8 +1041,8 @@ def patch_sounds(raw: bytes, tracks_in: list[dict[str, Any]]) -> tuple[bytes, di
         if nm != t["table1_name"]:
             raise BuildFailure(f"table1 new name {idx} mismatch: {nm!r} != {t['table1_name']!r}")
 
-    ids_before = r78.intern_ids(r78.reloc_keys(raw))
-    ids_after = r78.intern_ids(r78.reloc_keys(out))
+    ids_before = na.intern_ids(na.reloc_keys(raw))
+    ids_after = na.intern_ids(na.reloc_keys(out))
     if any(k not in ids_after or ids_after[k] != v for k, v in ids_before.items()):
         raise BuildFailure("existing bank ids changed")
     if len(ids_after) != len(ids_before) + K:

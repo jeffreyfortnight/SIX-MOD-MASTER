@@ -16,51 +16,9 @@
 *.wav binary
 *.m4a binary
 *.zip binary
-
-# Session 24 round4: byte-exact derived game resources and DLLs (no CRLF conversion)
-*.rel binary
-*.dat86 binary
-*.dat166 binary
-*.awc binary
-*.rpf binary
+*.zmt binary
+*.gz binary
 *.dll binary
-*.bin binary
-
-# round4/round5/round6/round7 are byte-exact evidence bundles: never normalize line endings there
-mods/konchelga?radio/external-native-radio/round4/** -text
-mods/konchelga?radio/external-native-radio/round5/** -text
-mods/konchelga?radio/external-native-radio/round6/** -text
-mods/konchelga?radio/external-native-radio/round7/** -text
-mods/konchelga?radio/external-native-radio/round8/** -text
-mods/konchelga?radio/external-native-radio/round9/** -text
-mods/konchelga?radio/external-native-radio/round10/** -text
-mods/konchelga?radio/external-native-radio/round11/** -text
-mods/konchelga?radio/external-native-radio/round12/** -text
-mods/konchelga?radio/external-native-radio/round13/** -text
-# Session 36 run C logs: byte-exact evidence (BOM/CRLF in vicerpf_mods.log)
-mods/konchelga_radio/evidence/run-c/** -text
-# Session 37 substitution logs: byte-exact evidence
-mods/konchelga_radio/evidence/run-sub/** -text
-# Session 38 run 4/5 logs: byte-exact evidence
-mods/konchelga_radio/evidence/run4/** -text
-mods/konchelga_radio/evidence/run5/** -text
-mods/konchelga_radio/evidence/run6/** -text
-mods/konchelga_radio/evidence/run7/** -text
-mods/konchelga_radio/evidence/run8/** -text
-
-# Session 46: run9/run10/run11 logs are byte-exact evidence (CRLF in vicerpf_mods.log)
-mods/konchelga_radio/evidence/run9/** -text
-mods/konchelga_radio/evidence/run10/** -text
-mods/konchelga_radio/evidence/run11/** -text
-mods/konchelga_radio/evidence/run12/** -text
-mods/konchelga_radio/evidence/run13/** -text
-mods/konchelga_radio/evidence/run14/** -text
-
-# Session 52: run 15/16 logs are byte-exact evidence
-mods/konchelga_radio/evidence/run15/** -text
-mods/konchelga_radio/evidence/run16/** -text
-mods/konchelga_radio/evidence/run17/** -text
-
-# Session 70: run 27 logs are byte-exact evidence (CRLF in probe27/hooks27)
-mods/konchelga_radio/evidence/run27/run/** -text
-mods/konchelga_radio/evidence/run28/** -text
+*.asi binary
+*.lib binary
+*.exp binary

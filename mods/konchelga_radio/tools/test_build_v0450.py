@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 import build_v0450 as b  # noqa: E402
 import native_author as na  # noqa: E402
 
-SRC_STAGING = b.WORK / "session112/staging-v0.44.0"
+SRC_STAGING = b.WORK / "build/staging-v0.44.0"
 RE_CACHE = b.WORK / "re" / "trackid_all"
 
 

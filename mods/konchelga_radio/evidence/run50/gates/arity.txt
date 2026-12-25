@@ -1,2 +1,0 @@
-usage: arity_check.py [-h] --exe EXE [--rva RVA] [--hooks HOOKS] [--json JSON]
-arity_check.py: error: the following arguments are required: --exe

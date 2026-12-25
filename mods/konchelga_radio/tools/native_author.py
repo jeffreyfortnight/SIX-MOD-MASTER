@@ -1761,6 +1761,34 @@ def make_parser() -> argparse.ArgumentParser:
     return p
 
 
+def intern_ids(keys):
+    """Runtime container ids: 0,1,2,... in order of first appearance of a distinct key."""
+    seen = {}
+    for k in keys:
+        if k not in seen:
+            seen[k] = len(seen)
+    return seen
+
+
+def reloc_keys(raw):
+    """Container keys referenced by the leaf.bank relocation list (tail array at offset 4)."""
+    m = Meta(raw)
+    ref, _ = sound_ref_table(m)
+    tail = m.tail
+    tables = {}
+    q = 0
+    while q < len(tail):
+        n = struct.unpack_from('<I', tail, q)[0]
+        if q == ref:
+            q += 4 + 8 * n
+        else:
+            tables[q] = list(struct.unpack_from(f'<{n}I', tail, q + 4))
+            q += 4 + 4 * n
+        if q >= len(tail):
+            break
+    return [struct.unpack_from('<I', raw, v)[0] for v in tables[4]]
+
+
 def main(argv: list[str] | None = None) -> int:
     try:
         args = make_parser().parse_args(argv)

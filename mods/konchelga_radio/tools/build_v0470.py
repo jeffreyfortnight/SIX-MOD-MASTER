@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build v0.47.0 for run 61 (session 117): POSHLAYA MOLLY unchanged + new station MOBLAND (3 tracks).
 
-Built on top of the verified v0.46.0 staging (work/session116/staging-v0.46.0, run 60 CLOSED VALID).
+Built on top of a local verified v0.46.0 staging (--src, run 60 CLOSED VALID; requires local
+mobland_*.awc assets, not stored in git). Also imported as a helper module by editor_build.py.
 Stock stations and shared stock objects are NOT modified; POSHLAYA MOLLY (0xEC536D31) and its
 tracklist 0x0F1BFFD1 and its 3 tracks are NOT modified either (byte-identical in music_common).
 Data-only, native engine.
@@ -92,7 +93,6 @@ import build_v0450 as b45  # noqa: E402
 import build_v0460 as b46  # noqa: E402
 import make_awc as ma  # noqa: E402
 import native_author as na  # noqa: E402
-import radio78 as r78  # noqa: E402
 
 SOUNDS = b46.SOUNDS
 MUSIC = b46.MUSIC
@@ -1038,8 +1038,8 @@ def patch_sounds(raw: bytes) -> tuple[bytes, dict]:
         if strings_a[offs_a[i]:offs_a[i + 1]] != strings[a0:b0]:
             raise na.NativeError(f"table1 old name {i} changed")
 
-    ids_before = r78.intern_ids(r78.reloc_keys(raw))
-    ids_after = r78.intern_ids(r78.reloc_keys(out))
+    ids_before = na.intern_ids(na.reloc_keys(raw))
+    ids_after = na.intern_ids(na.reloc_keys(out))
     if (set(ids_before) - set(ids_after)) or any(ids_after[k] != v for k, v in ids_before.items()):
         raise na.NativeError("existing bank ids changed")
     if len(ids_after) != 4996 or len(ids_before) != 4993:
@@ -1480,9 +1480,9 @@ def build(src: Path, dst: Path, skip_zmt_pack: bool = False) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", type=Path, default=WORK / "session116/staging-v0.46.0")
-    ap.add_argument("--dst", type=Path, default=WORK / "session117/staging-v0.47.0")
-    ap.add_argument("--report", type=Path, default=MOD / "evidence/run61/build-v0.47.0.json")
+    ap.add_argument("--src", type=Path, required=True, help="source v0.46.0 staging directory (local-only)")
+    ap.add_argument("--dst", type=Path, default=WORK / "build" / "staging-v0.47.0")
+    ap.add_argument("--report", type=Path, default=WORK / "build" / "build-v0.47.0-report.json")
     ap.add_argument("--skip-zmt-pack", action="store_true",
                     help="use verified prebuilt assets/data/radiostationmetadata.zmt instead of calling vicerpf")
     a = ap.parse_args()

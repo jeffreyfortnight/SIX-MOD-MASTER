@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build v0.46.0 for run 60 (session 116): 3-track pilot (budu, rayskiye, beamer_boy) + flags_byte=3.
 
-Built on top of the verified v0.45.0 staging (work/session113/staging-v0.45.0). Stock stations and
+Built on top of a local verified v0.45.0 staging (--src; requires local beamer_boy.awc asset,
+not stored in git). Historical builder; also imported as a helper module by editor_build.py. Stock stations and
 shared stock objects are NOT modified; only our own objects/tables change. Data-only, native engine.
 
 1. MUSIC (`music_common`, schema 86, 721304c4e3b39fd6):
@@ -57,9 +58,9 @@ shared stock objects are NOT modified; only our own objects/tables change. Data-
    global.zldbmt.json.
 
 Usage:
-  python build_v0460.py [--src work/session113/staging-v0.45.0]
-                        [--dst work/session116/staging-v0.46.0]
-                        [--report evidence/run60/build-v0.46.0.json]
+  python build_v0460.py --src <local-staging-v0.45.0>
+                        [--dst work/build/staging-v0.46.0]
+                        [--report work/build/build-v0.46.0-report.json]
 """
 from __future__ import annotations
 
@@ -84,7 +85,6 @@ import build_v0440 as b44  # noqa: E402
 import build_v0450 as b45  # noqa: E402
 import make_awc as ma  # noqa: E402
 import native_author as na  # noqa: E402
-import radio78 as r78  # noqa: E402
 
 SOUNDS = "audio.rpf/core.metadata.rpf/eea904bacae41bbe"
 MUSIC = "audio.rpf/core.metadata.rpf/721304c4e3b39fd6"
@@ -835,12 +835,12 @@ def patch_sounds(raw: bytes) -> tuple[bytes, dict]:
         if strings_a[a1:b1] != strings[a0:b0]:
             raise na.NativeError(f"table1 name {i} changed")
     # bank ids: existing unchanged, new container key -> 4992
-    keys_before = r78.reloc_keys(raw)
-    ids_before = r78.intern_ids(keys_before)
+    keys_before = na.reloc_keys(raw)
+    ids_before = na.intern_ids(keys_before)
     if len(ids_before) != SRC_DISTINCT_BANK_IDS or ids_before.get(0x4309E344) != 4990 or ids_before.get(0x5AD782C9) != 4991:
         raise na.NativeError("source bank id map unexpected")
-    keys_after = r78.reloc_keys(out)
-    ids_after = r78.intern_ids(keys_after)
+    keys_after = na.reloc_keys(out)
+    ids_after = na.intern_ids(keys_after)
     if (set(ids_after) - set(ids_before) != {BEAMER_CONTAINER} or len(ids_after) != len(ids_before) + 1
             or any(ids_after[k] != v for k, v in ids_before.items())
             or ids_after[BEAMER_CONTAINER] != BEAMER_BANK_ID):
@@ -1207,9 +1207,9 @@ def build(src: Path, dst: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", type=Path, default=WORK / "session113/staging-v0.45.0")
-    ap.add_argument("--dst", type=Path, default=WORK / "session116/staging-v0.46.0")
-    ap.add_argument("--report", type=Path, default=MOD / "evidence/run60/build-v0.46.0.json")
+    ap.add_argument("--src", type=Path, required=True, help="source v0.45.0 staging directory (local-only)")
+    ap.add_argument("--dst", type=Path, default=WORK / "build" / "staging-v0.46.0")
+    ap.add_argument("--report", type=Path, default=WORK / "build" / "build-v0.46.0-report.json")
     a = ap.parse_args()
     info = build(a.src, a.dst)
     a.report.parent.mkdir(parents=True, exist_ok=True)

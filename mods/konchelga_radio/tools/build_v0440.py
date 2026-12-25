@@ -33,9 +33,10 @@ append the 3 missing u32 file offsets ``0x922EBA``, ``0x922ECB``, ``0x922ECF`` t
 Header, data, tables (incl. patched table1 index 4991), index and sref rows stay byte-identical.
 
 Usage:
-  python build_v0440.py [--src work/session111/staging-v0.43.0]
-                        [--dst work/session112/staging-v0.44.0]
-                        [--report evidence/run58/build-v0.44.0.json]
+  python build_v0440.py --src <local-staging-v0.43.0>
+                        [--dst work/build/staging-v0.44.0]
+                        [--report work/build/build-v0.44.0-report.json]
+Note: historical builder and shared helper module (imported by editor_build.py).
 """
 from __future__ import annotations
 
@@ -287,9 +288,9 @@ def build(src: Path, dst: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", type=Path, default=WORK / "session111/staging-v0.43.0")
-    ap.add_argument("--dst", type=Path, default=WORK / "session112/staging-v0.44.0")
-    ap.add_argument("--report", type=Path, default=MOD / "evidence/run58/build-v0.44.0.json")
+    ap.add_argument("--src", type=Path, required=True, help="source staging directory (local-only)")
+    ap.add_argument("--dst", type=Path, default=WORK / "build" / "staging-v0.44.0")
+    ap.add_argument("--report", type=Path, default=WORK / "build" / "build-v0.44.0-report.json")
     a = ap.parse_args()
     info = build(a.src, a.dst)
     a.report.parent.mkdir(parents=True, exist_ok=True)

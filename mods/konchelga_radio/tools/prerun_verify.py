@@ -891,8 +891,6 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
     # session 113 D72: sounds_common section-1 leaf.bank container relocation list + bank ids
     if sounds_p.exists() and prof.get("sounds_section1"):
         try:
-            sps = importlib.util.spec_from_file_location("radio78", HERE / "radio78.py")
-            r78 = importlib.util.module_from_spec(sps); sys.modules["radio78"] = r78; sps.loader.exec_module(r78)
             raw_s = sounds_p.read_bytes()
             sm = na.Meta(raw_s, str(sounds_p))
             n0 = struct.unpack_from("<I", raw_s, sm.index_end)[0]
@@ -901,8 +899,8 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             s1_end = s1_pos + 4 + 4 * cnt1
             entries1 = list(struct.unpack_from(f"<{cnt1}I", raw_s, s1_pos + 4)) if cnt1 < 2_000_000 else []
             spec_s1 = prof["sounds_section1"]
-            keys_after = r78.reloc_keys(raw_s)
-            ids = r78.intern_ids(keys_after)
+            keys_after = na.reloc_keys(raw_s)
+            ids = na.intern_ids(keys_after)
             sorted_ok = bool(entries1) and entries1 == sorted(set(entries1))
             info_s1 = {
                 "count": cnt1, "count_expected": spec_s1["count"],
@@ -1133,9 +1131,7 @@ def check_music(music: Path, report: dict, profile: str = "v28"):
             _, _, srel_list = b44_mob.ext_rel_span(sm)
             srel_set = set(srel_list)
             raw_sounds_bytes = (music.parent / "eea904bacae41bbe").read_bytes()
-            sp_r78 = importlib.util.spec_from_file_location("radio78_mob", HERE / "radio78.py")
-            r78_mob = importlib.util.module_from_spec(sp_r78); sys.modules["radio78_mob"] = r78_mob; sp_r78.loader.exec_module(r78_mob)
-            sids = r78_mob.intern_ids(r78_mob.reloc_keys(raw_sounds_bytes))
+            sids = na.intern_ids(na.reloc_keys(raw_sounds_bytes))
             sdata_len = len(sm.data)
 
             tag_ptrs = []
@@ -1260,7 +1256,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", required=True); ap.add_argument("--hooks", required=True)
     ap.add_argument("--music", required=True); ap.add_argument("--report", default="work/prerun/report.json")
-    ap.add_argument("--profile", choices=sorted(PROFILES), default="v28")
+    ap.add_argument("--profile", choices=sorted(PROFILES), default="v47")
     a = ap.parse_args()
     report = {"schema": "prerun-verify/1", "hooks": [], "arity_errors": [], "music": {}}
     hok = check_hooks(Path(a.exe), Path(a.hooks), report)

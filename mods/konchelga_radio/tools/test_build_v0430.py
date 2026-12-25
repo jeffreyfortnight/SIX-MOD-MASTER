@@ -21,8 +21,8 @@ import loudness_measure as lm  # noqa: E402
 import make_awc as ma  # noqa: E402
 import native_author as na  # noqa: E402
 
-SRC_STAGING = b.WORK / "session110/staging-v0.42.0"
-DST_STAGING = b.WORK / "session111/staging-v0.43.0"
+SRC_STAGING = b.WORK / "build/staging-v0.42.0"
+DST_STAGING = b.WORK / "build/staging-v0.43.0"
 REPORT = b.MOD / "evidence/run57/build-v0.43.0.json"
 
 OPUS_SRC = {
@@ -145,6 +145,11 @@ class PureBuildTests(unittest.TestCase):
             self.assertLessEqual(p["predicted_I"], want_i + 1e-9)
             self.assertLessEqual(p["predicted_TP"], -1.0)
 
+    @unittest.skipUnless(
+        all(op.is_file() and op.with_suffix(".awc").is_file() for op, _ in OPUS_SRC.values())
+        and all(b.AWC_SRC[rel].is_file() for rel in (b.AWC_BUDU, b.AWC_RAY)),
+        "optional v0.42.0 .opus/.awc source assets not present",
+    )
     def test_live_awc_and_opus_assets(self):
         for rel in (b.AWC_BUDU, b.AWC_RAY):
             info = b.check_awc(rel)
@@ -162,7 +167,10 @@ class PureBuildTests(unittest.TestCase):
             self.assertEqual(rebuilt_bytes, awc, f"{name}: build_awc from .opus does not reproduce .awc")
 
 
-@unittest.skipUnless(_tools_present(), "ffmpeg / vicerpf / game exe not available")
+@unittest.skipUnless(
+    _tools_present() and all(b.AWC_SRC[rel].is_file() for rel in (b.AWC_BUDU, b.AWC_RAY)),
+    "ffmpeg / vicerpf / game exe or source AWC assets not available",
+)
 class LoudnessAssetTests(unittest.TestCase):
     def test_final_assets_match_stock_loudness(self):
         with _work_tempdir() as tmp:

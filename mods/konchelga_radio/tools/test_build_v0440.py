@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE))
 import build_v0440 as b  # noqa: E402
 import native_author as na  # noqa: E402
 
-SRC_STAGING = b.WORK / "session111/staging-v0.43.0"
+SRC_STAGING = b.WORK / "build/staging-v0.43.0"
 
 
 def _cleanup_temp_tree(tmp_root: Path) -> None:

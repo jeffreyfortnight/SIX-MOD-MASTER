@@ -1,23 +1,25 @@
 # --- Internal assistant data (not part of the project) ---
 .workbuddy-ai/
 
-# --- Scratch / working data: extracted game files, indexes, caches ---
+# --- Scratch / working data: extracted game files, staging, RE caches ---
 work/
 **/work/
+local/
 tmp/
 *.tmp
 *.partial
+out/
 
 # --- Third-party tools downloaded locally (binaries are not ours to redistribute) ---
 tools/bin/
 
-# --- Build outputs ---
+# --- Build outputs / caches ---
 **/dist/
 **/build/
 **/__pycache__/
+**/.pytest_cache/
 *.pyc
 .venv/
-node_modules/
 
 # --- Game files: NEVER commit (copyrighted, huge) ---
 game_files/
@@ -35,72 +37,21 @@ extracted/
 *.ztd
 *.ymt
 *.zmap
+*.bin
+*.rel
 
-# --- Third-party music / covers stay local (public repo + copyright) ---
-mods/konchelga radio/native/audio/*
-!mods/konchelga radio/native/audio/.gitkeep
+# --- Logs, raw dumps and local secrets: never in git ---
+*.log
+*.log.gz
+/cookies.txt
 
-# --- OS / editor noise / local secrets ---
+# --- OS / editor noise ---
 Thumbs.db
 desktop.ini
 .DS_Store
-*.log
-/cookies.txt
 
-# --- Session 30 round10 temporary evidence bundle (rule 3: temporary, owner-approved) ---
-!mods/konchelga radio/external-native-radio/round10/**
-
-# --- Session 31 round11 temporary evidence bundle (rule 3: temporary, owner-approved) ---
-!mods/konchelga radio/external-native-radio/round11/**
-
-# --- Session 32 round12 temporary evidence bundle (rule 3: temporary, owner-approved) ---
-!mods/konchelga radio/external-native-radio/round12/**
-
-# --- Session 34 round13 temporary evidence bundle (rule 3: temporary, owner-approved) ---
-!mods/konchelga radio/external-native-radio/round13/**
-
-# --- Session 36 run C logs for the external reviewer (temporary, owner-approved) ---
-!mods/konchelga_radio/evidence/run-c/**
-
-# --- Session 37 substitution run logs (setup now, run logs after owner run) ---
-!mods/konchelga_radio/evidence/run-sub/**
-
-# --- Session 38 run 4 logs (breakthrough) and run 5 logs (POSHLAYA MOLLY) ---
-!mods/konchelga_radio/evidence/run4/**
-!mods/konchelga_radio/evidence/run5/**
-!mods/konchelga_radio/evidence/run6/**
-!mods/konchelga_radio/evidence/run7/**
-!mods/konchelga_radio/evidence/run8/**
-
-# --- Session 52: run 15 logs (analysis) and run 16 setup/logs (v0.25.0 + hooks v0.4.1) ---
-!mods/konchelga_radio/evidence/run15/**
-!mods/konchelga_radio/evidence/run16/**
-!mods/konchelga_radio/evidence/run17/**
-
-# --- Session 89: raw run38/run39 logs, pushed by owner request ("push everything, including logs") ---
-!mods/konchelga_radio/evidence/run38/logs/**
-!mods/konchelga_radio/evidence/run39/logs/**
-!mods/konchelga_radio/evidence/run40/logs/**
-!mods/konchelga_radio/evidence/run41/logs/**
-!mods/konchelga_radio/evidence/run42/logs/**
-!mods/konchelga_radio/evidence/run43/logs/**
-!mods/konchelga_radio/evidence/run44/logs/**
-!mods/konchelga_radio/evidence/run45/logs/**
-!mods/konchelga_radio/evidence/run46/logs/**
-!mods/konchelga_radio/evidence/run47/logs/**
-!mods/konchelga_radio/evidence/run48/logs/**
-!mods/konchelga_radio/evidence/run49/logs/**
-out/
-
-# SIX Radio Editor local packaging output (portable EXE / unpacked build not tracked; rebuilt by build-windows.cmd)
-ui/six-radio-editor/release/SIX-Radio-Editor.exe
-ui/six-radio-editor/release/win-unpacked/
-ui/six-radio-editor/release/builder-debug.yml
+# SIX Radio Editor local packaging output (rebuilt by build-windows.cmd)
+ui/six-radio-editor/node_modules/
 ui/six-radio-editor/build-resources/
-ui/six-radio-editor/release/SIX-Radio-Editor*.zip
-ui/six-radio-editor/release/SIX-Radio-Editor*.exe
-ui/six-radio-editor/release/SIX RADIO EDITOR/
-ui/six-radio-editor/release/win-unpacked.tmp/
-ui/six-radio-editor/release/SHA256.txt
-ui/six-radio-editor/release/.icon-ico/
+ui/six-radio-editor/release/
 ui/six-radio-editor/release-dist/

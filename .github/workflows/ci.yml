@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-python-rust:
+    name: Repo guard + Python tests + Rust probe tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test dependencies
+        run: python -m pip install --disable-pip-version-check pillow capstone
+
+      - name: Repository hygiene and context guard
+        run: python tools/repo_guard.py
+
+      - name: Root tools unit tests
+        run: python -m unittest discover -s tools -p "test_*.py" -v
+
+      - name: Konchelga Python test suite
+        run: python mods/konchelga_radio/tools/session.py tests
+
+      - name: Probe offset audit
+        run: python mods/konchelga_radio/tools/probe_offset_audit.py
+
+      - name: Compile Rust probe unit tests
+        run: rustc --edition=2021 -D warnings --test mods/konchelga_radio/probe/konchelga_stream_diag.rs -o probe_tests.exe
+
+      - name: Run Rust probe unit tests
+        run: ./probe_tests.exe
+
+  ui-bridge-and-build:
+    name: Editor bridge tests, typecheck and Vite build
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: ui/six-radio-editor
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/six-radio-editor/package-lock.json
+
+      - name: Install npm dependencies (skip Electron binary)
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+          ELECTRON_RUN_AS_NODE: ""
+        run: npm ci
+
+      - name: Bridge tests
+        run: npm run test:bridge
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Vite single-file build
+        run: npm run build

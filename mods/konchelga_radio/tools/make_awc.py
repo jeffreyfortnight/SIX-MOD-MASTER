@@ -14,7 +14,7 @@ The 0xBD block holds 16-byte records {u32 joaat(type); u32 value (float or u32);
 trackid (value = float title id), intro (position 0), outro (~end), beat (value = float flag;
 position/48 = RTB ms). Session 38: the beat markers are the full 7-point stock good_4_u cue grid
 scaled to the track duration; dj markers are NOT written (our tracks have no DJ banter). The class-19
-audio-config objects RTT_/RTB_ mirror trackid/beat markers byte-consistently (author_track_meta.py).
+audio-config objects RTT_/RTB_ mirror trackid/beat markers byte-consistently.
 
 Only the audio of the given Ogg Opus file is used; no game audio is read or copied.
 Standard library only. Output is deterministic for the same input file and options.

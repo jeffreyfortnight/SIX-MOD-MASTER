@@ -31,12 +31,11 @@ class Gate(unittest.TestCase):
 class Assets(unittest.TestCase):
     """v0.41.0 pinned assets (320 B CBR 128k).
 
-    Live assets in mods/konchelga_radio/assets/audio moved to v0.42.0 (Opus CBR 256k, 640 B);
-    the v0.41.0 files are archived in work/session110/backup_audio_v0410/ on the owner's
-    machine. These checks read that archive when present and are skipped on a clean clone
-    (v0.41.0 bytes stay pinned by build_v0410.py constants and evidence/run55/).
+    Audio assets are NOT in git (cleaned up). Put the v0.41.0 CBR 128k AWC/Opus files into
+    work/build/archive_audio_v0410/ to run these checks locally; otherwise they are skipped
+    (v0.41.0 byte sizes/SHA-256 stay pinned by build_v0410.py constants).
     """
-    ARCHIVE = b.MOD.parents[1] / "work/session110/backup_audio_v0410"
+    ARCHIVE = b.WORK / "build" / "archive_audio_v0410"
     FILES = {b.AWC_BUDU: "budu_tvoim_pesikom.awc", b.AWC_RAY: "rayskiye_tsvety.awc"}
     OPUS = {b.AWC_BUDU: "budu_tvoim_pesikom.opus", b.AWC_RAY: "rayskiye_tsvety.opus"}
 

@@ -37,12 +37,8 @@ const REGISTER_BYTES: [u8; 16] = [
     0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83,
     0xEC, 0x58,
 ];
-const RVA_GAME_NEW: usize = 0x04F9_7130;
-const RVA_STATION_CTOR: usize = 0x0198_4410;
-const MUSIC_MAGIC: [u8; 8] = [0xEA, 0x88, 0x5A, 0x04, 56, 0, 0, 0]; // magic + schema 86
-const STATION_SIZE: usize = 0x660;
 // The radio list stores 0x00200000 | external-reference row index (0-based),
-// NOT (bank<<24)|row. Proof (decode_registry.py, evidence/registry-decode.json):
+// NOT (bank<<24)|row. Proof (offline registry decode of the 141 dumped IDs):
 //  - raw list header at +8 is 3d 26 20 00 -> ID 0x0020263d; row 0x263d=9789
 //    resolves to Flash FM's class-16 hash 0x89290E4E in music_v05;
 //  - all 141 dumped IDs resolve 141/141 at row = id & 0xFFFF with the common
@@ -53,7 +49,7 @@ const STATION_SIZE: usize = 0x660;
 // (0x17FAF), so the registry id is 0x00200000 | 98223 = 0x00217FAF.
 const STATION_LIST_ID: u32 = 0x0021_7FAE; // session 41 row 98222; session 43: diagnostic only, patch disabled
 // Exact 141 IDs dumped from RegisterRadioList #1 (work/backup/konchelga-probe-register-list.log).
-// decode_registry.py proved offline that every one resolves 0-based into a class-16 station
+// Offline decode proved that every one resolves 0-based into a class-16 station
 // of the installed music_v05 resource. The guard below refuses to touch any other list
 // (e.g. RADIO_STATIONS_02 or a future game update) instead of guessing.
 const EXPECTED_PREFIX: u32 = 0x0020_0000;
@@ -87,12 +83,7 @@ const EXPECTED_IDS: [u32; 141] = [
 // no in-place write past the original resource's unknown capacity.
 // no manual constructor call. The game creates the station through its own path.
 const PATCH_LIST: bool = false; // session 43: class-14 registers our station natively
-// Legacy scanner is intentionally disabled; kept only so the old diagnostic function compiles.
-const DO_REGISTER: bool = false;
-// Never scan more than this much committed memory, and never walk a huge heap region:
-// the first build scanned ~25 GB from DllMain and stalled the title on a black screen.
-const MAX_REGION: usize = 0x0400_0000;      // 64 MiB per region
-const MAX_SCAN_TOTAL: usize = 0x1000_0000;  // 256 MiB overall
+// Never scan process memory from DllMain: the first build scanned ~25 GB and stalled the title on a black screen.
 const GET_UI_DATA_RVA: usize = 0x04C0_7E20;
 // `mov rax, [rip+0x05F54FD1]` at GET_UI_DATA_RVA: global audRadioAudioEntity pointer.
 const GET_UI_GLOBAL_RVA: usize = 0x0AB5_CDF8;
@@ -296,8 +287,6 @@ static ORIG_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static REG_TRAMP: AtomicUsize = AtomicUsize::new(0);
 static HOOK_CALLS: AtomicUsize = AtomicUsize::new(0);
 static REG_CALLS: AtomicUsize = AtomicUsize::new(0);
-static NATIVE_REGISTERED: AtomicBool = AtomicBool::new(false);
-static SCAN_BYTES: AtomicUsize = AtomicUsize::new(0);
 static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
 static DIAG_MGR: AtomicUsize = AtomicUsize::new(0);
 static DIAG_STARTED: AtomicBool = AtomicBool::new(false);
@@ -776,185 +765,6 @@ unsafe fn install_hook16(base: usize) -> Result<(), String> {
         FlushInstructionCache(GetCurrentProcess(), target as *const c_void, 16);
     }
     Ok(())
-}
-
-unsafe fn find_music_meta() -> Option<usize> {
-    log_line(&format!(
-        "native registration: bounded metadata scan start (budget {} MiB)",
-        MAX_SCAN_TOTAL / (1024 * 1024)
-    ));
-    let mut mbi = MemoryBasicInformation {
-        base_address: std::ptr::null_mut(),
-        allocation_base: std::ptr::null_mut(),
-        allocation_protect: 0,
-        partition_id: 0,
-        _pad: 0,
-        region_size: 0,
-        state: 0,
-        protect: 0,
-        region_type: 0,
-    };
-    let mut addr = 0x10000usize;
-    const WINDOW: usize = 0x4_0000;
-    while addr < 0x7FFF_FFFF_0000 {
-        let n = unsafe {
-            VirtualQuery(
-                addr as *const c_void,
-                &mut mbi,
-                std::mem::size_of::<MemoryBasicInformation>(),
-            )
-        };
-        if n == 0 {
-            break;
-        }
-        let base = mbi.base_address as usize;
-        let size = mbi.region_size;
-        // The decoded audio-config lives in a private read/write heap block, not in
-        // executable code, mapped archive pages or the multi-gigabyte layer heaps.
-        let allowed = matches!(mbi.protect, 0x02 | 0x04) && mbi.region_type == 0x2_0000;
-        if mbi.state == MEM_COMMIT && allowed && size >= 16 && size <= MAX_REGION {
-            if SCAN_BYTES.load(Ordering::Relaxed) >= MAX_SCAN_TOTAL {
-                log_line("native registration: scan budget exhausted; stopping search");
-                break;
-            }
-            let end = base.saturating_add(size);
-            let mut cursor = base;
-            while cursor < end {
-                let take = WINDOW.min(end - cursor);
-                let scanned = SCAN_BYTES.fetch_add(take, Ordering::Relaxed) + take;
-                if scanned > MAX_SCAN_TOTAL {
-                    log_line("native registration: scan budget exhausted mid-region");
-                    return None;
-                }
-                let mut chunk = vec![0u8; take];
-                if unsafe { read_bytes(cursor, &mut chunk) } {
-                    if let Some(pos) = chunk.windows(8).position(|w| w == MUSIC_MAGIC) {
-                        let raw = cursor + pos - 8;
-                        if let Some(meta) = parse_music_index(raw) {
-                            return Some(meta);
-                        }
-                    }
-                }
-                cursor = cursor.saturating_add(take.saturating_sub(7));
-            }
-        }
-        let next = base.saturating_add(size);
-        if next <= addr {
-            break;
-        }
-        addr = next;
-    }
-    log_line(&format!(
-        "native registration: scan end, {} MiB searched",
-        SCAN_BYTES.load(Ordering::Relaxed) / (1024 * 1024)
-    ));
-    None
-}
-
-unsafe fn parse_music_index(raw: usize) -> Option<usize> {
-    let data_len = read_u32(raw + 4)? as usize;
-    if data_len < 32 || data_len > 0x1000_0000 {
-        return None;
-    }
-    let mut p = raw + 8 + data_len;
-    let len0 = read_u32(p)? as usize;
-    if len0 > 0x1000_0000 {
-        return None;
-    }
-    p += 4 + len0;
-    let len1 = read_u32(p)? as usize;
-    if len1 > 0x1000_0000 {
-        return None;
-    }
-    p += 4 + len1;
-    let count = read_u32(p)? as usize;
-    if count == 0 || count > 1_500_000 || p + 4 + count * 8 > 0x7FFF_FFFF_0000 {
-        return None;
-    }
-    let mut index = vec![0u8; count * 8];
-    if !unsafe { read_bytes(p + 4, &mut index) } {
-        return None;
-    }
-    for i in 0..count {
-        let h = u32::from_le_bytes(index[i * 8..i * 8 + 4].try_into().ok()?);
-        if h != STATION_HASH {
-            continue;
-        }
-        let off = u32::from_le_bytes(index[i * 8 + 4..i * 8 + 8].try_into().ok()?) as usize;
-        let meta = raw + 8 + off;
-        let mut head = [0u8; 16];
-        if !unsafe { read_bytes(meta, &mut head) } || head[0] != 16 {
-            continue;
-        }
-        if u32::from_le_bytes(head[8..12].try_into().ok()?) != STATION_HASH {
-            continue;
-        }
-        if u32::from_le_bytes(head[12..16].try_into().ok()?) != 24000 {
-            continue;
-        }
-        log_line(&format!(
-            "native registration: found schema-86 music resource at {raw:#x}, station meta={meta:#x}"
-        ));
-        return Some(meta);
-    }
-    None
-}
-
-unsafe fn register_native_station(mgr: usize) {
-    if NATIVE_REGISTERED.swap(true, Ordering::SeqCst) {
-        return;
-    }
-    let count = read_u32(mgr + MGR_NUM_STATIONS).unwrap_or(0) as usize;
-    for i in 0..count.min(MAX_STATIONS) {
-        let st = read_usize(mgr + MGR_STATIONS_ARRAY + i * 8).unwrap_or(0);
-        if st < 0x10000 {
-            continue;
-        }
-        let meta = read_usize(st + STATION_META_OFF).unwrap_or(0);
-        if meta >= 0x10000 && read_u32(meta + 0x08) == Some(STATION_HASH) {
-            log_line("native registration: station already present; skipping");
-            return;
-        }
-    }
-    let Some(meta) = (unsafe { find_music_meta() }) else {
-        log_line("native registration: FAILED to find our class-16 object in loaded music resource");
-        return;
-    };
-    if !DO_REGISTER {
-        log_line(&format!(
-            "native registration: DRY RUN found meta={meta:#x}; constructor not called"
-        ));
-        return;
-    }
-    let base = GAME_BASE.load(Ordering::SeqCst);
-    if base == 0 {
-        log_line("native registration: FAILED no game base");
-        return;
-    }
-    type GameNew = unsafe extern "system" fn(usize) -> usize;
-    type StationCtor = unsafe extern "system" fn(usize, usize);
-    let game_new: GameNew = unsafe { std::mem::transmute(base + RVA_GAME_NEW) };
-    let ctor: StationCtor = unsafe { std::mem::transmute(base + RVA_STATION_CTOR) };
-    let st = unsafe { game_new(STATION_SIZE) };
-    if st == 0 {
-        log_line("native registration: FAILED game allocation");
-        return;
-    }
-    unsafe { ctor(st, meta) };
-    let idx = count.min(MAX_STATIONS - 1);
-    unsafe {
-        std::ptr::write_volatile((mgr + MGR_STATIONS_ARRAY + idx * 8) as *mut usize, st);
-        std::ptr::write_volatile((mgr + MGR_NUM_STATIONS) as *mut u32, (idx + 1) as u32);
-        std::ptr::write_volatile((mgr + MGR_DIRTY_SORT) as *mut u8, 1u8);
-    }
-    let flags = read_u32(meta + 1).unwrap_or(0);
-    if visible_wheel_flags(flags) {
-        let wheel = read_u32(mgr + MGR_NUM_WHEEL_STATIONS).unwrap_or(0);
-        unsafe { std::ptr::write_volatile((mgr + MGR_NUM_WHEEL_STATIONS) as *mut u32, wheel + 1) };
-    }
-    log_line(&format!(
-        "native registration: OK station_ptr={st:#x} meta={meta:#x} index={idx} flags={flags:#x}"
-    ));
 }
 
 /// Build a private copy of the station list, append our ID there, and give the

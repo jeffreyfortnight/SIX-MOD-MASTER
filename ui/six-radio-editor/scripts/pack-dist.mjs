@@ -1,8 +1,8 @@
 /**
- * Pack the electron-builder `release/win-unpacked` output into a shareable SIX RADIO EDITOR folder
- * and a single ZIP whose one root folder is literally `SIX RADIO EDITOR` (gitignored outputs).
+ * Pack electron-builder `<RELEASE>/win-unpacked` (RELEASE_DIR env or `release` by default) into a
+ * shareable SIX RADIO EDITOR folder and a single ZIP whose one root is `SIX RADIO EDITOR`.
  *
- * Produces in `ui/six-radio-editor/release/`:
+ * Produces in `<RELEASE>` (typically `ui/six-radio-editor/release-dist`):
  *   SIX RADIO EDITOR/                  ready-to-run folder (SIX Radio Editor.exe + resources/runtime/...)
  *   SIX-Radio-Editor-win-x64.zip       same folder zipped (root entry: "SIX RADIO EDITOR/...")
  *   SHA256.txt                         sha256 of zip (+ NSIS Setup exe if built)

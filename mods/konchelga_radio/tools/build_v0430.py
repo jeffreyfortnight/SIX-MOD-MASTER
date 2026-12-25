@@ -63,9 +63,11 @@ selected with d350=138.513 s but never sounded):
    |I - stock_I_median| > 0.3 LU or TP > -1.0 dBTP.
 
 Usage:
-  python build_v0430.py [--src work/session110/staging-v0.42.0]
-                        [--dst work/session111/staging-v0.43.0]
-                        [--report evidence/run57/build-v0.43.0.json]
+  python build_v0430.py --src <local-staging-v0.42.0>
+                        [--dst work/build/staging-v0.43.0]
+                        [--report work/build/build-v0.43.0-report.json]
+Note: historical builder and shared helper module (imported by editor_build.py).
+Needs local AWC/Opus assets (mods/konchelga_radio/assets/audio is not in git).
 """
 from __future__ import annotations
 
@@ -777,7 +779,7 @@ def build(src: Path, dst: Path, report_loudness_dir: Path | None = None,
 
         loud_info = None
         if run_loudness:
-            ldir = report_loudness_dir or (WORK / "session111/loudness_gate")
+            ldir = report_loudness_dir or (WORK / "build" / "loudness_gate")
             loud_info = run_loudness_gate(stage, ldir)
 
         after_tree = b41.tree(stage)
@@ -829,9 +831,9 @@ def build(src: Path, dst: Path, report_loudness_dir: Path | None = None,
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", type=Path, default=WORK / "session110/staging-v0.42.0")
-    ap.add_argument("--dst", type=Path, default=WORK / "session111/staging-v0.43.0")
-    ap.add_argument("--report", type=Path, default=MOD / "evidence/run57/build-v0.43.0.json")
+    ap.add_argument("--src", type=Path, required=True, help="source staging directory (local-only)")
+    ap.add_argument("--dst", type=Path, default=WORK / "build" / "staging-v0.43.0")
+    ap.add_argument("--report", type=Path, default=WORK / "build" / "build-v0.43.0-report.json")
     a = ap.parse_args()
     info = build(a.src, a.dst)
     a.report.parent.mkdir(parents=True, exist_ok=True)
