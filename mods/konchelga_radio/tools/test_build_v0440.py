@@ -19,6 +19,12 @@ import native_author as na  # noqa: E402
 SRC_STAGING = b.WORK / "build/staging-v0.43.0"
 
 
+def _work_temp(prefix: str) -> Path:
+    """mkdtemp under work/, creating work/ first (a fresh clone has no work/ directory)."""
+    b.WORK.mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=b.WORK))
+
+
 def _cleanup_temp_tree(tmp_root: Path) -> None:
     """Delete the temp staging copy cleanly without leaving work/t_b44_* behind.
 
@@ -123,7 +129,7 @@ class PatchSoundsTests(unittest.TestCase):
 @unittest.skipUnless((SRC_STAGING / b.MAN).is_file(), "v0.43.0 staging tree not present")
 class FullStageTests(unittest.TestCase):
     def test_build_copies_tree_and_changes_only_sounds_and_manifest(self):
-        tmp_root = Path(tempfile.mkdtemp(prefix="t_b44_", dir=b.WORK))
+        tmp_root = _work_temp("t_b44_")
         try:
             dst = tmp_root / "staging-v0.44.0"
             info = b.build(SRC_STAGING, dst)

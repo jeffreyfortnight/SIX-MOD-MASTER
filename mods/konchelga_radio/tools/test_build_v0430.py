@@ -70,6 +70,7 @@ def _cleanup_temp_tree(tmp_root: Path) -> None:
 
 @contextmanager
 def _work_tempdir():
+    b.WORK.mkdir(parents=True, exist_ok=True)
     tmp_root = Path(tempfile.mkdtemp(prefix="t_b43_", dir=b.WORK))
     try:
         yield tmp_root

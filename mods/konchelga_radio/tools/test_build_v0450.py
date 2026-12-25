@@ -22,6 +22,12 @@ SRC_STAGING = b.WORK / "build/staging-v0.44.0"
 RE_CACHE = b.WORK / "re" / "trackid_all"
 
 
+def _work_temp(prefix: str) -> Path:
+    """mkdtemp under work/, creating work/ first (a fresh clone has no work/ directory)."""
+    b.WORK.mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=b.WORK))
+
+
 def _cleanup_temp_tree(tmp_root: Path) -> None:
     """Rename t_b45_* tree under work/ into OS %TEMP% then native rmtree (bypasses trash shim)."""
     path = tmp_root.resolve()
@@ -221,7 +227,7 @@ class StockTrackidsAndLabelsTests(unittest.TestCase):
                 self.assertEqual(stock[loc], b._read_trackid_from_cache(RE_CACHE, loc))
 
     def test_patch_labels_preserves_stock_and_writes_4_keys(self):
-        tmp_root = Path(tempfile.mkdtemp(prefix="t_b45_lbl_", dir=b.WORK))
+        tmp_root = _work_temp("t_b45_lbl_")
         try:
             stock = {loc: {f"0x{0x1000 + i:08X}": f"stock-{loc}-{i}" for i in range(1702)} | {"0xDE689594": "Good 4 U"}
                      for loc in b.LOCALES}
@@ -255,7 +261,7 @@ class StockTrackidsAndLabelsTests(unittest.TestCase):
 @unittest.skipUnless((SRC_STAGING / b.MAN).is_file(), "v0.44.0 staging tree not present")
 class FullStageTests(unittest.TestCase):
     def test_build_tree_and_prerun_v45_pass_and_v44_fails(self):
-        tmp_root = Path(tempfile.mkdtemp(prefix="t_b45_full_", dir=b.WORK))
+        tmp_root = _work_temp("t_b45_full_")
         try:
             dst = tmp_root / "staging-v0.45.0"
             info = b.build(SRC_STAGING, dst)  # default self-contained vicerpf extract path
@@ -288,7 +294,7 @@ class FullStageTests(unittest.TestCase):
         self.assertFalse(tmp_root.exists(), f"temp dir leaked: {tmp_root}")
 
     def test_refuses_wrong_source_manifest_version(self):
-        tmp_root = Path(tempfile.mkdtemp(prefix="t_b45_ver_", dir=b.WORK))
+        tmp_root = _work_temp("t_b45_ver_")
         try:
             src = tmp_root / "src_badver"
             shutil.copytree(SRC_STAGING, src)

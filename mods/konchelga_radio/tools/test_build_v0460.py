@@ -21,6 +21,12 @@ import native_author as na  # noqa: E402
 SRC_STAGING = b.WORK / "build/staging-v0.45.0"
 
 
+def _work_temp(prefix: str) -> Path:
+    """mkdtemp under work/, creating work/ first (a fresh clone has no work/ directory)."""
+    b.WORK.mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=b.WORK))
+
+
 def _cleanup_temp_tree(tmp_root: Path) -> None:
     """Rename t_b46_* tree under work/ into OS %TEMP% then native rmtree (bypasses trash shim)."""
     path = tmp_root.resolve()
@@ -316,7 +322,7 @@ class CheckAwcTests(unittest.TestCase):
 
 class LabelsTests(unittest.TestCase):
     def test_patch_labels_preserves_and_adds_three_keys(self):
-        tmp_root = Path(tempfile.mkdtemp(prefix="t_b46_lbl_", dir=b.WORK))
+        tmp_root = _work_temp("t_b46_lbl_")
         try:
             for loc in b.LOCALES:
                 gp = tmp_root / b.trackid_rel(loc, "global.zldbmt.json")
@@ -366,7 +372,7 @@ class LabelsTests(unittest.TestCase):
 @unittest.skipUnless((SRC_STAGING / b.MAN).is_file(), "v0.45.0 staging tree not present")
 class FullStageTests(unittest.TestCase):
     def test_build_tree_and_prerun_v46_pass_v45_fail(self):
-        tmp_root = Path(tempfile.mkdtemp(prefix="t_b46_full_", dir=b.WORK))
+        tmp_root = _work_temp("t_b46_full_")
         try:
             dst = tmp_root / "staging-v0.46.0"
             info = b.build(SRC_STAGING, dst)
@@ -397,7 +403,7 @@ class FullStageTests(unittest.TestCase):
         self.assertFalse(tmp_root.exists(), f"temp dir leaked: {tmp_root}")
 
     def test_refuses_wrong_source_manifest_version(self):
-        tmp_root = Path(tempfile.mkdtemp(prefix="t_b46_ver_", dir=b.WORK))
+        tmp_root = _work_temp("t_b46_ver_")
         try:
             src = tmp_root / "src_badver"
             shutil.copytree(SRC_STAGING, src)

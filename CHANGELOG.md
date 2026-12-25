@@ -62,6 +62,13 @@
   `node --test bridge-core.test.cjs` — 27/27; `npx tsc --noEmit` — 0; `npm run build` — OK;
   `probe_offset_audit.py` — 89/89 PASS; `rustc --edition=2021 -D warnings --test
   konchelga_stream_diag.rs` — 35 passed; `session.py check` — `STATUS: OK` (слой `0.48.359212013`).
+- **CI на чистом клоне:** первый прогон GitHub Actions упал на двух тестах, зависевших от локальных папок
+  вне git: `bridge-core.test.cjs` (реальный `plan` требует `build-resources/runtime/base-layer` или
+  `work/base-layer-v0.47.0` — теперь тест пропускается, если базы нет) и `test_build_v0450/460/470`
+  (`mkdtemp` в `work/`, которого нет в свежем клоне — создают `work/` через `_work_temp`; то же в
+  `test_build_v0430/440` и `build_v0470.build_zmt_bytes`). Проверено в чистом клоне с GitHub:
+  `session.py tests` — `Ran 184 tests`, OK (skipped=88); `node --test bridge-core.test.cjs` — 26 pass,
+  1 skip; `probe_offset_audit.py` — 89/89 PASS; Rust — 35 passed. Локально: 184 OK (skipped=56), node 27/27.
 - **Не делалось:** игра и VODKA не запускались; GUI Build/Install/Rollback с нуля и сетевой
   `install_python` не перепроверялись (за владельцем); правка базовых станций — ступень 3.
 - **Резервная копия уборки (вне репозитория):** `C:\unreal_project\six-cleanup-backup` — `repo-mirror.git`,

@@ -413,6 +413,7 @@ def build_zmt_bytes(vicerpf: Path = VICERPF, game_dir: Path = GAME_DIR) -> tuple
     global VICERPF
     old_v = VICERPF
     VICERPF = vicerpf
+    WORK.mkdir(parents=True, exist_ok=True)
     tmp_root = Path(tempfile.mkdtemp(prefix="zmt_b47_", dir=WORK))
     try:
         exe = game_dir / "game_scarlett_master.exe"

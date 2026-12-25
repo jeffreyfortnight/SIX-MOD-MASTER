@@ -1047,9 +1047,17 @@ describe("bridge-core real Python integration (isolated fake CLI + real plan)", 
     assert.equal(fs.readdirSync(tmpRoot).filter((n) => n.startsWith("six-")).length, 0);
   });
 
-  test("real editor_build.py plan accepts bridge-generated project bundle and produces pins", async () => {
+  test("real editor_build.py plan accepts bridge-generated project bundle and produces pins", async (t) => {
     assert.ok(PYTHON, "Python 3.10+ required");
     assert.ok(fs.existsSync(path.join(REAL_TOOLS_DIR, "editor_build.py")));
+    const realBase = [
+      path.join(__dirname, "build-resources", "runtime", "base-layer"),
+      path.join(REPO_ROOT, "work", "base-layer-v0.47.0"),
+    ].find((p) => fs.existsSync(path.join(p, "vicerpf-mod.json")));
+    if (!realBase) {
+      t.skip("base layer v0.47.0 not prepared locally (build-resources/runtime/base-layer or work/base-layer-v0.47.0)");
+      return;
+    }
     const dir = subdir("real_plan");
     const zipPath = path.join(dir, "bundle.zip");
     buildBundleZipWithPython(zipPath, "Bridge Test FM");
