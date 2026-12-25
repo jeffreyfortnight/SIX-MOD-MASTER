@@ -1,5 +1,58 @@
 # Состояние проекта
 
+Обновлено (сессия 125, 25.12.2026): (**SIX Radio Editor 0.2.0 — самодостаточная папка `SIX RADIO EDITOR` без репозитория, мастер первого запуска `CONNECT SIX RADIO EDITOR` без пункта `SIX MOD MASTER`, исправлены ложные ошибки VODKA/игры, кнопки установки в 1 клик Python/Pillow, ffmpeg и списка имён, кнопка «Установить загрузчик», чистый старт без «Династии» и без иконки/названия в «Редакторе», панель «Диск и временные файлы» в «Настройках» с безопасной чисткой. Упаковано в `release-dist/` (ZIP, NSIS Setup, SHA256), Playwright-смоук упакованного EXE — `SMOKE_ALL_OK`. Игра и VODKA не трогались, игра не запускалась.**)
+- **Самодостаточная раздача (0.2.0):** `scripts/prepare-runtime.mjs` собирает `build-resources/runtime/` (`tools/` —
+  20 `.py` замыкания `editor_build.py`; `base-layer/` — staging v0.47.0; `vicerpf/` — официальный `vicerpf` **v0.13.0**
+  по пину zip SHA-256 `9ba3f8a6…9df28` с кросс-чеком живого `SHA256SUMS`, `LICENSE`/notices; `editor_library.json`,
+  `assets/icons/`, `evidence/build-v0330.json`, `runtime-manifest.json`). electron-builder `extraResources` кладёт это в
+  `resources/runtime/`, `extraMetadata.version` 0.2.0, `signAndEditExecutable: true` (иконка и метаданные в EXE без
+  сертификата). `editor_adapter.py`/`editor_build.py` получили env-переопределения (`SIX_GAME_DIR`, `SIX_VODKA_MODS`,
+  `SIX_VICERPF`, `SIX_BASE_STAGING`, `SIX_FFMPEG`/`SIX_FFPROBE`, `SIX_VICERPF_NAMES`, `SIX_EDITOR_HOME` и др.), `MOD`
+  при встроенной раскладке = `<runtime>` (ни репозиторий, ни `toolsDir` из старого конфига не нужны); поддержка нового
+  `.zldbmt` JSON с именами лейблов через `_canon_label_map` (`joaat`).
+- **Артефакты (`ui/six-radio-editor/release-dist/`, gitignored, SHA256 в `SHA256.txt`):**
+  `SIX RADIO EDITOR/SIX Radio Editor.exe` (sha256 `ddecaeb8…4019c5`), `SIX-Radio-Editor-win-x64.zip` (~181,1 МБ, sha256
+  `61f55c831134c26e70302e702df6fb96a00dd1d3e59ebe1962cd9ad247f44274` — **единственная корневая папка `SIX RADIO EDITOR`**),
+  `SIX-Radio-Editor-Setup.exe` (~144,6 МБ, sha256 `d895d1e988cc745760462b73158271d1e94e6e6c3bbce77fa131628c6e418308` —
+  NSIS `oneClick: false`, выбор папки установки, ярлыки, деинсталлятор). Старый portable `release/SIX-Radio-Editor.exe`
+  удалён; старый `release/win-unpacked/resources/app.asar` остался залочен внешним процессом (gitignored, удалить после
+  перезагрузки). `build-windows.cmd` переписан под полный цикл (`prepare:runtime` → `build` → `electron-builder dir nsis`
+  → `pack:dist`, с очисткой `ELECTRON_RUN_AS_NODE`/`NODE_OPTIONS`).
+- **Мастер первого запуска (`CONNECT SIX RADIO EDITOR`):** 5 шагов (`vodkaDir`, `gameDir`, `pythonPath`, `ffmpegDir`,
+  `namesFile`) — **без `SIX MOD MASTER`** (`SETUP_KEYS` без `repoDir`, `repoDir` → `invalid_payload`). Блокировка первого
+  запуска по `setupDone === true` в `<home>/bridge-config.json`; открывается у нового пользователя и у владельца,
+  повторно — из «Настройки → Папки и подключение». Live-проверка `checkSetup(draft)` по введённым путям (debounce 320 мс)
+  **не пишет конфиг** (раньше инпуты брали автоопределение, а проверялся старый конфиг — ложные ошибки VODKA/игры).
+  `VODKA\mods` и путь к `.exe` нормализуются; отсутствие `vicerpf_mods.dll` — warning + кнопка «Установить загрузчик»
+  (`vicerpf mod loader` → официальный `vicerpf_mods.dll` из `0x000NULL/vicerpf-modloader` с проверкой SHA-256, при закрытой
+  игре). `vicerpf` обновлён с dev-билда до **официального v0.13.0** (встроен).
+- **Кнопки «в 1 клик»:** Python **3.12.10** (`python.org`, пин SHA-256 `67b5635e…2b328b95fb`) per-user в `<home>/tools/python`
+  + Pillow (чужие Python не трогает; проверка `pillow` в отчёте); ffmpeg/ffprobe (`gyan.dev` zip, проверка по живому
+  `.sha256`) → только 2 `.exe` в `<home>/tools/ffmpeg/bin` через новый `zip-extract.cjs` (чистый Node, CRC32 с JS-фолбэком,
+  защита от zip-slip); список имён — `vicerpf names build` (автоопределение `%LOCALAPPDATA%\vicerpf\names.txt` и др.).
+  Исправлен найденный до запуска критический баг передачи локального пути вместо URL в `_downloadToFile`.
+- **Чистый старт и «Династия»:** `app.setPath("userData", <home>/profile)` до lock/`whenReady` — IndexedDB больше не
+  берётся из `%APPDATA%\SIX Radio Editor` (старая папка осиротела, можно удалить вручную). На мастере Setup и при пустой
+  библиотеке `<Player>` не рендерится (`--foot: 0px`), `.onboard` без иконки и названия станции; демо-mp3 и старые
+  обложки удалены из `public/` (и из git). CSS-баг съехавшей кнопки «Обзор…» и `…`-усечения подсказок (`small` перекрывался
+  глобальным `nowrap`) исправлены.
+- **Настройки → «Диск и временные файлы» (`StoragePanel.tsx`):** 8 карточек (`home`, `profile`, `staging-builds`,
+  `cache`, `downloads`, `tools`, `state`, `backups`) с путями, размерами (без двойного учёта подпапок), пояснениями и
+  бейджами «ЧИСТИТСЯ» / «НЕ УДАЛЯЕТСЯ». `cleanupTemp` чистит staging (кроме активных job), `cache`, `downloads`,
+  `%TEMP%\six-plan-*`/`six-build-*`/`zmt_eb_*` и кэши Chromium + `clearWebCache()`; **никогда не удаляет** станции/музыку/
+  настройки (`profile` кроме кэшей), `tools`, `state`, `backups` и `bridge-config.json`; при активной задаче — `task_running`.
+- **Проверено (без запуска игры, VODKA не менялся):** `tsc` 0; `npm run build` 2 236.67 КБ; RU/EN **352/352**; node
+  `bridge-core.test.cjs` **27/27**; `session.py tests` **313 OK** (`skipped=56`); интеграция `vicerpf` v0.13.0 **18 OK**.
+  Playwright-смоук упакованного `release-dist/SIX RADIO EDITOR/SIX Radio Editor.exe` (`work/session125/smoke-packaged.cjs`,
+  свежие `SIX_EDITOR_HOME` в `%TEMP%`) — **`SMOKE_ALL_OK`** (3 прогона, скриншоты `work/session125/smoke-*.png`). NSIS
+  Setup `/S /D=<temp>` и uninstaller `/S` — rc=0, папка выбора учтена, `resources/runtime` на месте, после деинсталляции
+  ярлыков/ключей HKCU не осталось. **Не проверено:** GUI Build/Install/Rollback владельцем; реальный сетевой
+  `install_python` с нуля; колесо 27+ в игре; правка базовых станций (`replace` не сделан).
+- **Инструменты и VISE:** редактор использует встроенный `vicerpf` v0.13.0 CLI, игровой загрузчик `vicerpf_mods.dll`
+  (ставится через `vicerpf mod loader`), Python + Pillow, ffmpeg/ffprobe и системные `tasklist`/файловые операции.
+  **VISE** (`letilav0/VISE`, последний `v0.9.10`) сборщиком радио **не вызывается** и в редактор не встраивается — это
+  Luau/`.asi` расширитель VODKA для хуков/проб в игре; обновляется через VODKA launcher (Mods → VISE) или `Install-VISE.cmd`.
+
 Обновлено (сессия 124, 25.12.2026): (**Доработки SIX Radio Editor по заявке владельца: выделение трека + `Del` + «Вернуть», два языка RU/EN, «Мои радиостанции» с базовым слоем (POSHLAYA MOLLY, MOBLAND), «Собрать мод» → Release без ZIP-исходников, пайплайн сборки из N станций проверен реальным `plan` в окне Electron; portable EXE пересобран — 82 682 701 Б, sha256 `ef7b19cf…091d`. Игра/VODKA/слой v0.47.0 не трогались.**)
 - **UI-доработки:** плейлист — клик выделяет строку, `Del` удаляет и предлагает «Вернуть» (8 с), `Esc` снимает
   выделение, `Del`/`Esc` не работают в полях/диалогах/для скрытого фильтром трека; одиночный клик по названию больше

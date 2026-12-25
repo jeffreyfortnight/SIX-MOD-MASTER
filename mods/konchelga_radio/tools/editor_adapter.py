@@ -53,6 +53,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import struct
 import sys
@@ -103,8 +104,20 @@ CLASS14_HASH = 0x14DA885C
 TRACKID_MIN = 1001
 TRACKID_MAX = 15102
 
-# Current verified layer (session 117, v0.47.0). Override with --staging for a newer layer.
-DEFAULT_STAGING = WORK / "session117/staging-v0.47.0"
+def _default_staging() -> Path:
+    """Base layer location: SIX_BASE_STAGING env -> bundled `<runtime>/base-layer` -> repo staging v0.47.0."""
+    env = os.environ.get("SIX_BASE_STAGING")
+    if env and env.strip():
+        p = Path(env.strip()).expanduser()
+        return p if p.is_absolute() else (REPO / p)
+    bundled = MOD / "base-layer"
+    if (bundled / "vicerpf-mod.json").is_file():
+        return bundled
+    return WORK / "session117/staging-v0.47.0"
+
+
+# Current verified layer (session 117, v0.47.0). Override with --staging or SIX_BASE_STAGING for a newer layer.
+DEFAULT_STAGING = _default_staging()
 
 # Temporary AWC host used by v0.43.0..v0.47.0; the own .rpf pack is a later stage.
 AWC_HOST = "core.radiostation.flash_fm"

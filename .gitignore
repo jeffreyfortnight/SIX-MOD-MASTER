@@ -96,3 +96,11 @@ out/
 ui/six-radio-editor/release/SIX-Radio-Editor.exe
 ui/six-radio-editor/release/win-unpacked/
 ui/six-radio-editor/release/builder-debug.yml
+ui/six-radio-editor/build-resources/
+ui/six-radio-editor/release/SIX-Radio-Editor*.zip
+ui/six-radio-editor/release/SIX-Radio-Editor*.exe
+ui/six-radio-editor/release/SIX RADIO EDITOR/
+ui/six-radio-editor/release/win-unpacked.tmp/
+ui/six-radio-editor/release/SHA256.txt
+ui/six-radio-editor/release/.icon-ico/
+ui/six-radio-editor/release-dist/

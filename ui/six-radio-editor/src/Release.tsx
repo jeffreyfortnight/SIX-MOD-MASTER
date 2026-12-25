@@ -236,7 +236,7 @@ export function Release({
         );
       } else if (event.type === "job-start") {
         push(t("rel.eventStart", { op: opLabel(event.op), id: event.jobId }));
-      } else {
+      } else if (event.type === "job-end") {
         push(
           t("rel.eventEnd", {
             res: event.ok ? "OK" : "FAIL",
@@ -613,58 +613,51 @@ export function Release({
             </>
           )}
           <div className="rel-sub">{t("rel.newStations")}</div>
-          <div className="rel-list">
-            {stations.length === 0 && (
-              <div className="rel-station">
-                <b>—</b>
-              </div>
-            )}
-            {stations.map((s) => {
-              const on = isIncluded(s);
-              const problems: string[] = [];
-              if (!s.name.trim()) problems.push(t("rel.badNameEmpty"));
-              if (!s.cover) problems.push(t("rel.missingCover"));
-              if (!s.tracks.length) problems.push(t("rel.missingTracks"));
-              // Client-side hint only; the Python plan re-checks every collision authoritatively.
-              if (s.name.trim() && baseSlugs.has(asciiSlug(s.name)))
-                problems.push(t("rel.badNameBase"));
-              const locales = Object.values(s.nameLocales || {}).filter(
-                (v) => v && v.trim(),
-              ).length;
-              return (
-                <label
-                  key={s.id}
-                  className={"rel-station pick" + (on ? "" : " off")}
-                >
-                  <input
-                    type="checkbox"
-                    checked={on}
-                    onChange={() => onToggleStation(s.id, !on)}
-                  />
-                  <div>
-                    <b>
-                      {s.name || "—"}
-                      {s.demo && (
-                        <span className="badge">{t("lib.demoBadge")}</span>
+          {stations.length === 0 ? (
+            <p className="rel-warn">{t("rel.noStations")}</p>
+          ) : (
+            <div className="rel-list">
+              {stations.map((s) => {
+                const on = isIncluded(s);
+                const problems: string[] = [];
+                if (!s.name.trim()) problems.push(t("rel.badNameEmpty"));
+                if (!s.cover) problems.push(t("rel.missingCover"));
+                if (!s.tracks.length) problems.push(t("rel.missingTracks"));
+                // Client-side hint only; the Python plan re-checks every collision authoritatively.
+                if (s.name.trim() && baseSlugs.has(asciiSlug(s.name)))
+                  problems.push(t("rel.badNameBase"));
+                const locales = Object.values(s.nameLocales || {}).filter(
+                  (v) => v && v.trim(),
+                ).length;
+                return (
+                  <label
+                    key={s.id}
+                    className={"rel-station pick" + (on ? "" : " off")}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => onToggleStation(s.id, !on)}
+                    />
+                    <div>
+                      <b>{s.name || "—"}</b>
+                      <small>
+                        {tracksWord(lang, s.tracks.length)}
+                        {s.keepOriginalLoudness
+                          ? ` · ${t("rel.originalShort")}`
+                          : ""}
+                        {locales ? ` · ${t("rel.localesShort", { n: locales })}` : ""}
+                      </small>
+                      {on && problems.length > 0 && (
+                        <small className="rel-bad">{problems.join(" · ")}</small>
                       )}
-                    </b>
-                    <small>
-                      {tracksWord(lang, s.tracks.length)}
-                      {s.keepOriginalLoudness
-                        ? ` · ${t("rel.originalShort")}`
-                        : ""}
-                      {locales ? ` · ${t("rel.localesShort", { n: locales })}` : ""}
-                      {s.demo ? ` · ${t("rel.demoHint")}` : ""}
-                    </small>
-                    {on && problems.length > 0 && (
-                      <small className="rel-bad">{problems.join(" · ")}</small>
-                    )}
-                  </div>
-                </label>
-              );
-            })}
-          </div>
-          {includedStations.length === 0 && (
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          {stations.length > 0 && includedStations.length === 0 && (
             <p className="rel-warn">{t("rel.noPick")}</p>
           )}
           {totalAfter !== null &&
@@ -735,14 +728,14 @@ export function Release({
           <div className="rel-actions">
             <button
               className="outline"
-              disabled={!bridge || busy}
+              disabled={!bridge || busy || includedStations.length === 0}
               onClick={runPlan}
             >
               {t("rel.check")}
             </button>
             <button
               className="primary"
-              disabled={!bridge || busy}
+              disabled={!bridge || busy || includedStations.length === 0}
               onClick={runBuild}
             >
               <Package size={18} />

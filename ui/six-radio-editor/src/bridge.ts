@@ -33,6 +33,22 @@ export type SixEvent =
       requestId?: string | null;
       stream: string;
       line: string;
+    }
+  | {
+      type: "setup-progress";
+      task: string;
+      line: string;
+      stream?: string;
+    }
+  | {
+      type: "setup-action-start";
+      task: string;
+    }
+  | {
+      type: "setup-action-end";
+      task: string;
+      ok: boolean;
+      error?: string;
     };
 
 export type BridgeResult = {
@@ -82,6 +98,127 @@ export type LibraryResult = BridgeResult & {
   base_layer?: BaseLayer | null;
 };
 
+export type SetupFields = {
+  vodkaDir: {
+    value: string;
+    resolvedDir: string;
+    modsDir: string;
+    ok: boolean;
+    modsExists: boolean;
+    rpf: boolean;
+    loader: boolean;
+    launcher: boolean;
+  };
+  gameDir: { value: string; resolvedDir: string; ok: boolean; exe: string };
+  python: {
+    value: string;
+    ok: boolean;
+    pillow: boolean;
+    pillowVersion: string;
+    version: string | null;
+    path: string | null;
+  };
+  ffmpeg: {
+    value: string;
+    ok: boolean;
+    dir: string | null;
+    ffmpeg: string | null;
+    ffprobe: string | null;
+  };
+  names: { value: string; ok: boolean; path: string | null; target: string };
+  baseStaging: { value: string; ok: boolean };
+  vicerpf: { value: string; ok: boolean };
+  tools: { value: string | null; ok: boolean };
+};
+
+export type SetupDetected = {
+  vodkaDir: string | null;
+  gameDir: string | null;
+  ffmpegDir: string | null;
+  pythonPath: string | null;
+  pythonVersion: string | null;
+  pythonPillow: boolean;
+  namesFile: string | null;
+  baseStaging: string | null;
+  vicerpfPath: string | null;
+};
+
+export type SetupReport = BridgeResult & {
+  setupDone?: boolean;
+  configured?: boolean;
+  ready?: boolean;
+  missing?: string[];
+  warnings?: string[];
+  configFile?: string;
+  configError?: string | null;
+  fields?: SetupFields;
+  detected?: SetupDetected;
+  saved?: boolean;
+};
+
+export type SetupPayload = {
+  vodkaDir?: string;
+  gameDir?: string;
+  pythonPath?: string;
+  ffmpegDir?: string;
+  namesFile?: string;
+  baseStaging?: string;
+  vicerpfPath?: string;
+  setupDone?: boolean;
+};
+
+export type SetupActionKind =
+  | "install_python"
+  | "install_pillow"
+  | "install_ffmpeg"
+  | "build_names"
+  | "install_loader";
+
+export type SetupActionResult = BridgeResult & {
+  action?: string;
+  pythonPath?: string;
+  ffmpegDir?: string;
+  namesFile?: string;
+  loaderPath?: string;
+  report?: SetupReport;
+};
+
+export type StorageItem = {
+  id: string;
+  path: string;
+  kind: string;
+  cleanable: boolean;
+  note: string;
+  bytes: number;
+  files: number;
+  exists: boolean;
+  cleanableBytes: number;
+};
+
+export type StorageReport = BridgeResult & {
+  homeDir?: string;
+  configFile?: string;
+  profileDir?: string;
+  running?: boolean;
+  items?: StorageItem[];
+  totalBytes?: number;
+  cleanableBytes?: number;
+};
+
+export type CleanupTempResult = BridgeResult & {
+  freedBytes?: number;
+  removedCount?: number;
+  errors?: number;
+  storage?: StorageReport;
+};
+
+export type PickFolderResult = {
+  ok?: boolean;
+  path?: string;
+  canceled?: boolean;
+  error?: string;
+};
+
 export type SixBridge = {
   isDesktop: boolean;
   info(): Promise<BridgeResult>;
@@ -95,6 +232,14 @@ export type SixBridge = {
   cancel(payload: { requestId?: string; jobId?: string }): Promise<BridgeResult>;
   iconFromUrl(url: string): Promise<IconFromUrlResult>;
   library?: () => Promise<LibraryResult>;
+  setup?: () => Promise<SetupReport>;
+  checkSetup?: (payload: SetupPayload) => Promise<SetupReport>;
+  saveSetup?: (payload: SetupPayload) => Promise<SetupReport>;
+  setupAction?: (payload: { action: SetupActionKind; draft?: SetupPayload }) => Promise<SetupActionResult>;
+  storageInfo?: () => Promise<StorageReport>;
+  cleanupTemp?: () => Promise<CleanupTempResult>;
+  openPath?: (p: string) => Promise<BridgeResult>;
+  pickFolder?: (payload: { kind?: "dir" | "exe" | "file"; title?: string; defaultPath?: string }) => Promise<PickFolderResult>;
   onEvent(callback: (event: SixEvent) => void): () => void;
 };
 

@@ -33,7 +33,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import {
-  demo,
+  migrateStations,
   time,
   size,
   uid,
@@ -46,6 +46,8 @@ import {
 } from "./studio";
 import { Player, Art } from "./Player";
 import { Release } from "./Release";
+import { Setup } from "./Setup";
+import { StoragePanel } from "./StoragePanel";
 import {
   getBridge,
   toArrayBuffer,
@@ -204,6 +206,11 @@ function Studio() {
     [baseLayer, setBaseLayer] = useState<BaseLayer | null>(null),
     [baseError, setBaseError] = useState(""),
     [baseView, setBaseView] = useState<BaseStation | null>(null),
+    [setupChecked, setSetupChecked] = useState(false),
+    [setupBlocking, setSetupBlocking] = useState(() =>
+      Boolean(getBridge()?.setup),
+    ),
+    [setupEdit, setSetupEdit] = useState(false),
     [motion, animate] = useState(localStorage.sixMotion !== "no");
   const backup = useRef<HTMLInputElement>(null),
     photo = useRef<HTMLInputElement>(null),
@@ -230,11 +237,7 @@ function Studio() {
       .then((v) => {
         if (!alive) return;
         if (v && Array.isArray(v.stations)) {
-          const loaded: Station[] = v.stations.map((s: Station) =>
-            s && s.id === "chaos" && s.demo === undefined
-              ? { ...s, demo: true }
-              : s,
-          );
+          const loaded: Station[] = migrateStations(v.stations);
           store(loaded);
           activate(
             typeof v.active === "string" ? v.active : (loaded[0]?.id ?? ""),
@@ -273,17 +276,46 @@ function Studio() {
   }, [ready, stations, active]);
   useEffect(() => {
     const bridge = getBridge();
+    if (!bridge?.setup) {
+      setSetupChecked(true);
+      return;
+    }
+    let alive = true;
+    bridge
+      .setup()
+      .then((rep) => {
+        if (!alive) return;
+        if (rep && rep.fields) {
+          setSetupBlocking(rep.setupDone !== true);
+        }
+      })
+      .catch(() => {
+        // setup probe failed: keep working, Release reports the exact environment error
+      })
+      .finally(() => {
+        if (alive) setSetupChecked(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!setupChecked || setupBlocking) return;
+    const bridge = getBridge();
     if (!bridge?.library) {
       setBaseError("bridge");
       return;
     }
     let alive = true;
+    setBaseError("");
     bridge
       .library()
       .then((res) => {
         if (!alive) return;
-        if (res && res.ok && res.base_layer) setBaseLayer(res.base_layer);
-        else setBaseError(String(res?.error || res?.code || "unavailable"));
+        if (res && res.ok && res.base_layer) {
+          setBaseLayer(res.base_layer);
+          setBaseError("");
+        } else setBaseError(String(res?.error || res?.code || "unavailable"));
       })
       .catch((err: unknown) => {
         if (alive) setBaseError(String(err));
@@ -291,7 +323,7 @@ function Studio() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [setupChecked, setupBlocking]);
   useEffect(() => {
     if (!notice) return;
     const id = setTimeout(() => say(null), notice.action ? 8000 : 3800);
@@ -328,10 +360,6 @@ function Studio() {
   function create(s: Station) {
     store((prev) => [s, ...prev]);
     open(s);
-  }
-  function loadDemo() {
-    create({ ...demo, id: uid(), tracks: demo.tracks.map((x) => ({ ...x, id: uid() })) });
-    say({ text: t("app.demoLoaded") });
   }
   async function importBackup(file?: File) {
     if (!file) return;
@@ -488,7 +516,18 @@ function Studio() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  useEffect(() => {
+    const activeBridge = Boolean(getBridge());
+    const inSetup = activeBridge && (setupBlocking || setupEdit);
+    if (inSetup || !track) {
+      play(false);
+      if (current) select("");
+    }
+  }, [setupBlocking, setupEdit, track, current]);
   const icon = <img src={cover || "./icon.png"} alt="" />;
+  const bridge = getBridge();
+  const showSetup = Boolean(bridge) && (setupBlocking || setupEdit);
+  const showPlayer = !showSetup && Boolean(track);
   const close = () => show("");
   const titles: Record<Exclude<ModalKind, "">, string> = {
     new: t("dlg.newStation"),
@@ -510,7 +549,12 @@ function Studio() {
     { Icon: CloudUpload, label: t("tab.release") },
   ];
   return (
-    <div className={"studio " + (motion ? "" : "still")}>
+    <div
+      className={
+        "studio " + (motion ? "" : "still") + (showPlayer ? "" : " no-player")
+      }
+      data-setup={showSetup ? "open" : "closed"}
+    >
       <header>
         <Logo />
         <nav>
@@ -518,7 +562,10 @@ function Studio() {
             <button
               key={i}
               className={tab === i ? "active" : ""}
-              onClick={() => go(i)}
+              disabled={setupBlocking}
+              onClick={() => {
+                if (!setupBlocking) go(i);
+              }}
             >
               <Icon size={19} />
               {label}
@@ -532,14 +579,27 @@ function Studio() {
           <button title={t("head.settings")} onClick={() => show("settings")}>
             <Settings size={21} />
           </button>
-          <button className="outline" onClick={() => promptName(true)}>
-            <Plus size={18} />
-            {t("head.newStation")}
-          </button>
+          {!setupBlocking && (
+            <button className="outline" onClick={() => promptName(true)}>
+              <Plus size={18} />
+              {t("head.newStation")}
+            </button>
+          )}
         </div>
       </header>
       <main key={tab}>
-        {tab === 0 ? (
+        {showSetup ? (
+          <Setup
+            bridge={bridge!}
+            editMode={!setupBlocking}
+            onDone={() => {
+              setSetupBlocking(false);
+              setSetupEdit(false);
+              say({ text: t("setup.savedOk") });
+            }}
+            onCancel={setupBlocking ? undefined : () => setSetupEdit(false)}
+          />
+        ) : tab === 0 ? (
           station ? (
             <>
               <section className="hero">
@@ -587,9 +647,6 @@ function Studio() {
                   <div className="eyebrow">
                     <Radio size={19} />
                     {t("hero.eyebrow")}
-                    {station.demo && (
-                      <span className="badge">{t("hero.demoBadge")}</span>
-                    )}
                   </div>
                   <div className="title">
                     <h1
@@ -814,8 +871,7 @@ function Studio() {
             </>
           ) : (
             <section className="library">
-              <div className="empty onboard">
-                <Radio size={46} />
+              <div className="empty onboard" data-testid="editor-empty">
                 <strong>{t("onboard.title")}</strong>
                 <p>{t("onboard.text")}</p>
                 <div className="pair">
@@ -823,9 +879,12 @@ function Studio() {
                     <Plus size={18} />
                     {t("head.newStation")}
                   </button>
-                  <button className="outline" onClick={loadDemo}>
-                    <Disc3 size={18} />
-                    {t("onboard.demo")}
+                  <button
+                    className="outline"
+                    onClick={() => backup.current?.click()}
+                  >
+                    <CloudUpload size={18} />
+                    {t("lib.openZip")}
                   </button>
                 </div>
               </div>
@@ -867,12 +926,7 @@ function Studio() {
                 >
                   {s.cover ? <img src={s.cover} alt="" /> : <Radio />}
                   <div>
-                    <strong>
-                      {s.name}
-                      {s.demo && (
-                        <span className="badge">{t("lib.demoBadge")}</span>
-                      )}
-                    </strong>
+                    <strong>{s.name}</strong>
                     <small>
                       {tracksWord(lang, s.tracks.length)} ·{" "}
                       {time(s.tracks.reduce((a, x) => a + x.seconds, 0))}
@@ -890,10 +944,6 @@ function Studio() {
                   <button className="outline" onClick={() => promptName(true)}>
                     <Plus size={18} />
                     {t("head.newStation")}
-                  </button>
-                  <button className="outline" onClick={loadDemo}>
-                    <Disc3 size={18} />
-                    {t("onboard.demo")}
                   </button>
                   <button
                     className="outline"
@@ -956,13 +1006,15 @@ function Studio() {
           </section>
         )}
       </main>
-      <Player
-        tracks={tracks}
-        track={track}
-        playing={playing}
-        setPlaying={play}
-        select={select}
-      />
+      {showPlayer && (
+        <Player
+          tracks={tracks}
+          track={track}
+          playing={playing}
+          setPlaying={play}
+          select={select}
+        />
+      )}
       <input
         hidden
         ref={backup}
@@ -997,7 +1049,7 @@ function Studio() {
       {modal && (
         <Modal
           title={modal === "base" && baseView ? baseView.name : titles[modal]}
-          wide={modal === "base"}
+          wide={modal === "base" || modal === "settings"}
           close={close}
         >
           {(modal === "new" || modal === "rename" || modal === "track") && (
@@ -1235,7 +1287,6 @@ function Studio() {
                     ...station,
                     id: uid(),
                     name: copyName,
-                    demo: undefined,
                     included: undefined,
                   });
                 }}
@@ -1310,6 +1361,24 @@ function Studio() {
                   ))}
                 </div>
               </div>
+              <div className="set-setup">
+                <div>
+                  <span>{t("set.setup")}</span>
+                  <small>{t("set.setupHint")}</small>
+                </div>
+                <button
+                  type="button"
+                  className="outline"
+                  disabled={!bridge?.setup}
+                  onClick={() => {
+                    close();
+                    setSetupEdit(true);
+                  }}
+                >
+                  {t("set.setupButton")}
+                </button>
+              </div>
+              <StoragePanel bridge={bridge} />
               <p>{t("set.text")}</p>
               <small>{t("set.version")}</small>
             </>

@@ -1,3 +1,98 @@
+## Сессия 125 (25.12.2026) — SIX Radio Editor 0.2.0: самодостаточная папка `SIX RADIO EDITOR`, мастер `CONNECT SIX RADIO EDITOR` без `SIX MOD MASTER`, авто-детект и установка в 1 клик, чистый профиль без «Династии», чистка временных файлов в «Настройках»
+
+- **Заявка владельца (со скриншотами мастера и плеера с «Династией»):** мастер должен появляться при первом запуске у
+  владельца и у каждого нового пользователя; убрать пункт 1 «SIX MOD MASTER folder» (программа называется SIX RADIO
+  EDITOR и при распространении всё нужное должно быть в одноимённой папке); почему VODKA и папка игры с ошибками, хотя
+  папки и `game_scarlett_master.exe` на месте; Python, ffmpeg/ffprobe и список имён — автоопределение + кнопка установки
+  в 1 клик, у п.6 кнопка «Обзор…» съехала за рамку; у нового пользователя никакой музыки/«Династии», «Редактор» после
+  подключения — без иконки и названия станции; что ещё используется кроме `vicerpf` и обновиться по ссылкам
+  `0x000NULL/vicerpf` и `letilav0/VISE`; кнопка в настройках для очистки всех временных файлов и понятная схема «что где
+  пишется»; ответ «что ещё упускаю».
+- **Одна папка `SIX RADIO EDITOR` и версия 0.2.0:** добавлен `scripts/prepare-runtime.mjs` (20 `.py` модулей замыкания
+  `editor_build.py` в `tools/`, проверенный staging v0.47.0 в `base-layer/`, **официальный `vicerpf` v0.13.0** в `vicerpf/`
+  — zip SHA-256 `9ba3f8a6313f943589366c3df5107cd8bef8e7ff44d7a54f8a5495ea0129df28` сверен с пином и живым `SHA256SUMS`,
+  `LICENSE`/`THIRD_PARTY_NOTICES.md`/`VERSION.txt`, `editor_library.json`, `assets/icons/`, `evidence/build-v0330.json`,
+  `runtime-manifest.json` + self-check импорта `editor_build` из чужого cwd). `electron-builder.yml` → `version: 0.2.0`,
+  `extraResources` в `runtime`, `files` с `zip-extract.cjs`, `signAndEditExecutable: true` (иконка/метаданные в EXE, без
+  сертификата подписи кода нет), цели `dir` + `nsis` (`oneClick: false`, выбор папки, `artifactName` `SIX-Radio-Editor-Setup.exe`).
+  Новый `scripts/pack-dist.mjs` делает `SIX RADIO EDITOR/` и ZIP через `System32\tar.exe` с **единственным корнем
+  `SIX RADIO EDITOR`**, считает `SHA256.txt`; поддерживает `RELEASE_DIR` (обход залоченного старого `app.asar`). Старый
+  portable `release/SIX-Radio-Editor.exe` и его tracked `release/SHA256.txt` / `.icon-ico` удалены; `build-windows.cmd`
+  переписан под полный цикл и сбрасывает `ELECTRON_RUN_AS_NODE`/`NODE_OPTIONS`. Папка `SIX MOD MASTER` редактору для работы
+  больше не нужна ни на старте, ни в сборке.
+- **Python-инструменты без репозитория (`editor_adapter.py`, `editor_build.py`, тесты):** env-переопределения
+  `SIX_BASE_STAGING`, `SIX_VICERPF`, `SIX_GAME_DIR`, `SIX_VODKA_MODS`, `SIX_FFMPEG`/`SIX_FFPROBE`, `SIX_VICERPF_NAMES`,
+  `SIX_EDITOR_HOME`/cache/state/backup; дефолты ищут встроенный `<runtime>/base-layer` и `<runtime>/vicerpf/vicerpf.exe`
+  (папка `MOD` = родитель `tools`, то есть `<runtime>`); vicerpf names через `VICERPF_NAMES`; совместимость с `vicerpf`
+  v0.13.0 (label names в JSON `.zldbmt` → `_canon_label_map` + `joaat`; `in_table_order` TOC). Поиск `vicerpf.exe` больше
+  не предполагает `work/probe` как расположение папки бинарника.
+- **Мост (`bridge-core.cjs`, `desktop.cjs`, `preload.cjs`, `src/bridge.ts`):**
+  - `SETUP_KEYS` = `vodkaDir, gameDir, pythonPath, ffmpegDir, namesFile, baseStaging, vicerpfPath` (**`repoDir` удалён**,
+    его передача отклоняется `invalid_payload`; в старом конфиге читается как legacy и не сохраняется).
+  - `setup()` / `checkSetup(draft)` / `saveSetup(payload)`: live-проверка ровно переданных значений без записи файла;
+    нормализация `...\VODKA\mods` → `...\VODKA`, пути `game_scarlett_master.exe` → его папка, пути `ffmpeg.exe` → его папка;
+    `vodkaOk` = наличие лаунчера или `mods` (не требует заранее созданного `mods\rpf` и `vicerpf_mods.dll` — последний идёт в
+    `warnings: ["loader"]`, `ready` остаётся `true`); проверка `Pillow` у Python (код `pillow` в `missing`); `setupDone`
+    читается/сохраняется в `bridge-config.json` (UTF-8 без BOM, прежний `toolsDir` сохраняется). `configEnv()` пробрасывает
+    `SIX_*` в дочерний Python (`cwd` = `<home>`, явный `env` вызова важнее `configEnv()`).
+  - `setupAction` (single-flight, события `setup-action-start`/`setup-progress`/`setup-action-end`): `install_python`
+    (Python 3.12.10 с `python.org`, пин SHA-256 `67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb`, тихая
+    установка `InstallAllUsers=0 TargetDir=<home>/tools/python` + Pillow), `install_ffmpeg` (`gyan.dev` zip, сверка с
+    `.sha256`, распаковка только `ffmpeg.exe`+`ffprobe.exe` в `<home>/tools/ffmpeg/bin`, удаление архива), `build_names`
+    (`vicerpf names build ... --json`), `install_loader` (`vicerpf mod loader ... --layer vodka --yes --json` при
+    закрытой игре). До прогонов найден и исправлен критический баг: локальный путь назначения ошибочно передавался как URL
+    в `_downloadToFile` — исправлено на `PYTHON_INSTALL_URL` и `FFMPEG_ZIP_URL`.
+  - `zip-extract.cjs` — новый чистый Node-распаковщик ZIP (только plain-basename файлы, выбранные предикатом, проверка
+    CRC32 включая чистый JS-фолбэк если `zlib.crc32` нет, защита от zip-slip, лимиты размера) — никаких внешних утилит.
+  - `storageInfo()` / `cleanupTemp()` и каналы `six:storage-info`/`six:cleanup-temp`, плюс `six:open-path` (внутри `<home>`,
+    без исполняемых расширений) и `six:pick-folder` с `defaultPath`. `cleanupTemp` отказывает при активных job/setup-действиях
+    (`task_running`), не трогает симлинки и не удаляет станции/музыку/настройки/`tools`/`state`/`backups`; `totalBytes`
+    считается без повторного учёта подпапок внутри `home`.
+  - Изоляция профиля: `app.setPath("userData", path.join(bridgeHome, "profile"))` до single-instance lock и `whenReady()`.
+    Chromium/IndexedDB больше не делятся со старым `%APPDATA%\SIX Radio Editor` (источником «Династии»); старая папка
+    остаётся нетронутой и может быть удалена владельцем вручную.
+- **UI (`Setup.tsx` новый, `StoragePanel.tsx` новый, `App.tsx`, `Release.tsx`, `i18n.tsx`, `index.css`):**
+  мастер на 5 шагов (без карточки репозитория и без упоминаний `SIX MOD MASTER`), заголовок **«CONNECT SIX RADIO EDITOR»**
+  в обеих локалях, переключатель RU/EN прямо в шапке мастера, зелёный баннер встроенных компонентов (`tools`, базовый слой
+  v0.47.0, `vicerpf` v0.13.0), `draft` из отчёта, live-проверка с debounce 320 мс и защитой от гонок, кнопки «Обзор…» внутри
+  `.setup-field` и кнопки «Установить»/«Создать»/«Установить загрузчик» с хинтами «Пустое поле = автоопределение»,
+  блокирующий первый показ по `setupDone !== true` (`setupBlocking` инициализируется синхронно, чтобы не мелькал плеер),
+  «Назад» доступна только после `setupDone`. В «Настройках» — кнопка «Папки и подключение» и `<StoragePanel>` (8 строк,
+  метки «ЧИСТИТСЯ»/«НЕ УДАЛЯЕТСЯ», размеры, открытие папки, путь к `bridge-config.json`, «Очистить временные файлы»).
+  Плеер `<Player>` скрыт при мастере или пустой библиотеке (`--foot: 0px`), пауза при открытии мастера. `.onboard` очищен
+  от декоративной иконки `<Radio>` и названия станции. Из `public/` удалены `albums.jpg`, `chaos.jpg`, `art0..5.jpg`,
+  `demo0..5.mp3` (в git застейджена их выгрузка). В CSS исправлены съехавшая кнопка «Обзор…» (`minmax(0,1fr)`, `flex-wrap`,
+  `min-width: 0`) и усечение подсказок `small` многоточием (глобальный `white-space: nowrap` перекрыт). Паритет RU/EN —
+  **352 ключа**.
+- **Внешние инструменты и VISE:** для работы нужны встроенный `vicerpf` v0.13.0 CLI, игровой загрузчик `vicerpf_mods.dll`
+  (репозиторий `0x000NULL/vicerpf-modloader`, последний релиз на дату сессии `v0.2.6` — ставится `vicerpf mod loader`,
+  совместим с v0.13.0, плюс включённая поддержка Native модов в VODKA), Python 3.10+ с Pillow, ffmpeg/ffprobe и системный
+  `tasklist` Windows. **VISE** (`letilav0/VISE`, последний `v0.9.10`) сборщиком радио не вызывается и в редактор не
+  упаковывается — это Luau/`.asi` скриптовый расширитель в слое VODKA для хуков/проб во время игровых прогонов; его
+  обновление выполняется через VODKA launcher (Mods → VISE) или `Install-VISE.cmd`.
+- **Проверено (игра и VODKA не менялись, игра не запускалась):** `tsc --noEmit` 0; `npm run build` OK (`dist/index.html`
+  2 236.67 КБ); `node --test bridge-core.test.cjs` **27/27 PASS**; `session.py tests` **313 OK** (`skipped=56`);
+  `test_vicerpf013` **18 OK**. Сборка в `release-dist` (`electron-builder --win dir nsis --config.directories.output=release-dist`
+  + `RELEASE_DIR` `pack:dist`). `release-dist/`:
+  - `SIX RADIO EDITOR/SIX Radio Editor.exe` sha256 `ddecaeb89707d1e929ec02b9d7a209c1ba792a41e05d8bd76abbe8c1474019c5`;
+  - `SIX-Radio-Editor-win-x64.zip` (~181,1 МБ, корень внутри архива — только `SIX RADIO EDITOR`) sha256
+    `61f55c831134c26e70302e702df6fb96a00dd1d3e59ebe1962cd9ad247f44274`;
+  - `SIX-Radio-Editor-Setup.exe` (~144,6 МБ) sha256 `d895d1e988cc745760462b73158271d1e94e6e6c3bbce77fa131628c6e418308`.
+  NSIS Setup тестирован реально: `/S /D=<temp>` → rc=0, EXE и весь `resources/runtime` в выбранной папке, затем деинсталлятор
+  `/S` → rc=0, ярлыка на рабочем столе и записи `HKCU\...\Uninstall` не осталось. Playwright-смоук упакованного EXE
+  (`work/session125/smoke-packaged.cjs`) на 3 изолированных профилях в `%TEMP%` → **`SMOKE_ALL_OK`** (5 зелёных шагов,
+  `CONNECT SIX RADIO EDITOR`, нет `SIX MOD MASTER` в UI, 0 переполнений/nowrap-подсказок на 1500×960 и 980×680, live-проверка
+  не пишет конфиг, `VODKA\mods` и `.exe` дают зелёный шаг, после сохранения пустой «Редактор» без иконки/названия/плеера и
+  без «Династии», 8 строк диска в настройках, RU/EN, чистка удаляет мусор в `cache` и сохраняет `backups`; повтор с тем же HOME
+  не показывает мастер; новый HOME снова показывает мастер без музыки). Скриншоты — `work/session125/smoke-*.png`.
+- **Не сделано / ограничения:** GUI Build/Install/Rollback на закрытой игре — за владельцем; режим `replace` базовых станций
+  не реализован (POSHLAYA MOLLY/MOBLAND read-only); колесо 27+ проверено только предупреждением; подписи кода нет (SmartScreen);
+  авто-ротации `staging-builds` по расписанию нет (есть ручная безопасная чистка в настройках); старый залоченный
+  `release/win-unpacked/resources/app.asar` можно удалить после перезагрузки; старый `%APPDATA%\SIX Radio Editor` удаляется
+  вручную; `names.txt` нужно пересоздавать кнопкой после больших обновлений билда игры.
+- **Документы:** `PROJECT_STATE.md`, `README.md`, `ui/README.md`, `ui/six-radio-editor/README.md`, `docs/EDITOR_ADAPTER.md`,
+  `docs/KONCHELGA_ROADMAP.md`, `docs/RADIO_FULL_PICTURE.md`, `mods/konchelga_radio/README.md`, память.
+
 ## Сессия 124 (25.12.2026) — доработки SIX Radio Editor по заявке владельца: выделение трека + Del + «Вернуть», RU/EN, базовый слой в «Моих радиостанциях», «Собрать мод» → Release, проверка пайплайна
 
 - **Заявка владельца (5 пунктов):** (1) клик по треку выделяет его, `Del` удаляет из плейлиста (+ честный список

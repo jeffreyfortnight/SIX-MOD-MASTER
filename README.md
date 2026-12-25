@@ -20,12 +20,20 @@ VISE `loaded=2, failed=0`; **11 строк `fix_commit`** (PM 6, MOB 5) — в �
 закрытия в 6:35. Причина и лечение — [`run62/ANALYSIS.md`](mods/konchelga_radio/evidence/run62/ANALYSIS.md),
 разбор прогона — [`run63/ANALYSIS.md`](mods/konchelga_radio/evidence/run63/ANALYSIS.md) (+ `summary.json`);
 слой **v0.47.0** не менялся (`audio.rpf` `54db809d…3ef6`), `session 123 CLOSED`, `archive_unchanged=true`.
-**SIX Radio Editor — готовое окно Windows (не браузер):** `ui/six-radio-editor/release/SIX-Radio-Editor.exe`
-(portable x64, 82,7 МБ, sha256 `ef7b19cf…091d`; двойной клик → окно «SIX RADIO EDITOR»). Сессия 124: два языка
-**RU/EN** (переключатель в настройках), «Мои радиостанции» с базовым слоем (POSHLAYA MOLLY, MOBLAND — read-only),
-выделение трека + `Del` + «Вернуть», «Собрать мод» сразу открывает вкладку **Release** (чекбоксы «В сборке»,
-«Уже в игре» / «Добавятся из проекта», Check/Build/Verify/Install/Rollback через `window.sixBridge`, пины, лог);
-конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` — см. [`ui/README.md`](ui/README.md).
+**SIX Radio Editor 0.2.0 — самодостаточная папка `SIX RADIO EDITOR` (сессия 125, готовое окно Windows):** готовые
+артефакты в `ui/six-radio-editor/release-dist/` (не в git): **`SIX RADIO EDITOR/SIX Radio Editor.exe`**, **`SIX-Radio-Editor-win-x64.zip`**
+(~181 МБ — один корень `SIX RADIO EDITOR/` внутри, для передачи другим) и **`SIX-Radio-Editor-Setup.exe`** (~145 МБ —
+установщик NSIS с выбором папки и деинсталлятором), хэши — в `release-dist/SHA256.txt` и [`ui/README.md`](ui/README.md).
+Внутри `resources/runtime/` уже лежат сборщик Python (20 модулей), базовый слой **v0.47.0** и официальный **`vicerpf`
+v0.13.0** — репозиторий `SIX MOD MASTER` не нужен. При первом запуске у любого пользователя открывается мастер
+**CONNECT SIX RADIO EDITOR** из 5 шагов без пункта `SIX MOD MASTER`: живые проверки введённых путей (ложные ошибки VODKA и
+игры устранены), автоопределение и установка в 1 клик Python 3.12.10+Pillow, ffmpeg/ffprobe и списка имён (`vicerpf names
+build`), кнопка установки загрузчика (`vicerpf mod loader`), RU/EN. «Династии» и музыки у нового пользователя нет (`userData`
+в `<home>/profile`), вкладка «Редактор» чистая без иконки/названия станции; в «Настройках» — панель «Диск и временные файлы»
+с безопасной очисткой. Подробно — [`ui/README.md`](ui/README.md), [`ui/six-radio-editor/README.md`](ui/six-radio-editor/README.md),
+[`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md) и `CHANGELOG.md` (сессия 125). Ранее (сессия 124): два языка **RU/EN**,
+«Мои радиостанции» с базовым слоем (POSHLAYA MOLLY, MOBLAND — read-only), выделение трека + `Del` + «Вернуть», вкладка
+**Release** (чекбоксы «В сборке», Check/Build/Verify/Install/Rollback через `window.sixBridge`).
 - **SIX Radio Editor, ступень 2 + Electron-мост (сессия 120):** `editor_build.py` (сборка слоя из `six.radio.source/1`
   и бандла `six.radio.project/1`: AWC, объекты, `BankSizes`, ZMT, иконка 768→512, локали, install/rollback `vodka`/`custom`),
   адаптер ступени 2, `ui/six-radio-editor/{bridge-core,preload,desktop}.cjs`; `session.py tests` 309 OK, node 12/12,

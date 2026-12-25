@@ -80,9 +80,20 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
   Release (чекбоксы «В сборке», демо Chaos FM вне сборки по умолчанию, предупреждение о колесе 27+). Проверено:
   node 15/15, `session.py tests` 312 OK (skipped 56), Playwright-смоук Electron-окна (реальный `plan` 2 станций с
   пинами) и упакованного `win-unpacked` — PASS; portable EXE `release/SIX-Radio-Editor.exe` 82 682 701 Б, sha256
-  `ef7b19cf…091d`. Детали — `CHANGELOG.md` сессия 124, `ui/README.md`.
+  `ef7b19cf…091d` (сессия 125: заменён форматом `release-dist/SIX RADIO EDITOR` + ZIP + NSIS Setup). Детали — `CHANGELOG.md` сессия 124, `ui/README.md`.
+- **UI (сессия 125, 0.2.0 — самодостаточная раздача):** `scripts/prepare-runtime.mjs` упаковывает в `resources/runtime/`
+  замыкание `editor_build.py` (20 модулей), базовый слой v0.47.0 и официальный **`vicerpf` v0.13.0** (SHA-256 пин + живой
+  `SHA256SUMS`), больше не нужен репозиторий `SIX MOD MASTER` (`SIX_BASE_STAGING`, `SIX_VICERPF` и др. env-переопределения в
+  `editor_adapter.py`/`editor_build.py`; `_canon_label_map` для имён лейблов в `.zldbmt` JSON нового `vicerpf`). Мастер
+  первого запуска `CONNECT SIX RADIO EDITOR` (5 шагов, без `SIX MOD MASTER`, `setupDone` гейт, live-проверки введённых путей,
+  нормализация `VODKA\mods` и `.exe`, кнопки «в 1 клик» Python+Pillow / ffmpeg / `vicerpf names build` и кнопка установки
+  `vicerpf_mods.dll` через `vicerpf mod loader`); чистый профиль (`userData` в `<home>/profile`, без «Династии») и пустой
+  «Редактор» без иконки/названия/плеера; безопасная очистка временных файлов в настройках. Проверено: node 27/27,
+  `session.py tests` 313 OK, vicerpf v0.13.0 18 OK, NSIS install/uninstall `/S` rc=0, Playwright-смоук упакованного EXE
+  `SMOKE_ALL_OK` (детали и SHA-256 — `CHANGELOG.md` сессия 125, `ui/README.md`). Игра и VODKA не менялись.
 - **Потом:** свой отдельный `.rpf` пак вместо временного хоста `flash_fm.rpf`; правка базовых станций в редакторе
-  (режим `replace` в сборщике); ротация staging-сборок; свои джинглы (по желанию); локализация строк названий под
+  (режим `replace` в сборщике); опциональная авто-ротация staging-сборок (ручная чистка уже есть); подпись кода (Authenticode);
+  свои джинглы (по желанию); локализация строк названий под
   каждую локаль; покрытие `VOICE_WATCH` (проба v0.42.0 не знает ключ beamer `0xB1FA7D86` — его банк виден по
   `p1c0=0x1380`); A2 (D66) при рецидиве.
 

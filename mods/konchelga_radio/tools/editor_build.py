@@ -127,13 +127,38 @@ I_TOL = 0.3
 MIN_DURATION_MS = 1500
 LOUDNESS_MAX_ITERS = 12
 
-DEFAULT_VICERPF = WORK / "vicerpf-src/target/release/vicerpf.exe"
-DEFAULT_GAME_DIR = Path(os.environ.get("SIX_GAME_DIR", r"C:\unreal_project\jeff_alpha_project"))
-DEFAULT_VODKA_MODS = Path(r"C:\unreal_project\VODKA\mods")
+def _env_path(name: str, default: str | Path) -> Path:
+    """Folder/binary override from the environment (set by the SIX Radio Editor first-run setup).
+
+    Relative values are resolved against the repository root; an unset/blank variable keeps `default`.
+    """
+    raw = os.environ.get(name)
+    if raw is not None and raw.strip():
+        p = Path(raw.strip()).expanduser()
+        return p if p.is_absolute() else (REPO / p)
+    return Path(default)
+
+
+def _default_vicerpf() -> Path:
+    """vicerpf binary: SIX_VICERPF env -> bundled `<runtime>/vicerpf/vicerpf.exe` -> dev repo build."""
+    if os.environ.get("SIX_VICERPF", "").strip():
+        return _env_path("SIX_VICERPF", WORK / "vicerpf-src/target/release/vicerpf.exe")
+    bundled = MOD / "vicerpf" / "vicerpf.exe"
+    if bundled.is_file():
+        return bundled
+    return WORK / "vicerpf-src/target/release/vicerpf.exe"
+
+
+# Every path below is environment-overridable so the editor can target a user's own folders
+# (bridge-config.json -> SIX_GAME_DIR / SIX_VODKA_MODS / SIX_VICERPF / SIX_BASE_STAGING).
+# In a standalone SIX Radio Editor bundle `MOD` is `<runtime>`, which carries base-layer/ and vicerpf/.
+DEFAULT_VICERPF = _default_vicerpf()
+DEFAULT_GAME_DIR = _env_path("SIX_GAME_DIR", r"C:\unreal_project\jeff_alpha_project")
+DEFAULT_VODKA_MODS = _env_path("SIX_VODKA_MODS", r"C:\unreal_project\VODKA\mods")
 GAME_EXE_NAME = "game_scarlett_master.exe"
 GAME_PROC_NAMES = ("game_scarlett_master.exe",)
 
-DEFAULT_BASE_STAGING = ea.DEFAULT_STAGING
+DEFAULT_BASE_STAGING = _env_path("SIX_BASE_STAGING", ea.DEFAULT_STAGING)
 
 VICERPF_TIMEOUT = 1800
 CHECK_TIMEOUT = 300
@@ -203,17 +228,55 @@ def default_cache_dir() -> Path:
 
 
 def find_ffmpeg() -> tuple[Path | None, Path | None]:
-    ff = os.environ.get("SIX_FFMPEG")
-    fp = os.environ.get("SIX_FFPROBE")
+    ff = os.environ.get("SIX_FFMPEG", "").strip()
+    fp = os.environ.get("SIX_FFPROBE", "").strip()
     ff_path = Path(ff) if ff else Path(r"C:\ffmpeg\bin\ffmpeg.exe")
     fp_path = Path(fp) if fp else Path(r"C:\ffmpeg\bin\ffprobe.exe")
+    if not ff_path.is_file() or not fp_path.is_file():
+        # Managed one-click install location (inside SIX_EDITOR_HOME) and optional bundled folder.
+        home = default_editor_home()
+        for d in (home / "tools" / "ffmpeg" / "bin", home / "tools" / "ffmpeg",
+                  MOD / "ffmpeg" / "bin", Path(r"C:\ffmpeg\bin")):
+            if (d / "ffmpeg.exe").is_file() and (d / "ffprobe.exe").is_file():
+                ff_path, fp_path = d / "ffmpeg.exe", d / "ffprobe.exe"
+                break
     if not ff_path.is_file():
         w = shutil.which("ffmpeg")
-        ff_path = Path(w) if w else ff_path
+        if w:
+            ff_path = Path(w)
     if not fp_path.is_file():
         w = shutil.which("ffprobe")
-        fp_path = Path(w) if w else fp_path
+        if w:
+            fp_path = Path(w)
     return (ff_path if ff_path.is_file() else None), (fp_path if fp_path.is_file() else None)
+
+
+def find_vicerpf_names() -> Path | None:
+    """The entry-name list vicerpf needs to convert radiostationmetadata.zmt to XML.
+
+    Order: SIX_VICERPF_NAMES (set by the editor setup / bridge-config.json namesFile), native
+    VICERPF_NAMES, vicerpf's own data folder (`%LOCALAPPDATA%\\vicerpf\\names.txt`, created once by
+    `vicerpf names build <game folder>`), then `<repo>/work/vicerpf-names.txt` for a copy kept in the repo.
+    Returns None when no readable list exists (build_layer then fails early with an actionable error).
+    """
+    cands: list[Path] = []
+    for key in ("SIX_VICERPF_NAMES", "VICERPF_NAMES"):
+        raw = os.environ.get(key)
+        if raw and raw.strip():
+            p = Path(raw.strip()).expanduser()
+            cands.append(p if p.is_absolute() else (REPO / p))
+    cands.append(default_editor_home() / "tools" / "names.txt")
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        cands.append(Path(local) / "vicerpf" / "names.txt")
+    cands.append(WORK / "vicerpf-names.txt")
+    for p in cands:
+        try:
+            if p.is_file() and p.stat().st_size > 0:
+                return p.resolve()
+        except OSError:
+            continue
+    return None
 
 
 def _creationflags() -> int:
@@ -1240,6 +1303,24 @@ def build_zmt_from_staged(staged_zmt: bytes, new_station_pairs: list[tuple[int, 
 
 
 # --------------------------------------------------------------------------- labels patch
+_LABEL_HEX_KEY_RE = re.compile(r"^0[xX]([0-9a-fA-F]{1,8})$")
+
+
+def _canon_label_map(d: dict[str, Any]) -> dict[str, str]:
+    """Normalize text-table JSON keys to canonical `0xXXXXXXXX` label hashes.
+
+    vicerpf <=0.4 wrote hex keys only; vicerpf >=0.13 writes known label names (e.g. `csc_mlm_dlvr3`)
+    where the name list knows them. Binary .zldbmt stores only the joaat label hash, so compare by hash.
+    """
+    out: dict[str, str] = {}
+    for k, v in d.items():
+        ks = str(k)
+        m = _LABEL_HEX_KEY_RE.match(ks)
+        h = int(m.group(1), 16) if m else (na.joaat(ks) & 0xFFFFFFFF)
+        out[f"0x{h:08X}"] = v
+    return out
+
+
 def patch_labels(stage: Path, label_spec: list[dict[str, Any]]) -> dict[str, Any]:
     """Merge track S/A + title + per-locale station-name keys into all 13 locales' JSON dicts."""
     t_add: dict[str, str] = {}
@@ -1477,7 +1558,8 @@ def build_layer(sources: list[Path], out_dir: Path, *,
     if out_dir.exists():
         raise BuildFailure(f"output staging already exists (refusing to overwrite): {out_dir}", exit_code=2)
     for label, other in (("base staging", base_staging), ("game folder", game_dir),
-                         ("VODKA folder", Path(r"C:\unreal_project\VODKA")),
+                         ("VODKA folder", DEFAULT_VODKA_MODS.parent),
+                         ("editor runtime", MOD.resolve()),
                          ("AWC cache", cache_dir)):
         if _paths_overlap(out_dir, other):
             raise BuildFailure(f"out_dir {out_dir} overlaps {label} {other} — refusing", exit_code=2)
@@ -1495,12 +1577,22 @@ def build_layer(sources: list[Path], out_dir: Path, *,
     if ff_bin is None or not Path(ff_bin).is_file():
         raise BuildFailure("ffmpeg binary not found", exit_code=2)
     ff_bin = Path(ff_bin).resolve()
+    # vicerpf cannot convert radiostationmetadata.zmt to XML without its entry-name list. Make that a
+    # clear early env error instead of the cryptic "expected 1 converted ZMT XML, got 0" later.
+    names = find_vicerpf_names()
+    if names is None:
+        raise BuildFailure(
+            "vicerpf names list not found (needed to convert radiostationmetadata.zmt): run "
+            "`vicerpf names build <game folder>` once (writes %LOCALAPPDATA%\\vicerpf\\names.txt), "
+            "or set SIX_VICERPF_NAMES / VICERPF_NAMES to a names.txt file",
+            {"ok": False, "stage": "env", "code": "vicerpf_names_missing"}, exit_code=2)
+    os.environ["VICERPF_NAMES"] = str(names)
 
     wparent = Path(work_parent).resolve() if work_parent is not None else out_dir.parent
     wparent.mkdir(parents=True, exist_ok=True)
     if wparent == out_dir or out_dir in wparent.parents:
         raise BuildFailure(f"temp work parent {wparent} must not be inside out_dir {out_dir}", exit_code=2)
-    for bad in (game_dir, Path(r"C:\unreal_project\VODKA\mods")):
+    for bad in (game_dir, DEFAULT_VODKA_MODS, MOD.resolve(), Path(base_staging).resolve()):
         if _paths_overlap(wparent, bad):
             raise BuildFailure(f"temp work parent {wparent} overlaps protected folder {bad}", exit_code=2)
 
@@ -1933,10 +2025,10 @@ def verify_installed(expected_dir: Path, mods_dir: Path, *,
             fg = _convert_files(vicerpf, f"{idr}/{lang_rel}/global.zldbmt", out_g, exe, "global.zldbmt.json")
             if len(ft) != 1 or len(fg) != 1:
                 raise BuildFailure(f"{loc}: vicerpf convert produced unexpected JSON count ({len(ft)}, {len(fg)})")
-            tj = json.loads(ft[0].read_text(encoding="utf-8"))
-            gj = json.loads(fg[0].read_text(encoding="utf-8"))
-            st_t = json.loads((expected_dir / f"data.rpf/{lang_rel}/trackid.zldbmt.json").read_text(encoding="utf-8"))
-            st_g = json.loads((expected_dir / f"data.rpf/{lang_rel}/global.zldbmt.json").read_text(encoding="utf-8"))
+            tj = _canon_label_map(json.loads(ft[0].read_text(encoding="utf-8")))
+            gj = _canon_label_map(json.loads(fg[0].read_text(encoding="utf-8")))
+            st_t = _canon_label_map(json.loads((expected_dir / f"data.rpf/{lang_rel}/trackid.zldbmt.json").read_text(encoding="utf-8")))
+            st_g = _canon_label_map(json.loads((expected_dir / f"data.rpf/{lang_rel}/global.zldbmt.json").read_text(encoding="utf-8")))
             t_kept = all(tj.get(k) == v for k, v in st_t.items())
             g_kept = all(gj.get(k) == v for k, v in st_g.items())
             stock_kept = tj.get(b46.STOCK_TRACKID_CHECK_KEY) == st_t.get(b46.STOCK_TRACKID_CHECK_KEY)
@@ -2126,9 +2218,10 @@ def validate_target_paths(mods_dir: Path, *, game_dir: Path, staging_dir: Path |
         raise BuildFailure(f"refusing filesystem/drive root as mods_dir: {md}", exit_code=2)
     if _paths_overlap(md, gd):
         raise BuildFailure(f"mods_dir {md} overlaps the game folder {gd} — refusing (game folder is read-only)", exit_code=2)
-    if md == REPO.resolve() or md in REPO.resolve().parents:
+    if MOD.name == "konchelga_radio" and (md == REPO.resolve() or md in REPO.resolve().parents):
         raise BuildFailure(f"refusing mods_dir {md}: repository root or its parent", exit_code=2)
-    for prot in (DEFAULT_BASE_STAGING.resolve(), (WORK / "vicerpf-src").resolve(), (WORK / "probe").resolve()):
+    for prot in (MOD.resolve(), DEFAULT_BASE_STAGING.resolve(),
+                 Path(DEFAULT_VICERPF).resolve().parent, (WORK / "probe").resolve()):
         if _paths_overlap(md, prot):
             raise BuildFailure(f"mods_dir {md} overlaps protected project path {prot}", exit_code=2)
     if staging_dir is not None and _paths_overlap(md, Path(staging_dir).resolve()):
@@ -2140,6 +2233,8 @@ def validate_target_paths(mods_dir: Path, *, game_dir: Path, staging_dir: Path |
 
 def check_vodka_sessions_closed(mods_dir: Path) -> None:
     if Path(mods_dir).resolve() != DEFAULT_VODKA_MODS.resolve():
+        return
+    if not WORK.is_dir():
         return
     ready: list[str] = []
     for sj in sorted(WORK.glob("session*/session.json")):
@@ -2548,6 +2643,7 @@ def targets_status(*, profile: str = "vodka", custom_mods_dir: Path | str | None
             mj_info["error"] = str(e)
     ia = mods_dir / "rpf/audio.rpf"
     ff = find_ffmpeg()[0]
+    names = find_vicerpf_names()
     return {
         "ok": True, "target": target,
         "installed_mods_json": mj_info,
@@ -2566,6 +2662,8 @@ def targets_status(*, profile: str = "vodka", custom_mods_dir: Path | str | None
             "game_dir": str(Path(game_dir).resolve()),
             "game_exe_exists": (Path(game_dir) / GAME_EXE_NAME).is_file(),
             "ffmpeg": str(ff) if ff else None,
+            "names": str(names) if names else None,
+            "names_exists": names is not None,
             "state_dir": str(default_state_dir()), "cache_dir": str(default_cache_dir()),
         },
     }

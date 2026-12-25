@@ -38,43 +38,46 @@ export type Station = {
   nameLocales?: Partial<Record<Locale, string>>;
   /** Keep original track loudness (skip -10.3 LUFS normalization). */
   keepOriginalLoudness?: boolean;
-  /** Built-in demo station with synthesized tracks; excluded from the build unless included is true. */
-  demo?: boolean;
-  /** Explicit build inclusion. When undefined: normal stations are included, demo stations are not. */
+  /** Explicit build inclusion in the Release tab. When undefined the station is included. */
   included?: boolean;
 };
-export const isIncluded = (s: Station) => s.included ?? !s.demo;
+export const isIncluded = (s: Station) => s.included ?? true;
 export const uid = () => crypto.randomUUID();
-export const demo: Station = {
-  id: "chaos",
-  name: "Chaos FM",
-  cover: "./chaos.jpg",
-  demo: true,
-  tracks: [
-    "Powder Keg",
-    "Under the City",
-    "Burn It Down",
-    "Violet Storm",
-    "Toxic Playground",
-    "Last Ride",
-  ].map((title, i) => ({
-    id: `d${i}`,
-    title,
-    artist: [
-      "Neon Riot",
-      "Ekko Drift",
-      "Ash & Ember",
-      "VØID",
-      "Acid Monkey",
-      "Night Circuit",
-    ][i],
-    art: `./art${i}.jpg`,
-    file: `./demo${i}.mp3`,
-    format: "MP3",
-    seconds: [47.28, 53.88, 56.94, 50.58, 47.71, 49.71][i],
-    size: [284, 323, 342, 304, 287, 299][i] * 1000,
-  })),
-};
+
+/**
+ * Load stored stations (idb `six-v1`) into the current clean-slate model.
+ * Older builds shipped a built-in "Chaos FM" demo station (id "chaos", `demo: true`, tracks whose
+ * file is `./demoN.mp3` and art `./artN.jpg`). The demo is gone for good: its synthesized tracks
+ * and cover are dropped, while anything the user added to that station is kept as a normal station
+ * (with an empty cover, since the demo cover no longer exists). A demo-only station is removed.
+ */
+export function migrateStations(raw: unknown): Station[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Station[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const s = item as Station & { demo?: boolean };
+    if (typeof s.id !== "string" || !s.id || !Array.isArray(s.tracks)) continue;
+    const legacyDemo = s.demo === true || s.id === "chaos";
+    const cover = typeof s.cover === "string" && s.cover !== "./chaos.jpg" ? s.cover : "";
+    let tracks = s.tracks.filter((x): x is Track => Boolean(x) && typeof x === "object");
+    if (legacyDemo) {
+      tracks = tracks
+        .filter((x) => !(typeof x.file === "string" && /^\.\/demo\d+\.mp3$/.test(x.file)))
+        .map((x) =>
+          typeof x.art === "string" && /^\.\/art\d+\.jpg$/.test(x.art)
+            ? { ...x, art: undefined }
+            : x,
+        );
+      if (!tracks.length) continue;
+    }
+    const rest: Station & { demo?: boolean } = { ...s, cover, tracks };
+    delete rest.demo;
+    if (legacyDemo) delete rest.included;
+    out.push(rest);
+  }
+  return out;
+}
 export const time = (s: number) =>
   [Math.floor(s / 60), Math.floor(s % 60)]
     .map((n) => String(n).padStart(2, "0"))

@@ -1,80 +1,17 @@
+// Generates the clean SIX RADIO EDITOR application icon (public/icon.png) from the SIX logo mark.
+// The old demo track/cover generator is removed: SIX Radio Editor ships with no bundled music or demo art.
 import sharp from "sharp";
-import { Mp3Encoder } from "@breezystack/lamejs";
-import fs from "node:fs";
-const src = sharp("public/albums.jpg").resize(900, 600);
-const sheet = await src.png().toBuffer();
-for (let i = 0; i < 6; i++)
-  await sharp(sheet)
-    .extract({
-      left: (i % 3) * 300 + 6,
-      top: Math.floor(i / 3) * 300 + 6,
-      width: 288,
-      height: 288,
-    })
-    .resize(180)
-    .toFile(`public/art${i}.jpg`);
-await sharp("public/chaos.jpg").resize(512).toFile("public/icon.png");
-const dust = Buffer.alloc(512 * 512);
-for (let i = 0; i < dust.length; i++) dust[i] = Math.random() * 255;
-await sharp(dust, { raw: { width: 512, height: 512, channels: 1 } })
-  .jpeg()
-  .toFile("public/dust.jpg");
-let rate = 24000,
-  tau = 2 * Math.PI;
-for (let k = 0; k < 6; k++) {
-  const encoder = new Mp3Encoder(1, rate, 48),
-    data = [],
-    beat = 60 / [122, 107, 135, 95, 141, 116][k],
-    len = beat * [96, 96, 128, 80, 112, 96][k],
-    base = [55, 65.4, 49, 73.42, 61.73, 58.27][k];
-  const notes = [0, 7, 12, 15, 19, 15, 10, 7, 0, 3, 12, 7, 17, 15, 12, 7],
-    roots = [0, -4, 3, -2, -5, -2, 0, 3];
-  for (let p = 0; p < len * rate; p += 1152) {
-    const buffer = new Int16Array(1152);
-    for (let j = 0; j < 1152; j++) {
-      let t = (p + j) / rate,
-        b = t / beat,
-        h = (b % 1) * beat,
-        step = (b * 4) | 0,
-        u = h % (beat / 4),
-        s = ((b + 1) % 2) * beat,
-        bar = (b / 4) | 0;
-      let f = base * 2 ** (roots[(bar + k) % 8] / 12),
-        n = f * 2 ** (notes[(step * (k * 2 + 1) + k) % 16] / 12) * 4;
-      const sin = Math.sin,
-        exp = Math.exp,
-        noise = Math.random() - 0.5;
-      let kick = sin(tau * (48 * h - 2 * exp(-h * 40))) * exp(-h * 13),
-        snare = (noise + sin(1190 * s) * 0.4) * exp(-s * 22),
-        hat = noise * exp(-u * 83);
-      let bass =
-        (sin(tau * f * h) + 0.22 * sin(tau * f * h * 3)) *
-        exp(-h * 3) *
-        Math.min(1, h * 25);
-      let lead =
-        sin(tau * n * u + 0.6 * sin(2 * tau * n * u)) *
-        exp(-u * 17) *
-        Math.min(1, u * 180) *
-        (step % 3 === 1 ? 0.45 : 1);
-      let pad =
-        (sin(tau * f * 2 * t) +
-          sin(tau * 3 * f * t) +
-          sin(tau * 2.002 * f * t)) *
-        sin((Math.PI * (b % 4)) / 4);
-      buffer[j] =
-        Math.tanh(
-          kick * 0.82 +
-            snare * 0.45 +
-            hat * 0.34 +
-            bass * 0.64 +
-            lead * (bar % 8 === 6 ? 0 : 0.28) +
-            pad * 0.1,
-        ) *
-        26600 *
-        Math.max(0, Math.min(1, t * 20, (len - t) * 0.7));
-    }
-    data.push(Buffer.from(encoder.encodeBuffer(buffer)));
-  }
-  data.push(Buffer.from(encoder.flush()));
-  fs.writeFileSync(`public/demo${k}.mp3`, Buffer.concat(data));
-}
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect x="8" y="8" width="496" height="496" rx="108" fill="#0d101b"/>
+  <rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#2a3047" stroke-width="10"/>
+  <g transform="translate(36,118) scale(4.4)">
+    <path d="M1 54L23 49 14 49 78 40 56 46 96 41 71 48 82 48 9 59 27 54Z" fill="#ff2585"/>
+    <path d="M43 8L37 18 38 15Q26 16 17 23Q41 20 33 33Q26 44 1 49L6 44 1 46 7 36 8 39Q18 37 23 32Q-2 36 8 23L4 25Q15 11 43 8ZM48 10L59 6 41 43 32 45 35 39 31 43ZM58 9L70 5 72 16 94 1 85 10 100 3 76 25 87 43 73 38 68 30 43 49 49 41 44 43 64 22Z" fill="#ffffff"/>
+  </g>
+  <rect x="96" y="398" width="320" height="18" rx="9" fill="#ff2585"/>
+  <rect x="186" y="432" width="140" height="8" rx="4" fill="#49e7ee"/>
+</svg>`;
+
+await sharp(Buffer.from(svg)).png().toFile("public/icon.png");
+console.log("public/icon.png written (SIX logo mark)");

@@ -14,6 +14,7 @@ import json
 import math
 import os
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -238,6 +239,36 @@ class TargetAndPathSafetyTests(unittest.TestCase):
         self.assertFalse(st["installed_mods_json"]["exists"])
         self.assertFalse(st["rollback_available"])
         self.assertFalse(mods.exists())
+
+    def test_env_overrides_paths_in_fresh_process(self):
+        """First-run setup passes user folders via SIX_* env vars; a fresh CLI process must honor them."""
+        fake = self.tmp
+        (fake / "vodka" / "mods" / "rpf").mkdir(parents=True)
+        (fake / "game").mkdir()
+        (fake / "game" / "game_scarlett_master.exe").write_bytes(b"")
+        env = dict(os.environ)
+        env.update({
+            "SIX_VODKA_MODS": str(fake / "vodka" / "mods"),
+            "SIX_GAME_DIR": str(fake / "game"),
+            "SIX_BASE_STAGING": str(fake / "staging"),
+            "SIX_VICERPF": str(fake / "vicerpf.exe"),
+        })
+        r = subprocess.run([sys.executable, str(HERE / "editor_build.py"), "targets", "--profile", "vodka",
+                            "--state-dir", str(fake / "state")],
+                           capture_output=True, text=True, env=env, cwd=str(HERE), timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        d = json.loads(r.stdout)
+        self.assertTrue(d["ok"])
+        self.assertEqual(Path(d["target"]["mods_dir"]), (fake / "vodka" / "mods").resolve())
+        self.assertTrue(d["target"]["is_real_vodka"])
+        self.assertEqual(Path(d["defaults"]["game_dir"]), (fake / "game").resolve())
+        self.assertEqual(Path(d["defaults"]["base_staging"]), (fake / "staging").resolve())
+        self.assertEqual(Path(d["defaults"]["vicerpf"]), (fake / "vicerpf.exe").resolve())
+        self.assertTrue(d["defaults"]["game_exe_exists"])
+        self.assertEqual(Path(d["state_dir"]), (fake / "state").resolve())
+        # installation safety still refuses the game folder when the VODKA mods dir is pointed at it
+        with self.assertRaises(eb.BuildFailure):
+            eb.validate_target_paths(fake / "game" / "mods", game_dir=fake / "game")
 
 
 @unittest.skipUnless(STAGING_OK, f"staging layer not present: {STAGING}")

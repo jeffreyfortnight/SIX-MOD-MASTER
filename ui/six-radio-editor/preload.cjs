@@ -25,6 +25,14 @@ const sixBridge = {
   cancel: (payload) => invoke("six:cancel", payload),
   iconFromUrl: (url) => invoke("six:icon-from-url", { url: String(url) }),
   library: () => invoke("six:library"),
+  setup: () => invoke("six:setup"),
+  checkSetup: (payload) => invoke("six:setup-check", payload || {}),
+  saveSetup: (payload) => invoke("six:setup-save", payload || {}),
+  setupAction: (payload) => invoke("six:setup-action", payload || {}),
+  storageInfo: () => invoke("six:storage-info"),
+  cleanupTemp: () => invoke("six:cleanup-temp"),
+  openPath: (p) => invoke("six:open-path", { path: String(p || "") }),
+  pickFolder: (payload) => invoke("six:pick-folder", payload || {}),
   onEvent: (callback) => {
     if (typeof callback !== "function") throw new TypeError("onEvent callback must be a function");
     const listener = (_event, data) => {

@@ -1366,3 +1366,53 @@ SIX Radio Editor, плюс задача расширения UI колеса, е
   `release/win-unpacked/` = байт-в-байт; Playwright-смоук упакованного `win-unpacked\SIX Radio Editor.exe` (3 вкладки,
   `sixBridge.library()`, POSHLAYA MOLLY + MOBLAND с иконками) — PASS. **Не проверено:** реальные Build/Install/Rollback
   из GUI (закрытая игра, за владельцем); правка базовых станций.
+
+## 22. Сессия 125 (25.12.2026) — SIX Radio Editor 0.2.0: самодостаточная папка `SIX RADIO EDITOR`, мастер первого запуска, однокликовые инструменты, чистый профиль и очистка диска
+
+- **Одна папка для передачи другим (без `SIX MOD MASTER`):** `ui/six-radio-editor/release-dist/` содержит готовую папку
+  `SIX RADIO EDITOR/` (запуск `SIX Radio Editor.exe`), `SIX-Radio-Editor-win-x64.zip` (~181 МБ, единственный корень в архиве —
+  `SIX RADIO EDITOR`) и `SIX-Radio-Editor-Setup.exe` (~145 МБ, NSIS с выбором папки, ярлыками и деинсталлятором), хэши в
+  `SHA256.txt`. В `resources/runtime/` лежат 20 Python-файлов сборщика (`editor_build.py` и локальные импорты), проверенный
+  базовый слой **v0.47.0**, официальный **`vicerpf` v0.13.0** (обновление с dev-билда `work/vicerpf-src`; zip SHA-256 пин
+  `9ba3f8a6…9df28` + кросс-чек живого `SHA256SUMS`), `editor_library.json` и иконки. `editor_build.py`/`editor_adapter.py`
+  читают пути через `SIX_*` env и находят встроенные `<runtime>/base-layer` и `<runtime>/vicerpf/vicerpf.exe`; адаптер
+  `_canon_label_map` сравнивает лейблы по `joaat`-хэшу (совместимость с именами лейблов в `.zldbmt` JSON нового vicerpf).
+- **Мастер `CONNECT SIX RADIO EDITOR`:** видят владелец и каждый новый пользователь (флаг `setupDone` в `bridge-config.json`;
+  повторный вход через «Настройки → Папки и подключение»). Пункта «SIX MOD MASTER folder» нет. 5 шагов — VODKA, папка игры,
+  Python+Pillow, ffmpeg/ffprobe, список имён. Причина ложных ошибок VODKA/игры со скриншотов: поля показывали автоопределённые
+  пути, а проверялся старый сохранённый конфиг моста. Исправлено live-проверкой `checkSetup(draft)` по текущему вводу без записи
+  файла настроек; `VODKA\mods` и путь к `game_scarlett_master.exe` нормализуются в корни папок. Отсутствие `vicerpf_mods.dll`
+  — предупреждение и кнопка «Установить загрузчик» (`vicerpf mod loader` официального `vicerpf`, качает свежий DLL из
+  `0x000NULL/vicerpf-modloader`, последний `v0.2.6`, с проверкой SHA-256, при закрытой игре). Папка игры — строго read-only.
+- **Что ещё используется помимо `vicerpf`, и VISE:** (1) игровой мод-загрузчик `vicerpf_mods.dll` (тот же `vicerpf mod loader`
+  ставит совместимую версию); (2) Python 3.10+ с пакетом **Pillow** — скрытая зависимость иконок/обложек (теперь проверяется
+  явно и ставится в 1 клик вместе с Python **3.12.10** изолированно в `<home>/tools/python`); (3) **ffmpeg/ffprobe** (1 клик —
+  проверенная по `.sha256` сборка `gyan.dev`, распаковка только двух `.exe` через встроенный `zip-extract.cjs` с CRC32 и
+  защитой от zip-slip); (4) системный `tasklist` для проверки закрытия игры; (5) онлайн-источники при кнопках установки
+  (`python.org`, `gyan.dev`, GitHub Releases vicerpf; для онлайн-списка имён — список имён из MIT ViceViewerVI через
+  `vicerpf names build`). **VISE** (`letilav0/VISE`, последний `v0.9.10`) сборщиком не вызывается и не входит в пакет —
+  это скриптовый расширитель Luau/`.asi` в VODKA для хуков/проб внутри игры; обновляется через VODKA launcher (Mods → VISE)
+  или `Install-VISE.cmd`.
+- **Никакой музыки у нового пользователя:** причина «Династии» — общий `userData` Electron (`%APPDATA%\SIX Radio Editor`,
+  IndexedDB `idb-keyval` ключ `six-v1`) + безусловный показ `<Player>` с первым треком. Теперь `userData` = `<home>/profile`
+  (задаётся до старта Electron; старая папка `%APPDATA%\SIX Radio Editor` не используется), `<Player>` не рендерится при
+  открытом мастере или пустой библиотеке, «Редактор» — текстовый онбординг без декоративной иконки и без названия станции.
+  Демо-mp3 и старые обложки удалены из `public/` и git.
+- **Настройки → «Диск и временные файлы»:** 8 пронумерованных/подписанных зон (`profile`, `staging-builds`, `cache`,
+  `downloads`, `tools`, `state`, `backups`, общий `home`) с путями, размерами и метками «ЧИСТИТСЯ» / «НЕ УДАЛЯЕТСЯ». Кнопка
+  «Очистить временные файлы» удаляет только временные staging-папки (кроме активных job), аудио-кэш AWC, `downloads`, временные
+  `%TEMP%\six-plan-*`/`six-build-*`/`zmt_eb_*` и кэши Chromium; станции, музыка, настройки, `tools`, `state` и резервные копии
+  `backups` неприкосновенны; при активной задаче возвращается `task_running`. Помимо этого пользователю стоит знать про
+  внешний кэш индекса самого `vicerpf` (`%LOCALAPPDATA%\vicerpf\index`, до ~1 ГБ — создаётся инструментом vicerpf, редактор
+  его не трогает и при необходимости его можно удалить вручную).
+- **Что ещё важно перед распространением («что ещё упускаю»):** нет подписи кода (SmartScreen у новых пользователей — нужен
+  сертификат Authenticode); нужен интернет для кнопок установки Python/ffmpeg/загрузчика и онлайн-генерации `names.txt`;
+  совместимость пары `vicerpf` ↔ `vicerpf_mods.dll` и включённые Native моды в VODKA; `names.txt` и базовый слой v0.47.0
+  привязаны к билду игры (`1.0.2.1` / VISE build) — после крупного патча игры `names.txt` пересоздаётся кнопкой, а базовый
+  слой должен соответствовать билду; место на диске под staging и `backups` (чистятся только вручную для backups); лицензии
+  и notices (`vicerpf` `LICENSE`/`THIRD_PARTY_NOTICES.md` уже в пакете, проверить права на фоновые картинки `zaun.jpg`/
+  `dust.jpg`/`ink.png`).
+- **Проверено (VODKA и игра не менялись):** tsc 0, Vite build OK, RU/EN 352 ключа, node 27/27, `session.py tests` 313 OK,
+  vicerpf v0.13.0 интеграция 18 OK; NSIS Setup `/S /D=<temp>` + деинсталлятор `/S` — rc=0 без остатков; Playwright-смоук
+  упакованного EXE на трёх изолированных `SIX_EDITOR_HOME` — **`SMOKE_ALL_OK`** (скриншоты `work/session125/smoke-*.png`).
+  GUI Build/Install/Rollback на закрытой игре — за владельцем.

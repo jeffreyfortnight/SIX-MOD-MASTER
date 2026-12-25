@@ -249,7 +249,8 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
   `library_invalid`/`tools_not_found` и `base_layer:null`.
 - `preload.cjs` — sandboxed preload (`contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`), отдаёт
   `window.sixBridge`: `isDesktop`, `info`, `targets`, `status`, `plan`, `build`, `verify`, `install`, `rollback`,
-  `cancel`, `iconFromUrl`, `library`, `onEvent(cb) → unsubscribe`. Никакого `fs`/`child_process` в renderer.
+  `cancel`, `iconFromUrl`, `library`, `onEvent(cb) → unsubscribe` (актуальный полный список методов мастера подключения
+  и диска в сессии 125 — в подразделе «Мост сессии 125» ниже). Никакого `fs`/`child_process` в renderer.
 - `desktop.cjs` — IPC-каналы `six:info|targets|status|plan|build|verify|install|rollback|cancel|icon-from-url|library`
   и события `six:event`; всё сводится в `Bridge`.
 - **Renderer (сессия 123):** `src/bridge.ts` — типизированный клиент `window.sixBridge` (`getBridge()` → `null` в
@@ -336,17 +337,75 @@ CLI: `targets | plan | build | verify | install | rollback`; stdout — толь
   POSHLAYA MOLLY и MOBLAND с иконками (data-URL, `naturalWidth > 0`) — PASS (`work/session124/pkg_smoke.cjs`).
 - **Не проверено:** реальные Build/Install/Rollback из GUI; правка базовых станций.
 
-## Дальше (после сессии 124)
+## Мост сессии 125 (0.2.0, самодостаточная раздача `SIX RADIO EDITOR`)
 
-1. **GUI-прогон владельцем:** Release → «Проверить (план)» → «Собрать слой» → «Установить в цель» → «Откатить» на
-   закрытой игре; после установки — короткий игровой прогон новой станции (колесо 27+, `wheel_capacity_unproven`).
-2. **Правка базовых станций (POSHLAYA MOLLY, MOBLAND):** нужен режим `replace` в `editor_adapter.py` /
-   `editor_build.py` (пересборка существующей станции в базовом слое вместо добавления новой); до этого они
-   read-only в библиотеке.
-3. **Обслуживание staging-сборок:** старые `%LOCALAPPDATA%\SIX Radio Editor\staging-builds\job_*` копятся (≈100+
-   МБ на сборку) — нужна чистка/ротация.
-4. **Свой `.rpf` пак** вместо временного хоста `flash_fm.rpf` (`AWC_HOST`/`TABLE1_PREFIX` в `editor_adapter.py` /
-   `editor_build.py`) — после чего staging перестанет зависеть от структуры стокового пака.
-5. **Другие лаунчеры:** профили целей, кроме `vodka`/`custom` (нужны правила загрузки модов их лаунчерами).
-6. **Ёмкость колеса > 26 станций:** `WheelPosition` +1000 проверен только на 2 станциях (24 колеса, 26 UI-слотов);
-   для 3-й и далее — игровой прогон по протоколу; `wheel_capacity_unproven` в плане — напоминание.
+- **Самодостаточность:** `editor_adapter.py` и `editor_build.py` больше не жёстко привязаны к репозиторию:
+  `DEFAULT_STAGING` = `SIX_BASE_STAGING` → `<runtime>/base-layer` → `work/session117/staging-v0.47.0`;
+  `DEFAULT_VICERPF` = `SIX_VICERPF` → `<runtime>/vicerpf/vicerpf.exe` → dev-билд; `SIX_GAME_DIR`, `SIX_VODKA_MODS`,
+  `SIX_FFMPEG`/`SIX_FFPROBE`, `SIX_VICERPF_NAMES`/`VICERPF_NAMES`, `SIX_EDITOR_HOME`, `SIX_EDITOR_CACHE_DIR`/
+  `SIX_EDITOR_STATE_DIR`/`SIX_EDITOR_BACKUP_DIR`. В пакете `MOD` = `<папка>/resources/runtime` (`tools/`, `base-layer/`,
+  `vicerpf/`, `editor_library.json`, `assets/icons/`, `evidence/build-v0330.json`, `runtime-manifest.json`).
+  Встроен официальный **`vicerpf` v0.13.0** (zip SHA-256 `9ba3f8a6313f943589366c3df5107cd8bef8e7ff44d7a54f8a5495ea0129df28`);
+  `editor_build.py` нормализует ключи `.zldbmt` JSON через `_canon_label_map` (поддерживает и имена лейблов из нового
+  vicerpf, и `0x…` ключи — сравнение по `joaat` хэшам). Проверено интеграционным прогоном с v0.13.0 (18 OK).
+- **`SETUP_KEYS` без `repoDir`:** `["vodkaDir","gameDir","pythonPath","ffmpegDir","namesFile","baseStaging","vicerpfPath"]`.
+  Любой `repoDir` во входных данных → `invalid_payload`; при чтении старого конфига ключ игнорируется/вычищается.
+  Отчёт `_setupReport(draft)`: поля `vodkaDir` (`ok` = папка лаунчера или `mods` есть; `mods/rpf` и `vicerpf_mods.dll` —
+  отдельные булевы, отсутствие loader идёт в `warnings: ["loader"]` и **не** блокирует `ready`), `gameDir` (проверка
+  `game_scarlett_master.exe`), `python` (`version`, `pillow`; отсутствие Pillow → код в `missing`), `ffmpeg` (`dir`,
+  `ffmpeg.exe`+`ffprobe.exe`), `names` (`path`, `exists`), `baseStaging`, `vicerpf`, `tools`, `bundled`, `ready`,
+  `missing`, `warnings`, `setupDone` (`cfg.setupDone === true` — именно этот флаг управляет первым блокирующим
+  показом мастера, а не `ready`, чтобы автоопределение на чистой машине всё равно показало мастер).
+- **Методы и IPC/preload:** `setup()`, `checkSetup(draft)` (live-проверка переданных полей без записи конфига;
+  `VODKA\mods` и `.exe`-путь нормализуются), `saveSetup(payload)` (whitelist ключей, нормализация путей, `setupDone`
+  булев, сохранение `toolsDir` из прежнего конфига, запись UTF-8 без BOM, возврат свежего отчёта). Каналы `six:setup`,
+  `six:setup-check`, `six:setup-save` (и прежний маршрут через `six:setup` с action — см. `desktop.cjs`/`preload.cjs`),
+  `six:setup-action` (`install_python`, `install_ffmpeg`, `build_names`, `install_loader` — single-flight
+  `_setupActionRunning`, прогресс/события `setup-action-start`/`setup-progress`/`setup-action-end` через `six:event`).
+  `six:storage-info` → `storageInfo()`, `six:cleanup-temp` → `cleanupTemp()` (`{code:"task_running"}` при активных
+  заданиях/установках, чистит только перечисленное в `ui/six-radio-editor/README.md` с исключением активных job и
+  сенситивных папок, вызывает `clearWebCache()`), `six:open-path` (только внутри `homeDir`, блокировка запуска
+  исполняемых расширений), `six:pick-folder` (с `defaultPath`).
+- **Однокликовые установки и пины:** Python `3.12.10` (`python.org`, SHA-256
+  `67b5635e80ea51072b87941312d00ec8927c4db9ba18938f7ad2d27b328b95fb`) в `<home>/tools/python` + `pip install Pillow`;
+  ffmpeg `ffmpeg-release-essentials.zip` (`gyan.dev`, проверка по живому `.sha256`) → только `ffmpeg.exe` и
+  `ffprobe.exe` в `<home>/tools/ffmpeg/bin` через `zip-extract.cjs` (CRC32 + защита от zip-slip); `build_names` →
+  `vicerpf names build <dir> --exe <exe> --names <target> --json`; `install_loader` → проверка пути игры и закрытой
+  игры → `vicerpf mod loader --mods <VODKA>/mods --exe <exe> --layer vodka --yes --json`. `_downloadToFile` лимитирует
+  размер, сверяет SHA-256 (пин или `.sha256`), при несовпадении удаляет файл и кидает ошибку.
+- **Изоляция `userData` и чистый профиль:** `desktop.cjs` до lock/`whenReady` делает `app.setPath("userData",
+  path.join(bridgeHome, "profile"))` (`bridgeHome` = `SIX_EDITOR_HOME` или `%LOCALAPPDATA%\SIX Radio Editor`).
+  Старый `%APPDATA%\SIX Radio Editor` с IndexedDB «Династии» больше не читается. При `showSetup` или отсутствии
+  треков `<Player>` не монтируется, `.studio.no-player` ставит `--foot: 0px`.
+
+## Проверено в сессии 125
+
+- `npx tsc --noEmit` 0 ошибок; `npm run build` OK (2 236.67 КБ); RU/EN 352/352 ключа.
+- `node --test bridge-core.test.cjs` **27/27 PASS** (см. `ui/six-radio-editor/README.md`).
+- `session.py tests` **313 OK** (`skipped=56`, Python 3.10); интеграция `editor_build` с официальным `vicerpf` v0.13.0
+  — **18 OK** (`work/session125/test_vicerpf013.log`).
+- Playwright-смоук упакованного `release-dist/SIX RADIO EDITOR/SIX Radio Editor.exe` на изолированных `SIX_EDITOR_HOME`
+  в `%TEMP%` (`work/session125/smoke-packaged.cjs`) — **`SMOKE_ALL_OK`** (3 прогона: новый пользователь → повторный с
+  тем же HOME → новый HOME). Проверены зелёный 5-шаговый мастер с `CONNECT SIX RADIO EDITOR`, отсутствие `SIX MOD MASTER`
+  в UI, отсутствие переполнений и усечённых подсказок на 1500×960 и 980×680, live-отказ на неверном VODKA без записи
+  конфига, приём `VODKA\mods` и пути `.exe`, пустой «Редактор» без плеера/иконки/названия/«Династии», 8 строк диска в
+  «Настройках», RU/EN, реальное удаление мусора из `cache/` с сохранностью `backups/`. Артефакты `release-dist/`:
+  `SIX-Radio-Editor-win-x64.zip` sha256 `61f55c831134c26e70302e702df6fb96a00dd1d3e59ebe1962cd9ad247f44274` (корень в
+  архиве — только `SIX RADIO EDITOR`), `SIX-Radio-Editor-Setup.exe` sha256 `d895d1e988cc745760462b73158271d1e94e6e6c3bbce77fa131628c6e418308`
+  (проверен реальный тихий `/S /D=...` в темп-папку и `/S` деинсталлятор — оба rc=0, без остатков ярлыков и реестра).
+- **Не проверено:** GUI Build/Install/Rollback владельцем; реальный сетевой `install_python` с нуля (пин и путь исправлены
+  и проверены статически); колесо 27+ в игре.
+
+## Дальше (после сессии 125)
+
+1. **GUI-прогон владельцем:** в 0.2.0 (`release-dist/SIX RADIO EDITOR/SIX Radio Editor.exe` или установленная через
+   `Setup.exe` копия) создать станцию → Check → Build → Install в `VODKA` (мастер позволяет сразу поставить загрузчик
+   `vicerpf mod loader`) на закрытой игре → игровой прогон новой станции (колесо 27+, `wheel_capacity_unproven`) → Rollback.
+2. **Правка базовых станций (POSHLAYA MOLLY, MOBLAND):** режим `replace` в `editor_adapter.py`/`editor_build.py`.
+3. **Чистка диска — ручная кнопка готова (сессия 125):** «Настройки → Очистить временные файлы» чистит staging, кэши и
+   временные папки безопасно; при желании позже добавить авто-лимит по возрасту/размеру `staging-builds` (например,
+   хранить N последних сборок), не удаляя последний собранный слой, на который ссылается карточка Release.
+4. **Подпись кода и лицензии:** Authenticode-сертификат для EXE и NSIS (убрать SmartScreen при передаче другим людям);
+   проверить права на фоновые текстуры `zaun.jpg`/`dust.jpg`/`ink.png` (`prepare.mjs` больше не используется в сборке).
+5. **Свой `.rpf` пак** вместо временного хоста `flash_fm.rpf` (`AWC_HOST`/`TABLE1_PREFIX`).
+6. **Другие лаунчеры:** профили целей кроме `vodka`/`custom`. **Ёмкость колеса > 26:** игровой прогон.

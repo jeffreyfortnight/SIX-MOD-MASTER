@@ -39,7 +39,6 @@ const ru = {
   "app.added": "Добавлено: {n}",
   "app.addedSkipped":
     "Добавлено: {ok} · пропущено повторов или неподдерживаемых файлов: {bad}",
-  "app.demoLoaded": "Демо-станция Chaos FM загружена",
   "app.trackDeleted": "Трек удалён из плейлиста",
   "app.copySuffix": "копия",
   "app.lastStationHint":
@@ -53,13 +52,11 @@ const ru = {
   "hero.rename": "Переименовать станцию",
   "hero.more": "Действия со станцией",
   "hero.build": "Собрать мод",
-  "hero.demoBadge": "демо",
 
   // onboarding (no stations yet)
   "onboard.title": "Пока нет радиостанций",
   "onboard.text":
     "Создайте станцию, добавьте иконку и музыку, расставьте треки в нужном порядке — затем нажмите «Собрать мод».",
-  "onboard.demo": "Загрузить демо-станцию Chaos FM",
 
   // playlist
   "playlist.title": "Плейлист",
@@ -155,7 +152,7 @@ const ru = {
   "set.lang": "Язык интерфейса",
   "set.text":
     "Автосохранение включено. Станции и настройки хранятся локально на этом устройстве. Резервная копия станции — «Открыть ZIP» в разделе «Мои радиостанции».",
-  "set.version": "SIX RADIO EDITOR · 0.1.0",
+  "set.version": "SIX RADIO EDITOR · 0.2.0",
 
   // help
   "help.p1":
@@ -175,7 +172,6 @@ const ru = {
   "lib.baseNote":
     "Эти станции уже входят в базовый слой и попадают в игру при каждой сборке. Редактор добавляет новые станции поверх базового слоя.",
   "lib.baseBadge": "в игре",
-  "lib.demoBadge": "демо",
   "lib.baseUnavailable": "Не удалось прочитать данные базового слоя: {error}",
   "lib.baseNoBridge":
     "Данные базового слоя доступны только в приложении SIX Radio Editor.",
@@ -243,7 +239,6 @@ const ru = {
   "rel.newStations": "Добавятся из проекта",
   "rel.noPick":
     "Ни одна станция не отмечена — слой будет собран из одного базового слоя.",
-  "rel.demoHint": "демо, по умолчанию не входит в сборку",
   "rel.missingCover": "нет иконки",
   "rel.missingTracks": "нет треков",
   "rel.badNameEmpty": "нет названия",
@@ -330,6 +325,126 @@ const ru = {
     "В проекте дважды встречается один и тот же внутренний id станции.",
   "rel.issue.trackid_pin_taken":
     "Сохранённый trackid уже занят в базовом слое — снимите галочку «Сохранять trackid» или соберите без пинов.",
+
+  // Release: empty project / settings entry / first-run setup (folders connection)
+  "rel.noStations":
+    "В проекте пока нет радиостанций для сборки. Создайте станцию в разделе «Редактор» — она появится здесь.",
+  "set.setup": "Папки и подключение",
+  "set.setupHint": "VODKA, папка игры, Python, ffmpeg, список имён",
+  "set.setupButton": "Изменить…",
+  "setup.eyebrow": "ПЕРВЫЙ ЗАПУСК",
+  "setup.eyebrowEdit": "ПОДКЛЮЧЕНИЕ",
+  "setup.title": "CONNECT SIX RADIO EDITOR",
+  "setup.titleEdit": "Папки и подключение",
+  "setup.lead":
+    "Все инструменты сборки (vicerpf, базовый слой, скрипты) уже внутри папки SIX RADIO EDITOR — подключать репозиторий не нужно. Ниже программа сама ищет VODKA, игру, Python, ffmpeg и список имён. Если чего-то нет — рядом кнопка установки в один клик.",
+  "setup.vodka.title": "Папка VODKA",
+  "setup.vodka.hint":
+    "Папка лаунчера VODKA (можно указать и папку mods внутри неё — программа поймёт сама). Мод ставится в VODKA\\mods.",
+  "setup.vodka.ph": "Папка VODKA (например C:\\unreal_project\\VODKA)",
+  "setup.game.title": "Папка игры",
+  "setup.game.hint":
+    "Папка с game_scarlett_master.exe (или полный путь к этому exe). Редактор только читает её и никогда туда не пишет.",
+  "setup.game.ph": "Папка с game_scarlett_master.exe",
+  "setup.python.title": "Python 3.10+ и Pillow",
+  "setup.python.hint":
+    "Определяется автоматически (и проверяется библиотека Pillow). Пустое поле = автоопределение. Если Python нет — установится в папку данных программы, другие версии Python не затрагиваются.",
+  "setup.python.ph": "Автоопределение (или путь к python.exe)",
+  "setup.ffmpeg.title": "ffmpeg и ffprobe",
+  "setup.ffmpeg.hint":
+    "Определяются автоматически (PATH, C:\\ffmpeg\\bin, папка программы). Пустое поле = автоопределение. Если нет — скачаются и распакуются в папку данных программы в один клик.",
+  "setup.ffmpeg.ph": "Автоопределение (например C:\\ffmpeg\\bin)",
+  "setup.names.title": "Список имён vicerpf (names.txt)",
+  "setup.names.hint":
+    "Нужен для чтения метаданных радио. Обычно уже есть в %LOCALAPPDATA%\\vicerpf\\names.txt. Пустое поле = автоопределение; если нет — создаётся кнопкой по файлам игры один раз.",
+  "setup.names.ph": "Автоопределение (names.txt)",
+  "setup.browse": "Обзор…",
+  "setup.installPython": "Установить Python",
+  "setup.installPillow": "Установить Pillow",
+  "setup.installFfmpeg": "Установить ffmpeg",
+  "setup.createNames": "Создать список имён",
+  "setup.installLoader": "Установить загрузчик",
+  "setup.detect": "Найти автоматически",
+  "setup.save": "Проверить и сохранить",
+  "setup.saving": "Сохранение…",
+  "setup.loading": "Ищем компоненты…",
+  "setup.continue": "Продолжить",
+  "setup.continueHint": "Позже подключение можно открыть в Настройках → Подключение.",
+  "setup.back": "Назад",
+  "setup.savedIncomplete":
+    "Настройки сохранены, но часть пунктов ещё не подключена — смотрите строки выше. В редактор можно войти кнопкой «Продолжить».",
+  "setup.savedOk": "Подключение готово — можно собирать мод",
+  "setup.ready": "Всё подключено — можно собирать мод.",
+  "setup.config": "Файл настроек: {file}",
+  "setup.configError": "Файл настроек не прочитан: {err}",
+  "setup.detected": "Найдено автоматически: {list}",
+  "setup.nothingDetected": "Автоматически пока ничего не найдено — укажите вручную или установите кнопками.",
+  "setup.bundledOk": "Встроено в программу: сборщик, базовый слой v0.47.0, vicerpf v0.13.0",
+  "setup.bundledBad": "Повреждена папка программы — отсутствуют встроенные файлы: {item}. Распакуйте архив целиком.",
+  "setup.ok.vodka": "Папка VODKA найдена: {path}",
+  "setup.err.vodka": "Не папка VODKA: укажите папку с vodka-launcher.exe или папкой mods",
+  "setup.ok.vodkaMods": "папка VODKA\\mods на месте",
+  "setup.ok.vodkaModsAuto": "папка VODKA\\mods будет создана автоматически при установке",
+  "setup.ok.rpf": "папка mods\\rpf уже создана",
+  "setup.ok.rpfAuto": "папка mods\\rpf будет создана автоматически при установке",
+  "setup.ok.loader": "загрузчик vicerpf_mods.dll на месте",
+  "setup.warn.loader":
+    "загрузчик vicerpf_mods.dll не найден в VODKA\\mods — без него игра не увидит мод (можно установить кнопкой рядом)",
+  "setup.ok.game": "game_scarlett_master.exe найден",
+  "setup.err.game": "game_scarlett_master.exe не найден в этой папке",
+  "setup.ok.python": "Python {version} + Pillow найдены: {path}",
+  "setup.warn.pillow":
+    "Python {version} найден ({path}), но нет Pillow — нажмите «Установить Pillow» рядом",
+  "setup.err.python": "Python 3.10+ не найден — нажмите «Установить Python» рядом",
+  "setup.ok.ffmpeg": "ffmpeg и ffprobe найдены: {dir}",
+  "setup.err.ffmpeg": "ffmpeg.exe и ffprobe.exe не найдены — нажмите «Установить ffmpeg» рядом",
+  "setup.ok.names": "список имён найден: {path}",
+  "setup.err.names":
+    "names.txt не найден — нажмите «Создать список имён» (потребуется папка игры и интернет, несколько минут)",
+  "setup.act.install_python": "установка Python + Pillow",
+  "setup.act.install_pillow": "установка Pillow",
+  "setup.act.install_ffmpeg": "установка ffmpeg и ffprobe",
+  "setup.act.build_names": "создание списка имён vicerpf",
+  "setup.act.install_loader": "установка загрузчика vicerpf_mods.dll",
+  "setup.actionRunning": "Выполняется: {task}…",
+  "setup.actionOk": "Готово: {task}",
+  "setup.actionFail": "Ошибка ({task}): {err}",
+  "setup.logTitle": "Ход выполнения",
+  "setup.logEmpty": "Журнал установки появится здесь.",
+
+  // Settings: storage & cleanup
+  "storage.title": "Диск и временные файлы",
+  "storage.hint":
+    "Все данные программы лежат в одной папке (ниже — что в каждой папке). Кнопка очистки удаляет ТОЛЬКО временное: недоустановленные архивы, промежуточные папки сборок, аудио-кэш и кэш интерфейса. Станции и музыка, настройки, установленные инструменты и резервные копии для отката НЕ удаляются.",
+  "storage.totalCleanable": "Можно освободить сейчас: {size}",
+  "storage.totalSize": "Всего в данных: {size}",
+  "storage.refresh": "Обновить размеры",
+  "storage.runningHint": "Идёт сборка, установка или задача подключения — дождитесь завершения, чтобы очистить файлы.",
+  "storage.configFile": "Файл настроек подключения: {file}",
+  "storage.cleanButton": "Очистить временные файлы",
+  "storage.cleaning": "Очистка…",
+  "storage.cleanResult": "Освобождено {size} (удалено элементов: {n})",
+  "storage.cleanFail": "Очистка не выполнена: {err}",
+  "storage.openFolder": "Открыть папку",
+  "storage.openData": "Открыть папку данных",
+  "storage.tagClean": "чистится",
+  "storage.tagKeep": "не удаляется",
+  "storage.name.home": "Корень данных SIX Radio Editor",
+  "storage.note.home": "Содержит настройки и все папки ниже",
+  "storage.name.profile": "Профиль: станции, музыка, настройки интерфейса",
+  "storage.note.profile": "Сами станции и музыка не удаляются (чистится только кэш Chromium внутри)",
+  "storage.name.staging": "Промежуточные папки сборки (staging)",
+  "storage.note.staging": "Временные слои модов до установки — пересобираются из проекта",
+  "storage.name.cache": "Кэш перекодированного аудио (AWC)",
+  "storage.note.cache": "Ускоряет повторную сборку; после очистки треки просто закодируются заново",
+  "storage.name.downloads": "Временные скачанные установщики",
+  "storage.note.downloads": "Python / ffmpeg архивы, которые качались кнопками установки",
+  "storage.name.tools": "Установленные инструменты (Python, ffmpeg, names.txt)",
+  "storage.note.tools": "Скачанные кнопками компоненты — нужны для работы, не удаляются",
+  "storage.name.state": "Журнал установленного мода (state)",
+  "storage.note.state": "Нужен программе, чтобы знать, что сейчас установлено в игру",
+  "storage.name.backups": "Резервные копии для отката (Rollback)",
+  "storage.note.backups": "Копии предыдущих файлов лаунчера — удаляются только вручную в папке",
 };
 
 export type Key = keyof typeof ru;
@@ -369,7 +484,6 @@ const en: Record<Key, string> = {
   "app.added": "Added: {n}",
   "app.addedSkipped":
     "Added: {ok} · skipped duplicates or unsupported files: {bad}",
-  "app.demoLoaded": "Chaos FM demo station loaded",
   "app.trackDeleted": "Track removed from the playlist",
   "app.copySuffix": "copy",
   "app.lastStationHint":
@@ -382,12 +496,10 @@ const en: Record<Key, string> = {
   "hero.rename": "Rename station",
   "hero.more": "Station actions",
   "hero.build": "Build mod",
-  "hero.demoBadge": "demo",
 
   "onboard.title": "No radio stations yet",
   "onboard.text":
     "Create a station, add an icon and music, set the track order — then press “Build mod”.",
-  "onboard.demo": "Load the Chaos FM demo station",
 
   "playlist.title": "Playlist",
   "playlist.savedHint": "Saved locally",
@@ -471,7 +583,7 @@ const en: Record<Key, string> = {
   "set.lang": "Interface language",
   "set.text":
     "Autosave is on. Stations and settings are stored locally on this device. To back up a station use “Open ZIP” in “My stations”.",
-  "set.version": "SIX RADIO EDITOR · 0.1.0",
+  "set.version": "SIX RADIO EDITOR · 0.2.0",
 
   "help.p1":
     "Create a station and click the square on the left to choose an icon (PNG, JPG or WebP) — it is cropped to a 768×768 PNG.",
@@ -488,7 +600,6 @@ const en: Record<Key, string> = {
   "lib.baseNote":
     "These stations are already part of the base layer and ship with every build. The editor adds new stations on top of the base layer.",
   "lib.baseBadge": "in game",
-  "lib.demoBadge": "demo",
   "lib.baseUnavailable": "Could not read base layer data: {error}",
   "lib.baseNoBridge":
     "Base layer data is available in the SIX Radio Editor app only.",
@@ -551,7 +662,6 @@ const en: Record<Key, string> = {
   "rel.baseStations": "Already in game (base layer)",
   "rel.newStations": "Added by this build",
   "rel.noPick": "No station is ticked — the layer will contain the base layer only.",
-  "rel.demoHint": "demo, excluded from the build by default",
   "rel.missingCover": "no icon",
   "rel.missingTracks": "no tracks",
   "rel.badNameEmpty": "no name",
@@ -636,6 +746,124 @@ const en: Record<Key, string> = {
     "The same internal station id appears twice in the project.",
   "rel.issue.trackid_pin_taken":
     "A saved trackid is already taken in the base layer — untick “Reuse trackids” or build without pins.",
+
+  "rel.noStations":
+    "There are no radio stations to build yet. Create one in the Editor tab — it will appear here.",
+  "set.setup": "Folders & connection",
+  "set.setupHint": "VODKA, game folder, Python, ffmpeg, names list",
+  "set.setupButton": "Change…",
+  "setup.eyebrow": "FIRST RUN",
+  "setup.eyebrowEdit": "CONNECTION",
+  "setup.title": "CONNECT SIX RADIO EDITOR",
+  "setup.titleEdit": "Folders & connection",
+  "setup.lead":
+    "All build tools (vicerpf, base layer, build scripts) are already inside the SIX RADIO EDITOR folder — no repository needed. The app searches for VODKA, the game, Python, ffmpeg and the names list by itself. If something is missing, use the one-click button next to it.",
+  "setup.vodka.title": "VODKA folder",
+  "setup.vodka.hint":
+    "The VODKA launcher folder (or its mods subfolder — the app understands both). The mod installs into VODKA\\mods.",
+  "setup.vodka.ph": "VODKA folder (e.g. C:\\unreal_project\\VODKA)",
+  "setup.game.title": "Game folder",
+  "setup.game.hint":
+    "The folder with game_scarlett_master.exe (or the full path to that exe). Read-only: the editor never writes there.",
+  "setup.game.ph": "Folder with game_scarlett_master.exe",
+  "setup.python.title": "Python 3.10+ and Pillow",
+  "setup.python.hint":
+    "Auto-detected (including the Pillow library check). Empty field = auto-detect. If Python is missing, it installs into the app data folder without touching other Python versions.",
+  "setup.python.ph": "Auto-detect (or path to python.exe)",
+  "setup.ffmpeg.title": "ffmpeg and ffprobe",
+  "setup.ffmpeg.hint":
+    "Auto-detected (PATH, C:\\ffmpeg\\bin, app folder). Empty field = auto-detect. If missing, downloads and extracts in one click into the app data folder.",
+  "setup.ffmpeg.ph": "Auto-detect (e.g. C:\\ffmpeg\\bin)",
+  "setup.names.title": "vicerpf names list (names.txt)",
+  "setup.names.hint":
+    "Needed to read radio metadata. Usually already in %LOCALAPPDATA%\\vicerpf\\names.txt. Empty field = auto-detect; otherwise create it once from your game files.",
+  "setup.names.ph": "Auto-detect (names.txt)",
+  "setup.browse": "Browse…",
+  "setup.installPython": "Install Python",
+  "setup.installPillow": "Install Pillow",
+  "setup.installFfmpeg": "Install ffmpeg",
+  "setup.createNames": "Create names list",
+  "setup.installLoader": "Install loader",
+  "setup.detect": "Detect automatically",
+  "setup.save": "Check & save",
+  "setup.saving": "Saving…",
+  "setup.loading": "Detecting components…",
+  "setup.continue": "Continue",
+  "setup.continueHint": "You can reopen connection later via Settings → Connection.",
+  "setup.back": "Back",
+  "setup.savedIncomplete":
+    "Settings saved, but some items are still not connected — see the lines above. You can enter the editor with Continue.",
+  "setup.savedOk": "Connected — ready to build the mod",
+  "setup.ready": "Everything is connected — ready to build the mod.",
+  "setup.config": "Settings file: {file}",
+  "setup.configError": "Could not read the settings file: {err}",
+  "setup.detected": "Detected automatically: {list}",
+  "setup.nothingDetected": "Nothing detected yet — pick manually or install with the buttons.",
+  "setup.bundledOk": "Bundled inside the app: build tools, base layer v0.47.0, vicerpf v0.13.0",
+  "setup.bundledBad": "The program folder is incomplete — bundled files missing: {item}. Re-extract the full archive.",
+  "setup.ok.vodka": "VODKA folder found: {path}",
+  "setup.err.vodka": "Not a VODKA folder: pick the folder containing vodka-launcher.exe or mods",
+  "setup.ok.vodkaMods": "VODKA\\mods folder is in place",
+  "setup.ok.vodkaModsAuto": "VODKA\\mods will be created automatically on install",
+  "setup.ok.rpf": "mods\\rpf folder is in place",
+  "setup.ok.rpfAuto": "mods\\rpf will be created automatically on install",
+  "setup.ok.loader": "vicerpf_mods.dll loader is in place",
+  "setup.warn.loader":
+    "vicerpf_mods.dll not found in VODKA\\mods — the game needs it to load the mod (one-click install available)",
+  "setup.ok.game": "game_scarlett_master.exe found",
+  "setup.err.game": "game_scarlett_master.exe not found in this folder",
+  "setup.ok.python": "Python {version} + Pillow found: {path}",
+  "setup.warn.pillow": "Python {version} found ({path}), but Pillow is missing — click Install Pillow",
+  "setup.err.python": "Python 3.10+ not found — click Install Python next to this field",
+  "setup.ok.ffmpeg": "ffmpeg and ffprobe found: {dir}",
+  "setup.err.ffmpeg": "ffmpeg.exe and ffprobe.exe not found — click Install ffmpeg",
+  "setup.ok.names": "names list found: {path}",
+  "setup.err.names":
+    "names.txt not found — click Create names list (needs the game folder and internet, takes a few minutes)",
+  "setup.act.install_python": "Python + Pillow installation",
+  "setup.act.install_pillow": "Pillow installation",
+  "setup.act.install_ffmpeg": "ffmpeg and ffprobe installation",
+  "setup.act.build_names": "vicerpf names list creation",
+  "setup.act.install_loader": "vicerpf_mods.dll loader installation",
+  "setup.actionRunning": "Running: {task}…",
+  "setup.actionOk": "Done: {task}",
+  "setup.actionFail": "Failed ({task}): {err}",
+  "setup.logTitle": "Progress log",
+  "setup.logEmpty": "Installation log will appear here.",
+
+  // Settings: storage & cleanup
+  "storage.title": "Disk & temporary files",
+  "storage.hint":
+    "All app data lives in one folder (breakdown below). Cleanup removes ONLY temporary data: leftover installer archives, intermediate build folders, audio cache and UI cache. Your stations and music, settings, installed tools and rollback backups are NEVER deleted.",
+  "storage.totalCleanable": "Can free right now: {size}",
+  "storage.totalSize": "Total in app data: {size}",
+  "storage.refresh": "Refresh sizes",
+  "storage.runningHint": "A build, install or setup task is running — wait for it to finish before cleaning.",
+  "storage.configFile": "Connection settings file: {file}",
+  "storage.cleanButton": "Clean temporary files",
+  "storage.cleaning": "Cleaning…",
+  "storage.cleanResult": "Freed {size} ({n} items removed)",
+  "storage.cleanFail": "Cleanup failed: {err}",
+  "storage.openFolder": "Open folder",
+  "storage.openData": "Open data folder",
+  "storage.tagClean": "cleaned",
+  "storage.tagKeep": "kept",
+  "storage.name.home": "SIX Radio Editor data root",
+  "storage.note.home": "Contains the settings file and every folder listed below",
+  "storage.name.profile": "Profile: stations, music, UI settings",
+  "storage.note.profile": "Stations and music are never deleted (only Chromium cache inside is cleaned)",
+  "storage.name.staging": "Intermediate build folders (staging)",
+  "storage.note.staging": "Temporary mod layers before install — rebuilt from your project",
+  "storage.name.cache": "Encoded audio cache (AWC)",
+  "storage.note.cache": "Speeds up rebuilds; after cleanup tracks are simply re-encoded",
+  "storage.name.downloads": "Temporary downloaded installers",
+  "storage.note.downloads": "Python / ffmpeg archives downloaded by the one-click buttons",
+  "storage.name.tools": "Installed tools (Python, ffmpeg, names.txt)",
+  "storage.note.tools": "Components installed via one-click buttons — kept",
+  "storage.name.state": "Installed mod state (state)",
+  "storage.note.state": "Tracks what is currently installed into the game",
+  "storage.name.backups": "Rollback backups",
+  "storage.note.backups": "Copies of previous launcher files — remove manually in this folder only",
 };
 
 const DICT: Record<Lang, Record<Key, string>> = { ru, en };

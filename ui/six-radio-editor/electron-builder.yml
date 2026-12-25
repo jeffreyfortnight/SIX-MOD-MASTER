@@ -5,7 +5,7 @@ artifactName: SIX-Radio-Editor.${ext}
 extraMetadata:
   main: desktop.cjs
   name: six-radio-editor
-  version: 0.1.0
+  version: 0.2.0
 directories:
   output: release
 files:
@@ -13,10 +13,25 @@ files:
   - desktop.cjs
   - preload.cjs
   - bridge-core.cjs
+  - zip-extract.cjs
   - '!node_modules/**'
+extraResources:
+  - from: build-resources/runtime
+    to: runtime
 win:
   icon: public/icon.png
-  signAndEditExecutable: false
+  signAndEditExecutable: true
   target:
-    - target: portable
+    - target: dir
       arch: [x64]
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: SIX Radio Editor
+  uninstallDisplayName: SIX Radio Editor
+  artifactName: SIX-Radio-Editor-Setup.${ext}
