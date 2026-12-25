@@ -736,7 +736,12 @@ describe("bridge-core setup() / checkSetup() / bridge-config.json (first-run fol
     const home = subdir("setup_upgrade_home");
     fs.writeFileSync(
       path.join(home, "bridge-config.json"),
-      "\uFEFF" + JSON.stringify({ pythonPath: PYTHON || "python", toolsDir: fx.toolsDir }),
+      "\uFEFF" + JSON.stringify({
+        pythonPath: PYTHON || "python",
+        toolsDir: fx.toolsDir,
+        ffmpegDir: fx.ffmpegDir,
+        namesFile: fx.namesFile,
+      }),
       "utf8"
     );
     const b = createBridge({
