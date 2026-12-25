@@ -1,32 +1,43 @@
 #!/usr/bin/env python3
-"""SIX Radio Editor adapter — stage 1: manifest validation + identity plan + collision checks.
+"""SIX Radio Editor adapter — manifest validation, identity plan, collision checks (stage 1 + 2 planning).
 
 Input is the source archive produced by SIX Radio Editor 0.1.0 (ui/six-radio-editor):
-  station.json    schema "six.radio.source/1", mode "add", name <= 36 chars, icon "icon.png"
+  station.json    schema "six.radio.source/1", mode "add", name <= 36 chars, icon "icon.png",
+                  optional nameLocales {locale: name} (13 game locales / aliases),
+                  optional keepOriginalLoudness (bool)
   icon.png        768x768 PNG
   audio/NNN.<ext> tracks in playback order (mp3|wav|flac|ogg|m4a|opus|aac), audio not re-encoded
 
-This stage is read-only and offline (no game run, no writes outside --json):
-  validate  strict check of archive layout, manifest fields, editor limits, PNG header, audio entries
-  plan      validate + derive the deterministic game identity (labels, hashes, trackids) + check every
-            derived identifier for collisions against the current staging layer (default
-            work/session117/staging-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND)
+Stage 1 (single station):
+  validate        strict check of archive layout, manifest fields, editor limits, PNG header, audio entries
+  plan            validate + derive the deterministic game identity (labels, hashes, trackids) + check every
+                  derived identifier for collisions against the current staging layer (default
+                  work/session117/staging-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND)
 
-NOT in stage 1 (stage 2, after run 61 and the own .rpf pack instead of the flash_fm.rpf host):
-  AWC encode (Opus CBR 256k / 20 ms, 640 B packets, -10.3 LUFS), music/sounds metadata objects,
-  BankSizes rows, radiostationmetadata.zmt, icon into ttdb_ui.ttpf, 13-locale labels, staging/install.
+Stage 2 planning (N stations or one multi-station project bundle "six.radio.project/1"):
+  validate-project / plan-project
+                  validate N station ZIPs/folders, or one project bundle (project.json + stations/<k>/...),
+                  plan all stations on one shared registry (stable order-independent track slugs, title
+                  object labels <slug>_title_<track_slug>, pinned trackids for rebuilds, WheelPosition
+                  = max(< Radio Off 99000) + 1000*k, class-14 u8 limit, wheel-capacity warning beyond the
+                  proven 26-station UI cap).
+  Layer build / verify / install / rollback lives in editor_build.py (not here); this module stays
+  read-only and offline (no game run, no writes outside --json).
 
 Naming contract (identical to the hand-built stations; golden-checked against MOBLAND in tests):
   slug                  ascii lowercase slug of the station name (Cyrillic transliterated), <= 20 chars
   station label         radio_<slug>; hash = joaat(label); name64 = murmur3 x64_128 low64(lower(label))
   tracklist label       <slug>_music_tracklist; hash = joaat(label)
-  per track i           track_slug = slug(title) (<= 24 chars, word boundary, duplicates get _2..) or track_NN
+  per track i           track_slug = slug(title) (<= 24 chars, word boundary, duplicates get _2..) or track_NN;
+                        stage 2: base = slug(title) or trk_<joaat(title) 8hex> for CJK/emoji titles, ties
+                        broken by editor track id so playlist reorder never changes the slug
     stream              <slug>_<track_slug>; wave hash = joaat(stream) (AWC cid = low 29 bits)
     container           joaat("core.radiostation.flash_fm/" + stream)   [temporary host; own pack later]
     table1 name         Core.RadioStation.flash_fm\\<stream>
     labels              <slug>_track_<track_slug>, <slug>_tag_<track_slug>, <slug>_sound_<track_slug>
     hashes              track = joaat(track label)
-                        title = joaat(title.strip().upper())
+                        title = joaat(title.strip().upper())  [stage 1] /
+                                joaat("<slug>_title_<track_slug>")  [stage 2: unique per station track]
                         tag   = joaat(tag label); tag text = artist.strip().upper()
                         sound = joaat(sound label)
                         leaf  = joaat(sound label + "__wave")
@@ -99,11 +110,92 @@ DEFAULT_STAGING = WORK / "session117/staging-v0.47.0"
 AWC_HOST = "core.radiostation.flash_fm"
 TABLE1_PREFIX = "Core.RadioStation.flash_fm\\"
 
-STAGE2_NOT_IMPLEMENTED = (
-    "AWC encode (Opus CBR 256k/20 ms 640 B, -10.3 LUFS, MK_TRACKID), music/sounds metadata objects, "
-    "BankSizes rows, radiostationmetadata.zmt, icon into ttdb_ui.ttpf, 13-locale label merge, "
-    "staging build + install/rollback"
+STAGE2_NOTE = (
+    "this is the stage-1 single-station plan; for N stations / a project bundle use "
+    "validate-project / plan-project, and for the layer build/verify/install/rollback use editor_build.py"
 )
+STAGE2_ADAPTER_VERSION = "six-radio-editor-adapter/2-stage2"
+
+# ---- stage 2 constants -------------------------------------------------------
+PROJECT_SCHEMA = "six.radio.project/1"
+PROJECT_MANIFEST_NAME = "project.json"
+# Owner requirement: editor icon is a 768x768 PNG. Verified in session 120 on vicerpf:
+# `vicerpf mod check`/`mod pack` REJECT a new 768x768 texture in ttdb_ui.ttpf ("none of 768 x 768
+# vicerpf reads to take a new one's form from"), whereas 512x512 (the size of the PM and MOBLAND
+# icons proven in runs 59-61) is accepted, encoded as a new BC7 texture keyed by name64(label),
+# and decodes back to 512x512. Stage 2 therefore stages a Lanczos-downscaled 512x512 PNG.
+GAME_ICON_SIDE = 512
+
+LOCALES = (
+    "american", "brazilian", "chinesesimp", "chinesetrad", "french", "german",
+    "italian", "japanese", "korean", "mexican", "polish", "russian", "spanish",
+)
+LOCALE_ALIASES = {
+    "american": "american", "en": "american", "en-us": "american", "en_us": "american",
+    "en-gb": "american", "english": "american",
+    "brazilian": "brazilian", "pt": "brazilian", "pt-br": "brazilian", "pt_br": "brazilian",
+    "chinesesimp": "chinesesimp", "zh": "chinesesimp", "zh-cn": "chinesesimp", "zh-hans": "chinesesimp",
+    "chinesetrad": "chinesetrad", "zh-tw": "chinesetrad", "zh-hant": "chinesetrad", "zh-hk": "chinesetrad",
+    "french": "french", "fr": "french", "fr-fr": "french",
+    "german": "german", "de": "german", "de-de": "german",
+    "italian": "italian", "it": "italian", "it-it": "italian",
+    "japanese": "japanese", "ja": "japanese", "ja-jp": "japanese",
+    "korean": "korean", "ko": "korean", "ko-kr": "korean",
+    "mexican": "mexican", "es-mx": "mexican", "es-419": "mexican",
+    "polish": "polish", "pl": "polish", "pl-pl": "polish",
+    "russian": "russian", "ru": "russian", "ru-ru": "russian",
+    "spanish": "spanish", "es": "spanish", "es-es": "spanish",
+}
+RADIO_OFF_WHEEL_POS = 99000
+CLASS14_MAX_COUNT = 255
+
+
+def canonical_locale(key: str) -> str | None:
+    if not isinstance(key, str):
+        return None
+    return LOCALE_ALIASES.get(key.strip().lower())
+
+
+def validate_name_locales(raw: Any, report: Report) -> dict[str, str] | None:
+    """Validate optional station name translations for the 13 game locales."""
+    if not isinstance(raw, dict):
+        report.error("nameLocales_type", "nameLocales must be a JSON object {locale: station name}", "nameLocales")
+        return None
+    out: dict[str, str] = {}
+    seen_alias: dict[str, str] = {}
+    for k, v in raw.items():
+        loc = canonical_locale(k)
+        if loc is None:
+            report.error("nameLocales_unknown", f"unknown game locale {k!r} in nameLocales (allowed: {', '.join(LOCALES)})",
+                         "nameLocales")
+            continue
+        if loc in seen_alias:
+            report.error("nameLocales_dup", f"nameLocales keys {seen_alias[loc]!r} and {k!r} both map to {loc!r}",
+                         "nameLocales")
+            continue
+        seen_alias[loc] = str(k)
+        txt = _text_field(v, f"nameLocales.{k}", report, "nameLocales", LIMITS["name_chars"])
+        if txt is not None:
+            out[loc] = txt
+    return out
+
+
+def ascii_inline(text: str, max_bytes: int, fallback: str) -> str:
+    """ASCII uppercase inline string for class-7 (<=60 B) / class-12 (<=63 B) fixed buffers.
+
+    Cyrillic is transliterated, other letters NFKD-folded to ASCII; full Unicode title/artist
+    always go to zldbmt labels (which drive the HUD). Never returns NUL/control bytes.
+    """
+    def clean(s: str) -> str:
+        mapped = "".join(_TRANSLIT.get(ch.lower(), ch) for ch in s)
+        folded = unicodedata.normalize("NFKD", mapped).encode("ascii", "ignore").decode("ascii")
+        up = folded.upper()
+        printable = "".join(ch if 0x20 <= ord(ch) <= 0x7E else " " for ch in up)
+        squashed = re.sub(r"\s+", " ", printable).strip()
+        cut = squashed.encode("ascii")[:max_bytes].decode("ascii").rstrip()
+        return cut
+
+    return clean(text) or clean(fallback) or ("T" if max_bytes == 1 else "X")
 
 
 class AdapterError(RuntimeError):
@@ -161,18 +253,25 @@ class Report:
 class SourceArchive:
     """Read-only view over the editor ZIP or an extracted station folder."""
 
-    def __init__(self, path: Path, report: Report):
+    def __init__(self, path: Path, report: Report, prefix: str = ""):
         self.path = path
+        pfx = prefix.strip("/")
+        self._prefix = (pfx + "/") if pfx else ""
+        self._zip_names: dict[str, str] = {}  # relative name -> full entry name in zip
         self._zf: zipfile.ZipFile | None = None
         self._files: dict[str, Path] = {}
         self._sizes: dict[str, int] = {}
         self._names: list[str] = []
         self.open_error: str | None = None
         if path.is_dir():
-            for p in sorted(path.rglob("*")):
+            root = path / pfx if pfx else path
+            if pfx and not root.is_dir():
+                self.open_error = f"station folder {pfx!r} is missing from {path}"
+                return
+            for p in sorted(root.rglob("*")):
                 if p.is_dir():
                     continue
-                rel = p.relative_to(path).as_posix()
+                rel = p.relative_to(root).as_posix()
                 if p.is_symlink() or not p.is_file():
                     report.error("bad_entry", f"unsupported entry (symlink or special file): {rel}", rel)
                     continue
@@ -187,25 +286,31 @@ class SourceArchive:
                 return
             seen: set[str] = set()
             for info in self._zf.infolist():
-                name = info.filename
+                full = info.filename
+                if "\\" in full or full.startswith("/") or ".." in full.split("/"):
+                    report.error("bad_entry", f"unsafe entry name in archive: {full}", full)
+                    continue
+                if self._prefix and not full.startswith(self._prefix):
+                    continue
+                name = full[len(self._prefix):]
+                if info.is_dir() or full.endswith("/"):
+                    # pure directory markers (JSZip / Windows Explorer add these by default) carry no data
+                    continue
                 if name in seen:
-                    report.error("dup_entry", f"duplicate archive entry: {name}", name)
+                    report.error("dup_entry", f"duplicate archive entry: {full}", full)
                     continue
                 seen.add(name)
-                if info.is_dir():
-                    report.error("bad_entry", f"directory entry in archive: {name}", name)
-                    continue
-                if "\\" in name:
-                    report.error("bad_entry", f"backslash in archive entry name: {name}", name)
-                    continue
                 if info.flag_bits & 0x1:
-                    report.error("encrypted_entry", f"encrypted archive entry: {name}", name)
+                    report.error("encrypted_entry", f"encrypted archive entry: {full}", full)
                     continue
                 if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                     report.error("bad_compression", f"unsupported compression in entry: {name}", name)
                     continue
                 self._sizes[name] = info.file_size
                 self._names.append(name)
+                self._zip_names[name] = full
+            if self._prefix and not self._names:
+                self.open_error = f"folder {self._prefix.rstrip('/')!r} has no files in archive {path.name}"
         else:
             self.open_error = f"no such file or folder: {path}"
 
@@ -225,7 +330,7 @@ class SourceArchive:
             raise AdapterError(f"entry {name} is {self._sizes[name]} bytes, limit is {limit}")
         if self._zf is not None:
             try:
-                with self._zf.open(self._zf.getinfo(name)) as f:
+                with self._zf.open(self._zip_names[name]) as f:
                     data = f.read(limit + 1)
             except (zipfile.BadZipFile, OSError, RuntimeError, KeyError) as e:
                 raise AdapterError(f"cannot read {name}: {e}") from e
@@ -239,6 +344,49 @@ class SourceArchive:
         except OSError as e:
             raise AdapterError(f"cannot read {name}: {e}") from e
 
+    def extract_entry(self, name: str, dst: Path, limit: int) -> int:
+        """Stream one entry to `dst` (never loads big audio in memory). Returns bytes written."""
+        if name not in self._sizes:
+            raise AdapterError(f"missing entry: {name}")
+        want = self._sizes[name]
+        if want > limit:
+            raise AdapterError(f"entry {name} is {want} bytes, limit is {limit}")
+        dst = Path(dst)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            if self._zf is not None:
+                with self._zf.open(self._zip_names[name]) as f, open(dst, "wb") as out:
+                    total = 0
+                    while True:
+                        chunk = f.read(1 << 20)
+                        if not chunk:
+                            break
+                        total += len(chunk)
+                        if total > limit or total > want:
+                            raise AdapterError(f"entry {name} exceeds declared size/limit while streaming")
+                        out.write(chunk)
+            else:
+                with open(self._files[name], "rb") as f, open(dst, "wb") as out:
+                    total = 0
+                    while True:
+                        chunk = f.read(1 << 20)
+                        if not chunk:
+                            break
+                        total += len(chunk)
+                        out.write(chunk)
+            if total != want:
+                raise AdapterError(f"entry {name} streamed {total} bytes, expected {want}")
+            return total
+        except (OSError, zipfile.BadZipFile, RuntimeError, KeyError) as e:
+            try:
+                if dst.exists():
+                    dst.unlink()
+            except OSError:
+                pass
+            if isinstance(e, AdapterError):
+                raise
+            raise AdapterError(f"cannot extract {name}: {e}") from e
+
     def verify_deep(self, name: str, report: Report) -> None:
         """Stream the whole entry to verify CRC/size without holding big audio in memory."""
         if name not in self._sizes:
@@ -246,7 +394,7 @@ class SourceArchive:
         if self._zf is not None:
             try:
                 total = 0
-                with self._zf.open(self._zf.getinfo(name)) as f:
+                with self._zf.open(self._zip_names[name]) as f:
                     while True:
                         chunk = f.read(1 << 20)
                         if not chunk:
@@ -298,11 +446,16 @@ def _text_field(value: Any, where: str, report: Report, code: str, limit: int) -
     return s
 
 
-def validate_source(path: Path, *, deep: bool = False) -> tuple[dict[str, Any] | None, Report]:
-    """Validate an editor source archive. Returns (normalized manifest or None, report)."""
+def validate_source(path: Path, *, deep: bool = False, _arc: SourceArchive | None = None
+                    ) -> tuple[dict[str, Any] | None, Report]:
+    """Validate an editor source archive. Returns (normalized manifest or None, report).
+
+    `_arc` (internal) validates a prefixed station folder inside a multi-station project archive.
+    """
     report = Report()
     path = Path(path)
-    arc = SourceArchive(path, report)
+    arc = _arc if _arc is not None else SourceArchive(path, report)
+    own_arc = _arc is None
     try:
         if arc.open_error:
             report.error("archive", arc.open_error, str(path))
@@ -340,6 +493,20 @@ def validate_source(path: Path, *, deep: bool = False) -> tuple[dict[str, Any] |
 
         if data.get("icon") != ICON_NAME:
             report.error("icon_field", f"icon must be {ICON_NAME!r}, got {data.get('icon')!r}", "icon")
+
+        name_locales_raw = data.get("nameLocales")
+        name_locales: dict[str, str] = {}
+        if name_locales_raw is not None:
+            nl = validate_name_locales(name_locales_raw, report)
+            if nl is not None:
+                name_locales = nl
+        keep_orig_raw = data.get("keepOriginalLoudness", False)
+        keep_orig = False
+        if isinstance(keep_orig_raw, bool):
+            keep_orig = keep_orig_raw
+        else:
+            report.error("keepOriginalLoudness_type", "keepOriginalLoudness must be a boolean when present",
+                         "keepOriginalLoudness")
 
         # ---- icon -------------------------------------------------------------
         icon_info: dict[str, int] | None = None
@@ -478,10 +645,12 @@ def validate_source(path: Path, *, deep: bool = False) -> tuple[dict[str, Any] |
             return None, report
         return {
             "schema": SCHEMA, "stationId": station_id, "name": name, "icon": ICON_NAME,
+            "nameLocales": name_locales, "keepOriginalLoudness": keep_orig,
             "tracks": tracks_out, "total_audio_bytes": total_audio, "icon_info": icon_info,
         }, report
     finally:
-        arc.close()
+        if own_arc:
+            arc.close()
 
 
 # --------------------------------------------------------------------------- identity
@@ -607,7 +776,8 @@ def resolve_station(slug: str) -> dict[str, Any]:
     }
 
 
-def resolve_track(slug: str, track_slug: str, *, title: str, artist: str, trackid: int, index: int) -> dict[str, Any]:
+def resolve_track(slug: str, track_slug: str, *, title: str, artist: str, trackid: int, index: int,
+                  title_label: str | None = None) -> dict[str, Any]:
     stream = f"{slug}_{track_slug}"
     track_label = f"{slug}_track_{track_slug}"
     tag_label = f"{slug}_tag_{track_slug}"
@@ -621,10 +791,16 @@ def resolve_track(slug: str, track_slug: str, *, title: str, artist: str, tracki
         "index": index, "track_slug": track_slug, "stream": stream, "trackid": trackid,
         "title": title.strip(), "artist": artist.strip(),
         "title_text": title_text, "tag_text": tag_text,
+        "s_text": title.strip(), "a_text": artist.strip(),
+        "title_inline": ascii_inline(title, 63, "TRACK"),
+        "tag_inline": ascii_inline(artist, 60, "ARTIST"),
+        "title_label": title_label,
         "labels": {"track": track_label, "tag": tag_label, "sound": sound_label,
                    "leaf": sound_label + "__wave", "rtt": rtt_label, "rtb": rtb_label},
         "hashes": {
-            "track": na.joaat(track_label), "title": na.joaat(title_text), "tag": na.joaat(tag_label),
+            "track": na.joaat(track_label),
+            "title": na.joaat(title_label) if title_label is not None else na.joaat(title_text),
+            "tag": na.joaat(tag_label),
             "sound": sound_hash, "leaf": na.joaat(sound_label + "__wave"),
             "rtt": na.joaat(rtt_label), "rtb": na.joaat(rtb_label),
             "container": na.joaat(f"{AWC_HOST}/{stream}"), "wave": na.joaat(stream),
@@ -673,14 +849,20 @@ class StagingRegistry:
             self.sref_hashes = frozenset(h for h, _ in sref_rows)
             self.raw_sounds = sounds_raw
             self.raw_bank = bank_raw
-            self.stations = self._read_stations(m)
+            self.stations, self.class14_count = self._read_stations(m)
+            self.wheel_positions = frozenset(
+                struct.unpack_from("<I", m.data, o.off + 0x0C)[0]
+                for o in m.objects if o.cls == 16 and o.size >= 0x10
+            )
+            below = [p for p in self.wheel_positions if 0 < p < RADIO_OFF_WHEEL_POS]
+            self.max_wheel_below_radio_off = max(below) if below else 0
             self.table1_names = self._read_table1_names(s)
             self.label_keys, self.trackid_keys, self.global_keys, self.locales = self._read_labels()
         except na.NativeError as e:
             raise AdapterError(f"cannot parse staging metadata: {e}") from e
 
     @staticmethod
-    def _read_stations(m: "na.Meta") -> frozenset[int]:
+    def _read_stations(m: "na.Meta") -> tuple[frozenset[int], int]:
         if CLASS14_HASH not in m.by_hash:
             raise AdapterError("class-14 station registry object is missing from music_common")
         c14 = m.objects[m.by_hash[CLASS14_HASH]]
@@ -688,7 +870,7 @@ class StagingRegistry:
             raise AdapterError(f"class-14 object has class {c14.cls}, expected 14")
         count = m.data[c14.off + 5]
         refs = [struct.unpack_from("<I", m.data, c14.off + 8 + 4 * i)[0] for i in range(count)]
-        return frozenset(m.ext[r][0] for r in refs)
+        return frozenset(m.ext[r][0] for r in refs), count
 
     @staticmethod
     def _read_table1_names(s: "na.Meta") -> frozenset[str]:
@@ -737,13 +919,16 @@ class StagingRegistry:
 
 
 # --------------------------------------------------------------------------- plan + collisions
-def check_collisions(identity: dict[str, Any], registry: StagingRegistry) -> Report:
+def check_collisions(identity: dict[str, Any], registry: StagingRegistry,
+                     _state: dict[str, dict] | None = None) -> Report:
     rep = Report()
     st = identity["station"]
     music = registry.music_hashes | registry.music_ext
-    seen_hash: dict[int, str] = {}
-    seen_label: dict[str, str] = {}
-    seen_trackid: dict[int, str] = {}
+    if _state is None:
+        _state = {"hash": {}, "label": {}, "trackid": {}}
+    seen_hash: dict[int, str] = _state["hash"]
+    seen_label: dict[str, str] = _state["label"]
+    seen_trackid: dict[int, str] = _state["trackid"]
 
     def claim_hash(h: int, what: str) -> None:
         if h in seen_hash:
@@ -840,17 +1025,351 @@ def format_identity(identity: dict[str, Any]) -> dict[str, Any]:
         },
         "tracks": [],
     }
+    if "wheel_pos" in st:
+        out["station"]["wheel_pos"] = st["wheel_pos"]
     for t in identity["tracks"]:
         out["tracks"].append({
             "index": t["index"], "title": t["title"], "artist": t["artist"], "trackid": t["trackid"],
+            "track_id": t.get("track_id"), "path": t.get("path"),
             "track_slug": t["track_slug"], "stream": t["stream"],
             "title_text": t["title_text"], "tag_text": t["tag_text"],
+            "title_inline": t.get("title_inline"), "tag_inline": t.get("tag_inline"),
+            "title_label": t.get("title_label"),
             "labels": dict(t["labels"]),
             "hashes": {k: hx(v) for k, v in t["hashes"].items()},
             "table1_name": t["table1_name"],
             "label_keys": {k: hx(v) for k, v in t["label_keys"].items()},
         })
     return out
+
+
+# --------------------------------------------------------------------------- stage 2: projects
+def assign_track_slugs_stable(tracks: list[dict[str, Any]]) -> list[str]:
+    """Stage-2 track slugs independent of playlist order (reordering never changes stream/AWC).
+
+    - base = slugify(title, 24) or deterministic hash fallback `trk_<8hex>` for CJK/emoji titles;
+    - duplicate-title ties broken by stable editor track `id`, so playlist reorder is a pure
+      tracklist-row permutation (track slugs, title hashes, streams and pinned trackids stay put).
+    """
+    bases: list[str] = []
+    for t in tracks:
+        title = str(t.get("title", ""))
+        b = slugify(title, 24) or f"trk_{na.joaat(title) & 0xFFFFFFFF:08x}"
+        bases.append(b[:24].rstrip("_") or "track")
+    out: list[str] = [""] * len(tracks)
+    used: set[str] = set()
+    order = sorted(range(len(tracks)), key=lambda i: (bases[i], str(tracks[i].get("id", ""))))
+    for i in order:
+        base = bases[i]
+        cand = base
+        n = 2
+        while cand in used:
+            suffix = f"_{n}"
+            cand = base[: max(1, 24 - len(suffix))].rstrip("_") + suffix
+            n += 1
+        used.add(cand)
+        out[i] = cand
+    return out
+
+
+def _dedup_slug(base: str, max_len: int, used: set[str]) -> str:
+    cand = base
+    n = 2
+    while cand in used:
+        suffix = f"_{n}"
+        cand = base[: max_len - len(suffix)].rstrip("_") + suffix
+        n += 1
+    used.add(cand)
+    return cand
+
+
+def plan_project(manifests: list[dict[str, Any]], registry: StagingRegistry, *,
+                 trackid_range: tuple[int, int] = (TRACKID_MIN, TRACKID_MAX),
+                 pinned_trackids: dict[str, dict[str, int]] | None = None,
+                 keep_original_loudness: bool = False) -> tuple[dict[str, Any] | None, Report]:
+    """Stage-2 multi-station identity plan on one shared staging registry.
+
+    - `pinned_trackids`: {stationId: {track_id (editor track id): trackid}} from a previous build
+      so unchanged tracks keep their trackid across rebuilds (MK_TRACKID inside AWC stays valid).
+    - Each track's title object hash uses a unique label `<slug>_title_<track_slug>` so identical
+      song titles (or titles matching stock names) never collide; Unicode title/artist go to zldbmt.
+    - WheelPosition is a proven u32 (+0x0C of class-16; Radio Off 0x48535026 holds 99000). New
+      stations get max(existing below 99000) + 1000*k, always < 99000 and never reused.
+    """
+    report = Report()
+    if not manifests:
+        report.error("project_empty", "project must contain at least one station", "stations")
+        return None, report
+
+    seen_st_ids: set[str] = set()
+    for i, m in enumerate(manifests):
+        sid = m["stationId"]
+        if sid in seen_st_ids:
+            report.error("project_dup_station_id", f"stationId {sid!r} appears more than once in the project",
+                         f"stations[{i}]")
+        seen_st_ids.add(sid)
+    if not report.ok:
+        return None, report
+
+    # 1. pinned trackids first (all validated before allocating fresh ones)
+    used_tids: set[int] = set()
+    pinned_for: dict[tuple[str, str], int] = {}
+    lo, hi = trackid_range
+    for m in manifests:
+        pins = (pinned_trackids or {}).get(m["stationId"], {}) or {}
+        if not isinstance(pins, dict):
+            report.error("trackid_pin_invalid", "pinned_trackids[stationId] must be an object", m["stationId"])
+            continue
+        track_ids_here = {t["id"] for t in m["tracks"]}
+        for k, v in pins.items():
+            if k not in track_ids_here:
+                # pin for a removed track is ignored (never blocks a new track with a different id)
+                continue
+            if isinstance(v, bool) or not isinstance(v, int) or not (lo <= v <= hi):
+                report.error("trackid_pin_invalid", f"pinned trackid {v!r} for track {k!r} outside {lo}..{hi}", m["stationId"])
+                continue
+            if registry.is_trackid_taken(v):
+                report.error("trackid_pin_taken", f"pinned trackid {v} (track {k!r}) is already taken in staging labels",
+                             m["stationId"])
+                continue
+            if v in used_tids:
+                report.error("trackid_pin_dup", f"pinned trackid {v} is used by more than one track in the project",
+                             m["stationId"])
+                continue
+            used_tids.add(v)
+            pinned_for[(m["stationId"], k)] = v
+    if not report.ok:
+        return None, report
+
+    # sorted candidate list for fresh allocation (13k ints -> tiny)
+    free_candidates = [n for n in range(lo, hi + 1) if not registry.is_trackid_taken(n)]
+    free_idx = 0
+
+    def next_free_tid(where: str) -> int | None:
+        nonlocal free_idx
+        while free_idx < len(free_candidates) and free_candidates[free_idx] in used_tids:
+            free_idx += 1
+        if free_idx >= len(free_candidates):
+            report.error("trackids", f"ran out of free trackids in {lo}..{hi} at {where}", where)
+            return None
+        v = free_candidates[free_idx]
+        free_idx += 1
+        used_tids.add(v)
+        return v
+
+    used_slugs: set[str] = set()
+    occupied_wheel = set(registry.wheel_positions)
+    next_wheel = registry.max_wheel_below_radio_off + 1000
+    shared_state: dict[str, dict] = {"hash": {}, "label": {}, "trackid": {}}
+    seen_name64: dict[int, str] = {}
+    stations_out: list[dict[str, Any]] = []
+
+    for si, m in enumerate(manifests):
+        where = f"stations[{si}]"
+        base_slug = slugify(m["name"], 20)
+        if not base_slug:
+            report.error("slug", f"cannot derive an ASCII slug from station name {m['name']!r}", f"{where}.name")
+            continue
+        slug = _dedup_slug(base_slug, 20, used_slugs)
+        if slug != base_slug:
+            report.warn("station_slug_dedup", f"station name {m['name']!r} slug {base_slug!r} is already used; using {slug!r}",
+                        f"{where}.name")
+        st_ident = resolve_station(slug)
+        if st_ident["name64"] in seen_name64:
+            report.error("plan_dup_name64", f"icon name64 repeats with {seen_name64[st_ident['name64']]}", where)
+        seen_name64[st_ident["name64"]] = where
+
+        while next_wheel in occupied_wheel:
+            next_wheel += 1000
+        if next_wheel >= RADIO_OFF_WHEEL_POS or next_wheel < 1000:
+            report.error("wheel_pos_exhausted", f"no safe WheelPosition left below {RADIO_OFF_WHEEL_POS} (Radio Off)", where)
+            next_wheel = None
+        else:
+            st_ident["wheel_pos"] = next_wheel
+            occupied_wheel.add(next_wheel)
+            next_wheel += 1000
+
+        track_slugs = assign_track_slugs_stable(m["tracks"])
+        tracks: list[dict[str, Any]] = []
+        for t, ts in zip(m["tracks"], track_slugs):
+            key = (m["stationId"], t["id"])
+            tid = pinned_for.get(key)
+            if tid is None:
+                tid = next_free_tid(f"{where} track {t['index']}")
+                if tid is None:
+                    continue
+            rt = resolve_track(slug, ts, title=t["title"], artist=t["artist"], trackid=tid,
+                               index=t["index"], title_label=f"{slug}_title_{ts}")
+            rt["track_id"] = t["id"]
+            rt["path"] = t["path"]
+            tracks.append(rt)
+        identity = {"station": st_ident, "tracks": tracks}
+        coll = check_collisions(identity, registry, _state=shared_state)
+        for iss in coll.issues:
+            w = f"{where}.{iss.where}" if iss.where else where
+            report.issues.append(Issue(iss.level, iss.code, iss.message, w))
+
+        keep_orig = bool(keep_original_loudness or m.get("keepOriginalLoudness", False))
+        if keep_orig:
+            report.warn("original_loudness", f"{m['name']!r}: original loudness kept (normalization off); "
+                        "tracks may be quieter or louder than stock radio and may peak above -1 dBTP", where)
+        stations_out.append({
+            "stationId": m["stationId"],
+            "name": m["name"],
+            "name_locales": dict(m.get("nameLocales") or {}),
+            "keep_original_loudness": keep_orig,
+            "identity": identity,
+            "manifest": m,
+        })
+
+    c14_after = registry.class14_count + len(manifests)
+    if c14_after > CLASS14_MAX_COUNT:
+        report.error("class14_limit", f"class-14 station count {registry.class14_count} + {len(manifests)} = {c14_after} "
+                     f"exceeds the u8 maximum {CLASS14_MAX_COUNT}", "stations")
+    # custom stations already in base (stock v0.45 class-14 base is 141; PM/MOBLAND are custom)
+    custom_in_base = max(0, registry.class14_count - 141)
+    custom_after = custom_in_base + len(manifests)
+    if custom_after > 2:
+        report.warn("wheel_capacity_unproven",
+                    f"{custom_after} custom stations after build ({custom_in_base} already in base + {len(manifests)} new): "
+                    "live radio wheel is proven only up to 26 total stations (2 custom, run 61). Stations beyond "
+                    "the 26-item UI cap may not appear or be tunable in game.", "stations")
+    if not report.ok:
+        # return partial project for diagnostics, mirroring stage-1 plan behavior
+        return {"schema": PROJECT_SCHEMA, "stations": stations_out}, report
+    return {"schema": PROJECT_SCHEMA, "stations": stations_out}, report
+
+
+def format_project_plan(project_plan: dict[str, Any] | None) -> dict[str, Any] | None:
+    if project_plan is None:
+        return None
+    out_st = []
+    for s in project_plan["stations"]:
+        out_st.append({
+            "stationId": s["stationId"], "name": s["name"], "nameLocales": s["name_locales"],
+            "keepOriginalLoudness": s["keep_original_loudness"],
+            "identity": format_identity(s["identity"]),
+        })
+    return {"schema": PROJECT_SCHEMA, "stations": out_st}
+
+
+def validate_project_sources(sources: list[Path], *, deep: bool = False
+                             ) -> tuple[list[tuple[dict[str, Any], SourceArchive, str | None]], Report]:
+    """Validate N station ZIP/folders OR one project bundle (project.json + stations/<k>/...).
+
+    Returns [(normalized_manifest, open SourceArchive (with prefix for bundle members), dir_in_bundle)],
+    caller closes each SourceArchive via close_sources().
+    """
+    report = Report()
+    results: list[tuple[dict[str, Any], SourceArchive, str | None]] = []
+    if not sources:
+        report.error("project_empty", "no station sources given (pass at least one --source or --project)", None)
+        return [], report
+
+    # Project bundle mode: exactly one path containing project.json (or six.radio.project/1 file)
+    bundle_path: Path | None = None
+    if len(sources) == 1:
+        sp = Path(sources[0])
+        probe_rep = Report()
+        probe_arc = SourceArchive(sp, probe_rep)
+        try:
+            if not probe_arc.open_error and probe_arc.has(PROJECT_MANIFEST_NAME):
+                bundle_path = sp
+        finally:
+            probe_arc.close()
+
+    if bundle_path is None:
+        for sp in sources:
+            m, rep = validate_source(Path(sp), deep=deep)
+            report.extend(rep)
+            if m is not None:
+                arc = SourceArchive(Path(sp), Report())
+                if arc.open_error:
+                    report.error("archive", arc.open_error, str(sp))
+                    arc.close()
+                else:
+                    results.append((m, arc, None))
+        if not report.ok:
+            close_sources(results)
+            return [], report
+        return results, report
+
+    # ---- project bundle (ZIP or extracted directory) --------------------------
+    top_rep = Report()
+    top = SourceArchive(bundle_path, top_rep)
+    results_arcs: list[SourceArchive] = []
+    try:
+        report.extend(top_rep)
+        if top.open_error:
+            report.error("project_archive", top.open_error, str(bundle_path))
+            return [], report
+        try:
+            pdata = json.loads(top.read(PROJECT_MANIFEST_NAME, LIMITS["manifest_bytes"]).decode("utf-8"))
+        except (AdapterError, UnicodeDecodeError, json.JSONDecodeError) as e:
+            report.error("project_json", f"{PROJECT_MANIFEST_NAME} is not valid UTF-8 JSON: {e}", PROJECT_MANIFEST_NAME)
+            return [], report
+        if not isinstance(pdata, dict):
+            report.error("project_json", f"{PROJECT_MANIFEST_NAME} must be a JSON object", PROJECT_MANIFEST_NAME)
+            return [], report
+        if pdata.get("schema") != PROJECT_SCHEMA:
+            report.error("project_schema", f"project schema must be {PROJECT_SCHEMA!r}, got {pdata.get('schema')!r}",
+                         "project.json:schema")
+        p_keep = pdata.get("keepOriginalLoudness", False)
+        if not isinstance(p_keep, bool):
+            report.error("keepOriginalLoudness_type", "project keepOriginalLoudness must be a boolean",
+                         "project.json:keepOriginalLoudness")
+            p_keep = False
+        raw_st = pdata.get("stations")
+        if not isinstance(raw_st, list) or not raw_st:
+            report.error("project_stations", "project.json.stations must be a non-empty array", "project.json:stations")
+            return [], report
+        allowed_dirs: list[str] = []
+        for i, item in enumerate(raw_st):
+            w = f"project.json:stations[{i}]"
+            if not isinstance(item, dict) or not isinstance(item.get("dir"), str):
+                report.error("project_station_entry", f"{w} must be an object with a relative 'dir' string", w)
+                continue
+            d = item["dir"].strip().strip("/")
+            if (not d or "\\" in d or d.startswith("/") or ".." in d.split("/")
+                    or d in ("", ".") or d == MANIFEST_NAME):
+                report.error("project_station_dir", f"{w}.dir is not a safe relative folder: {item.get('dir')!r}", w)
+                continue
+            if any(d == prev or d.startswith(prev + "/") or prev.startswith(d + "/") for prev in allowed_dirs):
+                report.error("project_station_dir_dup", f"{w}.dir {d!r} overlaps another station folder", w)
+                continue
+            allowed_dirs.append(d)
+            sub_arc = SourceArchive(bundle_path, report, prefix=d)
+            if sub_arc.open_error:
+                report.error("project_station_missing", sub_arc.open_error, d)
+                sub_arc.close()
+                continue
+            results_arcs.append(sub_arc)
+            m, rep = validate_source(bundle_path, deep=deep, _arc=sub_arc)
+            report.extend(rep)
+            if m is not None:
+                if p_keep:
+                    m["keepOriginalLoudness"] = True
+                results.append((m, sub_arc, d))
+
+        # reject stray files outside project.json and declared station folders
+        for nm in top.names():
+            if nm == PROJECT_MANIFEST_NAME:
+                continue
+            if not any(nm.startswith(d + "/") for d in allowed_dirs):
+                report.error("project_entry_unexpected", f"unexpected file outside declared station folders: {nm}", nm)
+    finally:
+        top.close()
+    if not report.ok:
+        close_sources(results)
+        for a in results_arcs:
+            a.close()
+        return [], report
+    return results, report
+
+
+def close_sources(items: list[tuple[dict[str, Any], SourceArchive, str | None]]) -> None:
+    for _, arc, _ in items:
+        arc.close()
 
 
 # --------------------------------------------------------------------------- CLI
@@ -930,18 +1449,137 @@ def cmd_plan(args: argparse.Namespace) -> int:
               f"track={hx(h['track'])} title={hx(h['title'])} tag={hx(h['tag'])} sound={hx(h['sound'])} "
               f"leaf={hx(h['leaf'])} rtt={hx(h['rtt'])} rtb={hx(h['rtb'])} "
               f"container={hx(h['container'])} wave={hx(h['wave'])}")
-    print(f"  stage 2 (not implemented): {STAGE2_NOT_IMPLEMENTED}")
+    print(f"  note: {STAGE2_NOTE}")
     _write_json(args.json, {"ok": True, "command": "plan", "adapter": ADAPTER_VERSION,
                             "archive": str(args.archive), "staging": str(staging), "manifest": manifest,
                             "identity": format_identity(identity), "registry": reg,
-                            "issues": report.to_list(), "stage2_not_implemented": STAGE2_NOT_IMPLEMENTED})
+                            "issues": report.to_list(), "stage2_note": STAGE2_NOTE})
     return 0
+
+
+def _cmd_project_cli(args: argparse.Namespace) -> int:
+    cmd = args.command
+    sources: list[Path] = []
+    if getattr(args, "project", None):
+        sources.append(Path(args.project))
+    sources.extend(Path(s) for s in (args.sources or []))
+    items, rep = validate_project_sources(sources, deep=args.deep)
+    _print_issues(rep)
+    payload: dict[str, Any] = {
+        "ok": False, "command": cmd, "adapter": STAGE2_ADAPTER_VERSION,
+        "issues": rep.to_list(),
+    }
+    try:
+        if not rep.ok:
+            close_sources(items)
+            print(f"{cmd}: FAIL — source validation failed ({len(rep.errors)} errors, {len(rep.warnings)} warnings)")
+            _write_json(args.json, payload)
+            return 1
+        staging = Path(args.staging) if args.staging else DEFAULT_STAGING
+        payload["staging"] = str(staging)
+        payload["stations"] = [
+            {"stationId": m["stationId"], "name": m["name"], "tracks": len(m["tracks"]),
+             "dir": d, "nameLocales": m["nameLocales"], "keepOriginalLoudness": m["keepOriginalLoudness"]}
+            for (m, _arc, d) in items
+        ]
+        if cmd == "validate-project":
+            close_sources(items)
+            payload["ok"] = True
+            print(f"validate-project: OK — {len(items)} station(s), "
+                  f"{sum(len(m['tracks']) for m, _, _ in items)} tracks total")
+            _write_json(args.json, payload)
+            return 0
+        try:
+            registry = StagingRegistry(staging)
+        except AdapterError as e:
+            close_sources(items)
+            payload["issues"] = rep.to_list() + [{"level": "error", "code": "registry", "message": str(e)}]
+            print(f"{cmd}: FAIL — registry unavailable: {e}")
+            _write_json(args.json, payload)
+            return 2
+        pinned = None
+        if getattr(args, "pins", None):
+            try:
+                raw_pins = json.loads(Path(args.pins).read_text(encoding="utf-8-sig"))
+            except (OSError, json.JSONDecodeError) as e:
+                close_sources(items)
+                print(f"{cmd}: FAIL — cannot read --pins JSON: {e}")
+                payload["issues"] = rep.to_list() + [{"level": "error", "code": "pins_json", "message": str(e)}]
+                _write_json(args.json, payload)
+                return 2
+            # accept either {stationId: {trackId: tid}} or a previous plan/build report JSON
+            if isinstance(raw_pins, dict) and "stations" in raw_pins and isinstance(raw_pins["stations"], list):
+                pinned = pins_from_report(raw_pins)
+            else:
+                pinned = raw_pins
+        pp, prep = plan_project([m for m, _, _ in items], registry, pinned_trackids=pinned,
+                                keep_original_loudness=args.keep_original_loudness)
+        close_sources(items)
+        rep.extend(prep)
+        payload["identity"] = format_project_plan(pp)
+        payload["issues"] = rep.to_list()
+        _print_issues(prep)
+        if pp is not None and rep.ok:
+            payload["ok"] = True
+            _write_json(args.json, payload)
+            print(f"plan-project: OK — {len(pp['stations'])} station(s), "
+                  f"{sum(len(s['identity']['tracks']) for s in pp['stations'])} tracks; trackids "
+                  + ", ".join(f"{s['identity']['station']['slug']}:{s['identity']['tracks'][0]['trackid']}.."
+                              f"{s['identity']['tracks'][-1]['trackid']}" for s in pp["stations"] if s["identity"]["tracks"]))
+            return 0
+        _write_json(args.json, payload)
+        print(f"{cmd}: FAIL ({len(rep.errors)} errors, {len(rep.warnings)} warnings)")
+        return 1
+    except Exception as e:  # fail closed, always emit JSON for bridge callers
+        close_sources(items)
+        payload["ok"] = False
+        payload["issues"] = rep.to_list() + [{"level": "error", "code": "internal", "message": str(e)}]
+        _write_json(args.json, payload)
+        print(f"{cmd}: FAIL — {e}")
+        return 2
+
+
+def pins_from_report(data: dict[str, Any]) -> dict[str, dict[str, int]]:
+    """Extract {stationId: {track_id: trackid}} from a previous plan/build JSON report."""
+    pins: dict[str, dict[str, int]] = {}
+    # Prefer the full identity tree: CLI plan-project reports also carry a top-level summary
+    # `stations` list whose `tracks` value is a COUNT, not the track list.
+    st_list = None
+    for key in ("identity", "project"):
+        sub = data.get(key)
+        if isinstance(sub, dict) and isinstance(sub.get("stations"), list):
+            st_list = sub["stations"]
+            break
+    if st_list is None and isinstance(data.get("stations"), list):
+        st_list = data["stations"]
+    if not isinstance(st_list, list):
+        return pins
+    for s in st_list:
+        if not isinstance(s, dict):
+            continue
+        sid = s.get("stationId")
+        if not isinstance(sid, str):
+            continue
+        tracks = s.get("tracks")
+        if not isinstance(tracks, list) and isinstance(s.get("identity"), dict):
+            tracks = s["identity"].get("tracks")
+        m: dict[str, int] = {}
+        if isinstance(tracks, list):
+            for t in tracks:
+                if not isinstance(t, dict):
+                    continue
+                tid = t.get("trackid", t.get("trackId"))
+                key = t.get("track_id") or t.get("trackIdKey") or t.get("id")
+                if isinstance(tid, int) and not isinstance(tid, bool) and isinstance(key, str):
+                    m[key] = tid
+        pins[sid] = m
+    return pins
 
 
 def make_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="SIX Radio Editor adapter, stage 1: validate station source ZIP and plan game identifiers "
-                    "(read-only; stage 2 layer build is not implemented yet).")
+        description="SIX Radio Editor adapter: stage-1 validate/plan and stage-2 validate-project/plan-project "
+                    "(all read-only; layer build/install is in editor_build.py).")
     sub = p.add_subparsers(dest="command", required=True)
     for name in ("validate", "plan"):
         sp = sub.add_parser(name)
@@ -951,6 +1589,16 @@ def make_parser() -> argparse.ArgumentParser:
         if name == "plan":
             sp.add_argument("--staging", metavar="DIR", help=f"staging layer to check collisions against "
                             f"(default: {DEFAULT_STAGING})")
+    for name in ("validate-project", "plan-project"):
+        sp = sub.add_parser(name)
+        sp.add_argument("sources", nargs="*", help="station source ZIPs or folders (or one project ZIP via --project)")
+        sp.add_argument("--project", metavar="PATH", help="project bundle ZIP/folder with project.json")
+        sp.add_argument("--deep", action="store_true", help="stream every audio entry to verify CRC/size")
+        sp.add_argument("--json", metavar="PATH", help="write the JSON report to PATH")
+        sp.add_argument("--staging", metavar="DIR", help=f"staging layer (default: {DEFAULT_STAGING})")
+        sp.add_argument("--pins", metavar="JSON", help="JSON with pinned trackids (or previous plan/build report)")
+        sp.add_argument("--keep-original-loudness", action="store_true",
+                        help="disable default -10.3 LUFS normalization (emits warnings)")
     return p
 
 
@@ -958,7 +1606,9 @@ def main(argv: list[str] | None = None) -> int:
     args = make_parser().parse_args(argv)
     if args.command == "validate":
         return cmd_validate(args)
-    return cmd_plan(args)
+    if args.command == "plan":
+        return cmd_plan(args)
+    return _cmd_project_cli(args)
 
 
 if __name__ == "__main__":

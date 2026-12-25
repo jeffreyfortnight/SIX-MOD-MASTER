@@ -1,17 +1,25 @@
-# SIX Radio Editor → Konchelga Radio: адаптер манифеста (ступень 1)
+# SIX Radio Editor → Konchelga Radio: адаптер и сборка слоя (ступени 1–2)
 
-Обновлено: 2026-12-25 (сессия 118). Исходники редактора — [`ui/six-radio-editor/`](../ui/six-radio-editor/README.md),
-код адаптера — [`mods/konchelga_radio/tools/editor_adapter.py`](../mods/konchelga_radio/tools/editor_adapter.py),
-тесты — [`mods/konchelga_radio/tools/test_editor_adapter.py`](../mods/konchelga_radio/tools/test_editor_adapter.py).
+Обновлено: 2026-12-25 (сессия 120). Исходники редактора — [`ui/six-radio-editor/`](../ui/six-radio-editor/README.md),
+адаптер (валидация + план, read-only) — [`mods/konchelga_radio/tools/editor_adapter.py`](../mods/konchelga_radio/tools/editor_adapter.py),
+сборщик слоя (build/verify/install/rollback) — [`mods/konchelga_radio/tools/editor_build.py`](../mods/konchelga_radio/tools/editor_build.py),
+Electron-мост — [`ui/six-radio-editor/bridge-core.cjs`](../ui/six-radio-editor/bridge-core.cjs),
+[`preload.cjs`](../ui/six-radio-editor/preload.cjs), [`desktop.cjs`](../ui/six-radio-editor/desktop.cjs),
+тесты — [`test_editor_adapter.py`](../mods/konchelga_radio/tools/test_editor_adapter.py),
+[`test_editor_build.py`](../mods/konchelga_radio/tools/test_editor_build.py),
+[`bridge-core.test.cjs`](../ui/six-radio-editor/bridge-core.test.cjs).
 
 ## Статус
 
 | Ступень | Что | Статус |
 |---|---|---|
-| **1. Валидация + план идентификаторов + коллизии** | `validate` и `plan`: строгая проверка ZIP/манифеста/иконки/треков и лимитов редактора; детерминированные игровые имена, хеши и `trackid`; проверка каждого идентификатора на коллизии по текущему staging-слою (сток + наши станции) | **Сделано (сессия 118), офлайн, read-only.** 29 тестов; `session.py tests` — 271 OK / skipped 56 |
-| **2. Генерация слоя** | AWC (Opus CBR 256k / 20 мс, 640 Б, −10.3 LUFS, `MK_TRACKID`), объекты `music_common`/`sounds_common`, `BankSizes`, `radiostationmetadata.zmt`, иконка в `ttdb_ui.ttpf`, метки 13 локалей, staging + установка с бэкапом/откатом | **Не начата.** После прогона 61 и переноса AWC из временного хоста `flash_fm.rpf` в собственный `.rpf` пак (сейчас `container`/`table1 name` в плане указывают на хост `flash_fm` — как у станций №1/№2) |
+| **1. Валидация + план идентификаторов + коллизии** | `validate` и `plan`: строгая проверка ZIP/манифеста/иконки/треков и лимитов редактора; детерминированные игровые имена, хеши и `trackid`; проверка каждого идентификатора на коллизии по текущему staging-слою (сток + наши станции) | **Сделано (сессия 118), офлайн, read-only.** 29 тестов (в сессии 120 расширены до **50**: `nameLocales`, `keepOriginalLoudness`, проектный бандл, план N станций, пины); `session.py tests` — **309 OK** / skipped 56 |
+| **2. Генерация слоя** | Мульти-станционный проект (`six.radio.project/1`), AWC (Opus CBR 256k / 20 мс, 640 Б, −10.3 LUFS / TP ≤ −1.0 dBTP по умолчанию или оригинал по флагу), объекты `music_common`/`sounds_common`, `BankSizes`, `radiostationmetadata.zmt`, иконка в `ttdb_ui.ttpf` (768×768 → 512×512), метки 13 локалей, staging + установка с бэкапом/откатом | **Сделано (сессия 120), офлайн.** `editor_build.py`: `plan`/`build`/`verify`/`install`/`rollback`/`targets`; 17 тестов (вкл. интеграционный build+rebuild с кэшем AWC); изолированный smoke install → upgrade → rollback → uninstall — PASS. VODKA и игра не трогались |
+| **3. Electron-мост** | `bridge-core.cjs` (pure Node, валидация всех IPC-полезных нагрузок, задания, блокировка цели, отмена, SSRF-проверки), `preload.cjs` (sandbox, `window.sixBridge`), `desktop.cjs` (IPC `six:*`) | **Сделано (сессия 120) на уровне main-процесса.** `node --test bridge-core.test.cjs` — **12/12**; реальный smoke `info`/`targets`/`plan` — ок. Renderer (`src/`) к `window.sixBridge` ещё не подключён |
 
-Адаптер ничего не пишет в игровую папку, в VODKA и в staging; единственная запись — `--json PATH`.
+Адаптер (`editor_adapter.py`) ничего не пишет в игровую папку, в VODKA и в staging; единственная запись — `--json PATH`.
+Сборщик пишет только в новый `--out` (staging), кэш AWC (`--cache-dir`), state/journal/backup-корень вне `mods_dir`;
+установка/откат требуют `--closed` и не запускают и не убивают процессы.
 
 ## Вход: ZIP редактора (`six.radio.source/1`)
 
@@ -26,6 +34,8 @@ audio/NNN.<ext>   треки в порядке воспроизведения; m
 Элемент `tracks[]`: `id`, `title`, `artist`, `durationMs`, `path`, необязательный `source` (исходное имя файла,
 не путь). Лимиты взяты из `restore()` редактора и его README: манифест ≤ 2 МБ, иконка ≤ 8 МБ и 768×768,
 файл ≤ 500 МБ, треков ≤ 5000, `title` ≤ 120, `artist` ≤ 100, `name` после `trim` ≤ 36.
+Необязательные поля ступени 2 — `nameLocales` и `keepOriginalLoudness` (см. «Ступень 2» ниже); без них манифест
+валиден как раньше.
 
 ### Что проверяет `validate`
 
@@ -89,8 +99,9 @@ audio/NNN.<ext>   треки в порядке воспроизведения; m
 | Имя в table1 | декодированная `table1` `sounds_common` | `table1_taken` |
 | Дубли внутри плана | хеши, ключи, `trackid` | `plan_dup_hash`, `plan_dup_key`, `plan_dup_trackid` |
 
-Не проверяется на ступени 1 (нужен разбор больших бинарников): ключ иконки `name64` против `ttdb_ui.ttpf`/ZMT,
-`cid` AWC против существующих AWC, `class-14`/`BankSizes` свободные индексы — это ступень 2.
+Не проверяется адаптером (ступень 1, read-only): ключ иконки `name64` против `ttdb_ui.ttpf`/ZMT, `cid` AWC против
+существующих AWC, `class-14`/`BankSizes` свободные индексы — это проверяют гейты сборщика (`editor_build.py`,
+ступень 2: `mod_check`, read-back бинарников, diff дерева, сверка иконок/меток/ZMT).
 
 ## CLI
 
@@ -118,7 +129,7 @@ $py = "C:\Users\ItcyP\AppData\Local\Programs\Python\Python310\python.exe"
   `tl_hash_taken`, `container_taken`, `wave_taken`, `table1_taken`, `title_key_taken`, `music_hash_taken`,
   `sound_hash_taken` и др.); кириллическое имя `Ночной Драйв` → `radio_nochnoy_drayv`.
 
-## Дальше (ступень 2)
+## Ступень 2: проект, переводы имён, громкость, пины
 
 Требования владельца (сессия 119, 25.12.2026; сводка — `ui/README.md` «Ответы владельца»): проект — несколько
 станций (любое количество; добавил позже — пересборка), установка из редактора с профилями лаунчеров (сейчас
@@ -126,18 +137,151 @@ VODKA `mods\rpf`), иконка из любой картинки, нормали
 оригинал» с предупреждением, имя станции — базовое + переводы по 13 локалям (интерфейс английский), плейлист —
 перетаскиванием, по умолчанию музыкальная программа без перебивок.
 
-1. Мульти-станционный проект: план идентификаторов для N станций (список ZIP/папок), кэш готовых AWC
-   (пересборка при добавлении станции не перекодирует старое); проверить ёмкость колеса на 3-й станции
-   (`WheelPosition` +1000; поле 16-битное или 32-битное — пока не доказано).
-2. Конвейер аудио: ffmpeg → Opus CBR 256k / 20 мс (пакеты ровно 640 Б) → нормализация −10.3 LUFS / TP ≤ −1.0 dBTP
-   (по умолчанию; при снятом чекбоксе — оригинал + предупреждение) → `make_awc.py` с `MK_TRACKID`
-   (см. `prep_mobland_audio.py`, `make_awc.py`).
-3. Генерализация сборщика: объекты `music_common`/`sounds_common`, `BankSizes`, ZMT, иконка (любая картинка →
-   768×768 PNG), метки 13 локалей (базовое имя + переводы) из плана (`format_identity`) — по образцу
-   `build_v0470.py`; профиль `prerun_verify` и негативные тесты.
-4. Перенос AWC из временного хоста `flash_fm.rpf` в собственный `.rpf` пак (сейчас `container`/`table1 name`
-   в плане указывают на хост `flash_fm` — как у станций №1/№2) — отдельным шагом; тогда же меняются
-   `AWC_HOST`/`TABLE1_PREFIX`.
-5. Связка с редактором (Electron): узкий preload/contextBridge + валидируемые IPC-команды, показ логов
-   проверки и статуса установки; установка — профили целей (VODKA `mods\rpf`; сам слой лаунчер-агностичный:
-   RPF-дельта + манифест); успех не отмечать по одному факту создания ZIP.
+Манифест `six.radio.source/1` дополнен необязательными полями (отсутствие допустимо, ступень 1 работает как раньше):
+
+- **`nameLocales`** — `{локаль: имя}` для 13 игровых локалей (`american`, `brazilian`, `chinesesimp`, `chinesetrad`,
+  `french`, `german`, `italian`, `japanese`, `korean`, `mexican`, `polish`, `russian`, `spanish`). Принимаются
+  псевдонимы: `en`/`en-US`/`en-GB`/`english` → `american`, `pt`/`pt-BR` → `brazilian`, `zh`/`zh-CN`/`zh-Hans` →
+  `chinesesimp`, `zh-TW`/`zh-HK`/`zh-Hant` → `chinesetrad`, `fr`, `de`, `it`, `ja`, `ko`, `es-MX` → `mexican`,
+  `pl`, `ru`, `es` → `spanish` (регистр и `_`/`-` не важны). Имя локали — те же лимиты, что у базового `name`
+  (1..36 после `trim`, без управляющих символов); неизвестная локаль → `nameLocales_unknown`, дубль после
+  псевдонимов → `nameLocales_dup`. В игре берётся имя локали игрока, иначе базовое `name`; ключ станции в
+  `global.zldbmt` один и тот же (хеш станции), меняется только текст.
+- **`keepOriginalLoudness`** — `bool` (по умолчанию `false`): `true` отключает нормализацию для всех треков станции
+  (в план/сборку пишется предупреждение `keep_original_loudness`). Флаг CLI `--keep-original-loudness` включает его
+  для всех станций проекта.
+
+### Проектный бандл (`six.radio.project/1`)
+
+```
+project.json      {"schema": "six.radio.project/1", "stations": [{"dir": "stations/1"}, ...],
+                   "keepOriginalLoudness": false}
+stations/1/station.json, icon.png, audio/NNN.<ext>
+stations/2/...
+```
+
+ZIP или распакованная папка. `dir` — безопасный относительный путь без `..`/`\`, папки станций не пересекаются;
+посторонние файлы вне `project.json` и объявленных папок запрещены (`project_stray_file`). Порядок станций в
+`project.json` = порядок в проекте (влияет на `WheelPosition`). Вместо бандла можно передать N отдельных ZIP/папок
+станций — план строится по ним в порядке аргументов.
+
+### План N станций (`plan-project` / `plan --project`)
+
+- `track_slug`: `slugify(title, 24)`; если slug пуст (CJK/эмодзи и т.п.) — `trk_<joaat(title) 8hex>`; одинаковые
+  slug'и внутри станции получают суффиксы `_2`, `_3`…, причём привязка slug к треку стабильна к перестановке
+  плейлиста: при равенстве slug'ов приоритет у меньшего `id` трека редактора (не позиции).
+- Заголовочный объект каждого трека — `<slug>_title_<track_slug>` (уникальный на трек, не зависит от совпадения
+  названий песен со стоком или между станциями); `title`-ключ в `global.zldbmt` — хеш этого label.
+- `WheelPosition` = `max(существующие < 99000) + 1000*k` (Radio Off = 99000, `0x48535026`; поле u32 в `+0x0C`
+  class-16); при `class-14 > 255` — ошибка `class14_limit`; больше доказанного лимита колеса (26 станций в UI,
+  run 61) — предупреждение `wheel_capacity_unproven`.
+- **Пины `trackid`**: `--pins FILE`, где FILE — либо `{stationId: {trackId: trackid}}`, либо JSON предыдущего отчёта
+  `plan-project`/`build` (секции `identity`/`project` или `pins`). Пин сохраняет `trackid` неизменного трека между
+  пересборками (внутри AWC зашит `MK_TRACKID`); невалидный пин (bool, 0, > 15102, дробный, дубль, чужой трек) —
+  ошибка. Новые треки получают наименьшие свободные номера 1001..15102.
+
+## Сборщик слоя (`editor_build.py`, ступень 2)
+
+CLI: `targets | plan | build | verify | install | rollback`; stdout — только финальный JSON, прогресс — в stderr.
+Коды возврата: `0` — ок; `1` — ошибка валидации/коллизии/гейта/установки/read-back; `2` — использование/окружение/
+отказ небезопасной операции.
+
+### `build` — что делает
+
+Вход: один или несколько источников (`sources...` или `--project PATH`), база `--staging` (по умолчанию
+`work/session117/staging-v0.47.0` = сток + POSHLAYA MOLLY + MOBLAND), `--out` (новая папка, должна не существовать),
+`--cache-dir`, `--pins`, `--keep-original-loudness`, `--version`.
+
+1. **Аудио:** ffmpeg декодирует в 48 кГц стерео float WAV (`-vn`) → EBU R128 замер → цикл нормализации
+   (gain + look-ahead лимитер) до −10.3 LUFS ±0.3 и TP ≤ −1.0 dBTP, не более 12 итераций, fail-closed; при
+   `keepOriginalLoudness` — без нормализации, с предупреждением → Opus CBR 256 kbps / 20 мс (пакеты ровно 640 Б)
+   → `make_awc.py` (`MK_TRACKID` = trackid, 7-точечная стоковая сетка меток). Кэш AWC на диске по ключу содержимого
+   (исходный файл + параметры + stream + trackid + версия конвейера): добавление/перестановка треков не
+   перекодирует неизменные.
+2. **`music_common` (схема 86):** `class-14` +4*K ссылок (u8 счётчик ≤ 255); на трек — объекты tag (class-7),
+   title (class-12), track (class-15), RTT, RTB; на станцию — **чистый** прямой треклист class-17 стоковой формы
+   (`b[1]=0x04`, размер `0x4C+4*N`, N+1 reloc — не переразмеренный грязный клон) и class-16, клонированный с
+   проверенной музыкальной станции №1 (`0xEC536D31`, 19 слотов → TL, пары `(178, 10485)`, `flags_byte=3`,
+   `WheelPosition < 99000`). Все существующие объекты и строки ext побайтно те же.
+3. **`sounds_common` (схема 166):** пары class-8 + leaf, строки sref, секция 1 (существующие ID банков не меняются),
+   `ext_rel`, имена table1 перекодируются кодеком b43 (round-trip сверяется).
+4. **`BankSizes` (схема 26):** строки дописываются в конец объекта, count/offsets сдвигаются.
+5. **`radiostationmetadata.zmt`:** существующие элементы сохранены (pack → convert XML → дописать элементы → pack →
+   сверка бинарника и XML; неизменённый round-trip проверяется первым).
+6. **Иконка:** 768×768 PNG редактора → 512×512 RGBA PNG (Lanczos) в `data/ttdb/ui/ttdb_ui.ttpf/<label>.png`;
+   vicerpf кодирует новую BC7-текстуру по `name64(label)`. **768×768 vicerpf отклоняет** («none of 768 x 768
+   vicerpf reads to take a new one's form from») — проверено в сессии 120; 512×512 (размер иконок PM/MOBLAND,
+   доказанных в run 59–61) принимается и декодируется обратно 512×512.
+7. **Метки:** `trackid.zldbmt.json` и `global.zldbmt.json` во всех 13 локалях; ключ станции = имя из
+   `nameLocales[локаль]` с откатом на базовое имя; старые ключи не перезаписываются.
+8. **Гейты (fail-closed):** внутренний read-back каждого пропатченного бинарника, diff дерева, проверка манифеста,
+   `vicerpf mod check` (0 ошибок; каждое предупреждение о новой иконке должно явно содержать `is added as <name64>`).
+
+### `install` / `rollback` / `verify` / `targets`
+
+- Профили: `vodka` (`C:\unreal_project\VODKA\mods`, слой `vodka`) и `custom` (явный `--custom-mods-dir` — другой
+  лаунчер или изолированная папка для тестов).
+- Требуют `--closed` **и** проверки `tasklist`, что `game_scarlett_master.exe` не запущен; для VODKA — что нет
+  сессии `session.py` в состоянии READY.
+- Отказы: `mods_dir` пересекается с папкой игры, корнем диска, staging, репозиторием или защищёнными путями `work/`;
+  неизвестный профиль; нет точки отката.
+- Бэкап текущего установленного пакета — во внешний `--backup-root` **вне** `mods_dir`; постоянный журнал и
+  state-файл на цель (переживают перезапуск редактора).
+- `vicerpf mod install` (атомарен), затем post-install read-back через vicerpf: `cat`/`convert`/`verify` + сверка
+  BC7 с PIL, `mods.json`, `packlist_rel.txt`, AWC побайтно, метки 13 локалей, ZMT, иконки → `ALL_PASS`.
+- `rollback` переустанавливает сохранённый предыдущий пакет (или `vicerpf mod uninstall`, если до этого пакета не
+  было) и проверяет установленные архивы против него.
+- `verify` — read-only read-back установленного архива против ожидаемого staging/пакета; `targets` — read-only
+  статус профиля/окружения (инструменты, Python, игра запущена, наличие базы, доступен ли откат).
+
+## Electron-мост
+
+- `bridge-core.cjs` — чистый Node (без Electron): класс `Bridge` с методами `info/targets/status/plan/build/verify/
+  install/rollback/cancel/cancelAll/iconFromUrl`, события через `setEventSink` (`job`-события). Каждая полезная
+  нагрузка IPC проверяется по белому списку ключей и типов (лишние ключи → `invalid_payload`); `install` принимает
+  только `jobId` ранее собранной и проверенной сборки и заново сверяет SHA манифеста; цель блокируется на время
+  операции (`activeTargets` → `target_busy`); есть таймауты и отмена (kill дерева процессов); `iconFromUrl` — только
+  http/https, запрет приватных/локальных адресов и редиректов на них, лимит размера, проверка сигнатуры изображения.
+- `preload.cjs` — sandboxed preload (`contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`), отдаёт
+  `window.sixBridge`: `isDesktop`, `info`, `targets`, `status`, `plan`, `build`, `verify`, `install`, `rollback`,
+  `cancel`, `iconFromUrl`, `onEvent(cb) → unsubscribe`. Никакого `fs`/`child_process` в renderer.
+- `desktop.cjs` — IPC-каналы `six:info|targets|status|plan|build|verify|install|rollback|cancel|icon-from-url` и
+  события `six:event`; всё сводится в `Bridge`.
+
+## Проверено в сессии 120
+
+- `test_editor_adapter.py` — **50 тестов OK** (+21 к сессии 118): `nameLocales` (псевдонимы, дубли, лимиты,
+  неизвестная локаль), `keepOriginalLoudness`, проектный бандл (`project.json`, порядок, безопасность `dir`,
+  посторонние файлы), стабильные `track_slug` при перестановке, `WheelPosition`, `class14_limit`,
+  `wheel_capacity_unproven`, пины (`pins_from_report`: секции `identity`/`project`/`pins`, отказ bool/0/>15102/дублей).
+- `test_editor_build.py` — **17 тестов OK**: нормализация иконки (768→512, RGBA, ошибки), чистый TL, безопасность
+  целей/путей, AWC-гейты на реальном staged `budu`, `plan_layer`, интеграционный `BuildIntegrationTests`
+  (2 станции / 3 трека → пересборка с перестановкой и новыми треками + пины: попадания/промахи кэша 3/2,
+  неизменные AWC байт-в-байт, trackid 1020/1022, порядок TL).
+- `bridge-core.test.cjs` — **12/12** (`node --test`): валидация нагрузок и пинов (в т.ч. `__proto__`), полный
+  жизненный цикл plan→build→verify→install→rollback на фейковом Python, `target_busy` при параллельной установке
+  на ту же цель, отмена, SSRF-отказы `iconFromUrl`.
+- `session.py tests` — **309 OK** (`skipped=56`, 0 fail/error): 242 прежних + 29 (сессия 118) + 21 + 17.
+- Изолированный smoke установки (`work/session120/smoke_install.py`, профиль `custom`, папки в `work/session120`,
+  настоящий `vicerpf` и 2 собранных staging: 2 станции, 4 трека): свежая установка `0.48.359114526` (10 AWC,
+  13 локалей, иконки, ZMT) → обновление до `0.48.359114551` (бэкап вне `mods_dir`) → откат restore_package
+  (версия `0.48.359114526`, `ALL_PASS`) → повторный откат отказ `no_rollback_point` → установка + откат-удаление
+  (`verify_uninstalled` ок). Семь негативных проверок (без `--closed`, `mods_dir` = папка игры/репозиторий,
+  неизвестный профиль, нет точки отката) — все отказы с кодом 2. Реальный VODKA-фингерпринт не изменился.
+- Реальный smoke моста (Electron main-процесс без окна): `info` → `toolsReady=true, pythonReady=true`,
+  `targets` (профиль `custom`) → `game_running=false, base_exists=true`, `plan(null)` → `invalid_payload` без
+  создания папок.
+
+## Дальше (после сессии 120)
+
+1. **Renderer:** подключить `window.sixBridge` в `ui/six-radio-editor/src/` (кнопки «Проверить», «Собрать»,
+   «Установить», «Откатить», выбор цели, показ прогресса/логов `six:event`), не заменяя текущий ZIP-экспорт;
+   любая картинка → 768×768 PNG в `icon.png`; чекбокс «оставить громкость оригинала»; поле `nameLocales` для 13
+   локалей; сборка проектного бандла `project.json`.
+2. **Свой `.rpf` пак** вместо временного хоста `flash_fm.rpf` (`AWC_HOST`/`TABLE1_PREFIX` в `editor_adapter.py` /
+   `editor_build.py`) — после чего staging перестанет зависеть от структуры стокового пака.
+3. **Другие лаунчеры:** профили целей, кроме `vodka`/`custom` (нужны правила загрузки модов их лаунчерами).
+4. **Ёмкость колеса > 26 станций** и 3-я станция: `WheelPosition` +1000 проверен только на 2 станциях (24 колеса);
+   для 3-й и далее — прогон по протоколу; `wheel_capacity_unproven` в плане — напоминание.
+5. **Прогон для MOBLAND / гонки:** хуки v0.13.0 и проба v0.42.0 с `0x657C50D8` в фильтрах, затем один прогон с
+   полным прослушиванием обеих станций (сессия 119).

@@ -1,0 +1,2788 @@
+#!/usr/bin/env python3
+"""SIX Radio Editor -> Konchelga Radio stage 2: layer builder, gates, install/rollback.
+
+Stage 2 builds a Konchelga vicerpf staging layer on top of `base_staging` (default
+work/session117/staging-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND) from one or more editor
+stations (ZIP/folder six.radio.source/1 or a multi-station bundle six.radio.project/1):
+
+  - audio: source (mp3|wav|flac|ogg|m4a|opus|aac) -> 48 kHz stereo float WAV (ffmpeg, -vn)
+           -> Opus CBR 256 kbps, 20 ms frames, 640 B packets
+           -> default loudness normalization to -10.3 LUFS / TP <= -1.0 dBTP (EBU R128 loop
+              with gain + look-ahead limiter, fail closed) OR keep-original loudness (with
+              warning) when requested by the owner;
+           -> make_awc.py bank (MK_TRACKID = trackid, 7-point stock cue grid, stock markers);
+           -> persistent content-keyed AWC disk cache so adding/reordering a station does NOT
+              re-encode unchanged tracks.
+  - music_common (schema 86): class-14 +4*K refs (u8 count <= 255), per track tag class-7 /
+    title class-12 / track class-15 / RTT / RTB objects, per station CLEAN stock-shaped direct
+    tracklist class-17 (b[1]=0x04, size 0x4C+4*N, N+1 relocs — never a resized dirty clone) and
+    class-16 station cloned from our proven music-only station 1 (0xEC536D31, 19 slots -> TL,
+    pairs (178,10485), flags_byte=3, WheelPosition u32 < 99000); all existing objects and ext
+    rows byte-identical (class-14 grows by K entries).
+  - sounds_common (schema 166): class-8 + leaf pairs, sref rows, section 1 (existing bank IDs
+    unchanged), ext_rel, table1 names re-encoded with b43 codec (round-trip verified).
+  - BankSizes (schema 26): rows appended at end of BankSizes object, count/offsets shifted.
+  - radiostationmetadata.zmt: existing staged ZMT items preserved (pack -> convert XML ->
+    append items -> pack -> cat binary + XML verify; unmodified round-trip proven first).
+  - icons: editor 768x768 PNG -> 512x512 RGBA PNG in data/ttdb/ui/ttdb_ui.ttpf/<label>.png
+    (vicerpf converts to a NEW BC7 texture keyed by name64(label); 768x768 is rejected by
+    vicerpf because no stock texture has that size to copy its form from — verified s120).
+  - labels: trackid + global zldbmt JSON in all 13 locales; station key = per-locale name from
+    nameLocales[locale] with base name fallback; old keys never overwritten.
+
+Gates: internal fail-closed read-back of every patched binary + tree diff + manifest check +
+`vicerpf mod check` (0 errors; every new icon warning explicitly states `is added as <name64>`).
+
+Install / rollback (never writes to the game folder, never kills processes):
+  profiles: `vodka` (C:\\unreal_project\\VODKA\\mods, layer vodka) and `custom` (explicit mods dir,
+            e.g. another launcher profile or an isolated test folder).
+  - requires --closed AND `tasklist` proof that game_scarlett_master.exe is not running;
+  - refuses if mods_dir overlaps game_dir, is a drive root, is inside staging, or (for VODKA)
+    a session.py session is still in READY state;
+  - backs up the current installed package to an external backup root OUTSIDE mods_dir and
+    writes a persistent journal + per-target state file (survives editor restarts);
+  - runs `vicerpf mod install` (atomic in vicerpf; rebuilds targets from all installed mods);
+  - post-install binary read-back through vicerpf (cat/convert/verify + PIL BC7 compare);
+  - rollback reinstalls the backed-up previous package (or `mod uninstall` if none existed)
+    and verifies installed archives against that previous package.
+
+CLI: targets | plan | build | verify | install | rollback.
+stdout carries ONLY the final JSON object; progress lines go to stderr (UTF-8, flushed).
+Exit codes: 0 = ok; 1 = validation / collision / gate / install / read-back failure;
+2 = usage / missing environment / refused unsafe operation.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+from typing import Any, Callable
+
+if os.name == "nt":
+    for _s in (sys.stdout, sys.stderr):
+        try:
+            _s.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+HERE = Path(__file__).resolve().parent
+MOD = HERE.parent
+REPO = MOD.parents[1]
+WORK = REPO / "work"
+sys.path.insert(0, str(HERE))
+
+import native_author as na  # noqa: E402
+import editor_adapter as ea  # noqa: E402
+import build_v0410 as b41  # noqa: E402
+import build_v0430 as b43  # noqa: E402
+import build_v0440 as b44  # noqa: E402
+import build_v0450 as b45  # noqa: E402
+import build_v0460 as b46  # noqa: E402
+import build_v0470 as b47  # noqa: E402
+import make_awc as ma  # noqa: E402
+import loudness_measure as lm  # noqa: E402
+import radio78 as r78  # noqa: E402
+
+from PIL import Image, ImageChops, ImageStat  # noqa: E402
+
+assert tuple(b45.LOCALES) == ea.LOCALES, "locale list mismatch with build_v0450"
+
+BUILDER_VERSION = "six-radio-editor-builder/2-stage2"
+LOCALES = ea.LOCALES
+
+ZMT_REL = "data.rpf/data/audio/radiostationmetadata.zmt"
+ICON_DIR_REL = "data/ttdb/ui/ttdb_ui.ttpf"
+AWC_DIR_REL = b47.AWC_DIR_REL
+MAN = "vicerpf-mod.json"
+SOUNDS = ea.SOUNDS_RES
+MUSIC = ea.MUSIC_RES
+BANK_SIZES = ea.BANK_RES
+
+MUSIC_CAT_HASH = 0x2BE42A81
+SHARED_CAT_ROW = 178
+SILENT_PAIR_ROW = 10485
+EXPECTED_ST_REL = sorted([0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x30]
+                         + [0x40 + 12 * i for i in range(19)]
+                         + [0x128 + 4 * j for j in range(20)]
+                         + [0x17C])
+
+AUDIO_PIPE_VERSION = "opus-256k-20ms-640b-awc-v1"
+TARGET_I = -10.3
+TP_CEIL = -1.0
+I_TOL = 0.3
+MIN_DURATION_MS = 1500
+LOUDNESS_MAX_ITERS = 12
+
+DEFAULT_VICERPF = WORK / "vicerpf-src/target/release/vicerpf.exe"
+DEFAULT_GAME_DIR = Path(os.environ.get("SIX_GAME_DIR", r"C:\unreal_project\jeff_alpha_project"))
+DEFAULT_VODKA_MODS = Path(r"C:\unreal_project\VODKA\mods")
+GAME_EXE_NAME = "game_scarlett_master.exe"
+GAME_PROC_NAMES = ("game_scarlett_master.exe",)
+
+DEFAULT_BASE_STAGING = ea.DEFAULT_STAGING
+
+VICERPF_TIMEOUT = 1800
+CHECK_TIMEOUT = 300
+FFMPEG_TIMEOUT = 900
+
+ProgressFn = Callable[[str], None]
+
+
+def _noop_progress(_msg: str) -> None:
+    return None
+
+
+def stderr_progress(msg: str) -> None:
+    print(f"[progress] {msg}", file=sys.stderr, flush=True)
+
+
+def sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def json_safe(obj: Any) -> Any:
+    """Recursively convert values so JSON is strict (no NaN/Infinity) and Path-free."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else str(obj)
+    if isinstance(obj, Path):
+        return str(obj)
+    if isinstance(obj, dict):
+        return {str(k): json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [json_safe(v) for v in obj]
+    return obj
+
+
+class BuildFailure(RuntimeError):
+    """Stage-2 failure with a structured report dict (exit code 1 unless marked env/use error)."""
+
+    def __init__(self, message: str, report: dict[str, Any] | None = None, *, exit_code: int = 1):
+        super().__init__(message)
+        self.report = report or {"ok": False, "error": message}
+        self.exit_code = exit_code
+
+
+# --------------------------------------------------------------------------- paths & env
+def default_editor_home() -> Path:
+    env = os.environ.get("SIX_EDITOR_HOME")
+    if env:
+        return Path(env)
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        return Path(local) / "SIX Radio Editor"
+    return Path.home() / ".six-radio-editor"
+
+
+def default_cache_dir() -> Path:
+    env = os.environ.get("SIX_EDITOR_CACHE_DIR")
+    if env:
+        return Path(env)
+    return default_editor_home() / "cache" / "awc"
+
+
+def find_ffmpeg() -> tuple[Path | None, Path | None]:
+    ff = os.environ.get("SIX_FFMPEG")
+    fp = os.environ.get("SIX_FFPROBE")
+    ff_path = Path(ff) if ff else Path(r"C:\ffmpeg\bin\ffmpeg.exe")
+    fp_path = Path(fp) if fp else Path(r"C:\ffmpeg\bin\ffprobe.exe")
+    if not ff_path.is_file():
+        w = shutil.which("ffmpeg")
+        ff_path = Path(w) if w else ff_path
+    if not fp_path.is_file():
+        w = shutil.which("ffprobe")
+        fp_path = Path(w) if w else fp_path
+    return (ff_path if ff_path.is_file() else None), (fp_path if fp_path.is_file() else None)
+
+
+def _creationflags() -> int:
+    return getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+
+
+def run_cmd(cmd: list[str], *, timeout: int = VICERPF_TIMEOUT, binary_stdout: bool = False,
+            progress: ProgressFn = _noop_progress) -> subprocess.CompletedProcess:
+    """Run a child process non-interactively (stdin DEVNULL, UTF-8, no window)."""
+    progress("run: " + " ".join(cmd[:3]) + (" ..." if len(cmd) > 3 else ""))
+    kw: dict[str, Any] = {
+        "stdin": subprocess.DEVNULL,
+        "timeout": timeout,
+        "creationflags": _creationflags(),
+    }
+    if binary_stdout:
+        r = subprocess.run(cmd, capture_output=True, **kw)
+    else:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
+    return r
+
+
+def vicerpf_bin_bytes(vicerpf: Path, args: list[str], *, timeout: int = VICERPF_TIMEOUT) -> bytes:
+    r = run_cmd([str(vicerpf), *args], timeout=timeout, binary_stdout=True)
+    if r.returncode != 0:
+        raise BuildFailure(f"vicerpf {' '.join(args[:2])} failed (rc={r.returncode}): "
+                           f"{r.stderr.decode('utf-8', 'replace')[-600:]}", exit_code=2)
+    return r.stdout
+
+
+def vicerpf_text(vicerpf: Path, args: list[str], *, timeout: int = VICERPF_TIMEOUT) -> str:
+    r = run_cmd([str(vicerpf), *args], timeout=timeout)
+    if r.returncode != 0:
+        raise BuildFailure(f"vicerpf {' '.join(args[:2])} failed (rc={r.returncode}): "
+                           f"{(r.stderr or '')[-600:]}\n{(r.stdout or '')[-600:]}", exit_code=2)
+    return r.stdout or ""
+
+
+# --------------------------------------------------------------------------- icon normalization
+def normalize_stage_icon(raw: bytes) -> tuple[bytes, dict[str, Any]]:
+    """Convert editor icon (768x768 PNG per contract) to a clean 512x512 8-bit RGBA PNG for staging."""
+    try:
+        im = Image.open(io.BytesIO(raw))
+        im.load()
+    except Exception as e:
+        raise BuildFailure(f"icon cannot be decoded by PIL: {e}") from e
+    src_w, src_h = im.size
+    im = im.convert("RGBA")
+    if src_w != src_h:
+        s = min(src_w, src_h)
+        im = im.crop(((src_w - s) // 2, (src_h - s) // 2, (src_w - s) // 2 + s, (src_h - s) // 2 + s))
+    if im.size != (ea.GAME_ICON_SIDE, ea.GAME_ICON_SIDE):
+        im = im.resize((ea.GAME_ICON_SIDE, ea.GAME_ICON_SIDE), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, format="PNG", optimize=False)
+    out = buf.getvalue()
+    hdr = ea.png_header(out)
+    if hdr is None or hdr[:3] != (ea.GAME_ICON_SIDE, ea.GAME_ICON_SIDE, 8) or hdr[3] != 6:
+        raise BuildFailure(f"internal icon normalization failed header check: {hdr}")
+    return out, {"source_width": src_w, "source_height": src_h,
+                 "staged_width": ea.GAME_ICON_SIDE, "staged_height": ea.GAME_ICON_SIDE,
+                 "bytes": len(out), "sha256": sha256_bytes(out), "format": "PNG RGBA 8-bit"}
+
+
+# --------------------------------------------------------------------------- AWC gates & cache
+def check_awc_gates(raw: bytes, stream: str, trackid: int) -> dict[str, Any]:
+    """Fail-closed AWC structural gates: cid, codec, MK_TRACKID, beat==cue grid, 640 B packets."""
+    expected_cid = na.joaat(stream) & 0x1FFFFFFF
+    back = ma.parse_back(raw)
+    if back["cid"] != expected_cid:
+        raise BuildFailure(f"{stream}: AWC cid {back['cid']:#x} != expected {expected_cid:#x}")
+    if (back["channels"], back["codec"], back["rate"]) != (2, 11, 48000):
+        raise BuildFailure(f"{stream}: AWC format unexpected ch/codec/rate="
+                           f"{back['channels']}/{back['codec']}/{back['rate']}")
+    mk = [m for m in back["markers"] if m[0] == ma.MK_TRACKID]
+    if len(mk) != 1:
+        raise BuildFailure(f"{stream}: MK_TRACKID count {len(mk)} != 1")
+    tid_float = struct.unpack("<f", struct.pack("<I", mk[0][1]))[0]
+    if tid_float != float(trackid):
+        raise BuildFailure(f"{stream}: MK_TRACKID {tid_float} != trackid {trackid}")
+    beat = [(m[2] // 48, int(round(struct.unpack("<f", struct.pack("<I", m[1]))[0])))
+            for m in back["markers"] if m[0] == ma.MK_BEAT]
+    cue = list(ma.cue_grid((back["ns"] // 2) * 1000.0 / 48000.0))
+    if beat != cue or len(beat) != 7:
+        raise BuildFailure(f"{stream}: beat markers {beat} != stock cue grid {cue}")
+    pk = b41.scan_packets(raw)
+    if pk["packets"] <= 0 or pk["min"] != 640 or pk["max"] != 640 or pk["over_gate"] != 0 or pk["unique"] != 1:
+        raise BuildFailure(f"{stream}: packet gate failed: {pk}")
+    streams = na.parse_awc(raw, stream + ".awc")
+    if len(streams) != 1 or streams[0].sid != expected_cid:
+        raise BuildFailure(f"{stream}: parse_awc stream table unexpected")
+    dur_ms = int(streams[0].duration_ms)
+    if dur_ms < MIN_DURATION_MS:
+        raise BuildFailure(f"{stream}: duration {dur_ms} ms is below minimum {MIN_DURATION_MS} ms for radio markers")
+    return {
+        "stream": stream, "size": len(raw), "sha256": sha256_bytes(raw),
+        "cid": f"0x{back['cid']:08X}", "cid_int": back["cid"], "ns": back["ns"], "samples": back["ns"] // 2,
+        "duration_ms": dur_ms, "blocks": back["blocks"], "packets": pk["packets"],
+        "packet_min": pk["min"], "packet_max": pk["max"], "over_gate": pk["over_gate"],
+        "markers": len(back["markers"]), "mk_trackid": trackid, "cue": [[m, f] for m, f in beat],
+        "codec": "Opus (11)", "channels": 2, "rate": 48000,
+    }
+
+
+def _encode_opus(ffmpeg: Path, wav: Path, opus: Path, gain_db: float | None, limit_val: float) -> None:
+    cmd = [str(ffmpeg), "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", str(wav), "-vn"]
+    if gain_db is not None:
+        af = f"volume={gain_db:.4f}dB,alimiter=limit={limit_val:.3f}:attack=10:release=100:level=disabled"
+        cmd += ["-af", af]
+    cmd += ["-ar", "48000", "-ac", "2", "-c:a", "libopus", "-b:a", "256k", "-vbr", "off",
+            "-frame_duration", "20", "-application", "audio", "-compression_level", "10", str(opus)]
+    r = run_cmd(cmd, timeout=FFMPEG_TIMEOUT)
+    if r.returncode != 0 or not opus.is_file() or opus.stat().st_size == 0:
+        raise BuildFailure(f"ffmpeg Opus encode failed (rc={r.returncode}) for {wav.name}: {(r.stderr or '')[-800:]}")
+
+
+def encode_track_awc(src_audio: Path, stream: str, trackid: int, *,
+                     keep_original_loudness: bool = False,
+                     cache_dir: Path | None = None,
+                     ffmpeg: Path | None = None,
+                     tmp_dir: Path,
+                     progress: ProgressFn = _noop_progress) -> tuple[bytes, dict[str, Any]]:
+    """Encode one source audio file into a gated AWC, using a verified content-keyed disk cache.
+
+    Cache key covers: source file SHA256, stream name, trackid (MK_TRACKID), loudness mode and
+    target constants, pipeline version. Unchanged tracks hit cache on rebuild; any change to
+    audio bytes, trackid, stream name or loudness settings produces a different key.
+    """
+    src_audio = Path(src_audio)
+    src_sha = sha256_file(src_audio)
+    key_obj = {
+        "v": AUDIO_PIPE_VERSION, "src_sha256": src_sha, "stream": stream, "trackid": trackid,
+        "keep": bool(keep_original_loudness), "target_i": TARGET_I, "tp_ceil": TP_CEIL,
+    }
+    cache_key = sha256_bytes(json.dumps(key_obj, sort_keys=True).encode("ascii"))
+    entry_dir = (Path(cache_dir) / cache_key[:2] / cache_key) if cache_dir is not None else None
+
+    if entry_dir is not None and (entry_dir / "track.awc").is_file() and (entry_dir / "meta.json").is_file():
+        try:
+            cached_awc = (entry_dir / "track.awc").read_bytes()
+            cached_meta = json.loads((entry_dir / "meta.json").read_text(encoding="utf-8"))
+            if cached_meta.get("cache_key") == cache_key and cached_meta.get("info", {}).get("sha256") == sha256_bytes(cached_awc):
+                gate = check_awc_gates(cached_awc, stream, trackid)
+                info = dict(cached_meta["info"])
+                info.update(gate)
+                info["cache_hit"] = True
+                info["cache_key"] = cache_key
+                progress(f"audio cache HIT {stream} (trackid {trackid}, {gate['duration_ms']} ms)")
+                return cached_awc, info
+        except Exception as e:
+            progress(f"audio cache entry invalid for {stream} ({e}); re-encoding")
+
+    ff = ffmpeg or find_ffmpeg()[0]
+    if ff is None or not Path(ff).is_file():
+        raise BuildFailure("ffmpeg not found (expected C:\\ffmpeg\\bin\\ffmpeg.exe or PATH)", exit_code=2)
+
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    sub = Path(tempfile.mkdtemp(prefix="trk_", dir=tmp_dir))
+    try:
+        wav = sub / "decoded.wav"
+        r = run_cmd([str(ff), "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", str(src_audio),
+                     "-vn", "-ar", "48000", "-ac", "2", "-c:a", "pcm_f32le", str(wav)], timeout=FFMPEG_TIMEOUT)
+        if r.returncode != 0 or not wav.is_file() or wav.stat().st_size < 1024:
+            raise BuildFailure(f"ffmpeg decode failed for {stream} (src sha {src_sha[:12]}): {(r.stderr or '')[-600:]}")
+
+        m0 = lm.measure_ebu_r128(wav, Path(ff))
+        opus = sub / "encoded.opus"
+        hist: list[dict[str, Any]] = []
+        gain_applied: float | None = None
+        limit_used: float | None = None
+
+        if keep_original_loudness:
+            _encode_opus(Path(ff), wav, opus, None, 0.82)
+            m1 = lm.measure_ebu_r128(opus, Path(ff))
+            gain_applied = 0.0
+        else:
+            if not math.isfinite(m0["I"]):
+                raise BuildFailure(f"{stream}: integrated loudness is {m0['I']} (silent or unmeasurable audio) — "
+                                   "cannot normalize to -10.3 LUFS")
+            gain = max(-40.0, min(40.0, TARGET_I - m0["I"]))
+            limit_val = 0.82
+            m1 = {"I": m0["I"], "TP": m0["TP"], "LRA": m0.get("LRA")}
+            for it in range(LOUDNESS_MAX_ITERS):
+                _encode_opus(Path(ff), wav, opus, gain, limit_val)
+                m1 = lm.measure_ebu_r128(opus, Path(ff))
+                hist.append({"iter": it, "gain_db": round(gain, 4), "limit": round(limit_val, 3),
+                             "I": m1["I"], "TP": m1["TP"]})
+                progress(f"{stream} loudness iter {it + 1}: I={m1['I']} LUFS, TP={m1['TP']} dBTP (gain {gain:+.2f} dB)")
+                i_ok = math.isfinite(m1["I"]) and abs(m1["I"] - TARGET_I) <= I_TOL
+                tp_ok = math.isfinite(m1["TP"]) and m1["TP"] <= TP_CEIL + 1e-9
+                if i_ok and tp_ok:
+                    gain_applied = round(gain, 4)
+                    limit_used = round(limit_val, 3)
+                    break
+                delta = (TARGET_I - m1["I"]) if math.isfinite(m1["I"]) else 0.0
+                delta = max(-8.0, min(8.0, delta))
+                if not tp_ok:
+                    limit_val = max(0.50, limit_val - 0.02)
+                    if m1["TP"] > TP_CEIL and delta > 0:
+                        delta = 0.0
+                gain += delta
+            if gain_applied is None:
+                gain_applied = round(gain - delta, 4) if hist else 0.0
+                limit_used = round(limit_val, 3)
+            if not (math.isfinite(m1["I"]) and abs(m1["I"] - TARGET_I) <= I_TOL):
+                raise BuildFailure(f"{stream}: loudness normalization did not converge to {TARGET_I} +/- {I_TOL} LUFS "
+                                   f"after {LOUDNESS_MAX_ITERS} iterations (last I={m1['I']}, TP={m1['TP']})")
+            if not (math.isfinite(m1["TP"]) and m1["TP"] <= TP_CEIL + 1e-9):
+                raise BuildFailure(f"{stream}: true peak {m1['TP']} dBTP above ceiling {TP_CEIL} dBTP after normalization")
+
+        # build_awc with explicit stock-shaped markers (identical to prep_mobland_audio.py)
+        raw_opus = opus.read_bytes()
+        _ch, pre_skip, _packets, granule = ma.parse_ogg(raw_opus)
+        samples = granule - pre_skip
+        if samples * 1000.0 / 48000.0 < MIN_DURATION_MS:
+            raise BuildFailure(f"{stream}: source duration too short ({samples / 48.0:.0f} ms) for radio markers")
+        marks = ma.default_markers(samples, trackid)
+        raw_awc, _ = ma.build_awc(opus, stream, markers=marks, title_id=trackid)
+        gate = check_awc_gates(raw_awc, stream, trackid)
+
+        warns: list[str] = []
+        if keep_original_loudness and math.isfinite(m1["TP"]) and m1["TP"] > TP_CEIL:
+            warns.append(f"true peak {m1['TP']} dBTP exceeds stock ceiling {TP_CEIL} dBTP (original loudness kept)")
+
+        info: dict[str, Any] = {
+            **gate,
+            "cache_hit": False, "cache_key": cache_key,
+            "source_sha256": src_sha, "source_bytes": src_audio.stat().st_size,
+            "loudness_mode": "original" if keep_original_loudness else "normalize_stock",
+            "source_loudness": m0, "output_loudness": m1,
+            "gain_db": gain_applied, "limit": limit_used,
+            "target_lufs": None if keep_original_loudness else TARGET_I,
+            "tp_ceiling_dbtp": None if keep_original_loudness else TP_CEIL,
+            "iterations": hist, "warnings": warns,
+        }
+        if entry_dir is not None:
+            try:
+                entry_dir.mkdir(parents=True, exist_ok=True)
+                tmp_a = entry_dir / ("track.awc." + uuid.uuid4().hex[:8] + ".tmp")
+                tmp_j = entry_dir / ("meta.json." + uuid.uuid4().hex[:8] + ".tmp")
+                tmp_a.write_bytes(raw_awc)
+                tmp_j.write_text(json.dumps(json_safe({"cache_key": cache_key, "info": info}),
+                                            ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+                os.replace(tmp_a, entry_dir / "track.awc")
+                os.replace(tmp_j, entry_dir / "meta.json")
+            except OSError as e:
+                progress(f"warning: could not write AWC cache for {stream}: {e}")
+        progress(f"audio encoded {stream}: {gate['duration_ms']} ms, {len(raw_awc)} B, "
+                 f"I={m1['I']} LUFS, TP={m1['TP']} dBTP ({'original' if keep_original_loudness else 'normalized'})")
+        return raw_awc, info
+    finally:
+        b46._remove_tree_safely(sub, tmp_dir.resolve(), "trk_")
+
+
+# --------------------------------------------------------------------------- music objects
+def build_clean_direct_tl(track_ext_rows: list[int], music_cat_ext_row: int) -> tuple[bytes, list[int]]:
+    """Stock-shaped class-17 direct tracklist (b[1]=0x04), size 0x4C + 4*N, N+1 relocations.
+
+    Never clone OUR_TL (0x0F1BFFD1): it is a dirty 200 B resized clone with non-row fields at
+    +0x5C/+0x60/+0x68.. which collide with track rows 4/5 when N >= 4.
+    Verified against stock clean TL 0x6A5B8C3A (6 tracks, 100 B) and native_author.py 462-474.
+    """
+    n = len(track_ext_rows)
+    if n <= 0:
+        raise BuildFailure("tracklist must have at least 1 track")
+    b = bytearray(0x4C + 4 * n)
+    b[0:8] = bytes.fromhex("110480aaaa000000")  # b[1]=0x04 (bit (b[1]&3)==1 would set skip flag)
+    struct.pack_into("<I", b, 0x08, music_cat_ext_row)
+    struct.pack_into("<I", b, 0x0C, 0)
+    struct.pack_into("<I", b, 0x10, 0x0A00)
+    struct.pack_into("<I", b, 0x44, 0xFFFFFFFF)
+    struct.pack_into("<I", b, 0x48, n)
+    for i, row in enumerate(track_ext_rows):
+        struct.pack_into("<I", b, 0x4C + 4 * i, row)
+    rels = [0x08] + [0x4C + 4 * i for i in range(n)]
+    return bytes(b), rels
+
+
+# --------------------------------------------------------------------------- music_common patch
+def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in: list[dict[str, Any]],
+                       tracks_by_station: dict[str, list[dict[str, Any]]]) -> tuple[bytes, dict[str, Any]]:
+    """Generalized schema-86 builder on any stock-based Konchelga staging.
+
+    Adds K class-16 stations + K clean class-17 direct TLs + 5 objects per track; class-14 gets
+    K new refs appended at its end (u8 count <= 255); all old objects (except class-14 growth)
+    and all old ext rows are byte-identical (offsets at/after insert shift by +4*K).
+    """
+    m = na.Meta(raw, "stage2-base-music")
+    if m.schema != na.SCHEMA_MUSIC:
+        raise BuildFailure(f"expected schema 86 music_common, got {m.schema}")
+    K = len(stations_in)
+    if K <= 0 or not tracks_in:
+        raise BuildFailure("patch_music_common needs at least 1 station and 1 track")
+    if m.ext_rel != sorted(set(m.ext_rel)):
+        raise BuildFailure("source music ext_rel is not strictly sorted unique")
+
+    st_tmpl_obj = m.objects[m.by_hash[b47.ST1_STATION]] if b47.ST1_STATION in m.by_hash else None
+    if st_tmpl_obj is None or st_tmpl_obj.cls != 16 or st_tmpl_obj.size != 408:
+        raise BuildFailure("template station 0xEC536D31 (408 B class-16) missing from base music_common")
+    bst_tmpl = m.obj_bytes(st_tmpl_obj)
+    st_rel_offsets = sorted(r - (8 + st_tmpl_obj.off) for r in m.ext_rel
+                            if 8 + st_tmpl_obj.off <= r < 8 + st_tmpl_obj.off + st_tmpl_obj.size)
+    if st_rel_offsets != EXPECTED_ST_REL:
+        raise BuildFailure(f"template station reloc offsets changed ({len(st_rel_offsets)})")
+    if struct.unpack_from("<I", bst_tmpl, 0x38)[0] != 6 or struct.unpack_from("<I", bst_tmpl, 0x3C)[0] != 19:
+        raise BuildFailure("template station +0x38/+0x3C (tag depth 6 / 19 slots) unexpected")
+    if struct.unpack_from("<I", bst_tmpl, 0x124)[0] != 10:
+        raise BuildFailure("template station pair count != 10")
+    if any(struct.unpack_from("<II", bst_tmpl, 0x128 + 8 * i) != (SHARED_CAT_ROW, SILENT_PAIR_ROW)
+           for i in range(10)):
+        raise BuildFailure("template station pairs are not all (178, 10485) — refusing non-music-only template")
+    if struct.unpack_from("<I", bst_tmpl, 0x184)[0] != 3:
+        raise BuildFailure("template station flags_byte at +0x184 is not 3")
+
+    mc_rows = [i for i, x in enumerate(m.ext) if x == (MUSIC_CAT_HASH, 4)]
+    if not mc_rows:
+        raise BuildFailure("music category ext row (0x2BE42A81, kind 4) missing from music_common")
+    music_cat_row = min(mc_rows)
+
+    c14 = m.objects[m.by_hash[ea.CLASS14_HASH]]
+    if c14.cls != 14 or c14.size != 8 + 4 * m.data[c14.off + 5]:
+        raise BuildFailure("class-14 object shape mismatch")
+    count_before = m.data[c14.off + 5]
+    if count_before + K > ea.CLASS14_MAX_COUNT:
+        raise BuildFailure(f"class-14 count {count_before} + {K} > 255")
+
+    insert_at = c14.off + c14.size
+    if insert_at not in {off for _, off in m.index}:
+        raise BuildFailure("class-14 is not immediately followed by an indexed object")
+    shift_at = 8 + insert_at
+    relset = set(m.ext_rel)
+    if shift_at in relset:
+        raise BuildFailure("shift_at already present in music ext_rel")
+    for i in range(count_before):
+        if (8 + c14.off + 8 + 4 * i) not in relset:
+            raise BuildFailure(f"class-14 existing ref {i} missing ext_rel")
+
+    # ---- ext row plan ---------------------------------------------------------
+    new_ext = list(m.ext)
+    ext_set = set(new_ext)
+
+    def add_ext(h: int, kind: int) -> int:
+        if (h, kind) in ext_set:
+            raise BuildFailure(f"ext row {(hx(h), kind)} already exists in base music_common")
+        row = len(new_ext)
+        new_ext.append((h, kind))
+        ext_set.add((h, kind))
+        return row
+
+    track_rows: list[dict[str, int]] = []
+    for t in tracks_in:
+        r_sound = add_ext(t["sound_hash"], 2)
+        r_title = add_ext(t["title_hash"], 4)
+        r_tag = add_ext(t["tag_hash"], 4)
+        r_track = add_ext(t["track_hash"], 4)
+        track_rows.append({"sound": r_sound, "title": r_title, "tag": r_tag, "track": r_track})
+
+    st_runtime: list[dict[str, Any]] = []
+    for s in stations_in:
+        st_hash = s["identity"]["station"]["hash"]
+        tl_hash = s["identity"]["station"]["tracklist"]["hash"]
+        if tl_hash in m.by_hash:
+            raise BuildFailure(f"TL hash {tl_hash:#x} collides with base music objects")
+        r_tl = add_ext(tl_hash, 4)
+        r_st = add_ext(st_hash, 4)
+        st_runtime.append({"st_hash": st_hash, "tl_hash": tl_hash, "tl_row": r_tl, "st_row": r_st,
+                           "wheel_pos": s["identity"]["station"]["wheel_pos"], "slug": s["identity"]["station"]["slug"]})
+
+    # ---- step 1: class-14 insert ----------------------------------------------
+    data = bytearray(m.data)
+    data[c14.off + 5] = count_before + K
+    st_ext_rows = [sr["st_row"] for sr in st_runtime]
+    data[insert_at:insert_at] = b"".join(na.p32(r) for r in st_ext_rows)
+    index_work = [(h, off + 4 * K if off >= insert_at else off) for h, off in m.index]
+    rel_work = [f + 4 * K if f >= shift_at else f for f in m.ext_rel]
+    rel_work += [shift_at + 4 * i for i in range(K)]
+
+    # ---- step 2: append new objects at final offsets --------------------------
+    new_objs: list[tuple[str, int, bytes, list[int]]] = []  # (kind_label, hash, bytes, rels_in_obj)
+    track_tuples_by_hash: dict[int, tuple[int, int, int, int]] = {}
+    for t, tr in zip(tracks_in, track_rows):
+        tag_b = b47.build_tag_bytes_for(t["tag_inline"].encode("ascii"))
+        title_b = b46.build_title_bytes(t["title_hash"], t["title_inline"].encode("ascii"), tr["tag"])
+        track_b = b46.build_track_bytes(t["track_hash"], tr["sound"], tr["title"])
+        rtt_b = b46.build_rtt_bytes(t["trackid"])
+        cue_tuples = [(int(ms), int(fl)) for ms, fl in t["cue"]]
+        rtb_b = b46.build_rtb_bytes(cue_tuples)
+        new_objs.append(("tag", t["tag_hash"], tag_b, []))
+        new_objs.append(("title", t["title_hash"], title_b, [0x64]))
+        new_objs.append(("track", t["track_hash"], track_b, [0x0C, 0x10]))
+        new_objs.append(("rtt", t["rtt_hash"], rtt_b, []))
+        new_objs.append(("rtb", t["rtb_hash"], rtb_b, []))
+        track_tuples_by_hash[t["track_hash"]] = (tr["sound"], tr["title"], tr["tag"], tr["track"])
+
+    tl_rows_by_hash: dict[int, list[int]] = {}
+    for sr in st_runtime:
+        s_tracks = tracks_by_station[sr["slug"]]
+        t_ext_rows = []
+        for t in s_tracks:
+            _rs, _rt, _rg, r_track = track_tuples_by_hash[t["track_hash"]]
+            t_ext_rows.append(r_track)
+        tl_b, tl_rels = build_clean_direct_tl(t_ext_rows, music_cat_row)
+        tl_rows_by_hash[sr["tl_hash"]] = t_ext_rows
+
+        b_st = bytearray(bst_tmpl)
+        struct.pack_into("<I", b_st, 0x08, sr["st_hash"])
+        struct.pack_into("<I", b_st, 0x0C, sr["wheel_pos"])
+        for slot in range(19):
+            struct.pack_into("<I", b_st, 0x40 + 12 * slot, sr["tl_row"])
+        new_objs.append(("tl", sr["tl_hash"], tl_b, tl_rels))
+        new_objs.append(("station", sr["st_hash"], bytes(b_st), st_rel_offsets))
+
+    obj_offs: dict[int, int] = {}
+    new_index_add: list[tuple[int, int]] = []
+    obj_rel_file: list[int] = []
+    for _kind, h, b, rels_in_obj in new_objs:
+        if len(b) % 4 or len(data) % 4:
+            raise BuildFailure(f"new music object {h:#x} not 4-byte aligned")
+        off = len(data)
+        data.extend(b)
+        obj_offs[h] = off
+        new_index_add.append((h, off))
+        for r in rels_in_obj:
+            if r < 0 or r + 4 > len(b):
+                raise BuildFailure(f"reloc offset {r:#x} outside object {h:#x}")
+            obj_rel_file.append(8 + off + r)
+
+    if len(set(obj_rel_file)) != len(obj_rel_file):
+        raise BuildFailure("new object relocation offsets are not unique")
+    old_rel_after_shift = set(rel_work) - {shift_at + 4 * i for i in range(K)}
+    for r in obj_rel_file:
+        if r in old_rel_after_shift or shift_at <= r < shift_at + 4 * K:
+            raise BuildFailure(f"new object relocation {r:#x} collides with existing relocation")
+
+    new_rel = sorted(rel_work + obj_rel_file)
+    sort_key = m.index_sort_key()
+    new_index = sorted(index_work + new_index_add, key=lambda pair: sort_key(pair[0]))
+
+    out = (
+        struct.pack("<II", na.SCHEMA_MUSIC, len(data)) + bytes(data)
+        + b"".join(m.tables)
+        + na.p32(len(new_index)) + b"".join(struct.pack("<II", h, off) for h, off in new_index)
+        + b"".join(m.sections)
+        + na.p32(len(new_ext)) + b"".join(struct.pack("<II", h, k) for h, k in new_ext)
+        + na.p32(len(new_rel)) + b"".join(na.p32(r) for r in new_rel)
+    )
+
+    # ---- fail-closed read-back -------------------------------------------------
+    after = na.Meta(out, "stage2-music-readback")
+    if after.schema != na.SCHEMA_MUSIC or after.tables != m.tables or after.sections != m.sections:
+        raise BuildFailure("music read-back: schema/tables/sections changed")
+    if after.ext != new_ext or after.ext_rel != new_rel or after.ext_rel != sorted(set(after.ext_rel)):
+        raise BuildFailure("music read-back: ext/ext_rel mismatch")
+
+    after_by_hash = {o.hash: o for o in after.objects}
+    if len(after.objects) != len(m.objects) + len(new_objs):
+        raise BuildFailure("music read-back: object count delta wrong")
+    for o0 in m.objects:
+        o1 = after_by_hash.get(o0.hash)
+        if o1 is None:
+            raise BuildFailure(f"music read-back: existing object lost {o0.hash:#x}")
+        exp_off = o0.off + (4 * K if o0.off >= insert_at else 0)
+        exp_size = c14.size + 4 * K if o0.hash == ea.CLASS14_HASH else o0.size
+        if (o1.off, o1.size, o1.cls) != (exp_off, exp_size, o0.cls):
+            raise BuildFailure(f"music read-back: existing object header wrong {o0.hash:#x}")
+        b0, b1 = m.obj_bytes(o0), after.obj_bytes(o1)
+        if o0.hash == ea.CLASS14_HASH:
+            if not (b1[:5] == b0[:5] and b1[5] == count_before + K
+                    and b1[6:c14.size] == b0[6:c14.size]
+                    and b1[c14.size:c14.size + 4 * K] == b"".join(na.p32(r) for r in st_ext_rows)
+                    and b1[c14.size + 4 * K:] == b0[c14.size:]):
+                raise BuildFailure("class-14 bytes outside count/new refs changed")
+        elif b0 != b1:
+            raise BuildFailure(f"music read-back: existing object content changed {o0.hash:#x}")
+
+    for _kind, h, b, _rels in new_objs:
+        o1 = after_by_hash.get(h)
+        if o1 is None or after.obj_bytes(o1) != b or o1.off != obj_offs[h]:
+            raise BuildFailure(f"music read-back: new object {h:#x} bytes/offset mismatch")
+
+    rel_after = set(after.ext_rel)
+    c14_b = after.obj_bytes(after.objects[after.by_hash[ea.CLASS14_HASH]])
+    c14_new_refs = [struct.unpack_from("<I", after.data, c14.off + 8 + 4 * (count_before + i))[0] for i in range(K)]
+    if c14_new_refs != st_ext_rows:
+        raise BuildFailure("class-14 appended refs read-back mismatch")
+    for i, r in enumerate(c14_new_refs):
+        if after.ext[r] != (st_runtime[i]["st_hash"], 4):
+            raise BuildFailure("class-14 appended ref does not resolve to new station")
+        if (8 + c14.off + 8 + 4 * (count_before + i)) not in rel_after:
+            raise BuildFailure("class-14 new ref missing relocation")
+
+    for sr in st_runtime:
+        tl_b = after.obj_bytes(after_by_hash[sr["tl_hash"]])
+        tl_o = after_by_hash[sr["tl_hash"]]
+        n_t = len(tracks_by_station[sr["slug"]])
+        if tl_b[1] != 0x04 or struct.unpack_from("<I", tl_b, 0x44)[0] != 0xFFFFFFFF \
+                or struct.unpack_from("<I", tl_b, 0x48)[0] != n_t:
+            raise BuildFailure(f"clean TL header invalid for {sr['slug']}")
+        if tl_b[1] & 3 == 1:
+            raise BuildFailure("clean TL has skip flag (b[1]&3)==1")
+        if after.ext[struct.unpack_from("<I", tl_b, 0x08)[0]] != (MUSIC_CAT_HASH, 4):
+            raise BuildFailure("clean TL +0x08 does not resolve to music category")
+        rows = [struct.unpack_from("<I", tl_b, 0x4C + 4 * i)[0] for i in range(n_t)]
+        exp_tracks = [t["track_hash"] for t in tracks_by_station[sr["slug"]]]
+        if [after.ext[r][0] for r in rows] != exp_tracks or any(after.ext[r][1] != 4 for r in rows):
+            raise BuildFailure(f"clean TL track order/kind mismatch for {sr['slug']}")
+        for r_off in [0x08] + [0x4C + 4 * i for i in range(n_t)]:
+            if (8 + tl_o.off + r_off) not in rel_after:
+                raise BuildFailure("clean TL missing relocation")
+
+        st_b = after.obj_bytes(after_by_hash[sr["st_hash"]])
+        if struct.unpack_from("<I", st_b, 0x08)[0] != sr["st_hash"] \
+                or struct.unpack_from("<I", st_b, 0x0C)[0] != sr["wheel_pos"]:
+            raise BuildFailure("station class-16 hash/wheel pos read-back wrong")
+        for slot in range(19):
+            if struct.unpack_from("<I", st_b, 0x40 + 12 * slot)[0] != sr["tl_row"]:
+                raise BuildFailure("station class-16 slot does not point to its TL")
+            if (8 + after_by_hash[sr["st_hash"]].off + 0x40 + 12 * slot) not in rel_after:
+                raise BuildFailure("station class-16 slot relocation missing")
+
+    for t in tracks_in:
+        th = t["track_hash"]
+        tr_b = after.obj_bytes(after_by_hash[th])
+        srow, trow = struct.unpack_from("<II", tr_b, 0x0C)
+        if after.ext[srow] != (t["sound_hash"], 2) or after.ext[trow] != (t["title_hash"], 4):
+            raise BuildFailure(f"track {t['stream']} ext refs wrong")
+        tit_b = after.obj_bytes(after_by_hash[t["title_hash"]])
+        if struct.unpack_from("<I", tit_b, 0x08)[0] != t["title_hash"]:
+            raise BuildFailure("title inline hash field != title object hash")
+        tag_row = struct.unpack_from("<I", tit_b, 0x64)[0]
+        if after.ext[tag_row] != (t["tag_hash"], 4):
+            raise BuildFailure("title->tag ext resolution wrong")
+        tag_b = after.obj_bytes(after_by_hash[t["tag_hash"]])
+        if tag_b[0] != 7 or tag_b[5:5 + len(t["tag_inline"])] != t["tag_inline"].encode("ascii") \
+                or any(tag_b[5 + len(t["tag_inline"]):]):
+            raise BuildFailure("tag inline text bytes mismatch")
+        rtt_b = after.obj_bytes(after_by_hash[t["rtt_hash"]])
+        if struct.unpack_from("<III", rtt_b, 8) != (1, 1, t["trackid"]):
+            raise BuildFailure("RTT trackid mismatch")
+        rtb_b = after.obj_bytes(after_by_hash[t["rtb_hash"]])
+        got_cue = [struct.unpack_from("<II", rtb_b, 12 + 8 * i) for i in range(7)]
+        if got_cue != [(int(ms), int(fl)) for ms, fl in t["cue"]]:
+            raise BuildFailure("RTB cue entries != AWC beat grid")
+
+    tag_hashes = [t["tag_hash"] for t in tracks_in]
+    if len(set(tag_hashes)) != len(tag_hashes):
+        raise BuildFailure("tag object hashes are not pairwise distinct")
+
+    info = {
+        "sha256_before": sha256_bytes(raw), "sha256_after": sha256_bytes(out),
+        "size_delta": len(out) - len(raw), "data_delta": len(data) - len(m.data),
+        "objects_before": len(m.objects), "objects_after": len(after.objects),
+        "ext_before": len(m.ext), "ext_after": len(after.ext),
+        "ext_rel_before": len(m.ext_rel), "ext_rel_after": len(after.ext_rel),
+        "class14": {"count_before": count_before, "count_after": count_before + K,
+                    "music_cat_ext_row": music_cat_row},
+        "all_old_objects_byte_identical_except_class14_growth": True,
+        "stations": [dict(slug=sr["slug"], hash=ea.hx(sr["st_hash"]), tl_hash=ea.hx(sr["tl_hash"]),
+                          wheel_pos=sr["wheel_pos"], tl_size=0x4C + 4 * len(tracks_by_station[sr["slug"]]),
+                          track_count=len(tracks_by_station[sr["slug"]])) for sr in st_runtime],
+    }
+    return out, info
+
+
+# --------------------------------------------------------------------------- sounds_common patch
+def patch_sounds(raw: bytes, tracks_in: list[dict[str, Any]]) -> tuple[bytes, dict[str, Any]]:
+    """Generalized schema-166 sounds_common builder (class-8/leaf pairs, sref, section 1, ext_rel, table1)."""
+    m = na.Meta(raw, "stage2-base-sounds")
+    if m.schema != na.SCHEMA_SOUNDS:
+        raise BuildFailure(f"expected schema 166 sounds_common, got {m.schema}")
+    K = len(tracks_in)
+    if K <= 0:
+        raise BuildFailure("patch_sounds needs at least 1 track")
+
+    ref_at, srows = na.sound_ref_table(m)
+    _after_rows, n_rel, rel = b44.ext_rel_span(m)
+    def_rows = (177187, 177188)
+    for dr in def_rows:
+        if dr >= len(srows) or srows[dr][1] != 2:
+            raise BuildFailure(f"shared sound definition sref row {dr} invalid")
+    if srows[def_rows[0]] != (na.SHARED_RADIO_CONTAINER_DEF, 2) or srows[def_rows[1]] != (na.SHARED_RADIO_WAVE_DEF, 2):
+        raise BuildFailure("shared radio sound definitions changed in base sounds_common")
+
+    sref_hashes = {h for h, _ in srows}
+    cont_keys: list[int] = []
+    wave_keys: list[int] = []
+    for t in tracks_in:
+        if t["sound_hash"] in m.by_hash or t["leaf_hash"] in m.by_hash:
+            raise BuildFailure(f"sound/leaf hash already in sounds_common: {t['stream']}")
+        if t["sound_hash"] in sref_hashes or t["leaf_hash"] in sref_hashes:
+            raise BuildFailure(f"sound/leaf hash already in sref: {t['stream']}")
+        ck, wk = t["container"], t["wave"]
+        if struct.pack("<I", ck) in raw:
+            raise BuildFailure(f"container key already present in sounds_common: {t['stream']}")
+        if struct.pack("<I", wk) in raw:
+            raise BuildFailure(f"wave key already present in sounds_common: {t['stream']}")
+        cont_keys.append(ck)
+        wave_keys.append(wk)
+
+    data = bytearray(m.data)
+    pairs: list[tuple[int, int]] = []  # (s_off, l_off)
+    base_sref_row = len(srows)
+    for k, t in enumerate(tracks_in):
+        s_off = len(data)
+        sref_row = base_sref_row + k
+        c8 = na.SOUND_CLASS8_HEADER + na.p32(int(t["dur_ms"])) + b"\x0c\x01" + na.p32(sref_row)
+        data.extend(c8)
+        l_off = len(data)
+        lf = (b"\x0c\x00" + na.p32(cont_keys[k]) + na.p32(wave_keys[k]) + b"\x00\x00\x02"
+              + na.p32(def_rows[0]) + na.p32(def_rows[1]))
+        data.extend(lf)
+        pairs.append((s_off, l_off))
+
+    tail = m.tail
+    n0 = na.u32(tail, 0)
+    s1_cnt_at = 4 + 4 * n0
+    c1 = na.u32(tail, s1_cnt_at)
+    s1_entries = list(struct.unpack_from(f"<{c1}I", tail, s1_cnt_at + 4))
+    s1_end = s1_cnt_at + 4 + 4 * c1
+    n2 = na.u32(tail, s1_end)
+    s2_end = s1_end + 4 + 4 * n2
+    if s2_end != ref_at:
+        raise BuildFailure(f"section 2 does not end at sref (s2_end={s2_end}, ref_at={ref_at})")
+    if s1_entries != sorted(set(s1_entries)):
+        raise BuildFailure("section 1 not strictly sorted")
+    if rel != sorted(set(rel)):
+        raise BuildFailure("sounds ext_rel not strictly sorted unique")
+
+    cont_relocs = [8 + l_off + 2 for _, l_off in pairs]
+    for off in cont_relocs:
+        if (s1_entries and off <= s1_entries[-1]) or off in set(s1_entries):
+            raise BuildFailure(f"section 1 new offset {off:#x} is not above existing last offset")
+    new_s1 = s1_entries + cont_relocs
+    new_rows = srows + [(t["leaf_hash"], 2) for t in tracks_in]
+    rel_add: list[int] = []
+    for s_off, l_off in pairs:
+        rel_add.extend([8 + s_off + 21, 8 + l_off + 13, 8 + l_off + 17])
+    rel_add.sort()
+    if len(set(rel_add)) != 3 * K or (rel and rel_add[0] <= rel[-1]):
+        raise BuildFailure("sounds ext_rel additions invalid or overlapping")
+    new_rel = rel + rel_add
+
+    new_tail = (
+        tail[:s1_cnt_at]
+        + na.p32(c1 + K)
+        + struct.pack(f"<{len(new_s1)}I", *new_s1)
+        + tail[s1_end:ref_at]
+        + na.p32(len(new_rows))
+        + b"".join(struct.pack("<II", h, kind) for h, kind in new_rows)
+        + na.p32(len(new_rel))
+        + struct.pack(f"<{len(new_rel)}I", *new_rel)
+    )
+
+    # table 1 (uses ORIGINAL m.data_len for offset in raw)
+    q = 8 + m.data_len
+    len0, cnt0 = struct.unpack_from("<II", raw, q)
+    q2 = q + 4 + len0
+    len1, cnt1 = struct.unpack_from("<II", raw, q2)
+    index_at = q2 + 4 + len1
+    if index_at != m.index_at or m.tables[0] != raw[q:q2] or m.tables[1] != raw[q2:index_at]:
+        raise BuildFailure("sounds table0/table1/index boundary mismatch")
+    enc = raw[q2 + 8:index_at]
+    if len1 != 4 + len(enc):
+        raise BuildFailure(f"table1 len1 field {len1} != 4 + payload {len(enc)}")
+    dec = b43._decode_t1(enc)
+    offs = list(struct.unpack_from(f"<{cnt1}I", dec, 0))
+    strings = dec[cnt1 * 4:]
+    old_blocks = []
+    for i in range(cnt1):
+        end = offs[i + 1] if i + 1 < cnt1 else len(strings)
+        old_blocks.append(strings[offs[i]:end])
+
+    new_strings = bytearray(strings)
+    new_offs = list(offs)
+    for t in tracks_in:
+        raw_name = t["table1_name"].encode("ascii") + b"\x00"
+        block = raw_name + b"\x00" * ((-len(raw_name)) % 4)
+        new_offs.append(len(new_strings))
+        new_strings.extend(block)
+    new_cnt1 = cnt1 + K
+    new_dec = struct.pack(f"<{new_cnt1}I", *new_offs) + bytes(new_strings)
+    if len(new_dec) % 4:
+        raise BuildFailure("new decoded table1 not 4-aligned")
+    new_enc = b43._encode_t1(new_dec)
+    if len(new_enc) != len(new_dec) or b43._decode_t1(new_enc) != new_dec:
+        raise BuildFailure("table1 encode round-trip failed")
+
+    sort_key = m.index_sort_key()
+    new_index_add = []
+    for k, t in enumerate(tracks_in):
+        s_off, l_off = pairs[k]
+        new_index_add.append((t["sound_hash"], s_off))
+        new_index_add.append((t["leaf_hash"], l_off))
+    new_index = sorted(m.index + new_index_add, key=lambda pair: sort_key(pair[0]))
+
+    out = (
+        struct.pack("<II", na.SCHEMA_SOUNDS, len(data)) + bytes(data)
+        + m.tables[0]
+        + struct.pack("<II", 4 + len(new_enc), new_cnt1) + new_enc
+        + na.p32(len(new_index))
+        + b"".join(struct.pack("<II", h, off) for h, off in new_index)
+        + new_tail
+    )
+
+    # ---- fail-closed read-back -------------------------------------------------
+    after = na.Meta(out, "stage2-sounds-readback")
+    if after.schema != na.SCHEMA_SOUNDS or len(after.objects) != len(m.objects) + 2 * K:
+        raise BuildFailure("sounds object count/schema read-back failed")
+    if after.tables[0] != m.tables[0]:
+        raise BuildFailure("sounds table0 changed")
+    after_by_hash = {o.hash: o for o in after.objects}
+    for o0 in m.objects:
+        o1 = after_by_hash.get(o0.hash)
+        if o1 is None or (o1.off, o1.size, o1.cls) != (o0.off, o0.size, o0.cls) \
+                or after.obj_bytes(o1) != m.obj_bytes(o0):
+            raise BuildFailure(f"existing sounds object moved/changed {o0.hash:#x}")
+    for k, (s_off, l_off) in enumerate(pairs):
+        t = tracks_in[k]
+        sref_row = base_sref_row + k
+        exp_c8 = na.SOUND_CLASS8_HEADER + na.p32(int(t["dur_ms"])) + b"\x0c\x01" + na.p32(sref_row)
+        exp_lf = (b"\x0c\x00" + na.p32(cont_keys[k]) + na.p32(wave_keys[k]) + b"\x00\x00\x02"
+                  + na.p32(def_rows[0]) + na.p32(def_rows[1]))
+        if after.obj_bytes(after_by_hash[t["sound_hash"]]) != exp_c8 \
+                or after.obj_bytes(after_by_hash[t["leaf_hash"]]) != exp_lf:
+            raise BuildFailure(f"class-8/leaf bytes mismatch for {t['stream']}")
+
+    ref_a, rows_a = na.sound_ref_table(after)
+    if rows_a != new_rows or ref_a != ref_at + 4 * K:
+        raise BuildFailure(f"sref table read-back mismatch (ref_a={ref_a}, expected {ref_at + 4 * K}, "
+                           f"rows match={rows_a == new_rows})")
+    _, n_rel_a, rel_a = b44.ext_rel_span(after)
+    if n_rel_a != len(new_rel) or rel_a != new_rel:
+        raise BuildFailure("sounds ext_rel read-back mismatch")
+
+    pa = 0
+    n0a = na.u32(after.tail, pa)
+    pa += 4 + 4 * n0a
+    c1a = na.u32(after.tail, pa)
+    entries_a = list(struct.unpack_from(f"<{c1a}I", after.tail, pa + 4))
+    if c1a != c1 + K or entries_a != new_s1:
+        raise BuildFailure("section 1 read-back mismatch")
+    for k, off in enumerate(cont_relocs):
+        if struct.unpack_from("<I", out, off)[0] != cont_keys[k]:
+            raise BuildFailure(f"section 1 offset {off:#x} does not point to new container key")
+
+    l1a, c1n = struct.unpack_from("<II", out, 8 + len(data) + 4 + len0)
+    if (l1a, c1n) != (4 + len(new_enc), new_cnt1):
+        raise BuildFailure("table1 header read-back mismatch")
+    enc_a = out[8 + len(data) + 4 + len0 + 8:after.index_at]
+    dec_a = b43._decode_t1(enc_a)
+    if dec_a != new_dec:
+        raise BuildFailure("table1 decode read-back mismatch")
+    offs_a = list(struct.unpack_from(f"<{new_cnt1}I", dec_a, 0))
+    strings_a = dec_a[new_cnt1 * 4:]
+    if offs_a != new_offs:
+        raise BuildFailure("table1 offsets read-back mismatch")
+    for i in range(cnt1):
+        end_a = offs_a[i + 1]
+        if strings_a[offs_a[i]:end_a] != old_blocks[i]:
+            raise BuildFailure(f"table1 old name {i} changed")
+    for k, t in enumerate(tracks_in):
+        idx = cnt1 + k
+        nm = strings_a[offs_a[idx]:].split(b"\x00", 1)[0].decode("ascii")
+        if nm != t["table1_name"]:
+            raise BuildFailure(f"table1 new name {idx} mismatch: {nm!r} != {t['table1_name']!r}")
+
+    ids_before = r78.intern_ids(r78.reloc_keys(raw))
+    ids_after = r78.intern_ids(r78.reloc_keys(out))
+    if any(k not in ids_after or ids_after[k] != v for k, v in ids_before.items()):
+        raise BuildFailure("existing bank ids changed")
+    if len(ids_after) != len(ids_before) + K:
+        raise BuildFailure(f"distinct bank id count {len(ids_before)} -> {len(ids_after)} (expected +{K})")
+    bank_ids = [ids_after[c] for c in cont_keys]
+    if len(set(bank_ids)) != K or any(bid < len(ids_before) for bid in bank_ids):
+        raise BuildFailure(f"new bank ids unexpected: {bank_ids}")
+
+    info = {
+        "sha256_before": sha256_bytes(raw), "sha256_after": sha256_bytes(out),
+        "size_delta": len(out) - len(raw), "sref_count_before": len(srows), "sref_count_after": len(rows_a),
+        "sec1_count_before": c1, "sec1_count_after": c1a,
+        "table1_count_before": cnt1, "table1_count_after": c1n,
+        "distinct_bank_ids_before": len(ids_before), "distinct_bank_ids_after": len(ids_after),
+        "bank_ids_by_stream": {t["stream"]: bank_ids[k] for k, t in enumerate(tracks_in)},
+        "existing_bank_ids_unchanged": True, "all_old_sound_objects_unchanged": True,
+    }
+    return out, info
+
+
+# --------------------------------------------------------------------------- BankSizes patch
+def patch_bank(raw: bytes, tracks_in: list[dict[str, Any]]) -> tuple[bytes, dict[str, Any]]:
+    """Append BankSizes rows at the end of the BankSizes object; shift following index offsets."""
+    m = na.Meta(raw, "stage2-base-bank")
+    if m.schema != 26 or b46.BANK_OBJ not in m.by_hash:
+        raise BuildFailure("BankSizes schema 26 / object 0xDB84788C missing")
+    o = m.objects[m.by_hash[b46.BANK_OBJ]]
+    b = m.obj_bytes(o)
+    if o.cls != 27 or len(b) < 12 or struct.unpack_from("<II", b, 0) != (0x02FB3C1B, 0xAAAAAAAA):
+        raise BuildFailure("BankSizes object header unexpected")
+    cnt = struct.unpack_from("<I", b, 8)[0]
+    if o.size != 12 + 24 * cnt:
+        raise BuildFailure(f"BankSizes object size {o.size} != 12 + 24*{cnt}")
+
+    K = len(tracks_in)
+    row_keys = {struct.unpack_from("<I", b, 12 + 24 * i)[0] for i in range(cnt)}
+    new_rows_vals = []
+    for t in tracks_in:
+        key = t["container"]
+        if key in row_keys or struct.pack("<I", key) in raw:
+            raise BuildFailure(f"BankSizes key already present for {t['stream']}")
+        sz = int(t["awc_size"])
+        new_rows_vals.append((key, sz, sz, 2048, 0x2DF83B87, 2))
+
+    insert_at = o.off + o.size
+    row_blob = b"".join(struct.pack("<6I", *r) for r in new_rows_vals)
+    data = bytearray(m.data[:insert_at]) + row_blob + m.data[insert_at:]
+    struct.pack_into("<I", data, o.off + 8, cnt + K)
+    entries = [(h, off + 24 * K if off >= insert_at else off) for h, off in m.index]
+    out = (
+        struct.pack("<II", 26, len(data)) + bytes(data)
+        + b"".join(m.tables)
+        + na.p32(len(entries)) + b"".join(struct.pack("<II", h, off) for h, off in entries)
+        + m.tail
+    )
+
+    after = na.Meta(out, "stage2-bank-readback")
+    if after.schema != 26 or after.tables != m.tables or after.tail != m.tail:
+        raise BuildFailure("BankSizes header/tables/tail changed")
+    if len(after.objects) != len(m.objects) or after.index != entries:
+        raise BuildFailure("BankSizes object/index list mismatch")
+    after_by_hash = {x.hash: x for x in after.objects}
+    for x0 in m.objects:
+        x1 = after_by_hash[x0.hash]
+        exp_off = x0.off + 24 * K if x0.off >= insert_at else x0.off
+        if x1.off != exp_off or x1.cls != x0.cls:
+            raise BuildFailure(f"BankSizes object moved wrongly: {x0.hash:#x}")
+        if x0.hash == b46.BANK_OBJ:
+            continue
+        if x1.size != x0.size or after.obj_bytes(x1) != m.obj_bytes(x0):
+            raise BuildFailure(f"BankSizes other object bytes changed: {x0.hash:#x}")
+
+    b1 = after.obj_bytes(after.objects[after.by_hash[b46.BANK_OBJ]])
+    if struct.unpack_from("<I", b1, 8)[0] != cnt + K or b1[12:12 + 24 * cnt] != b[12:]:
+        raise BuildFailure("BankSizes old rows/count changed")
+    for r in new_rows_vals:
+        needle = struct.pack("<I", r[0])
+        pos = 0
+        hits = 0
+        while True:
+            pos = out.find(needle, pos)
+            if pos == -1:
+                break
+            if pos + 24 <= len(out) and tuple(struct.unpack_from("<6I", out, pos)) == r:
+                hits += 1
+            pos += 1
+        if hits != 1:
+            raise BuildFailure(f"BankSizes new row for key {r[0]:#x} found {hits} times")
+
+    info = {
+        "sha256_before": sha256_bytes(raw), "sha256_after": sha256_bytes(out),
+        "rows_before": cnt, "rows_after": cnt + K, "size_delta": len(out) - len(raw),
+        "all_other_objects_unchanged": True,
+    }
+    return out, info
+
+
+# --------------------------------------------------------------------------- ZMT patch
+def build_zmt_from_staged(staged_zmt: bytes, new_station_pairs: list[tuple[int, int]],
+                          vicerpf: Path, game_dir: Path, work_parent: Path,
+                          progress: ProgressFn = _noop_progress) -> tuple[bytes, dict[str, Any]]:
+    """Append new stations to the base staging ZMT (preserving all existing items).
+
+    Loose binary .zmt cannot be fed directly to `convert`, so we round-trip it through
+    `vicerpf mod pack` (a temp archive holding ONLY this ZMT) -> `convert` to XML -> append
+    items -> `mod pack` -> `cat` (binary) + `convert` (XML structure check). Also proves that
+    re-packing the unmodified XML reproduces staged_zmt byte-for-byte before editing.
+    """
+    work_parent = work_parent.resolve()
+    work_parent.mkdir(parents=True, exist_ok=True)
+    tmp_root = Path(tempfile.mkdtemp(prefix="zmt_eb_", dir=work_parent))
+    game_arg = game_dir.as_posix()
+    exe_arg = (game_dir / GAME_EXE_NAME).as_posix()
+    entry_virtual = "data.rpf/data/audio/radiostationmetadata.zmt"
+
+    def run_v(args: list[str]) -> subprocess.CompletedProcess:
+        r = run_cmd([str(vicerpf), *args], timeout=CHECK_TIMEOUT)
+        if r.returncode != 0:
+            raise BuildFailure(f"vicerpf {' '.join(args[:2])} failed during ZMT build: "
+                               f"{(r.stderr or '')[-500:]} {(r.stdout or '')[-300:]}")
+        return r
+
+    def pack_one(src_dir: Path, out_dir: Path) -> Path:
+        run_v(["mod", "pack", game_arg, str(src_dir), "--out", str(out_dir), "--layer", "vodka"])
+        ar = out_dir / "data.rpf"
+        if not ar.is_file():
+            raise BuildFailure("vicerpf mod pack did not produce data.rpf for ZMT")
+        return ar
+
+    def convert_to_xml(rpf_file: Path, out_dir: Path) -> Path:
+        run_v(["convert", "--exe", exe_arg, f"{rpf_file.as_posix()}/data/audio/radiostationmetadata.zmt",
+               "-o", str(out_dir)])
+        hits = list(out_dir.rglob("radiostationmetadata.zmt.xml"))
+        if len(hits) != 1:
+            raise BuildFailure(f"expected 1 converted ZMT XML, got {len(hits)}")
+        return hits[0]
+
+    try:
+        progress("ZMT: packing staged ZMT and converting to XML")
+        src1 = tmp_root / "src_base"
+        (src1 / "data.rpf/data/audio").mkdir(parents=True)
+        (src1 / entry_virtual).write_bytes(staged_zmt)
+        ar1 = pack_one(src1, tmp_root / "out_base")
+        xml1_path = convert_to_xml(ar1, tmp_root / "xml_base")
+        xml_base = xml1_path.read_text(encoding="utf-8")
+
+        # unmodified round-trip gate
+        src_rt = tmp_root / "src_rt"
+        dst_rt_xml = src_rt / "data.rpf/data/audio/radiostationmetadata.zmt.xml"
+        dst_rt_xml.parent.mkdir(parents=True)
+        dst_rt_xml.write_text(xml_base, encoding="utf-8")
+        ar_rt = pack_one(src_rt, tmp_root / "out_rt")
+        rt_bytes = vicerpf_bin_bytes(vicerpf, ["cat", "--exe", exe_arg,
+                                              f"{ar_rt.as_posix()}/data/audio/radiostationmetadata.zmt"],
+                                    timeout=CHECK_TIMEOUT)
+        if rt_bytes != staged_zmt:
+            raise BuildFailure(f"staged ZMT pack->convert->pack round-trip not byte-identical "
+                               f"({len(rt_bytes)} vs {len(staged_zmt)} B)")
+        progress("ZMT: unmodified round-trip byte-identical — OK")
+
+        root = ET.fromstring(xml_base)
+        arr = root.find(".//_0x161DDBB0")
+        if arr is None:
+            raise BuildFailure("ZMT XML missing _0x161DDBB0 array")
+        old_items = arr.findall("Item")
+        n_before = len(old_items)
+        if arr.attrib.get("n") != str(n_before) or n_before == 0:
+            raise BuildFailure(f"ZMT XML n attr {arr.attrib.get('n')} != item count {n_before}")
+
+        old_pairs: set[tuple[int, str]] = set()
+        old_hashes: set[int] = set()
+        for it in old_items:
+            h32_txt = it.findtext("_0x20B11317")
+            n64_txt = (it.findtext("_0xC458D70E") or "").strip().lower()
+            if not h32_txt or len(n64_txt) != 16:
+                raise BuildFailure("ZMT XML item missing expected hash fields")
+            h32 = int(h32_txt, 16)
+            old_pairs.add((h32, n64_txt))
+            old_hashes.add(h32)
+
+        for h32, n64 in new_station_pairs:
+            if h32 in old_hashes:
+                raise BuildFailure(f"station hash 0x{h32:08X} is already present in staged ZMT")
+            if struct.pack("<Q", n64).hex() in {n for _, n in old_pairs}:
+                raise BuildFailure(f"station icon name64 0x{n64:016X} already used in staged ZMT")
+
+        # item template cloned from the first station item INSIDE <_0x161DDBB0> (the ZMT root has
+        # other arrays with their own nested <Item> structures — never search from XML offset 0)
+        arr_pos = xml_base.find("<_0x161DDBB0")
+        if arr_pos < 0:
+            raise BuildFailure("ZMT XML missing <_0x161DDBB0> opening tag")
+        i0 = xml_base.find("<Item", arr_pos)
+        i1 = xml_base.find("</Item>", i0)
+        arr_close = xml_base.find("</_0x161DDBB0>", arr_pos)
+        if i0 < 0 or i1 < 0 or (arr_close >= 0 and i0 > arr_close):
+            raise BuildFailure("ZMT _0x161DDBB0 array has no <Item> element")
+        tmpl = xml_base[i0:i1 + len("</Item>")]
+        if "<_0x20B11317>" not in tmpl or "<_0x93A9CD4C>" not in tmpl or "<_0xC458D70E" not in tmpl:
+            raise BuildFailure("ZMT station item template lacks expected hash fields")
+
+        def make_item(h32: int, n64: int) -> str:
+            s = re.sub(r"(<_0x20B11317>)[^<]*(</_0x20B11317>)", rf"\g<1>0x{h32:08X}\g<2>", tmpl, count=1)
+            s = re.sub(r"(<_0x93A9CD4C>)[^<]*(</_0x93A9CD4C>)", rf"\g<1>0x{h32:08X}\g<2>", s, count=1)
+            s = re.sub(r"(<_0xC458D70E[^>]*>)[^<]*(</_0xC458D70E>)",
+                       lambda m: m.group(1) + struct.pack("<Q", n64).hex() + m.group(2), s, count=1)
+            if "0x%08X" % h32 not in s or struct.pack("<Q", n64).hex() not in s:
+                raise BuildFailure("ZMT item template fields did not substitute")
+            return s
+
+        n_after = n_before + len(new_station_pairs)
+        xml_mod, n_sub = re.subn(r'(<_0x161DDBB0\b[^>]*\bn=")' + str(n_before) + r'(")',
+                                 rf"\g<1>{n_after}\g<2>", xml_base, count=1)
+        if n_sub != 1:
+            raise BuildFailure("could not update ZMT XML n attribute uniquely")
+        items_xml = "\n    ".join(make_item(h, n64) for h, n64 in new_station_pairs)
+        xml_mod, n_sub2 = re.subn(r"\n(\s*)</_0x161DDBB0>",
+                                  lambda m: "\n    " + items_xml + "\n" + m.group(1) + "</_0x161DDBB0>",
+                                  xml_mod, count=1)
+        if n_sub2 != 1:
+            raise BuildFailure("could not locate closing _0x161DDBB0 tag")
+
+        src2 = tmp_root / "src_new"
+        dst2_xml = src2 / "data.rpf/data/audio/radiostationmetadata.zmt.xml"
+        dst2_xml.parent.mkdir(parents=True)
+        dst2_xml.write_text(xml_mod, encoding="utf-8")
+        ar2 = pack_one(src2, tmp_root / "out_new")
+        zmt_out = vicerpf_bin_bytes(vicerpf, ["cat", "--exe", exe_arg,
+                                             f"{ar2.as_posix()}/data/audio/radiostationmetadata.zmt"],
+                                   timeout=CHECK_TIMEOUT)
+        xml2_path = convert_to_xml(ar2, tmp_root / "xml_new")
+        root2 = ET.parse(xml2_path).getroot()
+        arr2 = root2.find(".//_0x161DDBB0")
+        assert arr2 is not None
+        items2 = arr2.findall("Item")
+        new_pairs_set = {(int(it.findtext("_0x20B11317"), 16),
+                          (it.findtext("_0xC458D70E") or "").strip().lower()) for it in items2}
+        if (arr2.attrib.get("n") != str(n_after) or len(items2) != n_after
+                or not old_pairs.issubset(new_pairs_set)
+                or not all((h, struct.pack("<Q", n64).hex()) in new_pairs_set for h, n64 in new_station_pairs)):
+            raise BuildFailure("rebuilt ZMT XML item set/count verification failed")
+
+        info = {
+            "items_before": n_before, "items_after": len(items2),
+            "roundtrip_unmodified_byte_equal": True,
+            "size_before": len(staged_zmt), "size_after": len(zmt_out),
+            "sha256": sha256_bytes(zmt_out),
+            "added_stations": [{"hash": f"0x{h:08X}", "name64": f"0x{n64:016X}"} for h, n64 in new_station_pairs],
+            "all_item_pairs": [
+                [int(it.findtext("_0x20B11317"), 16), (it.findtext("_0xC458D70E") or "").strip().lower()]
+                for it in items2
+            ],
+        }
+        return zmt_out, info
+    finally:
+        b46._remove_tree_safely(tmp_root, work_parent, "zmt_eb_")
+
+
+# --------------------------------------------------------------------------- labels patch
+def patch_labels(stage: Path, label_spec: list[dict[str, Any]]) -> dict[str, Any]:
+    """Merge track S/A + title + per-locale station-name keys into all 13 locales' JSON dicts."""
+    t_add: dict[str, str] = {}
+    g_add: dict[str, str] = {}
+    nt = 0
+    for st in label_spec:
+        for t in st["tracks"]:
+            nt += 1
+            t_add[t["s_key"]] = t["s_text"]
+            t_add[t["a_key"]] = t["a_text"]
+            g_add[t["s_key"]] = t["s_text"]
+            g_add[t["a_key"]] = t["a_text"]
+            g_add[t["title_key"]] = t["s_text"]
+    # station key differs per locale -> added per locale below
+    st_keys = {ea.hx(st["st_hash"]): st for st in label_spec}
+    if len(t_add) != 2 * nt or len(g_add) != 3 * nt:
+        raise BuildFailure(f"label plan key count unexpected: t_add={len(t_add)}, g_add={len(g_add)}, tracks={nt}")
+
+    per_loc: dict[str, Any] = {}
+    for loc in LOCALES:
+        d = stage / f"data.rpf/data/lang/{loc}_final.rpf"
+        gpath = d / "global.zldbmt.json"
+        tpath = d / "trackid.zldbmt.json"
+        if not gpath.is_file() or not tpath.is_file():
+            raise BuildFailure(f"{loc}: staged label JSON missing")
+        g = json.loads(gpath.read_text(encoding="utf-8"))
+        t = json.loads(tpath.read_text(encoding="utf-8"))
+        if not isinstance(g, dict) or not isinstance(t, dict):
+            raise BuildFailure(f"{loc}: label JSON is not an object")
+        if b46.STOCK_TRACKID_CHECK_KEY not in t:
+            raise BuildFailure(f"{loc}: stock trackid check key missing in staged trackid labels")
+
+        loc_g_add = dict(g_add)
+        for k, st in st_keys.items():
+            loc_g_add[k] = st["name_locales"].get(loc, st["name"])
+        if len(loc_g_add) != 3 * nt + len(st_keys):
+            raise BuildFailure(f"{loc}: per-locale global label key count collision")
+
+        overlap_g = [k for k in loc_g_add if k in g]
+        overlap_t = [k for k in t_add if k in t]
+        if overlap_g or overlap_t:
+            raise BuildFailure(f"{loc}: refusing to overwrite existing label keys "
+                               f"(global {len(overlap_g)}, trackid {len(overlap_t)})")
+
+        new_g = dict(sorted({**g, **loc_g_add}.items()))
+        new_t = dict(sorted({**t, **t_add}.items()))
+        if len(new_g) != len(g) + len(loc_g_add) or any(new_g[k] != v for k, v in g.items()):
+            raise BuildFailure(f"{loc}: global label merge lost/changed old entries")
+        if len(new_t) != len(t) + len(t_add) or any(new_t[k] != v for k, v in t.items()):
+            raise BuildFailure(f"{loc}: trackid label merge lost/changed old entries")
+        gpath.write_text(json.dumps(new_g, indent=2, ensure_ascii=False), encoding="utf-8")
+        tpath.write_text(json.dumps(new_t, indent=2, ensure_ascii=False), encoding="utf-8")
+        if json.loads(gpath.read_text(encoding="utf-8")) != new_g \
+                or json.loads(tpath.read_text(encoding="utf-8")) != new_t:
+            raise BuildFailure(f"{loc}: label JSON disk read-back mismatch")
+        per_loc[loc] = {
+            "trackid_keys_before": len(t), "trackid_keys": len(new_t),
+            "global_keys_before": len(g), "global_keys": len(new_g),
+            "station_names": {st["slug"]: loc_g_add[ea.hx(st["st_hash"])] for st in label_spec},
+        }
+    return {
+        "locales": list(LOCALES), "locale_count": len(LOCALES),
+        "trackid_keys_added": len(t_add), "global_keys_added_per_locale": 3 * nt + len(st_keys),
+        "per_locale": per_loc,
+    }
+
+
+# =========================================================================== CHUNK 3
+# --------------------------------------------------------------------------- safe fs helpers
+def _rm_tmp(path: Path, allowed_parent: Path, prefix: str) -> None:
+    """Remove a temp tree strictly inside allowed_parent with the given prefix (cross-volume safe)."""
+    p = Path(path)
+    if not p.exists():
+        return
+    rp = p.resolve()
+    ra = Path(allowed_parent).resolve()
+    if rp.parent != ra or not rp.name.startswith(prefix):
+        raise ValueError(f"refusing to remove unexpected temp path: {rp}")
+    try:
+        b46._remove_tree_safely(rp, ra, prefix)
+        return
+    except OSError:
+        pass
+
+    def _onerr(func, target, _exc):
+        try:
+            os.chmod(target, 0o200)
+        except OSError:
+            pass
+        func(target)
+
+    shutil.rmtree(rp, onerror=_onerr)
+
+
+def _paths_overlap(a: Path, b: Path) -> bool:
+    ra, rb = Path(a).resolve(), Path(b).resolve()
+    return ra == rb or ra in rb.parents or rb in ra.parents
+
+
+def _check_no_symlink_tree(root: Path) -> None:
+    for d, dirs, names in os.walk(root):
+        for n in dirs + names:
+            p = Path(d) / n
+            if p.is_symlink() or (getattr(p.lstat(), "st_file_attributes", 0) & 0x400):
+                raise BuildFailure(f"refusing staging tree with link/junction: {p}")
+
+
+# --------------------------------------------------------------------------- mod check gate
+def mod_check(staging_dir: Path, *, vicerpf: Path = DEFAULT_VICERPF, game_dir: Path = DEFAULT_GAME_DIR,
+              expected_new_icons: list[dict[str, str]] | None = None,
+              expected_files: int | None = None,
+              progress: ProgressFn = _noop_progress, strict: bool = True) -> dict[str, Any]:
+    """Run `vicerpf mod check <game> <staging> --layer vodka --json` and verify icon keys."""
+    staging_dir = Path(staging_dir).resolve()
+    progress(f"gate: vicerpf mod check on {staging_dir}")
+    r = run_cmd([str(vicerpf), "mod", "check", Path(game_dir).as_posix(), staging_dir.as_posix(),
+                 "--layer", "vodka", "--json"], timeout=CHECK_TIMEOUT)
+    raw_out = (r.stdout or "").strip()
+    parsed: dict[str, Any] | None = None
+    if raw_out:
+        try:
+            v = json.loads(raw_out)
+            if isinstance(v, dict):
+                parsed = v
+        except json.JSONDecodeError:
+            for line in raw_out.splitlines():
+                line = line.strip()
+                if line.startswith("{"):
+                    try:
+                        v = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(v, dict) and ("errors" in v or "warnings" in v):
+                        parsed = v
+    errors = list(parsed.get("errors", [])) if parsed is not None else [f"unparseable mod check output: {raw_out[-400:]}"]
+    warnings = list(parsed.get("warnings", [])) if parsed is not None and isinstance(parsed.get("warnings", []), list) else []
+    files_count = parsed.get("files") if parsed is not None else None
+
+    icon_checks: list[dict[str, Any]] = []
+    icons_ok = True
+    for ic in (expected_new_icons or []):
+        rel, want_hex = ic["rel"], ic["name64_hex"].lower().removeprefix("0x").zfill(16)
+        matched = [w for w in warnings if w.startswith(f"{rel}:") and f"is added as {want_hex}" in w]
+        ok = len(matched) == 1
+        icons_ok = icons_ok and ok
+        icon_checks.append({"rel": rel, "expected_name64_hex": want_hex, "matched_warnings": matched, "ok": ok})
+
+    files_ok = True if expected_files is None else (files_count == expected_files)
+    ok = bool(r.returncode == 0 and parsed is not None and not errors and icons_ok and files_ok)
+    info = {
+        "ok": ok, "returncode": r.returncode, "files": files_count, "expected_files": expected_files,
+        "errors": errors, "warnings": warnings, "icon_checks": icon_checks, "icons_ok": icons_ok,
+        "files_ok": files_ok, "stderr_tail": (r.stderr or "")[-600:],
+    }
+    if not ok and strict:
+        raise BuildFailure("vicerpf mod check failed", {"ok": False, "stage": "mod_check", "mod_check": info})
+    return info
+
+
+# --------------------------------------------------------------------------- plan (multi-station)
+def _plan_internal(sources: list[Path], *, base_staging: Path, deep: bool,
+                   pinned_trackids: dict[str, dict[str, int]] | None,
+                   keep_original_loudness: bool):
+    """Returns (project_plan_internal, items_or_None, issues_list, formatted_plan, pins)."""
+    base_staging = Path(base_staging).resolve()
+    try:
+        registry = ea.StagingRegistry(base_staging)
+    except ea.AdapterError as e:
+        raise BuildFailure(f"cannot read base staging registry ({base_staging}): {e}", exit_code=2) from e
+
+    items, vrep = ea.validate_project_sources([Path(s) for s in sources], deep=deep)
+    issues: list[dict[str, Any]] = list(vrep.to_list())
+    if not vrep.ok or not items:
+        ea.close_sources(items)
+        return None, None, issues, None, {}
+    manifests = [m for m, _, _ in items]
+    try:
+        pp, prep = ea.plan_project(manifests, registry, pinned_trackids=pinned_trackids,
+                                   keep_original_loudness=keep_original_loudness)
+    finally:
+        ea.close_sources(items)
+    issues.extend(prep.to_list())
+    formatted = ea.format_project_plan(pp)
+    pins = ea.pins_from_report({"project": formatted}) if formatted is not None else {}
+    ok = vrep.ok and prep.ok and pp is not None
+    return (pp if ok else None), items, issues, formatted, pins
+
+
+def plan_layer(sources: list[Path], *, base_staging: Path = DEFAULT_BASE_STAGING, deep: bool = False,
+               pinned_trackids: dict[str, dict[str, int]] | None = None,
+               keep_original_loudness: bool = False) -> dict[str, Any]:
+    """Validate N station sources or one bundle and produce the stage-2 multi-station plan."""
+    pp, _items, issues, formatted, pins = _plan_internal(
+        [Path(s) for s in sources], base_staging=base_staging, deep=deep,
+        pinned_trackids=pinned_trackids, keep_original_loudness=keep_original_loudness,
+    )
+    n_st = len(formatted["stations"]) if formatted else 0
+    n_tr = sum(len(s["identity"]["tracks"]) for s in formatted["stations"]) if formatted else 0
+    return {
+        "ok": pp is not None, "stage": "plan", "builder_version": BUILDER_VERSION,
+        "adapter_version": ea.STAGE2_ADAPTER_VERSION,
+        "base_staging": str(Path(base_staging).resolve()),
+        "station_count": n_st, "track_count": n_tr,
+        "project": formatted, "identity": formatted, "pins": pins,
+        "issues": issues, "warnings": [i for i in issues if i.get("level") == "warning"],
+    }
+
+
+# --------------------------------------------------------------------------- build staging layer
+def build_layer(sources: list[Path], out_dir: Path, *,
+                base_staging: Path = DEFAULT_BASE_STAGING,
+                cache_dir: Path | None = None,
+                pinned_trackids: dict[str, dict[str, int]] | None = None,
+                keep_original_loudness: bool = False,
+                version: str | None = None,
+                vicerpf: Path = DEFAULT_VICERPF,
+                game_dir: Path = DEFAULT_GAME_DIR,
+                ffmpeg: Path | None = None,
+                work_parent: Path | None = None,
+                run_external_check: bool = True,
+                progress: ProgressFn = _noop_progress) -> dict[str, Any]:
+    """Build and verify a Konchelga stage-2 vicerpf staging layer; atomically publish at out_dir.
+
+    `out_dir` must not exist beforehand. On any failure nothing is left at `out_dir` and all
+    temp directories are removed. Only stdout-free progress callbacks are used.
+    """
+    t0 = time.time()
+    sources = [Path(s) for s in sources]
+    out_dir = Path(out_dir).resolve()
+    base_staging = Path(base_staging).resolve()
+    game_dir = Path(game_dir).resolve()
+    vicerpf = Path(vicerpf).resolve()
+    cache_dir = Path(cache_dir).resolve() if cache_dir is not None else default_cache_dir().resolve()
+
+    if out_dir.exists():
+        raise BuildFailure(f"output staging already exists (refusing to overwrite): {out_dir}", exit_code=2)
+    for label, other in (("base staging", base_staging), ("game folder", game_dir),
+                         ("VODKA folder", Path(r"C:\unreal_project\VODKA")),
+                         ("AWC cache", cache_dir)):
+        if _paths_overlap(out_dir, other):
+            raise BuildFailure(f"out_dir {out_dir} overlaps {label} {other} — refusing", exit_code=2)
+    for s in sources:
+        sr = Path(s).resolve()
+        if sr.is_dir() and _paths_overlap(out_dir, sr):
+            raise BuildFailure(f"out_dir {out_dir} overlaps source folder {sr} — refusing", exit_code=2)
+    if not (base_staging / MAN).is_file():
+        raise BuildFailure(f"base staging manifest missing: {base_staging / MAN}", exit_code=2)
+    if not vicerpf.is_file():
+        raise BuildFailure(f"vicerpf binary missing: {vicerpf}", exit_code=2)
+    if not (game_dir / GAME_EXE_NAME).is_file():
+        raise BuildFailure(f"game executable missing: {game_dir / GAME_EXE_NAME}", exit_code=2)
+    ff_bin = Path(ffmpeg) if ffmpeg is not None else find_ffmpeg()[0]
+    if ff_bin is None or not Path(ff_bin).is_file():
+        raise BuildFailure("ffmpeg binary not found", exit_code=2)
+    ff_bin = Path(ff_bin).resolve()
+
+    wparent = Path(work_parent).resolve() if work_parent is not None else out_dir.parent
+    wparent.mkdir(parents=True, exist_ok=True)
+    if wparent == out_dir or out_dir in wparent.parents:
+        raise BuildFailure(f"temp work parent {wparent} must not be inside out_dir {out_dir}", exit_code=2)
+    for bad in (game_dir, Path(r"C:\unreal_project\VODKA\mods")):
+        if _paths_overlap(wparent, bad):
+            raise BuildFailure(f"temp work parent {wparent} overlaps protected folder {bad}", exit_code=2)
+
+    progress("step 1/6: validate sources (deep CRC) + collision plan")
+    pp, _items, plan_issues, formatted_plan, pins = _plan_internal(
+        sources, base_staging=base_staging, deep=True,
+        pinned_trackids=pinned_trackids, keep_original_loudness=keep_original_loudness,
+    )
+    if pp is None:
+        raise BuildFailure("project source validation / collision plan failed",
+                           {"ok": False, "stage": "plan", "project": formatted_plan, "identity": formatted_plan,
+                            "pins": pins, "issues": plan_issues,
+                            "warnings": [i for i in plan_issues if i.get("level") == "warning"]})
+
+    base_man = json.loads((base_staging / MAN).read_text(encoding="utf-8-sig"))
+    for k in ("name", "author", "build", "version", "files"):
+        if k not in base_man:
+            raise BuildFailure(f"base staging manifest missing {k!r}", exit_code=2)
+
+    items, vrep2 = ea.validate_project_sources(sources, deep=False)
+    if not vrep2.ok or not items:
+        ea.close_sources(items)
+        raise BuildFailure("sources became unreadable between plan and extraction",
+                           {"ok": False, "stage": "validate", "issues": vrep2.to_list()})
+    if [m["stationId"] for m, _, _ in items] != [s["stationId"] for s in pp["stations"]]:
+        ea.close_sources(items)
+        raise BuildFailure("internal station order mismatch between plan and source archive list")
+
+    progress("step 2/6: copy base staging into isolated build directory")
+    tmp_root = Path(tempfile.mkdtemp(prefix="eb_stage_", dir=wparent))
+    published = False
+    try:
+        _check_no_symlink_tree(base_staging)
+        base_tree = b41.tree(base_staging)
+        stage_dir = tmp_root / "layer"
+        shutil.copytree(base_staging, stage_dir)
+
+        tracks_in: list[dict[str, Any]] = []
+        tracks_by_station: dict[str, list[dict[str, Any]]] = {}
+        label_spec: list[dict[str, Any]] = []
+        audio_tracks_info: list[dict[str, Any]] = []
+        icon_reports: list[dict[str, Any]] = []
+        added_files: set[str] = set()
+        total_tracks = sum(len(m["tracks"]) for m in (m for m, _, _ in items))
+        done_tracks = 0
+        n_hits = 0
+
+        progress("step 3/6: encode audio tracks -> Opus 256k / AWC (using content cache)")
+        for si, (s, (m, arc, _d)) in enumerate(zip(pp["stations"], items)):
+            slug = s["identity"]["station"]["slug"]
+            keep_orig = bool(s["keep_original_loudness"])
+            s_tracks_in: list[dict[str, Any]] = []
+            s_labels: list[dict[str, Any]] = []
+            for t_ident, t_man in zip(s["identity"]["tracks"], m["tracks"]):
+                if t_ident["track_id"] != t_man["id"] or t_ident["path"] != t_man["path"]:
+                    raise BuildFailure("track identity/manifest order mismatch")
+                ext = t_man["path"].rsplit(".", 1)[1]
+                src_file = tmp_root / "src_audio" / f"s{si:03d}_{t_man['index']:04d}.{ext}"
+                src_file.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    arc.extract_entry(t_man["path"], src_file, ea.LIMITS["audio_bytes"])
+                except ea.AdapterError as e:
+                    raise BuildFailure(f"cannot extract {t_man['path']} from station {s['name']!r}: {e}") from e
+                awc_bytes, awc_info = encode_track_awc(
+                    src_file, t_ident["stream"], t_ident["trackid"],
+                    keep_original_loudness=keep_orig, cache_dir=cache_dir,
+                    ffmpeg=ff_bin, tmp_dir=tmp_root / "enc_tmp",
+                    progress=lambda msg, _slug=slug: progress(f"[{_slug}] {msg}"),
+                )
+                try:
+                    src_file.unlink()
+                except OSError:
+                    pass
+                if awc_info.get("cache_hit"):
+                    n_hits += 1
+                done_tracks += 1
+                progress(f"audio progress {done_tracks}/{total_tracks}: {t_ident['stream']} ready")
+
+                awc_rel = f"{AWC_DIR_REL}/{t_ident['stream']}.awc"
+                if (stage_dir / awc_rel).exists():
+                    raise BuildFailure(f"AWC path already exists in base staging: {awc_rel}")
+                (stage_dir / awc_rel).parent.mkdir(parents=True, exist_ok=True)
+                (stage_dir / awc_rel).write_bytes(awc_bytes)
+                added_files.add(awc_rel)
+
+                h = t_ident["hashes"]
+                tr_in = {
+                    "stream": t_ident["stream"], "sound_hash": h["sound"], "title_hash": h["title"],
+                    "tag_hash": h["tag"], "track_hash": h["track"], "rtt_hash": h["rtt"],
+                    "rtb_hash": h["rtb"], "leaf_hash": h["leaf"], "trackid": t_ident["trackid"],
+                    "tag_inline": t_ident["tag_inline"], "title_inline": t_ident["title_inline"],
+                    "cue": awc_info["cue"], "dur_ms": awc_info["duration_ms"],
+                    "container": h["container"], "wave": h["wave"],
+                    "table1_name": t_ident["table1_name"], "awc_size": len(awc_bytes),
+                    "station_slug": slug,
+                }
+                tracks_in.append(tr_in)
+                s_tracks_in.append(tr_in)
+                s_labels.append({
+                    "s_key": ea.hx(t_ident["label_keys"]["s"]), "a_key": ea.hx(t_ident["label_keys"]["a"]),
+                    "title_key": ea.hx(h["title"]), "s_text": t_ident["s_text"], "a_text": t_ident["a_text"],
+                })
+                row_info = dict(awc_info)
+                row_info.pop("cue", None)
+                audio_tracks_info.append({
+                    "stationId": s["stationId"], "slug": slug, "track_id": t_ident["track_id"],
+                    "trackid": t_ident["trackid"],
+                    "index": t_ident["index"], "path": t_ident["path"], "awc_rel": awc_rel,
+                    **row_info, "cue": awc_info["cue"],
+                })
+
+            tracks_by_station[slug] = s_tracks_in
+            try:
+                icon_raw = arc.read(ea.ICON_NAME, ea.LIMITS["icon_bytes"])
+            except ea.AdapterError as e:
+                raise BuildFailure(f"cannot read icon.png of station {s['name']!r}: {e}") from e
+            icon_png, icon_info = normalize_stage_icon(icon_raw)
+            label = s["identity"]["station"]["label"]
+            icon_rel = f"{ICON_DIR_REL}/{label}.png"
+            if (stage_dir / icon_rel).exists():
+                raise BuildFailure(f"icon path already exists in base staging: {icon_rel}")
+            (stage_dir / icon_rel).parent.mkdir(parents=True, exist_ok=True)
+            (stage_dir / icon_rel).write_bytes(icon_png)
+            added_files.add(icon_rel)
+            n64 = s["identity"]["station"]["name64"]
+            icon_reports.append({
+                "slug": slug, "label": label, "rel": icon_rel,
+                "name64": ea.hx64(n64), "name64_hex_lower": f"{n64:016x}", **icon_info,
+            })
+            label_spec.append({
+                "slug": slug, "st_hash": s["identity"]["station"]["hash"],
+                "name": s["name"], "name_locales": dict(s["name_locales"]), "tracks": s_labels,
+            })
+
+        progress("step 4/6: patch music_common / sounds_common / BankSizes / ZMT / icons / 13-locale labels")
+        stations_in = [{"identity": s["identity"]} for s in pp["stations"]]
+        music_out, music_info = patch_music_common((stage_dir / MUSIC).read_bytes(), stations_in, tracks_in, tracks_by_station)
+        (stage_dir / MUSIC).write_bytes(music_out)
+        progress("music_common patched and read back OK")
+
+        sounds_out, sounds_info = patch_sounds((stage_dir / SOUNDS).read_bytes(), tracks_in)
+        (stage_dir / SOUNDS).write_bytes(sounds_out)
+        progress("sounds_common patched and read back OK")
+
+        bank_out, bank_info = patch_bank((stage_dir / BANK_SIZES).read_bytes(), tracks_in)
+        (stage_dir / BANK_SIZES).write_bytes(bank_out)
+        progress("BankSizes patched and read back OK")
+
+        zmt_pairs = [(s["identity"]["station"]["hash"], s["identity"]["station"]["name64"]) for s in pp["stations"]]
+        zmt_out, zmt_info = build_zmt_from_staged((stage_dir / ZMT_REL).read_bytes(), zmt_pairs,
+                                                 vicerpf, game_dir, tmp_root, progress)
+        (stage_dir / ZMT_REL).write_bytes(zmt_out)
+        progress("radiostationmetadata.zmt rebuilt and verified OK")
+
+        label_info = patch_labels(stage_dir, label_spec)
+        progress("labels merged into all 13 locales OK")
+
+        # ---- manifest ------------------------------------------------------------
+        new_version = version or f"0.48.{int(time.strftime('%j')) * 1000000 + int(time.strftime('%H%M%S'))}"
+        if not re.fullmatch(r"\d+\.\d+\.\d+", new_version):
+            raise BuildFailure(f"version must be semver X.Y.Z, got {new_version!r}", exit_code=2)
+        while new_version == base_man["version"]:
+            maj, mino, pat = new_version.split(".")
+            new_version = f"{maj}.{mino}.{int(pat) + 1}"
+
+        station_names = ", ".join(s["name"] for s in pp["stations"])
+        all_keep = all(s["keep_original_loudness"] for s in pp["stations"])
+        any_keep = any(s["keep_original_loudness"] for s in pp["stations"])
+        loud_txt = "original loudness (owner checkbox)" if all_keep else (
+            "mixed loudness (some original)" if any_keep else f"normalize {TARGET_I} LUFS / TP<={TP_CEIL} dBTP")
+        short_names = station_names[:160]
+        description = (f"Konchelga SIX Radio Editor build on base {base_man['version']}: "
+                       f"+{len(pp['stations'])} station(s) [{short_names}], +{len(tracks_in)} music-only tracks "
+                       f"(clean direct TL, flags_byte=3, pairs (178,10485)); {loud_txt}; Opus 256k 20ms 640B.")
+        new_man = dict(base_man)
+        new_man["version"] = new_version
+        new_man["description"] = description
+        all_disk_files = sorted(
+            p.relative_to(stage_dir).as_posix() for p in stage_dir.rglob("*")
+            if p.is_file() and p.relative_to(stage_dir).as_posix() != MAN
+        )
+        if not set(base_man["files"]).issubset(set(all_disk_files)):
+            raise BuildFailure("a base staging manifest file disappeared during build")
+        new_man["files"] = all_disk_files
+        (stage_dir / MAN).write_text(json.dumps(new_man, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+        # ---- tree diff + manifest exactness --------------------------------------
+        _check_no_symlink_tree(stage_dir)
+        after_tree = b41.tree(stage_dir)
+        removed = sorted(set(base_tree) - set(after_tree))
+        added = sorted(set(after_tree) - set(base_tree))
+        changed = sorted(k for k in set(base_tree) & set(after_tree) if base_tree[k] != after_tree[k])
+        expected_changed = sorted(
+            {MUSIC, SOUNDS, BANK_SIZES, ZMT_REL, MAN}
+            | {f"data.rpf/data/lang/{loc}_final.rpf/{kind}.zldbmt.json" for loc in LOCALES for kind in ("global", "trackid")}
+        )
+        if removed or set(added) != added_files or sorted(changed) != expected_changed:
+            raise BuildFailure("staging tree diff does not match the stage-2 contract",
+                               {"ok": False, "stage": "tree_diff", "removed": removed, "added": added,
+                                "changed": changed, "expected_added": sorted(added_files),
+                                "expected_changed": expected_changed})
+        if len(all_disk_files) != len(after_tree) - 1:
+            raise BuildFailure("manifest file list and on-disk tree disagree")
+
+        # ---- external vicerpf gate (before publishing out_dir!) -------------------
+        mc_info: dict[str, Any] | None = None
+        if run_external_check:
+            mc_info = mod_check(
+                stage_dir, vicerpf=vicerpf, game_dir=game_dir,
+                expected_new_icons=[{"rel": ic["rel"], "name64_hex": ic["name64_hex_lower"]} for ic in icon_reports],
+                expected_files=len(new_man["files"]), progress=progress, strict=True,
+            )
+
+        progress(f"step 6/6: publish verified staging to {out_dir}")
+        out_dir.parent.mkdir(parents=True, exist_ok=True)
+        if out_dir.exists():
+            raise BuildFailure(f"out_dir appeared during build — refusing to replace: {out_dir}", exit_code=2)
+        try:
+            os.rename(stage_dir, out_dir)
+        except OSError:
+            shutil.move(str(stage_dir), str(out_dir))
+        published = True
+    finally:
+        ea.close_sources(items)
+        if tmp_root.exists():
+            _rm_tmp(tmp_root, wparent, "eb_stage_")
+
+    return {
+        "ok": True, "stage": "build", "builder_version": BUILDER_VERSION,
+        "adapter_version": ea.STAGE2_ADAPTER_VERSION,
+        "staging_dir": str(out_dir), "base_staging": str(base_staging),
+        "manifest": new_man, "mod_name": new_man["name"], "version": new_version,
+        "build": new_man["build"],
+        "project": formatted_plan, "identity": formatted_plan, "pins": pins,
+        "audio": {
+            "pipe_version": AUDIO_PIPE_VERSION, "cache_dir": str(cache_dir),
+            "tracks_total": len(audio_tracks_info), "cache_hits": n_hits,
+            "cache_misses": len(audio_tracks_info) - n_hits,
+            "target_lufs": TARGET_I, "tp_ceiling_dbtp": TP_CEIL, "tracks": audio_tracks_info,
+        },
+        "music_common": music_info, "sounds_common": sounds_info, "bank_sizes": bank_info,
+        "zmt": zmt_info, "icons": icon_reports, "labels": label_info,
+        "tree": {"removed": removed, "added": added, "changed": changed,
+                 "files_count": len(new_man["files"]), "contract_ok": True},
+        "mod_check": mc_info,
+        "issues": plan_issues + vrep2.to_list(),
+        "warnings": [i for i in (plan_issues + vrep2.to_list()) if i.get("level") == "warning"],
+        "elapsed_sec": round(time.time() - t0, 2),
+        "published": published,
+    }
+
+
+# --------------------------------------------------------------------------- post-install read-back
+def _ls_json(vicerpf: Path, rpf_path: str, exe: Path) -> list[dict[str, Any]]:
+    out = vicerpf_text(vicerpf, ["ls", "--json", "--exe", str(exe), rpf_path], timeout=CHECK_TIMEOUT)
+    rows: list[dict[str, Any]] = []
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                v = json.loads(line)
+            except json.JSONDecodeError as e:
+                raise BuildFailure(f"vicerpf ls emitted invalid JSON line: {e}") from e
+            if isinstance(v, dict):
+                rows.append(v)
+    return rows
+
+
+def _cat_bytes(vicerpf: Path, entry_path: str, exe: Path, *, timeout: int = CHECK_TIMEOUT) -> bytes:
+    return vicerpf_bin_bytes(vicerpf, ["cat", "--exe", str(exe), entry_path], timeout=timeout)
+
+
+def _convert_files(vicerpf: Path, entry_path: str, out_dir: Path, exe: Path, pattern: str) -> list[Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    vicerpf_text(vicerpf, ["convert", "--exe", str(exe), entry_path, "-o", str(out_dir)], timeout=CHECK_TIMEOUT)
+    return list(out_dir.rglob(pattern))
+
+
+def verify_installed(expected_dir: Path, mods_dir: Path, *,
+                     game_dir: Path = DEFAULT_GAME_DIR, vicerpf: Path = DEFAULT_VICERPF,
+                     work_dir: Path | None = None,
+                     progress: ProgressFn = _noop_progress,
+                     expected_zmt_count: int | None = None,
+                     strict: bool = False) -> dict[str, Any]:
+    """Independent binary read-back of installed archives via vicerpf vs expected package/staging.
+
+    Works for both a freshly built staging folder and a backed-up installed package folder
+    (`mods/vicerpf/packages/<name>`). Never writes to `mods_dir` or `game_dir`.
+    """
+    expected_dir = Path(expected_dir).resolve()
+    mods_dir = Path(mods_dir).resolve()
+    game_dir = Path(game_dir).resolve()
+    vicerpf = Path(vicerpf).resolve()
+    exe = game_dir / GAME_EXE_NAME
+    rpf_root = mods_dir / "rpf"
+    ia_path = rpf_root / "audio.rpf"
+    id_path = rpf_root / "data.rpf"
+    ttpf_path = rpf_root / ICON_DIR_REL.split("data.rpf/")[-1] if ICON_DIR_REL.startswith("data.rpf/") else rpf_root / "data/ttdb/ui/ttdb_ui.ttpf"
+
+    if not (expected_dir / MAN).is_file():
+        raise BuildFailure(f"expected package/staging manifest missing: {expected_dir / MAN}", exit_code=2)
+    man = json.loads((expected_dir / MAN).read_text(encoding="utf-8-sig"))
+    files = list(man.get("files", []))
+    if not files:
+        raise BuildFailure(f"expected manifest has empty files list: {expected_dir}", exit_code=2)
+
+    res: dict[str, Any] = {
+        "ok": False, "expected_dir": str(expected_dir), "mods_dir": str(mods_dir),
+        "mod_name": man.get("name"), "version": man.get("version"), "checks_failed": [],
+    }
+
+    def section(name: str, ok: bool) -> bool:
+        res[f"{name}_ok"] = bool(ok)
+        if not ok:
+            res["checks_failed"].append(name)
+        progress(f"verify: {name} {'OK' if ok else 'FAIL'}")
+        return bool(ok)
+
+    progress("verify: reading vicerpf/mods.json")
+    mj_path = mods_dir / "vicerpf/mods.json"
+    mj = json.loads(mj_path.read_text(encoding="utf-8")) if mj_path.is_file() else None
+    mj_info: dict[str, Any] = {"exists": mj is not None}
+    if mj is not None:
+        entries = [m for m in mj.get("mods", []) if str(m.get("name", "")).casefold() == str(man["name"]).casefold()]
+        entry = entries[0] if len(entries) == 1 else None
+        efiles = entry.get("files") if entry and isinstance(entry.get("files"), list) else None
+        mj_ok = bool(
+            mj.get("built_for") == man.get("build") and entry is not None
+            and entry.get("version") == man.get("version")
+            and efiles is not None and len(efiles) == len(files) and set(efiles) == set(files)
+        )
+        mj_info.update(built_for=mj.get("built_for"), mods_count=len(mj.get("mods", [])),
+                       matched_entries=len(entries), version=entry.get("version") if entry else None,
+                       expected_version=man.get("version"), files_count=len(efiles or []),
+                       expected_files_count=len(files))
+    else:
+        mj_ok = False
+    mj_info["ok"] = mj_ok
+    res["mods_json"] = mj_info
+    section("mods_json", mj_ok)
+
+    if not ia_path.is_file() or not id_path.is_file():
+        res["missing_installed_archives"] = [str(p) for p in (ia_path, id_path) if not p.is_file()]
+        section("installed_archives_present", False)
+        res["ALL_PASS"] = False
+        if strict:
+            raise BuildFailure("post-install read-back failed (installed archives missing)", res)
+        return res
+    section("installed_archives_present", True)
+
+    ia, sa = ia_path.as_posix(), (game_dir / "audio.rpf").as_posix()
+    idr = id_path.as_posix()
+
+    progress("verify: packlist_rel.txt == stock and top-level audio.rpf entries == stock")
+    inst_pl = _cat_bytes(vicerpf, f"{ia}/core.metadata.rpf/config/packlist_rel.txt", exe)
+    stock_pl = _cat_bytes(vicerpf, f"{sa}/core.metadata.rpf/config/packlist_rel.txt", exe)
+    top_inst = _ls_json(vicerpf, ia, exe)
+    top_stock = _ls_json(vicerpf, sa, exe)
+    ti = {str(e.get("hash")) for e in top_inst}
+    ts = {str(e.get("hash")) for e in top_stock}
+    stray = any("e03bf3d2440c477d" in str(v).lower() for e in top_inst for v in e.values())
+    res["packlist_and_top"] = {
+        "packlist_matches_stock": inst_pl == stock_pl,
+        "top_level_count": len(top_inst), "top_stock_count": len(top_stock),
+        "top_added_vs_stock": sorted(ti - ts), "top_removed_vs_stock": sorted(ts - ti),
+        "stray_e03bf3d2440c477d_present": stray,
+    }
+    section("packlist_and_top", inst_pl == stock_pl and ti == ts and not stray)
+
+    progress("verify: 3 core.metadata.rpf resources byte-identical")
+    meta_checks = {}
+    meta_ok = True
+    for rel in (MUSIC, SOUNDS, BANK_SIZES):
+        inner = rel.split("/", 1)[1]
+        want = (expected_dir / rel).read_bytes()
+        got = _cat_bytes(vicerpf, f"{ia}/{inner}", exe, timeout=VICERPF_TIMEOUT)
+        ok = got == want
+        meta_ok = meta_ok and ok
+        meta_checks[inner] = {"size": len(got), "expected_size": len(want),
+                              "sha256": sha256_bytes(got), "matches_expected": ok}
+    res["metadata_binaries"] = meta_checks
+    section("metadata_binaries", meta_ok)
+
+    progress("verify: custom AWCs present and byte-identical (hash + joaat + size + sha256)")
+    ff_rel = "sfx/core.radiostation.flash_fm.rpf"
+    ff_path = f"{ia}/{ff_rel}"
+    ff_ls = _ls_json(vicerpf, ff_path, exe)
+    awc_files = sorted(f for f in files if f.startswith(AWC_DIR_REL + "/") and f.lower().endswith(".awc"))
+    awc_info: dict[str, Any] = {}
+    awc_ok = bool(awc_files)
+    for rel in awc_files:
+        fname = rel.rsplit("/", 1)[-1]
+        want_b = (expected_dir / rel).read_bytes()
+        want_sha = sha256_bytes(want_b)
+        jt_exp = f"{na.joaat(fname):08x}"
+        # vicerpf ls --json reports name=null for entries whose filename is not in names.txt
+        # (normal for newly added custom AWCs); the joaat column always carries joaat(filename).
+        jt_cands = [e for e in ff_ls if str(e.get("joaat") or "").lower().removeprefix("0x") == jt_exp]
+        nm_cands = [e for e in ff_ls if str(e.get("name") or "").casefold() == fname.casefold()]
+        cands = jt_cands
+        uniq = (len(cands) == 1 and int(cands[0].get("size", -1)) == len(want_b)
+                and (not nm_cands or cands[0] in nm_cands))
+        got_sha = None
+        if uniq:
+            got_b = _cat_bytes(vicerpf, f"{ff_path}/{cands[0]['hash']}", exe, timeout=VICERPF_TIMEOUT)
+            got_sha = sha256_bytes(got_b)
+        ok = bool(uniq and got_sha == want_sha)
+        awc_ok = awc_ok and ok
+        awc_info[fname] = {"size": len(want_b), "joaat_expected": jt_exp,
+                           "joaat_candidates": len(jt_cands), "name_candidates": len(nm_cands),
+                           "listed_name": (cands[0].get("name") if cands else None),
+                           "unique_joaat_and_size": uniq, "joaat_ok": bool(cands),
+                           "sha256_expected": want_sha, "sha256_installed": got_sha, "ok": ok}
+    res["awc_count_expected"] = len(awc_files)
+    res["awc_count_in_flash_fm"] = len(ff_ls)
+    res["awc_readback"] = awc_info
+    section("awc_all_match", awc_ok)
+
+    progress("verify: labels in all 13 locales (installed binary -> convert -> JSON exact compare)")
+    wroot_parent = Path(work_dir).resolve() if work_dir is not None else Path(tempfile.gettempdir())
+    wroot_parent.mkdir(parents=True, exist_ok=True)
+    lbl_per_loc: dict[str, Any] = {}
+    lbl_ok = True
+    with tempfile.TemporaryDirectory(prefix="eb_vlbl_", dir=wroot_parent) as tmp:
+        tmp_root = Path(tmp)
+        for loc in LOCALES:
+            lang_rel = f"data/lang/{loc}_final.rpf"
+            out_t, out_g = tmp_root / loc / "t", tmp_root / loc / "g"
+            ft = _convert_files(vicerpf, f"{idr}/{lang_rel}/trackid.zldbmt", out_t, exe, "trackid.zldbmt.json")
+            fg = _convert_files(vicerpf, f"{idr}/{lang_rel}/global.zldbmt", out_g, exe, "global.zldbmt.json")
+            if len(ft) != 1 or len(fg) != 1:
+                raise BuildFailure(f"{loc}: vicerpf convert produced unexpected JSON count ({len(ft)}, {len(fg)})")
+            tj = json.loads(ft[0].read_text(encoding="utf-8"))
+            gj = json.loads(fg[0].read_text(encoding="utf-8"))
+            st_t = json.loads((expected_dir / f"data.rpf/{lang_rel}/trackid.zldbmt.json").read_text(encoding="utf-8"))
+            st_g = json.loads((expected_dir / f"data.rpf/{lang_rel}/global.zldbmt.json").read_text(encoding="utf-8"))
+            t_kept = all(tj.get(k) == v for k, v in st_t.items())
+            g_kept = all(gj.get(k) == v for k, v in st_g.items())
+            stock_kept = tj.get(b46.STOCK_TRACKID_CHECK_KEY) == st_t.get(b46.STOCK_TRACKID_CHECK_KEY)
+            ok = (len(tj) == len(st_t) and len(gj) == len(st_g) and t_kept and g_kept and stock_kept)
+            lbl_ok = lbl_ok and ok
+            lbl_per_loc[loc] = {"trackid_keys": len(tj), "trackid_expected": len(st_t),
+                                "global_keys": len(gj), "global_expected": len(st_g),
+                                "trackid_kept": t_kept, "global_kept": g_kept, "ok": ok}
+    res["labels_per_locale"] = lbl_per_loc
+    section("labels_13_locales", lbl_ok)
+
+    progress("verify: installed radiostationmetadata.zmt byte-equal + valid XML item set")
+    inst_zmt = _cat_bytes(vicerpf, f"{idr}/data/audio/radiostationmetadata.zmt", exe)
+    staged_zmt = (expected_dir / ZMT_REL).read_bytes()
+    zmt_eq = inst_zmt == staged_zmt
+    zmt_info: dict[str, Any] = {"size": len(inst_zmt), "expected_size": len(staged_zmt),
+                                "sha256": sha256_bytes(inst_zmt), "byte_equal_expected": zmt_eq}
+    xml_ok = False
+    with tempfile.TemporaryDirectory(prefix="eb_vzmt_", dir=wroot_parent) as tmp:
+        fx = _convert_files(vicerpf, f"{idr}/data/audio/radiostationmetadata.zmt", Path(tmp), exe,
+                            "radiostationmetadata.zmt.xml")
+        if len(fx) == 1:
+            root = ET.parse(fx[0]).getroot()
+            arr = root.find(".//_0x161DDBB0")
+            if arr is not None:
+                items = arr.findall("Item")
+                h32s = []
+                n64s = set()
+                fields_ok = True
+                for it in items:
+                    a = it.findtext("_0x20B11317")
+                    b = (it.findtext("_0xC458D70E") or "").strip().lower()
+                    if not a or len(b) != 16:
+                        fields_ok = False
+                        break
+                    h32s.append(a.upper())
+                    n64s.add(b)
+                count_ok = arr.attrib.get("n") == str(len(items)) and len(items) > 0
+                exp_cnt_ok = True if expected_zmt_count is None else len(items) == expected_zmt_count
+                xml_ok = bool(fields_ok and count_ok and len(set(h32s)) == len(h32s) and exp_cnt_ok)
+                zmt_info.update(item_count=len(items), n_attr=arr.attrib.get("n"),
+                                unique_station_hashes=(len(set(h32s)) == len(h32s)), xml_ok=xml_ok)
+    zmt_all_ok = bool(zmt_eq and xml_ok)
+    zmt_info["ok"] = zmt_all_ok
+    res["zmt"] = zmt_info
+    section("zmt", zmt_all_ok)
+
+    progress("verify: installed ttdb_ui.ttpf store passes verify and holds all custom icons")
+    tv = run_cmd([str(vicerpf), "verify", "--exe", str(exe), str(ttpf_path)], timeout=CHECK_TIMEOUT)
+    ttpf_verify_ok = bool(tv.returncode == 0 and "0 problems" in ((tv.stdout or "") + (tv.stderr or "")))
+    icon_files = sorted(f for f in files if f.startswith(ICON_DIR_REL + "/") and f.lower().endswith(".png"))
+    tex_checks: dict[str, Any] = {}
+    tex_ok = bool(icon_files)
+    ttpf_posix = ttpf_path.as_posix()
+    with tempfile.TemporaryDirectory(prefix="eb_vtex_", dir=wroot_parent) as tmp:
+        tmp_root = Path(tmp)
+        for rel in icon_files:
+            label = Path(rel).stem
+            key_hex = f"{ea.name64(label):016x}"
+            sub = tmp_root / key_hex
+            pngs = _convert_files(vicerpf, f"{ttpf_posix}/{key_hex}", sub, exe, "*.png")
+            ok = len(pngs) == 1
+            entry: dict[str, Any] = {"key_hex": key_hex, "label": label, "png_count": len(pngs)}
+            if ok:
+                im_a = Image.open(pngs[0]).convert("RGBA")
+                im_b = Image.open(expected_dir / rel).convert("RGBA")
+                entry["size"] = list(im_a.size)
+                if im_a.size == im_b.size and im_a.size[0] == im_a.size[1]:
+                    d = ImageChops.difference(im_a, im_b)
+                    stt = ImageStat.Stat(d)
+                    max_ch = max(hi for _, hi in d.getextrema())
+                    mean_max = max(stt.mean)
+                    rms_max = max(stt.rms)
+                    entry.update(max_channel_diff=max_ch, mean_abs_max=round(mean_max, 4), rms_max=round(rms_max, 4))
+                    ok = bool(max_ch <= 16 and mean_max < 1.0 and rms_max < 3.0)
+                else:
+                    ok = False
+            entry["ok"] = ok
+            tex_ok = tex_ok and ok
+            tex_checks[rel] = entry
+    res["ttpf"] = {"exists": ttpf_path.is_file(), "verify_ok": ttpf_verify_ok,
+                   "verify_tail": ((tv.stdout or "") + (tv.stderr or "")).strip()[-300:],
+                   "textures": tex_checks, "ok": ttpf_verify_ok and tex_ok}
+    section("ttpf_and_icons", ttpf_verify_ok and tex_ok)
+
+    res["ALL_PASS"] = not res["checks_failed"] and all(
+        v for k, v in res.items() if k.endswith("_ok") and isinstance(v, bool)
+    )
+    res["ok"] = res["ALL_PASS"]
+    if strict and not res["ALL_PASS"]:
+        raise BuildFailure("post-install binary read-back gate FAILED", res)
+    return res
+
+
+def verify_uninstalled(mods_dir: Path, mod_name: str, installed_awc_names: list[str], *,
+                       vicerpf: Path = DEFAULT_VICERPF, game_dir: Path = DEFAULT_GAME_DIR) -> dict[str, Any]:
+    """Check a mod is uninstalled and (if audio.rpf still exists in mods/rpf) its AWCs are gone."""
+    mods_dir = Path(mods_dir).resolve()
+    rpf_root = mods_dir / "rpf"
+    mj_path = mods_dir / "vicerpf/mods.json"
+    still_in_json = False
+    if mj_path.is_file():
+        mj = json.loads(mj_path.read_text(encoding="utf-8"))
+        still_in_json = any(str(m.get("name", "")).casefold() == mod_name.casefold() for m in mj.get("mods", []))
+    pkgs = mods_dir / "vicerpf/packages"
+    pkg_present = pkgs.is_dir() and any(p.is_dir() and p.name.casefold() == mod_name.casefold() for p in pkgs.iterdir())
+    audio_present = (rpf_root / "audio.rpf").is_file()
+    awc_left: list[str] = []
+    if audio_present and installed_awc_names:
+        exe = Path(game_dir).resolve() / GAME_EXE_NAME
+        ff_ls = _ls_json(Path(vicerpf), f"{(rpf_root / 'audio.rpf').as_posix()}/sfx/core.radiostation.flash_fm.rpf", exe)
+        present_jt = {str(e.get("joaat", "")).lower() for e in ff_ls}
+        for fn in installed_awc_names:
+            if f"{na.joaat(fn):08x}" in present_jt:
+                awc_left.append(fn)
+    ok = (not still_in_json) and (not pkg_present) and (not awc_left)
+    return {"ok": ok, "mod_in_mods_json": still_in_json, "package_dir_present": pkg_present,
+            "installed_audio_rpf_present": audio_present, "awc_still_present": awc_left}
+
+
+# --------------------------------------------------------------------------- target profiles & safety
+TARGET_PROFILE_NAMES = ("vodka", "custom")
+VICERPF_LAYERS = ("vodka", "victory", "larp", "darner")
+
+
+def resolve_target(profile: str, *, custom_mods_dir: Path | str | None = None,
+                   layer: str | None = None) -> dict[str, Any]:
+    if profile not in TARGET_PROFILE_NAMES:
+        raise BuildFailure(f"unknown target profile {profile!r} (expected one of {TARGET_PROFILE_NAMES})", exit_code=2)
+    if profile == "vodka":
+        if layer is not None and layer != "vodka":
+            raise BuildFailure("the 'vodka' target profile only supports layer 'vodka'", exit_code=2)
+        mods_dir = DEFAULT_VODKA_MODS.resolve()
+        layer_name = "vodka"
+    else:
+        if custom_mods_dir is None or not str(custom_mods_dir).strip():
+            raise BuildFailure("target profile 'custom' requires custom_mods_dir (path to launcher 'mods' folder)", exit_code=2)
+        mods_dir = Path(str(custom_mods_dir)).expanduser().resolve()
+        layer_name = layer or "vodka"
+        if layer_name not in VICERPF_LAYERS:
+            raise BuildFailure(f"layer must be one of {VICERPF_LAYERS}, got {layer_name!r}", exit_code=2)
+    return {
+        "profile": profile, "mods_dir": str(mods_dir), "layer": layer_name,
+        "rpf_dir": str(mods_dir / "rpf"), "vicerpf_dir": str(mods_dir / "vicerpf"),
+        "packages_dir": str(mods_dir / "vicerpf/packages"),
+        "is_real_vodka": mods_dir == DEFAULT_VODKA_MODS.resolve(),
+    }
+
+
+def check_game_closed() -> dict[str, Any]:
+    """Read-only `tasklist` proof that no game process is running (never kills anything)."""
+    found: list[str] = []
+    for proc in GAME_PROC_NAMES:
+        r = run_cmd(["tasklist", "/FI", f"IMAGENAME eq {proc}", "/FO", "CSV", "/NH"], timeout=30)
+        if r.returncode != 0:
+            raise BuildFailure(f"tasklist failed (rc={r.returncode}) — cannot prove game is closed: {(r.stderr or '')[-300:]}",
+                               exit_code=2)
+        for line in (r.stdout or "").splitlines():
+            if not line.strip():
+                continue
+            first = line.split('","')[0].strip('"').strip().lower()
+            if first == proc.lower():
+                found.append(line.strip())
+    if found:
+        raise BuildFailure(f"{GAME_EXE_NAME} is running ({len(found)} process(es)); close the game before installing",
+                           {"ok": False, "stage": "safety", "code": "game_running", "processes": found[:5]}, exit_code=2)
+    return {"game_running": False, "checked_names": list(GAME_PROC_NAMES)}
+
+
+def game_running_readonly() -> bool | None:
+    try:
+        check_game_closed()
+        return False
+    except BuildFailure as e:
+        if (e.report or {}).get("code") == "game_running":
+            return True
+        return None
+    except Exception:
+        return None
+
+
+def validate_target_paths(mods_dir: Path, *, game_dir: Path, staging_dir: Path | None = None,
+                          forbidden_overlaps: list[Path] | None = None) -> None:
+    md = Path(mods_dir).resolve()
+    gd = Path(game_dir).resolve()
+    if md.parent == md:
+        raise BuildFailure(f"refusing filesystem/drive root as mods_dir: {md}", exit_code=2)
+    if _paths_overlap(md, gd):
+        raise BuildFailure(f"mods_dir {md} overlaps the game folder {gd} — refusing (game folder is read-only)", exit_code=2)
+    if md == REPO.resolve() or md in REPO.resolve().parents:
+        raise BuildFailure(f"refusing mods_dir {md}: repository root or its parent", exit_code=2)
+    for prot in (DEFAULT_BASE_STAGING.resolve(), (WORK / "vicerpf-src").resolve(), (WORK / "probe").resolve()):
+        if _paths_overlap(md, prot):
+            raise BuildFailure(f"mods_dir {md} overlaps protected project path {prot}", exit_code=2)
+    if staging_dir is not None and _paths_overlap(md, Path(staging_dir).resolve()):
+        raise BuildFailure(f"mods_dir {md} overlaps staging_dir {staging_dir}", exit_code=2)
+    for extra in (forbidden_overlaps or []):
+        if _paths_overlap(md, Path(extra).resolve()):
+            raise BuildFailure(f"mods_dir {md} overlaps protected state/backup path {extra}", exit_code=2)
+
+
+def check_vodka_sessions_closed(mods_dir: Path) -> None:
+    if Path(mods_dir).resolve() != DEFAULT_VODKA_MODS.resolve():
+        return
+    ready: list[str] = []
+    for sj in sorted(WORK.glob("session*/session.json")):
+        try:
+            d = json.loads(sj.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if str(d.get("state", "")).upper() == "READY":
+            ready.append(f"{sj.parent.name} (id={d.get('id')}, version={d.get('version')})")
+    if ready:
+        raise BuildFailure(f"a session.py session is still READY on real VODKA ({', '.join(ready)}); "
+                           f"run session.py close/check first — refusing editor install", exit_code=2)
+
+
+def default_state_dir() -> Path:
+    env = os.environ.get("SIX_EDITOR_STATE_DIR")
+    return Path(env) if env else (default_editor_home() / "state")
+
+
+def default_backup_root() -> Path:
+    env = os.environ.get("SIX_EDITOR_BACKUP_DIR")
+    return Path(env) if env else (default_editor_home() / "backups")
+
+
+def _state_key(mods_dir: Path) -> str:
+    norm = os.path.normcase(str(Path(mods_dir).resolve()))
+    return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:20]
+
+
+def _state_file(state_dir: Path, mods_dir: Path) -> Path:
+    return Path(state_dir) / f"target_{_state_key(mods_dir)}.json"
+
+
+def _load_state(state_dir: Path, mods_dir: Path) -> dict[str, Any] | None:
+    p = _state_file(state_dir, mods_dir)
+    if not p.is_file():
+        return None
+    try:
+        v = json.loads(p.read_text(encoding="utf-8"))
+        return v if isinstance(v, dict) else None
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _save_state(state_dir: Path, mods_dir: Path, state: dict[str, Any]) -> None:
+    state_dir = Path(state_dir)
+    state_dir.mkdir(parents=True, exist_ok=True)
+    p = _state_file(state_dir, mods_dir)
+    tmp = p.with_name(p.name + "." + uuid.uuid4().hex[:8] + ".tmp")
+    tmp.write_text(json.dumps(json_safe(state), indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def _journal(state_dir: Path, mods_dir: Path, event: str, extra: dict[str, Any] | None = None) -> None:
+    try:
+        state_dir = Path(state_dir)
+        state_dir.mkdir(parents=True, exist_ok=True)
+        rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "event": event,
+               "mods_dir": str(Path(mods_dir).resolve())}
+        if extra:
+            rec.update(json_safe(extra))
+        with open(state_dir / f"journal_{_state_key(mods_dir)}.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False, allow_nan=False) + "\n")
+    except OSError:
+        pass
+
+
+def _env_fingerprint(game_dir: Path, mods_dir: Path) -> dict[str, Any]:
+    """Cheap non-mutating proof inputs: game files size+mtime_ns and loader DLL sha256."""
+    game_dir = Path(game_dir).resolve()
+    mods_dir = Path(mods_dir).resolve()
+    out: dict[str, Any] = {}
+    for name in ("audio.rpf", "data.rpf", GAME_EXE_NAME):
+        p = game_dir / name
+        if p.is_file():
+            st = p.stat()
+            out[f"game_{name}"] = [st.st_size, st.st_mtime_ns]
+        else:
+            out[f"game_{name}"] = None
+    dll = mods_dir / "vicerpf_mods.dll"
+    out["loader_dll_sha256"] = sha256_file(dll) if dll.is_file() else None
+    return out
+
+
+# --------------------------------------------------------------------------- install / rollback
+def _run_vicerpf_mod(vicerpf: Path, args: list[str], *, action_label: str, progress: ProgressFn) -> dict[str, Any]:
+    progress(f"vicerpf: {action_label}")
+    r = run_cmd([str(vicerpf), *args], timeout=VICERPF_TIMEOUT, progress=progress)
+    out_txt = ((r.stdout or "") + ("\n" + r.stderr if r.stderr else "")).strip()
+    return {"ok": r.returncode == 0, "returncode": r.returncode, "output_tail": out_txt[-4000:]}
+
+
+def install_layer(staging_dir: Path, *, profile: str = "vodka",
+                  custom_mods_dir: Path | str | None = None, layer: str | None = None,
+                  closed: bool = False,
+                  game_dir: Path = DEFAULT_GAME_DIR, vicerpf: Path = DEFAULT_VICERPF,
+                  state_dir: Path | None = None, backup_root: Path | None = None,
+                  work_dir: Path | None = None,
+                  process_checker: Callable[[], dict[str, Any]] = check_game_closed,
+                  progress: ProgressFn = _noop_progress) -> dict[str, Any]:
+    """Install a staging layer into a target profile (atomic vicerpf deploy + read-back + rollback point)."""
+    if not closed:
+        raise BuildFailure("refusing to install without explicit confirmation that the game is closed (--closed)",
+                           {"ok": False, "code": "closed_required"}, exit_code=2)
+    target = resolve_target(profile, custom_mods_dir=custom_mods_dir, layer=layer)
+    mods_dir = Path(target["mods_dir"])
+    game_dir = Path(game_dir).resolve()
+    vicerpf = Path(vicerpf).resolve()
+    sdir = Path(state_dir).resolve() if state_dir is not None else default_state_dir().resolve()
+    broot = Path(backup_root).resolve() if backup_root is not None else default_backup_root().resolve()
+
+    validate_target_paths(mods_dir, game_dir=game_dir, staging_dir=staging_dir,
+                          forbidden_overlaps=[sdir, broot])
+    for p_label, p in (("state_dir", sdir), ("backup_root", broot)):
+        if _paths_overlap(p, game_dir):
+            raise BuildFailure(f"{p_label} {p} overlaps game folder — refusing", exit_code=2)
+
+    staging_dir = Path(staging_dir).resolve()
+    if not (staging_dir / MAN).is_file():
+        raise BuildFailure(f"staging manifest missing: {staging_dir / MAN}", exit_code=2)
+    man = json.loads((staging_dir / MAN).read_text(encoding="utf-8-sig"))
+    for k in ("name", "version", "build", "files"):
+        if k not in man:
+            raise BuildFailure(f"staging manifest missing {k}", exit_code=2)
+
+    proc_info = process_checker()
+    check_vodka_sessions_closed(mods_dir)
+
+    progress("install: running vicerpf mod check on staging before touching target")
+    mc = mod_check(staging_dir, vicerpf=vicerpf, game_dir=game_dir,
+                   expected_files=len(man["files"]), progress=progress, strict=True)
+
+    env_before = _env_fingerprint(game_dir, mods_dir)
+    mod_name = str(man["name"])
+
+    # locate currently installed package (case-insensitive, matching vicerpf's mods.json name)
+    pkgs_root = mods_dir / "vicerpf/packages"
+    mj_pre_path = mods_dir / "vicerpf/mods.json"
+    mj_pre = json.loads(mj_pre_path.read_text(encoding="utf-8")) if mj_pre_path.is_file() else {"mods": []}
+    prior_names = [str(m.get("name")) for m in mj_pre.get("mods", [])
+                   if str(m.get("name", "")).casefold() == mod_name.casefold()]
+    installed_name = prior_names[0] if prior_names else mod_name
+    pkg_dir = pkgs_root / installed_name
+    prev_state = _load_state(sdir, mods_dir)
+
+    ts = time.strftime("%Y%m%d_%H%M%S", time.gmtime()) + "_" + uuid.uuid4().hex[:6]
+    safe_ver = re.sub(r"[^0-9A-Za-z._-]", "_", str(man["version"]))
+    bdir = broot / _state_key(mods_dir) / f"{ts}_{safe_ver}"
+    backup_info: dict[str, Any] = {"kind": "uninstall", "backup_dir": str(bdir),
+                                  "backup_package_dir": None, "previous_version": None,
+                                  "backup_manifest_sha256": None,
+                                  "installed_awc_names": sorted(
+                                      f.rsplit("/", 1)[-1] for f in man["files"]
+                                      if f.startswith(AWC_DIR_REL + "/") and f.lower().endswith(".awc"))}
+    if pkg_dir.is_dir():
+        progress(f"backup: copying current installed package to {bdir / 'package'} (outside mods_dir)")
+        _check_no_symlink_tree(pkg_dir)
+        dest_pkg = bdir / "package"
+        dest_pkg.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(pkg_dir, dest_pkg)
+        src_t = b41.tree(pkg_dir)
+        dst_t = b41.tree(dest_pkg)
+        if src_t != dst_t or MAN not in dst_t:
+            raise BuildFailure("backup copy of current package failed hash verification — refusing to install", exit_code=1)
+        old_man = json.loads((dest_pkg / MAN).read_text(encoding="utf-8-sig"))
+        backup_info.update(kind="package", backup_package_dir=str(dest_pkg),
+                           previous_version=old_man.get("version"),
+                           backup_manifest_sha256=dst_t[MAN])
+
+    state_base = {
+        "schema": "six.radio.target-state/1",
+        "mods_dir": str(mods_dir), "layer": target["layer"], "profile": profile,
+        "mod_name": mod_name, "mod_name_on_disk": installed_name,
+        "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    _journal(sdir, mods_dir, "install_start", {"version": man["version"], "backup_kind": backup_info["kind"]})
+
+    vr_args = ["mod", "install", game_dir.as_posix(), staging_dir.as_posix(),
+               "--mods", mods_dir.as_posix(), "--layer", target["layer"],
+               "--exe", (game_dir / GAME_EXE_NAME).as_posix()]
+    vi = _run_vicerpf_mod(vicerpf, vr_args, action_label=f"mod install v{man['version']}", progress=progress)
+
+    env_after = _env_fingerprint(game_dir, mods_dir)
+    game_untouched = all(env_before[k] == env_after[k] for k in env_before if k.startswith("game_"))
+    loader_untouched = env_before["loader_dll_sha256"] == env_after["loader_dll_sha256"]
+
+    if not vi["ok"]:
+        # vicerpf install is all-or-nothing; never overwrite a prior good rollback point on failed install.
+        _journal(sdir, mods_dir, "install_failed_vicerpf", {"rc": vi["returncode"]})
+        report = {
+            "ok": False, "action": "install", "stage": "vicerpf_install",
+            "target": target, "staging_dir": str(staging_dir), "version": man["version"],
+            "vicerpf_result": vi, "game_folder_untouched": game_untouched, "loader_untouched": loader_untouched,
+            "rollback_available": bool((prev_state or {}).get("rollback_available")),
+            "mod_check": mc, "error": "vicerpf mod install failed (target folder left unchanged by vicerpf)",
+        }
+        raise BuildFailure("vicerpf mod install failed", report)
+
+    # Install landed in vicerpf: record rollback point BEFORE running our read-back gate.
+    st_now = dict(prev_state or {})
+    st_now.update(state_base)
+    st_now.update({
+        "rollback_available": True,
+        "rollback": {
+            "kind": backup_info["kind"], "backup_package_dir": backup_info["backup_package_dir"],
+            "backup_manifest_sha256": backup_info["backup_manifest_sha256"],
+            "previous_version": backup_info["previous_version"],
+            "installed_awc_names": backup_info["installed_awc_names"],
+            "created_at": state_base["updated_at"],
+        },
+        "installed": {"staging_dir": str(staging_dir), "version": man["version"], "at": state_base["updated_at"]},
+        "last_verify_ok": None, "needs_attention": False,
+    })
+    _save_state(sdir, mods_dir, st_now)
+
+    try:
+        vres = verify_installed(staging_dir, mods_dir, game_dir=game_dir, vicerpf=vicerpf,
+                                work_dir=work_dir, progress=progress, strict=True)
+    except BuildFailure as bf:
+        st_now["last_verify_ok"] = False
+        st_now["needs_attention"] = True
+        st_now["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        _save_state(sdir, mods_dir, st_now)
+        _journal(sdir, mods_dir, "install_verify_failed", {})
+        report = dict(bf.report)
+        report.update({
+            "ok": False, "action": "install", "stage": "post_install_verify",
+            "target": target, "staging_dir": str(staging_dir), "version": man["version"],
+            "vicerpf_result": vi, "verify": bf.report,
+            "rollback_available": True, "rollback_kind": backup_info["kind"],
+            "rollback_previous_version": backup_info["previous_version"],
+            "game_folder_untouched": game_untouched, "loader_untouched": loader_untouched,
+            "error": "install deployed, but post-install binary read-back FAILED — use Rollback to restore previous state",
+        })
+        raise BuildFailure("post-install read-back failed; rollback state saved", report) from bf
+
+    st_now["last_verify_ok"] = True
+    st_now["needs_attention"] = False
+    _save_state(sdir, mods_dir, st_now)
+    _journal(sdir, mods_dir, "install_done_verified", {"version": man["version"]})
+
+    return {
+        "ok": True, "action": "install", "target": target,
+        "staging_dir": str(staging_dir), "version": man["version"], "mod_name": mod_name,
+        "vicerpf_result": vi, "mod_check": mc, "verify": vres,
+        "rollback_available": True, "rollback": st_now["rollback"],
+        "game_folder_untouched": game_untouched, "loader_untouched": loader_untouched,
+        "process_check": proc_info,
+    }
+
+
+def rollback_target(*, profile: str = "vodka",
+                    custom_mods_dir: Path | str | None = None, layer: str | None = None,
+                    closed: bool = False,
+                    game_dir: Path = DEFAULT_GAME_DIR, vicerpf: Path = DEFAULT_VICERPF,
+                    state_dir: Path | None = None, work_dir: Path | None = None,
+                    process_checker: Callable[[], dict[str, Any]] = check_game_closed,
+                    progress: ProgressFn = _noop_progress) -> dict[str, Any]:
+    """Rollback the last install on this target using its external backup (or uninstall if none existed)."""
+    if not closed:
+        raise BuildFailure("refusing to rollback without explicit confirmation that the game is closed (--closed)",
+                           {"ok": False, "code": "closed_required"}, exit_code=2)
+    target = resolve_target(profile, custom_mods_dir=custom_mods_dir, layer=layer)
+    mods_dir = Path(target["mods_dir"])
+    game_dir = Path(game_dir).resolve()
+    vicerpf = Path(vicerpf).resolve()
+    sdir = Path(state_dir).resolve() if state_dir is not None else default_state_dir().resolve()
+    validate_target_paths(mods_dir, game_dir=game_dir, forbidden_overlaps=[sdir])
+
+    proc_info = process_checker()
+    check_vodka_sessions_closed(mods_dir)
+
+    st = _load_state(sdir, mods_dir)
+    if not st or not st.get("rollback_available") or not isinstance(st.get("rollback"), dict):
+        raise BuildFailure("no rollback point recorded for this target",
+                           {"ok": False, "action": "rollback", "target": target,
+                            "code": "no_rollback_point"}, exit_code=2)
+    rb = st["rollback"]
+    env_before = _env_fingerprint(game_dir, mods_dir)
+    _journal(sdir, mods_dir, "rollback_start", {"kind": rb.get("kind")})
+
+    if rb.get("kind") == "package":
+        bpkg_s = rb.get("backup_package_dir") or rb.get("package_dir")
+        bpkg = Path(bpkg_s).resolve() if bpkg_s else None
+        if bpkg is None or not (bpkg / MAN).is_file() or not bpkg.is_dir():
+            raise BuildFailure(f"rollback backup package folder is missing: {bpkg_s}",
+                               {"ok": False, "action": "rollback", "code": "backup_missing",
+                                "rollback_available": True}, exit_code=1)
+        actual_msha = sha256_file(bpkg / MAN)
+        want_msha = rb.get("backup_manifest_sha256") or rb.get("manifest_sha256")
+        if want_msha and actual_msha != want_msha:
+            raise BuildFailure("rollback backup manifest SHA256 mismatch (backup modified?) — refusing to install",
+                               {"ok": False, "action": "rollback", "code": "backup_tampered",
+                                "rollback_available": True}, exit_code=1)
+        vr_args = ["mod", "install", game_dir.as_posix(), bpkg.as_posix(),
+                   "--mods", mods_dir.as_posix(), "--layer", target["layer"],
+                   "--exe", (game_dir / GAME_EXE_NAME).as_posix()]
+        vi = _run_vicerpf_mod(vicerpf, vr_args, action_label="mod install (rollback to previous package)",
+                              progress=progress)
+        if not vi["ok"]:
+            _journal(sdir, mods_dir, "rollback_failed_vicerpf", {"rc": vi["returncode"]})
+            report = {"ok": False, "action": "rollback", "mode": "restore_package",
+                      "stage": "vicerpf_install", "target": target, "vicerpf_result": vi,
+                      "rollback_available": True,
+                      "error": "vicerpf mod install of the rollback package failed (mods folder unchanged)"}
+            raise BuildFailure("rollback install failed", report)
+
+        bman = json.loads((bpkg / MAN).read_text(encoding="utf-8-sig"))
+        vres = verify_installed(bpkg, mods_dir, game_dir=game_dir, vicerpf=vicerpf,
+                                work_dir=work_dir, progress=progress, strict=False)
+        env_after = _env_fingerprint(game_dir, mods_dir)
+        game_untouched = all(env_before[k] == env_after[k] for k in env_before if k.startswith("game_"))
+        loader_untouched = env_before["loader_dll_sha256"] == env_after["loader_dll_sha256"]
+        ok = bool(vres["ok"] and game_untouched and loader_untouched)
+
+        st["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        st["last_verify_ok"] = ok
+        st["needs_attention"] = not ok
+        if ok:
+            st["rollback_available"] = False
+            st["rollback"] = None
+            st["last_rollback"] = {"ok": True, "mode": "restore_package",
+                                   "restored_version": bman.get("version"),
+                                   "at": st["updated_at"]}
+        _save_state(sdir, mods_dir, st)
+        _journal(sdir, mods_dir, "rollback_done" if ok else "rollback_verify_failed", {})
+        report = {
+            "ok": ok, "action": "rollback", "mode": "restore_package", "target": target,
+            "restored_version": bman.get("version"), "restored_from": str(bpkg),
+            "vicerpf_result": vi, "verify": vres,
+            "rollback_available": not ok,
+            "game_folder_untouched": game_untouched, "loader_untouched": loader_untouched,
+        }
+        if not ok:
+            report["error"] = "rollback deployed, but verification failed — backup rollback state kept, inspect before retrying"
+            raise BuildFailure("rollback read-back verification failed", report)
+        return report
+
+    if rb.get("kind") == "uninstall":
+        mod_name = str(st.get("mod_name") or "Konchelga FM native demo")
+        mj_path = mods_dir / "vicerpf/mods.json"
+        mj = json.loads(mj_path.read_text(encoding="utf-8")) if mj_path.is_file() else {"mods": []}
+        present = any(str(m.get("name", "")).casefold() == mod_name.casefold() for m in mj.get("mods", []))
+        vi: dict[str, Any] = {"ok": True, "skipped_already_uninstalled": True}
+        if present:
+            vr_args = ["mod", "uninstall", game_dir.as_posix(), mod_name,
+                       "--mods", mods_dir.as_posix(), "--layer", target["layer"],
+                       "--exe", (game_dir / GAME_EXE_NAME).as_posix()]
+            vi = _run_vicerpf_mod(vicerpf, vr_args, action_label="mod uninstall (rollback when no prior mod)",
+                                  progress=progress)
+            if not vi["ok"]:
+                _journal(sdir, mods_dir, "rollback_uninstall_failed", {"rc": vi["returncode"]})
+                report = {"ok": False, "action": "rollback", "mode": "uninstall",
+                          "stage": "vicerpf_uninstall", "target": target, "vicerpf_result": vi,
+                          "rollback_available": True,
+                          "error": "vicerpf mod uninstall failed (mods folder unchanged)"}
+                raise BuildFailure("rollback uninstall failed", report)
+        vres = verify_uninstalled(mods_dir, mod_name, list(rb.get("installed_awc_names") or []),
+                                  vicerpf=vicerpf, game_dir=game_dir)
+        env_after = _env_fingerprint(game_dir, mods_dir)
+        game_untouched = all(env_before[k] == env_after[k] for k in env_before if k.startswith("game_"))
+        loader_untouched = env_before["loader_dll_sha256"] == env_after["loader_dll_sha256"]
+        ok = bool(vres["ok"] and game_untouched and loader_untouched)
+
+        st["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        st["last_verify_ok"] = ok
+        st["needs_attention"] = not ok
+        if ok:
+            st["rollback_available"] = False
+            st["rollback"] = None
+            st["last_rollback"] = {"ok": True, "mode": "uninstall", "at": st["updated_at"]}
+        _save_state(sdir, mods_dir, st)
+        _journal(sdir, mods_dir, "rollback_done" if ok else "rollback_verify_failed", {})
+        report = {
+            "ok": ok, "action": "rollback", "mode": "uninstall", "target": target,
+            "vicerpf_result": vi, "verify": vres,
+            "rollback_available": not ok,
+            "game_folder_untouched": game_untouched, "loader_untouched": loader_untouched,
+        }
+        if not ok:
+            report["error"] = "uninstall rollback did not verify cleanly — state kept for inspection"
+            raise BuildFailure("rollback verification failed after uninstall", report)
+        return report
+
+    raise BuildFailure(f"unknown rollback kind {rb.get('kind')!r}", exit_code=2)
+
+
+def targets_status(*, profile: str = "vodka", custom_mods_dir: Path | str | None = None,
+                   layer: str | None = None, state_dir: Path | None = None,
+                   game_dir: Path = DEFAULT_GAME_DIR, base_staging: Path = DEFAULT_BASE_STAGING,
+                   vicerpf: Path = DEFAULT_VICERPF) -> dict[str, Any]:
+    """Read-only status of a target profile + environment defaults (safe when target is empty)."""
+    target = resolve_target(profile, custom_mods_dir=custom_mods_dir, layer=layer)
+    mods_dir = Path(target["mods_dir"])
+    sdir = Path(state_dir).resolve() if state_dir is not None else default_state_dir().resolve()
+    st = _load_state(sdir, mods_dir)
+    mj_path = mods_dir / "vicerpf/mods.json"
+    mj_info: dict[str, Any] = {"exists": mj_path.is_file()}
+    if mj_path.is_file():
+        try:
+            mj = json.loads(mj_path.read_text(encoding="utf-8"))
+            mj_info.update(built_for=mj.get("built_for"),
+                           mods=[{"name": m.get("name"), "version": m.get("version")}
+                                 for m in mj.get("mods", [])])
+        except (OSError, json.JSONDecodeError) as e:
+            mj_info["error"] = str(e)
+    ia = mods_dir / "rpf/audio.rpf"
+    ff = find_ffmpeg()[0]
+    return {
+        "ok": True, "target": target,
+        "installed_mods_json": mj_info,
+        "installed_audio_rpf": {"exists": ia.is_file(), "size": ia.stat().st_size if ia.is_file() else None},
+        "loader_present": (mods_dir / "vicerpf_mods.dll").is_file(),
+        "rollback_available": bool(st and st.get("rollback_available") and st.get("rollback")),
+        "rollback": (st or {}).get("rollback"),
+        "needs_attention": bool((st or {}).get("needs_attention")),
+        "last_rollback": (st or {}).get("last_rollback"),
+        "state_dir": str(sdir),
+        "game_running": game_running_readonly(),
+        "defaults": {
+            "base_staging": str(Path(base_staging).resolve()),
+            "base_staging_exists": (Path(base_staging).is_dir()),
+            "vicerpf": str(Path(vicerpf).resolve()), "vicerpf_exists": Path(vicerpf).is_file(),
+            "game_dir": str(Path(game_dir).resolve()),
+            "game_exe_exists": (Path(game_dir) / GAME_EXE_NAME).is_file(),
+            "ffmpeg": str(ff) if ff else None,
+            "state_dir": str(default_state_dir()), "cache_dir": str(default_cache_dir()),
+        },
+    }
+
+
+# --------------------------------------------------------------------------- CLI
+def _load_pins_file(path_str: str | None) -> dict[str, dict[str, int]] | None:
+    if not path_str:
+        return None
+    data = json.loads(Path(path_str).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise BuildFailure(f"--pins file must contain a JSON object: {path_str}", exit_code=2)
+    via_report = ea.pins_from_report(data)
+    if via_report:
+        return via_report
+    out: dict[str, dict[str, int]] = {}
+    for k, v in data.items():
+        if isinstance(v, dict) and all(isinstance(x, str) and isinstance(y, int) and not isinstance(y, bool)
+                                       for x, y in v.items()):
+            out[k] = dict(v)
+    if out:
+        return out
+    raise BuildFailure(f"--pins file does not contain a valid pins mapping or previous report: {path_str}", exit_code=2)
+
+
+def _guard_report_path(json_path: str | None, forbidden: list[Path]) -> None:
+    if not json_path:
+        return
+    jp = Path(json_path).resolve()
+    for f in forbidden:
+        rf = Path(f).resolve()
+        if jp == rf or rf in jp.parents:
+            raise BuildFailure(f"--json report path {jp} must not be written inside staging/base/game folder {rf}",
+                               exit_code=2)
+
+
+def _write_json_file(path_str: str | None, payload: dict[str, Any]) -> None:
+    if not path_str:
+        return
+    p = Path(path_str)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + "." + uuid.uuid4().hex[:8] + ".tmp")
+    tmp.write_text(json.dumps(json_safe(payload), indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def _emit(payload: dict[str, Any], json_path: str | None = None) -> None:
+    clean = json_safe(payload)
+    txt = json.dumps(clean, ensure_ascii=False, allow_nan=False)
+    _write_json_file(json_path, payload)
+    print(txt, flush=True)
+
+
+def make_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        description="SIX Radio Editor stage-2 builder: plan / build / verify / install / rollback "
+                    "(stdout = ONLY final JSON; progress on stderr).")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    sp = sub.add_parser("targets", help="read-only target profile and environment status")
+    sp.add_argument("--profile", choices=TARGET_PROFILE_NAMES, default="vodka")
+    sp.add_argument("--custom-mods-dir", default=None)
+    sp.add_argument("--layer", default=None)
+    sp.add_argument("--state-dir", default=None)
+    sp.add_argument("--json", default=None)
+
+    sp = sub.add_parser("plan", help="validate + collision plan for N stations or one project bundle")
+    sp.add_argument("sources", nargs="*", help="station source ZIPs/folders")
+    sp.add_argument("--project", default=None, help="multi-station project bundle ZIP/folder")
+    sp.add_argument("--staging", default=str(DEFAULT_BASE_STAGING))
+    sp.add_argument("--pins", default=None)
+    sp.add_argument("--keep-original-loudness", action="store_true")
+    sp.add_argument("--deep", action="store_true")
+    sp.add_argument("--json", default=None)
+
+    sp = sub.add_parser("build", help="build and verify a Konchelga staging layer into a NEW folder")
+    sp.add_argument("sources", nargs="*", help="station source ZIPs/folders")
+    sp.add_argument("--project", default=None, help="multi-station project bundle ZIP/folder")
+    sp.add_argument("--out", required=True, help="output staging directory (must not exist)")
+    sp.add_argument("--staging", default=str(DEFAULT_BASE_STAGING))
+    sp.add_argument("--cache-dir", default=None)
+    sp.add_argument("--pins", default=None)
+    sp.add_argument("--keep-original-loudness", action="store_true")
+    sp.add_argument("--version", default=None)
+    sp.add_argument("--work-parent", default=None)
+    sp.add_argument("--no-mod-check", action="store_true", help="skip external vicerpf mod check (testing only)")
+    sp.add_argument("--json", default=None)
+
+    sp = sub.add_parser("verify", help="read-only installed archive read-back vs expected staging/package")
+    sp.add_argument("--expected", required=True, help="expected staging or backed-up package folder")
+    sp.add_argument("--profile", choices=TARGET_PROFILE_NAMES, default=None)
+    sp.add_argument("--mods-dir", default=None, help="explicit mods dir (read-only verify only)")
+    sp.add_argument("--custom-mods-dir", default=None)
+    sp.add_argument("--layer", default=None)
+    sp.add_argument("--json", default=None)
+
+    sp = sub.add_parser("install", help="install a staging layer into target profile and verify")
+    sp.add_argument("--staging", required=True)
+    sp.add_argument("--profile", choices=TARGET_PROFILE_NAMES, default="vodka")
+    sp.add_argument("--custom-mods-dir", default=None)
+    sp.add_argument("--layer", default=None)
+    sp.add_argument("--closed", action="store_true", help="confirm the game is closed")
+    sp.add_argument("--state-dir", default=None)
+    sp.add_argument("--backup-root", default=None)
+    sp.add_argument("--work-dir", default=None)
+    sp.add_argument("--json", default=None)
+
+    sp = sub.add_parser("rollback", help="rollback last install on target profile and verify")
+    sp.add_argument("--profile", choices=TARGET_PROFILE_NAMES, default="vodka")
+    sp.add_argument("--custom-mods-dir", default=None)
+    sp.add_argument("--layer", default=None)
+    sp.add_argument("--closed", action="store_true", help="confirm the game is closed")
+    sp.add_argument("--state-dir", default=None)
+    sp.add_argument("--work-dir", default=None)
+    sp.add_argument("--json", default=None)
+    return p
+
+
+def _mods_from_args(args: argparse.Namespace) -> tuple[str, Path | None, str | None]:
+    if args.command == "verify" and args.mods_dir:
+        return "custom", Path(args.mods_dir), args.layer
+    return args.profile, args.custom_mods_dir, args.layer
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = make_parser().parse_args(argv)
+    code = 0
+    payload: dict[str, Any]
+    try:
+        if args.command == "targets":
+            payload = targets_status(profile=args.profile, custom_mods_dir=args.custom_mods_dir,
+                                     layer=args.layer, state_dir=args.state_dir)
+            _guard_report_path(args.json, [Path(payload["target"]["mods_dir"])])
+            _emit(payload, args.json)
+            return 0
+
+        if args.command in ("plan", "build"):
+            sources = [Path(s) for s in (args.sources or [])]
+            if args.project:
+                sources.append(Path(args.project))
+            pins = _load_pins_file(args.pins)
+            staging = Path(args.staging)
+            if args.command == "plan":
+                payload = plan_layer(sources, base_staging=staging, deep=args.deep,
+                                     pinned_trackids=pins, keep_original_loudness=args.keep_original_loudness)
+                _guard_report_path(args.json, [staging])
+                _emit(payload, args.json)
+                return 0 if payload["ok"] else 1
+            out_dir = Path(args.out)
+            _guard_report_path(args.json, [out_dir, staging, DEFAULT_GAME_DIR])
+            payload = build_layer(
+                sources, out_dir, base_staging=staging,
+                cache_dir=Path(args.cache_dir) if args.cache_dir else None,
+                pinned_trackids=pins, keep_original_loudness=args.keep_original_loudness,
+                version=args.version, work_parent=args.work_parent,
+                run_external_check=not args.no_mod_check, progress=stderr_progress,
+            )
+            _emit(payload, args.json)
+            return 0
+
+        if args.command == "verify":
+            prof, cm, lyr = _mods_from_args(args)
+            target = resolve_target(prof, custom_mods_dir=cm, layer=lyr)
+            payload = verify_installed(Path(args.expected), Path(target["mods_dir"]),
+                                       progress=stderr_progress, strict=False)
+            _guard_report_path(args.json, [target["mods_dir"], DEFAULT_GAME_DIR, Path(args.expected)])
+            _emit(payload, args.json)
+            return 0 if payload["ok"] else 1
+
+        if args.command == "install":
+            payload = install_layer(
+                Path(args.staging), profile=args.profile, custom_mods_dir=args.custom_mods_dir,
+                layer=args.layer, closed=args.closed,
+                state_dir=Path(args.state_dir) if args.state_dir else None,
+                backup_root=Path(args.backup_root) if args.backup_root else None,
+                work_dir=Path(args.work_dir) if args.work_dir else None, progress=stderr_progress,
+            )
+            _guard_report_path(args.json, [payload["target"]["mods_dir"]])
+            _emit(payload, args.json)
+            return 0
+
+        if args.command == "rollback":
+            payload = rollback_target(
+                profile=args.profile, custom_mods_dir=args.custom_mods_dir, layer=args.layer,
+                closed=args.closed,
+                state_dir=Path(args.state_dir) if args.state_dir else None,
+                work_dir=Path(args.work_dir) if args.work_dir else None, progress=stderr_progress,
+            )
+            _guard_report_path(args.json, [payload["target"]["mods_dir"]])
+            _emit(payload, args.json)
+            return 0
+
+        payload = {"ok": False, "error": f"unknown command {args.command}"}
+        code = 2
+    except BuildFailure as bf:
+        rep = dict(bf.report or {})
+        rep.setdefault("ok", False)
+        rep["error"] = str(bf)
+        payload = rep
+        code = bf.exit_code
+    except ea.AdapterError as e:
+        payload = {"ok": False, "error": str(e)}
+        code = 2
+    except subprocess.TimeoutExpired as e:
+        payload = {"ok": False, "error": f"command timed out: {e}"}
+        code = 1
+    except Exception as e:  # keep stdout strictly JSON even on unexpected errors
+        payload = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+        code = 1
+    try:
+        _emit(payload, getattr(args, "json", None))
+    except OSError as e:
+        print(json.dumps({"ok": False, "error": f"{payload.get('error')} (also failed writing --json: {e})"}), flush=True)
+        return 2
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+

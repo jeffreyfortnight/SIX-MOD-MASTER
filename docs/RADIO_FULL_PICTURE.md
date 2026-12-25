@@ -246,6 +246,16 @@ class-14 (141 → 142, максимум **255**, т.е. формально ещ�
    хеши, `trackid` 1001..15102; проверка коллизий по staging v0.47.0; 29 тестов) — контракт и CLI в
    [`docs/EDITOR_ADAPTER.md`](EDITOR_ADAPTER.md); генерация слоя (AWC/объекты/`BankSizes`/ZMT/иконка/
    локали/staging) — ступень 2, после прогона 61 и своего `.rpf` пака.
+   **Сессия 120 — ступень 2 и Electron-мост (код готов, игра не запускалась):** сборщик
+   `mods/konchelga_radio/tools/editor_build.py` (N станций / бандл `six.radio.project/1` → staging: AWC Opus
+   CBR 256k/20 мс −10.3 LUFS или оригинал, кэш AWC, чистый class-17 TL, `music_common`/`sounds_common`/
+   `BankSizes`/ZMT, иконка 768×768 → 512×512 PNG — 768×768 vicerpf отклоняет, 13 локалей с `nameLocales`,
+   гейты fail-closed, установка в профили `vodka`/`custom` с бэкапом вне `mods_dir` и откатом); адаптер
+   `editor_adapter.py` (`validate-project`/`plan-project`, пины `trackid`, `WheelPosition`); мост
+   `ui/six-radio-editor/{bridge-core.cjs,preload.cjs,desktop.cjs}` (sandboxed `window.sixBridge`, валидируемые
+   IPC, `target_busy`, отмена, `iconFromUrl` с SSRF-проверками). Тесты: `session.py tests` 309 OK (skipped 56),
+   node 12/12; изолированный smoke install/upgrade/rollback/uninstall настоящим vicerpf — PASS. Renderer
+   (`src/`) к мосту ещё не подключён; свой `.rpf` пак — следующий шаг.
 8. **Память агента (WorkBuddy):** лимит `MEMORY.md` — 3000 символов (профиль 4000); правило —
    в памяти только короткий индекс, вся история в репозитории (см. `docs/WORK_HYGIENE.md` и
    `AI_CONTEXT.md` п. 13).

@@ -1,3 +1,64 @@
+## Сессия 120 (25.12.2026) — SIX Radio Editor: ступень 2 (сборщик слоя `editor_build.py`) и Electron-мост (main-процесс); игра и VODKA не трогались
+
+- **Сборщик слоя `mods/konchelga_radio/tools/editor_build.py` (новый, 2788 строк):** CLI `targets | plan | build |
+  verify | install | rollback` (stdout — только финальный JSON, прогресс — в stderr; коды 0/1/2).
+  - Вход — N станций `six.radio.source/1` или проектный бандл `six.radio.project/1` (`project.json` +
+    `stations/<k>/…`); база `--staging` по умолчанию `work/session117/staging-v0.47.0`.
+  - Аудио: ffmpeg → 48 кГц стерео float WAV → EBU R128 → Opus CBR 256 kbps / 20 мс (640 Б) → `make_awc.py`
+    (`MK_TRACKID`, 7-точечная сетка); нормализация −10.3 LUFS ±0.3 / TP ≤ −1.0 dBTP (до 12 итераций, fail-closed)
+    или `keepOriginalLoudness` (без нормализации, с предупреждением); кэш AWC на диске по ключу содержимого
+    (SHA исходника + stream + trackid + режим + версия конвейера).
+  - Бинарники: `music_common` (class-14 +4*K; tag/title/track/RTT/RTB; чистый class-17 TL `b[1]=0x04`,
+    `0x4C+4*N`, N+1 reloc; class-16 с `flags_byte=3`, пары `(178,10485)`, `WheelPosition < 99000`; старые объекты
+    побайтно те же), `sounds_common` (class-8+leaf, sref, секция 1, ext_rel, table1 b43), `BankSizes` (хвост,
+    сдвиг count/offsets), ZMT (pack → convert XML → append → pack, сверка бинарника и XML), иконка 768×768 →
+    **512×512** RGBA PNG (Lanczos; **768×768 vicerpf отклоняет** — проверено, 512×512 принимается как у PM/MOBLAND),
+    метки `trackid`/`global` zldbmt во всех 13 локалях (`nameLocales` с откатом на базовое имя).
+  - Гейты fail-closed: read-back бинарников, diff дерева, манифест, `vicerpf mod check` (0 ошибок; новая иконка
+    `is added as <name64>`).
+  - Установка/откат: профили `vodka` / `custom`; `--closed` + `tasklist` (`game_scarlett_master.exe` не запущен),
+    для VODKA — нет сессии READY; отказы при пересечении `mods_dir` с игрой/корнем диска/staging/репозиторием/
+    защищёнными путями; бэкап вне `mods_dir`; журнал и state на цель; post-install read-back (`ALL_PASS`);
+    `rollback` — restore_package или `mod uninstall`.
+- **Адаптер `mods/konchelga_radio/tools/editor_adapter.py` (ступень 1 → 1+2, +748/-50 строк):** необязательные
+  `nameLocales` (13 локалей + псевдонимы `en/ru/zh/es-MX/…`, лимиты имени, дубли/неизвестные — ошибки) и
+  `keepOriginalLoudness`; `validate-project` / `plan-project` (бандл `six.radio.project/1`, порядок станций,
+  безопасные `dir`, посторонние файлы запрещены); стабильные `track_slug` (при равенстве — по `id` трека, не по
+  позиции; пустой slug → `trk_<joaat 8hex>`), заголовок `<slug>_title_<track_slug>`, `WheelPosition` =
+  max(<99000)+1000k, `class14_limit`, `wheel_capacity_unproven` (>26), пины `trackid`. Исправлено:
+  `pins_from_report` читает секции `identity`/`project`/`pins` (а не сводку `stations` с числом треков) и отвергает
+  bool/0/>15102/дробные. `STAGE2_NOT_IMPLEMENTED` → `STAGE2_NOTE`.
+- **Electron-мост `ui/six-radio-editor/`:** новые `bridge-core.cjs` (чистый Node, класс `Bridge`:
+  `info/targets/status/plan/build/verify/install/rollback/cancel/cancelAll/iconFromUrl`; белые списки ключей и
+  типов IPC; `install` только по `jobId` проверенной сборки + повторная сверка SHA манифеста; блокировка цели
+  `target_busy` проверяется **до** состояния задания; таймауты, отмена с kill дерева процессов; `iconFromUrl` —
+  http/https, без приватных адресов/редиректов, лимит размера, проверка сигнатуры), `preload.cjs` (sandboxed
+  `window.sixBridge`: `isDesktop, info, targets, status, plan, build, verify, install, rollback, cancel,
+  iconFromUrl, onEvent`), изменённые `desktop.cjs` (IPC `six:*` + `six:event`, `contextIsolation: true`,
+  `sandbox: true`, `nodeIntegration: false`), `electron-builder.yml`; `bridge-core.test.cjs` (12 тестов).
+- **Тесты:** `test_editor_adapter.py` — 50 OK (29 + 21 новых: `NameLocalesAndInlineTests`, `ProjectBundleTests`,
+  `ProjectPlanTests`, golden MOBLAND сохранён); новый `test_editor_build.py` — 17 OK (`IconNormalizationTests`,
+  `CleanTracklistTests`, `TargetAndPathSafetyTests`, `AwcGateTests` на реальном staged `budu`, `PlanLayerTests`,
+  `BuildIntegrationTests` под `SIX_EDITOR_BUILD_IT`: 2 станции / 3 трека → пересборка с перестановкой, новыми
+  треками и пинами — кэш 3 попадания / 2 промаха, неизменные AWC байт-в-байт, trackid 1020/1022, порядок TL);
+  `session.py tests` — **309 OK** (`skipped=56`, 0 fail/error, 175.8 с); `node --test bridge-core.test.cjs` — **12/12**.
+  `loudness_measure.py` — `-nostdin`, `stdin=DEVNULL`, `timeout=900`.
+- **Изолированный smoke установки (`work/session120/smoke_install.py`, профиль `custom`, настоящий vicerpf,
+  2 собранных staging: 2 станции / 4 трека, версии `0.48.359114526` / `0.48.359114551`):** 7 негативных проверок
+  (без `--closed` install/rollback, `mods_dir` = папка игры/репозиторий, неизвестный профиль, нет точки отката) —
+  все отказы с кодом 2; свежая установка (10 AWC, 13 локалей, иконки, ZMT, 110.3 с) → обновление (бэкап вне
+  `mods_dir`, 104.5 с) → откат restore_package (88.4 с, `ALL_PASS`) → повторный откат `no_rollback_point` →
+  установка + откат-удаление (`verify_uninstalled` ок, 101.6 с + 1.4 с). Реальный VODKA-фингерпринт не изменился
+  во всех фазах. Временные `iso_*` (~41 ГБ) удалены.
+- **Реальный smoke моста:** `info` → `toolsReady=true, pythonReady=true`; `targets` (`custom`) →
+  `game_running=false, base_exists=true, rollback_available=false`; `plan(null)` → `invalid_payload` (папки не
+  создаются).
+- **Документы:** `docs/EDITOR_ADAPTER.md` (ступени 1–2: статус, проектный бандл, план N станций, сборщик, мост,
+  проверки, «Дальше»), `ui/README.md` (статус и «Что дальше»), `PROJECT_STATE.md`, `docs/KONCHELGA_ROADMAP.md`,
+  `README.md`, `.workbuddy-ai/memory/`.
+- **Не делалось:** игра не запускалась; VODKA не менялась (v0.47.0, сессия 117 CLOSED); renderer (`src/`) к
+  `window.sixBridge` не подключён; свой `.rpf` пак вместо хоста `flash_fm.rpf` — не начат.
+
 ## Сессия 119 (25.12.2026) — прогон 61 CLOSED VALID (две станции на колесе 26/26); гонка предвыбора жива; слепая зона MOBLAND; ответ про повтор и вопросы по UI
 
 - **Прогон 61 закрыт штатно (`CLOSED VALID`, разбор `evidence/run61/ANALYSIS.md` + `summary.json` +

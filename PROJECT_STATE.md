@@ -1,5 +1,44 @@
 # Состояние проекта
 
+Обновлено (сессия 120): (**SIX Radio Editor — ступень 2 (сборка слоя) и Electron-мост готовы на уровне кода;
+игра не запускалась, VODKA и слой v0.47.0 не трогались.**)
+- **Сборщик слоя `mods/konchelga_radio/tools/editor_build.py`** (2788 строк): `targets | plan | build | verify |
+  install | rollback` (stdout — только финальный JSON, прогресс в stderr). Вход — N станций `six.radio.source/1`
+  или проектный бандл `six.radio.project/1` (`project.json` + `stations/<k>/…`); база по умолчанию —
+  `work/session117/staging-v0.47.0`. Конвейер: ffmpeg → Opus CBR 256 kbps / 20 мс (пакеты 640 Б) → нормализация
+  EBU R128 до −10.3 LUFS ±0.3 / TP ≤ −1.0 dBTP (или `keepOriginalLoudness` с предупреждением) → `make_awc.py`
+  (`MK_TRACKID`); кэш AWC по ключу содержимого (исходник + stream + trackid + режим + версия конвейера). Объекты:
+  `music_common` (class-14 +4*K, tag/title/track/RTT/RTB, **чистый** class-17 TL стоковой формы, class-16 с
+  `flags_byte=3`, пары `(178, 10485)`, `WheelPosition < 99000`), `sounds_common` (class-8+leaf, sref, секция 1,
+  table1 b43), `BankSizes`, ZMT (pack → XML → append → pack + сверка), иконка 768×768 → **512×512** RGBA PNG
+  (**768×768 vicerpf отклоняет** — проверено в сессии 120; 512×512 как у PM/MOBLAND принимается), метки 13 локалей
+  (`nameLocales` с откатом на базовое имя). Гейты fail-closed: read-back бинарников, diff дерева, манифест,
+  `vicerpf mod check` (0 ошибок; иконка `is added as <name64>`). Установка: профили `vodka` / `custom`, `--closed`
+  + `tasklist`, отказы при пересечении с игрой/репозиторием/staging/защищёнными путями, бэкап **вне** `mods_dir`,
+  журнал/state на цель, post-install read-back (`ALL_PASS`), `rollback` (restore_package или uninstall).
+- **Адаптер `editor_adapter.py`** расширен до ступени 2: необязательные `nameLocales` (13 локалей + псевдонимы) и
+  `keepOriginalLoudness`; `validate-project` / `plan-project` (бандл `six.radio.project/1`, стабильные
+  `track_slug` при перестановке, заголовок `<slug>_title_<track_slug>`, `WheelPosition` = max(<99000)+1000k,
+  `class14_limit`, `wheel_capacity_unproven` > 26, пины `trackid` из `{stationId:{trackId:trackid}}` или
+  предыдущего отчёта); `pins_from_report` читает секции `identity`/`project`/`pins` и отвергает bool/0/>15102.
+- **Electron-мост `ui/six-radio-editor/`**: `bridge-core.cjs` (чистый Node: белые списки IPC-нагрузок,
+  `install` только по `jobId` проверенной сборки с повторной сверкой SHA манифеста, блокировка цели
+  `target_busy` до проверки состояния задания, таймауты/отмена, `iconFromUrl` с SSRF-проверками),
+  `preload.cjs` (sandboxed `window.sixBridge`), `desktop.cjs` (каналы `six:info|targets|status|plan|build|verify|
+  install|rollback|cancel|icon-from-url`, события `six:event`). Renderer (`src/`) ещё не подключён.
+- **Проверено (сессия 120):** `test_editor_adapter.py` — 50 OK (+21); `test_editor_build.py` — 17 OK (вкл.
+  интеграционный build + rebuild с кэшем: попадания/промахи 3/2, неизменные AWC байт-в-байт, trackid 1020/1022);
+  `session.py tests` — **309 OK** (`skipped=56`, 0 fail/error); `node --test bridge-core.test.cjs` — **12/12**;
+  изолированный smoke установки настоящим vicerpf (профиль `custom`, 2 станции / 4 трека, `work/session120`):
+  install `0.48.359114526` → upgrade `0.48.359114551` → rollback `0.48.359114526` → повторный rollback отказ
+  `no_rollback_point` → install + rollback-удаление; 7 негативных проверок (без `--closed`, `mods_dir` = игра/
+  репозиторий, неизвестный профиль, нет точки отката) — отказы с кодом 2; реальный VODKA-фингерпринт не изменился.
+  Реальный smoke моста (main-процесс): `info` (`toolsReady=true, pythonReady=true`), `targets` (`custom`),
+  `plan(null)` → `invalid_payload`.
+- **Не сделано:** renderer (`src/`) к `window.sixBridge`; свой `.rpf` пак вместо хоста `flash_fm.rpf`
+  (`AWC_HOST`/`TABLE1_PREFIX`); профили других лаунчеров; прогон 62 (хуки v0.13.0 / проба v0.42.0 с `0x657C50D8`
+  и лечение гонки — сессия 119). Документ — `docs/EDITOR_ADAPTER.md`, `ui/README.md`.
+
 Обновлено (сессия 119): (**прогон 61 на v0.47.0 — `CLOSED VALID`: две станции на колесе (26/26), `MOBLAND` с
 именем/иконкой, `POSHLAYA MOLLY` — музыка без перебивок и все треки до естественного EOF; но гонка предвыбора
 жива (4 `repeat_of_started` из 9 `type=1` setup на PM: rayskiye×2, budu×2, ещё один rayskiye запланирован), а

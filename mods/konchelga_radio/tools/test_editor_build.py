@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Tests for editor_build (SIX Radio Editor -> Konchelga Radio stage 2 builder / install / rollback).
+
+Fast unit tests run everywhere. The plan tests need the v0.47.0 base staging layer. The end-to-end
+build test needs base staging + ffmpeg + patched vicerpf and is skipped unless all three exist
+(set SIX_EDITOR_BUILD_IT=0 to force-skip it, e.g. on a slow/disk-tight machine).
+"""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import math
+import os
+import struct
+import sys
+import tempfile
+import unittest
+import wave
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import editor_adapter as ea  # noqa: E402
+import editor_build as eb  # noqa: E402
+
+from PIL import Image  # noqa: E402
+
+STAGING = ea.DEFAULT_STAGING
+STAGING_OK = STAGING.is_dir() and (STAGING / ea.MUSIC_RES).is_file()
+FFMPEG = eb.find_ffmpeg()[0]
+BUILD_IT_OK = (STAGING_OK and eb.DEFAULT_VICERPF.is_file() and FFMPEG is not None
+               and os.environ.get("SIX_EDITOR_BUILD_IT", "1") != "0")
+
+
+def png_bytes(w: int, h: int, mode: str = "RGBA", color=(200, 32, 96)) -> bytes:
+    im = Image.new(mode, (w, h), color if mode == "RGB" else (*color, 255))
+    b = io.BytesIO()
+    im.save(b, format="PNG")
+    return b.getvalue()
+
+
+def make_tone_wav(path: Path, seconds: float = 3.2, freq: float = 440.0) -> Path:
+    n = int(48000 * seconds)
+    buf = bytearray(4 * n)
+    for i in range(n):
+        v = int(0.35 * 32767 * math.sin(2 * math.pi * freq * i / 48000.0))
+        struct.pack_into("<hh", buf, 4 * i, v, v)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(48000)
+        w.writeframes(bytes(buf))
+    return path
+
+
+def make_project_zip(tmp: Path, stations: list[dict], *, name: str = "project.zip",
+                     project_over: dict | None = None) -> Path:
+    """stations: [{"dir", "stationId", "name", "tracks": [(track_id, title, artist, freq), ...], "over": {...}}]"""
+    proj = {"schema": "six.radio.project/1", "keepOriginalLoudness": False,
+            "stations": [{"dir": s["dir"]} for s in stations]}
+    if project_over:
+        proj.update(project_over)
+    out = tmp / name
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("project.json", json.dumps(proj, ensure_ascii=False))
+        for si, s in enumerate(stations):
+            tracks = []
+            for ti, (tid, title, artist, freq) in enumerate(s["tracks"], start=1):
+                wav = make_tone_wav(tmp / f"{s['stationId']}_{tid}.wav", freq=freq)
+                rel = f"audio/{ti:03d}.wav"
+                z.write(wav, f"{s['dir']}/{rel}")
+                tracks.append({"id": tid, "title": title, "artist": artist,
+                               "durationMs": 3200, "path": rel, "source": wav.name})
+            z.writestr(f"{s['dir']}/icon.png", png_bytes(768, 768))
+            man = {"schema": "six.radio.source/1", "stationId": s["stationId"], "name": s["name"],
+                   "mode": "add", "icon": "icon.png", "tracks": tracks}
+            man.update(s.get("over") or {})
+            z.writestr(f"{s['dir']}/station.json", json.dumps(man, ensure_ascii=False))
+    return out
+
+
+class IconNormalizationTests(unittest.TestCase):
+    def test_768_rgba_becomes_512_rgba_png(self):
+        out, info = eb.normalize_stage_icon(png_bytes(768, 768, "RGBA"))
+        self.assertEqual(ea.png_header(out), (512, 512, 8, 6))
+        self.assertEqual((info["source_width"], info["source_height"]), (768, 768))
+        self.assertEqual((info["staged_width"], info["staged_height"]), (512, 512))
+        self.assertEqual(info["sha256"], hashlib.sha256(out).hexdigest())
+        self.assertEqual(info["bytes"], len(out))
+
+    def test_rgb_and_non_square_inputs(self):
+        out, _ = eb.normalize_stage_icon(png_bytes(768, 768, "RGB"))
+        self.assertEqual(ea.png_header(out), (512, 512, 8, 6))
+        out, info = eb.normalize_stage_icon(png_bytes(1024, 512, "RGBA"))
+        self.assertEqual((info["source_width"], info["source_height"]), (1024, 512))
+        self.assertEqual(ea.png_header(out), (512, 512, 8, 6))
+        out, _ = eb.normalize_stage_icon(png_bytes(512, 512, "RGBA"))
+        self.assertEqual(ea.png_header(out), (512, 512, 8, 6))
+
+    def test_garbage_is_rejected(self):
+        with self.assertRaises(eb.BuildFailure):
+            eb.normalize_stage_icon(b"definitely not a png")
+
+
+class CleanTracklistTests(unittest.TestCase):
+    def test_stock_shaped_layout(self):
+        b, rels = eb.build_clean_direct_tl([501, 502, 503], 178)
+        self.assertEqual(len(b), 0x4C + 12)
+        self.assertEqual(b[:4], bytes.fromhex("110480aa"))
+        self.assertEqual(b[1], 0x04)
+        self.assertEqual(struct.unpack_from("<I", b, 0x08)[0], 178)
+        self.assertEqual(struct.unpack_from("<I", b, 0x10)[0], 0x0A00)
+        self.assertEqual(struct.unpack_from("<I", b, 0x44)[0], 0xFFFFFFFF)
+        self.assertEqual(struct.unpack_from("<I", b, 0x48)[0], 3)
+        self.assertEqual(list(struct.unpack_from("<3I", b, 0x4C)), [501, 502, 503])
+        self.assertEqual(rels, [0x08, 0x4C, 0x50, 0x54])
+
+    def test_single_track_and_empty(self):
+        b, rels = eb.build_clean_direct_tl([7], 178)
+        self.assertEqual(len(b), 0x50)
+        self.assertEqual(rels, [0x08, 0x4C])
+        with self.assertRaises(eb.BuildFailure):
+            eb.build_clean_direct_tl([], 178)
+
+
+@unittest.skipUnless(STAGING_OK, f"staging layer not present: {STAGING}")
+class AwcGateTests(unittest.TestCase):
+    """Real staged stock-format AWC (budu, 256k/640 B) must pass its gates and fail wrong ids."""
+
+    AWC = STAGING / eb.AWC_DIR_REL / "budu_tvoim_pesikom.awc"
+
+    def test_gates_pass_for_matching_stream_and_trackid(self):
+        raw = self.AWC.read_bytes()
+        g = eb.check_awc_gates(raw, "budu_tvoim_pesikom", 1003)
+        self.assertEqual(g["packet_min"], 640)
+        self.assertEqual(g["packet_max"], 640)
+        self.assertEqual(g["over_gate"], 0)
+        self.assertEqual(g["mk_trackid"], 1003)
+        self.assertEqual(len(g["cue"]), 7)
+
+    def test_gates_fail_closed_on_wrong_trackid_or_stream(self):
+        raw = self.AWC.read_bytes()
+        with self.assertRaises(eb.BuildFailure):
+            eb.check_awc_gates(raw, "budu_tvoim_pesikom", 1004)
+        with self.assertRaises(eb.BuildFailure):
+            eb.check_awc_gates(raw, "rayskiye_tsvety", 1003)
+        with self.assertRaises(Exception):
+            eb.check_awc_gates(b"\x00" * 64, "x", 1)
+
+
+class TargetAndPathSafetyTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_resolve_target_profiles(self):
+        t = eb.resolve_target("vodka")
+        self.assertEqual((t["profile"], t["layer"], t["is_real_vodka"]), ("vodka", "vodka", True))
+        t = eb.resolve_target("custom", custom_mods_dir=self.tmp / "mods", layer="victory")
+        self.assertEqual(t["layer"], "victory")
+        self.assertFalse(t["is_real_vodka"])
+        self.assertEqual(t["layer"], "victory")
+        for kw in ({"profile": "custom"}, {"profile": "evil"},
+                   {"profile": "vodka", "layer": "victory"},
+                   {"profile": "custom", "custom_mods_dir": str(self.tmp), "layer": "nope"}):
+            with self.assertRaises(eb.BuildFailure) as cm:
+                eb.resolve_target(**kw)
+            self.assertEqual(cm.exception.exit_code, 2)
+
+    def test_validate_target_paths_refusals(self):
+        game = self.tmp / "game"
+        safe = self.tmp / "safe_mods"
+        eb.validate_target_paths(safe, game_dir=game)  # must not raise
+        bad_cases = [
+            (game, {"game_dir": game}),
+            (game / "mods", {"game_dir": game}),
+            (eb.REPO, {"game_dir": game}),
+            (eb.DEFAULT_BASE_STAGING, {"game_dir": game}),
+            (eb.WORK / "probe", {"game_dir": game}),
+            (self.tmp / "s", {"game_dir": game, "staging_dir": self.tmp / "s"}),
+            (safe, {"game_dir": game, "forbidden_overlaps": [safe / "state"]}),
+        ]
+        for mods_dir, kw in bad_cases:
+            with self.assertRaises(eb.BuildFailure, msg=str(mods_dir)):
+                eb.validate_target_paths(mods_dir, **kw)
+
+    def test_install_and_rollback_require_closed_and_never_touch_target(self):
+        mods = self.tmp / "mods"
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.install_layer(self.tmp / "st", profile="custom", custom_mods_dir=mods, closed=False,
+                             state_dir=self.tmp / "state", backup_root=self.tmp / "bk")
+        self.assertEqual(cm.exception.exit_code, 2)
+        self.assertEqual((cm.exception.report or {}).get("code"), "closed_required")
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.rollback_target(profile="custom", custom_mods_dir=mods, closed=False,
+                               state_dir=self.tmp / "state")
+        self.assertEqual((cm.exception.report or {}).get("code"), "closed_required")
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.rollback_target(profile="custom", custom_mods_dir=mods, closed=True,
+                               state_dir=self.tmp / "state", process_checker=lambda: {"game_running": False})
+        self.assertEqual((cm.exception.report or {}).get("code"), "no_rollback_point")
+        self.assertFalse(mods.exists())
+
+    def test_install_refuses_game_overlap_and_missing_staging(self):
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.install_layer(self.tmp / "st", profile="custom", custom_mods_dir=eb.DEFAULT_GAME_DIR / "mods",
+                             closed=True, state_dir=self.tmp / "state", backup_root=self.tmp / "bk")
+        self.assertEqual(cm.exception.exit_code, 2)
+        mods = self.tmp / "mods2"
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.install_layer(self.tmp / "nope", profile="custom", custom_mods_dir=mods, closed=True,
+                             state_dir=self.tmp / "state2", backup_root=self.tmp / "bk2",
+                             process_checker=lambda: {"game_running": False})
+        self.assertIn("staging manifest missing", str(cm.exception))
+        self.assertFalse(mods.exists())
+
+    def test_cli_install_without_closed_prints_json_exit2(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = eb.main(["install", "--staging", str(self.tmp / "st"), "--profile", "custom",
+                          "--custom-mods-dir", str(self.tmp / "mods"), "--state-dir", str(self.tmp / "state")])
+        self.assertEqual(rc, 2)
+        data = json.loads(buf.getvalue())
+        self.assertFalse(data["ok"])
+        self.assertEqual(data["code"], "closed_required")
+
+    def test_targets_status_is_read_only_on_empty_custom_target(self):
+        mods = self.tmp / "empty_mods"
+        st = eb.targets_status(profile="custom", custom_mods_dir=mods, state_dir=self.tmp / "state")
+        self.assertTrue(st["ok"])
+        self.assertEqual(st["target"]["profile"], "custom")
+        self.assertFalse(st["installed_mods_json"]["exists"])
+        self.assertFalse(st["rollback_available"])
+        self.assertFalse(mods.exists())
+
+
+@unittest.skipUnless(STAGING_OK, f"staging layer not present: {STAGING}")
+class PlanLayerTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _stations(self):
+        return [
+            {"dir": "stations/01", "stationId": "st-1", "name": "Night Drive FM",
+             "tracks": [("t1", "Midnight Runner", "Neon Riot", 412), ("t2", "Dust & Chrome", "Ekko Drift", 589)],
+             "over": {"nameLocales": {"ru": "Ночной Драйв"}}},
+            {"dir": "stations/02", "stationId": "st-2", "name": "Test FM Two",
+             "tracks": [("t1", "Tone", "Unit", 763)]},
+        ]
+
+    def test_plan_layer_multi_station_project(self):
+        z = make_project_zip(self.tmp, self._stations())
+        rep = eb.plan_layer([z], base_staging=STAGING)
+        self.assertTrue(rep["ok"], rep["issues"])
+        self.assertEqual((rep["station_count"], rep["track_count"]), (2, 3))
+        self.assertEqual(rep["pins"], {"st-1": {"t1": 1013, "t2": 1014}, "st-2": {"t1": 1018}})
+        s1, s2 = rep["project"]["stations"]
+        self.assertEqual([s1["identity"]["station"]["wheel_pos"], s2["identity"]["station"]["wheel_pos"]],
+                         [26000, 27000])
+        self.assertEqual(s1["nameLocales"], {"russian": "Ночной Драйв"})
+        codes = {i["code"] for i in rep["issues"]}
+        self.assertIn("wheel_capacity_unproven", codes)  # 3rd+ custom station is beyond proven 26-wheel
+        self.assertEqual(rep["adapter_version"], ea.STAGE2_ADAPTER_VERSION)
+
+    def test_plan_layer_errors_are_structured(self):
+        bad = make_project_zip(self.tmp, self._stations(), name="bad.zip",
+                               project_over={"schema": "six.radio.project/9"})
+        rep = eb.plan_layer([bad], base_staging=STAGING)
+        self.assertFalse(rep["ok"])
+        self.assertIn("project_schema", {i["code"] for i in rep["issues"]})
+        self.assertEqual(rep["station_count"], 0)
+        rep2 = eb.plan_layer([], base_staging=STAGING)
+        self.assertFalse(rep2["ok"])
+        self.assertIn("project_empty", {i["code"] for i in rep2["issues"]})
+        with self.assertRaises(eb.BuildFailure):
+            eb.plan_layer([bad], base_staging=self.tmp / "no_such_staging")
+
+    def test_cli_plan_project_json_only_stdout(self):
+        z = make_project_zip(self.tmp, self._stations())
+        out = self.tmp / "plan.json"
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = eb.main(["plan", "--project", str(z), "--staging", str(STAGING), "--json", str(out)])
+        self.assertEqual(rc, 0)
+        data = json.loads(buf.getvalue())
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["pins"]["st-1"]["t1"], 1013)
+        self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["pins"], data["pins"])
+
+
+@unittest.skipUnless(BUILD_IT_OK, "base staging + ffmpeg + patched vicerpf required for the build test")
+class BuildIntegrationTests(unittest.TestCase):
+    """End-to-end build_layer: 2 stations / 3 tracks, then rebuild with reorder + new track + pins."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.cache = self.tmp / "cache"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _stations(self, v2: bool = False):
+        st = [
+            {"dir": "stations/01", "stationId": "st-1", "name": "Night Drive FM",
+             "tracks": [("t1", "Midnight Runner", "Neon Riot", 412), ("t2", "Dust & Chrome", "Ekko Drift", 589)],
+             "over": {"nameLocales": {"ru": "Ночной Драйв"}}},
+            {"dir": "stations/02", "stationId": "st-2", "name": "Test FM Two",
+             "tracks": [("t1", "Tone", "Unit", 763)], "over": {}},
+        ]
+        if v2:
+            st[0]["tracks"] = list(reversed(st[0]["tracks"])) + [("t3", "Third Added Later", "Late Artist", 634)]
+            st[1]["tracks"] = st[1]["tracks"] + [("t4", "Another Song", "Unit", 512)]
+        return st
+
+    def test_build_then_cached_rebuild_keeps_ids(self):
+        b1 = make_project_zip(self.tmp, self._stations(), name="b1.zip")
+        out1 = self.tmp / "staging1"
+        rep1 = eb.build_layer([b1], out1, base_staging=STAGING, cache_dir=self.cache)
+        self.assertTrue(rep1["ok"], rep1.get("error"))
+        self.assertTrue(rep1["mod_check"]["ok"], rep1["mod_check"])
+        self.assertEqual((rep1["audio"]["cache_hits"], rep1["audio"]["cache_misses"]), (0, 3))
+        self.assertEqual(rep1["music_common"]["class14"]["count_after"], 145)
+        self.assertEqual(rep1["zmt"]["items_after"], 28)
+        man = json.loads((out1 / eb.MAN).read_text(encoding="utf-8"))
+        self.assertEqual(man["version"], rep1["version"])
+        self.assertEqual(len(man["files"]), rep1["tree"]["files_count"])
+        for t in rep1["audio"]["tracks"]:
+            self.assertEqual(t["packet_min"], 640)
+            self.assertEqual(t["packet_max"], 640)
+            self.assertAlmostEqual(t["output_loudness"]["I"], eb.TARGET_I, delta=eb.I_TOL + 0.01)
+            self.assertLessEqual(t["output_loudness"]["TP"], eb.TP_CEIL + 0.05)
+        pins = rep1["pins"]
+        self.assertEqual(pins, {"st-1": {"t1": 1013, "t2": 1014}, "st-2": {"t1": 1018}})
+        self.assertEqual({(t["stationId"], t["track_id"]): t["trackid"] for t in rep1["audio"]["tracks"]},
+                         {("st-1", "t1"): 1013, ("st-1", "t2"): 1014, ("st-2", "t1"): 1018})
+
+        b2 = make_project_zip(self.tmp, self._stations(v2=True), name="b2.zip")
+        out2 = self.tmp / "staging2"
+        rep2 = eb.build_layer([b2], out2, base_staging=STAGING, cache_dir=self.cache, pinned_trackids=pins)
+        self.assertTrue(rep2["ok"], rep2.get("error"))
+        self.assertEqual((rep2["audio"]["cache_hits"], rep2["audio"]["cache_misses"]), (3, 2))
+        by_key = {(t["stationId"], t["track_id"]): t for t in rep2["audio"]["tracks"]}
+        for t in rep1["audio"]["tracks"]:
+            t2 = by_key[(t["stationId"], t["track_id"])]
+            self.assertEqual(t2["trackid"], t["trackid"])
+            self.assertEqual(t2["sha256"], t["sha256"])  # unchanged source -> byte-identical AWC
+            self.assertEqual(t2["stream"], t["stream"])
+        self.assertEqual(by_key[("st-1", "t3")]["trackid"], 1020)
+        self.assertEqual(by_key[("st-2", "t4")]["trackid"], 1022)
+        # TL rows follow the new playlist order, hashes stay the per-track hashes
+        m = ea.na.Meta((out2 / eb.MUSIC).read_bytes(), "check")
+        for st in rep2["project"]["stations"]:
+            tl_h = int(st["identity"]["station"]["tracklist"]["hash"], 16)
+            tb = m.obj_bytes(m.objects[m.by_hash[tl_h]])
+            n_t = struct.unpack_from("<I", tb, 0x48)[0]
+            rows = [m.ext[struct.unpack_from("<I", tb, 0x4C + 4 * i)[0]][0] for i in range(n_t)]
+            self.assertEqual(rows, [int(t["hashes"]["track"], 16) for t in st["identity"]["tracks"]])
+        self.assertEqual([t["track_slug"] for t in rep2["project"]["stations"][0]["identity"]["tracks"]],
+                         ["dust_chrome", "midnight_runner", "third_added_later"])
+
+
+if __name__ == "__main__":
+    unittest.main()

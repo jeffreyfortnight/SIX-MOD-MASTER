@@ -30,8 +30,9 @@ def _to_float(text: str) -> float:
 def measure_ebu_r128(path: Path, ffmpeg: Path = FFMPEG) -> dict:
     """Measure integrated loudness I (LUFS), loudness range LRA (LU) and true peak (dBTP)."""
     r = subprocess.run(
-        [str(ffmpeg), "-hide_banner", "-nostats", "-i", str(path),
+        [str(ffmpeg), "-nostdin", "-hide_banner", "-nostats", "-i", str(path),
          "-af", "ebur128=peak=true", "-f", "null", "-"],
+        stdin=subprocess.DEVNULL, timeout=900,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if r.returncode != 0:

@@ -1,6 +1,21 @@
 # Konchelga Radio — дорожная карта, пройденные стены и страховка от хождения по кругу
 
-Обновлено: 2026-12-25 (сессия 119: **прогон 61 на v0.47.0 — `CLOSED VALID` с оговорками**
+Обновлено: 2026-12-25 (сессия 120: **SIX Radio Editor — ступень 2 (сборка слоя) и Electron-мост (main-процесс)
+готовы на уровне кода; игра и VODKA не трогались.** Сборщик слоя `mods/konchelga_radio/tools/editor_build.py`
+(`targets | plan | build | verify | install | rollback`: мульти-станционный проект `six.radio.project/1`, AWC Opus
+CBR 256k/20 мс 640 Б −10.3 LUFS / TP ≤ −1.0 dBTP или оригинал по флагу, кэш AWC по содержимому, чистый class-17 TL,
+`music_common`/`sounds_common`/`BankSizes`/ZMT, иконка 768×768 → 512×512 PNG — **768×768 vicerpf отклоняет**,
+13 локалей с `nameLocales`, гейты fail-closed, установка в профили `vodka`/`custom` с бэкапом вне `mods_dir` и
+откатом). Адаптер `editor_adapter.py` — ступень 2 (`validate-project`/`plan-project`, `nameLocales`,
+`keepOriginalLoudness`, пины `trackid`, `WheelPosition`, `class14_limit`, `wheel_capacity_unproven` > 26). Мост
+`ui/six-radio-editor/{bridge-core.cjs,preload.cjs,desktop.cjs}` (sandboxed `window.sixBridge`, валидируемые IPC,
+`target_busy`, отмена, `iconFromUrl` с SSRF-проверками; renderer `src/` ещё не подключён). Проверено:
+`session.py tests` **309 OK** (skipped 56; адаптер 50, сборщик 17), `node --test bridge-core.test.cjs` 12/12,
+изолированный smoke установки настоящим vicerpf (install → upgrade → rollback → повторный rollback отказ →
+uninstall, 7 негативных отказов) — PASS, реальный VODKA-фингерпринт не менялся. Документ —
+`docs/EDITOR_ADAPTER.md`.)
+
+Ранее — Обновлено: 2026-12-25 (сессия 119: **прогон 61 на v0.47.0 — `CLOSED VALID` с оговорками**
 (`evidence/run61/ANALYSIS.md` + `summary.json` + `logs/*.log.gz`). Колесо/UI **26/26** (`m_UIStations.m_Count`/`ui_cap`
 25→26, `m_NumWheelStations` 23→24, `max_visible_wheel_pos` 25000, `UI[25]` MOBLAND `0x657c50d8` иконка
 `0x9854bafe287adcc5`, скриншот с HUD «MOBLAND / STARBURSTER / FONTAINES D.C.»); `POSHLAYA MOLLY` — 7 окон звучания,

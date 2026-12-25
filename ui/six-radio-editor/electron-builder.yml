@@ -1,6 +1,6 @@
 appId: studio.six.radio
 productName: SIX Radio Editor
-electronLanguages: [ru, en-US]
+electronLanguages: [en-US]
 artifactName: SIX-Radio-Editor.${ext}
 extraMetadata:
   main: desktop.cjs
@@ -11,6 +11,8 @@ directories:
 files:
   - dist/**
   - desktop.cjs
+  - preload.cjs
+  - bridge-core.cjs
   - '!node_modules/**'
 win:
   icon: public/icon.png

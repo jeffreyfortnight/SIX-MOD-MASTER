@@ -457,5 +457,366 @@ class CliTests(unittest.TestCase):
         self.assertIn("registry unavailable", text)
 
 
+def write_project_zip(path: Path, stations: list[tuple[str, str, list[dict], dict | None]], *,
+                      project_over: dict | None = None,
+                      extra_entries: dict[str, bytes] | None = None) -> Path:
+    """Project bundle six.radio.project/1: project.json + <dir>/station.json|icon.png|audio/*."""
+    proj = {"schema": "six.radio.project/1", "keepOriginalLoudness": False,
+            "stations": [{"dir": d} for d, _, _, _ in stations]}
+    if project_over:
+        proj.update(project_over)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("project.json", json.dumps(proj, ensure_ascii=False, indent=2))
+        for si, (d, name, tracks, over) in enumerate(stations):
+            manifest = {"schema": "six.radio.source/1", "stationId": f"st-{si + 1}", "name": name,
+                        "mode": "add", "icon": "icon.png", "tracks": tracks}
+            if over:
+                manifest.update(over)
+            z.writestr(f"{d}/station.json", json.dumps(manifest, ensure_ascii=False, indent=2))
+            z.writestr(f"{d}/icon.png", make_png())
+            written: set[str] = set()
+            for i, t in enumerate(tracks):
+                p = t.get("path") if isinstance(t.get("path"), str) else None
+                if p and isinstance(t.get("id"), str) and p not in written:
+                    written.add(p)
+                    z.writestr(f"{d}/{p}", b"ID3" + bytes([i + 1]) * 4000)
+        for k, v in (extra_entries or {}).items():
+            z.writestr(k, v)
+    return path
+
+
+class NameLocalesAndInlineTests(unittest.TestCase):
+    """Stage-2 manifest extensions: 13-locale station names, keepOriginalLoudness, ASCII inline text."""
+
+    def test_name_locales_aliases_and_trim(self):
+        rep = ea.Report()
+        out = ea.validate_name_locales({"ru": " Тест FM ", "en-US": "Test FM", "zh-TW": "測試電台",
+                                        "ja-JP": "テスト", "de": "Test FM DE"}, rep)
+        self.assertTrue(rep.ok, rep.to_list())
+        self.assertEqual(out, {"russian": "Тест FM", "american": "Test FM", "chinesetrad": "測試電台",
+                               "japanese": "テスト", "german": "Test FM DE"})
+        self.assertIn("trimmed", codes(rep))
+        self.assertEqual(ea.canonical_locale("EN_us"), "american")
+        self.assertEqual(ea.canonical_locale("pt-BR"), "brazilian")
+        self.assertEqual(ea.canonical_locale("zh-Hans"), "chinesesimp")
+        self.assertIsNone(ea.canonical_locale("klingon"))
+
+    def test_name_locales_errors(self):
+        rep = ea.Report()
+        ea.validate_name_locales(["x"], rep)
+        self.assertIn("nameLocales_type", error_codes(rep))
+        rep = ea.Report()
+        ea.validate_name_locales({"klingon": "X", "ru": "A", "russian": "B", "de": "x" * 37, "fr": ""}, rep)
+        ec = error_codes(rep)
+        for want in ("nameLocales_unknown", "nameLocales_dup", "nameLocales_long", "nameLocales_empty"):
+            self.assertIn(want, ec)
+
+    def test_manifest_carries_locales_and_keep_original(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = write_zip(Path(td) / "s.zip", "Night Drive FM", [track(1, "Song", "Artist")],
+                          manifest_over={"nameLocales": {"ru": "Ночной Драйв", "en": "Night Drive"},
+                                         "keepOriginalLoudness": True})
+            m, rep = ea.validate_source(p)
+            self.assertTrue(rep.ok, rep.to_list())
+            self.assertEqual(m["nameLocales"], {"russian": "Ночной Драйв", "american": "Night Drive"})
+            self.assertTrue(m["keepOriginalLoudness"])
+            p2 = write_zip(Path(td) / "bad.zip", "Night Drive FM", [track(1, "Song", "Artist")],
+                           manifest_over={"keepOriginalLoudness": "yes"})
+            m2, rep2 = ea.validate_source(p2)
+            self.assertIsNone(m2)
+            self.assertIn("keepOriginalLoudness_type", error_codes(rep2))
+
+    def test_stable_track_slugs_ignore_playlist_order(self):
+        tracks = [{"id": "b", "title": "Same Song"}, {"id": "a", "title": "Same Song"},
+                  {"id": "c", "title": "Другая песня"}]
+        slugs = ea.assign_track_slugs_stable(tracks)
+        self.assertEqual(slugs, ["same_song_2", "same_song", "drugaya_pesnya"])
+        rev = list(reversed(tracks))
+        self.assertEqual(ea.assign_track_slugs_stable(rev), list(reversed(slugs)))
+        # a different track id set keeps the same base for the first duplicate
+        self.assertEqual(ea.assign_track_slugs_stable([{"id": "z", "title": "Same Song"}]), ["same_song"])
+
+    def test_stable_track_slugs_unicode_fallback(self):
+        titles = ["日本語のタイトル 🎵", "!!! ???"]
+        slugs = ea.assign_track_slugs_stable([{"id": "1", "title": titles[0]}, {"id": "2", "title": titles[1]}])
+        for t, s in zip(titles, slugs):
+            self.assertEqual(s, f"trk_{ea.na.joaat(t) & 0xFFFFFFFF:08x}")
+            self.assertLessEqual(len(s), 24)
+        self.assertEqual(len(set(slugs)), 2)
+
+    def test_ascii_inline_for_fixed_buffers(self):
+        self.assertEqual(ea.ascii_inline("Пёсик и я", 63, "TRACK"), "PESIK I YA")
+        self.assertEqual(ea.ascii_inline("日本語", 63, "TRACK"), "TRACK")
+        self.assertEqual(ea.ascii_inline("Café Déjà Vu", 60, "ARTIST"), "CAFE DEJA VU")
+        long = ea.ascii_inline("A" * 200, 63, "X")
+        self.assertLessEqual(len(long.encode("ascii")), 63)
+        self.assertNotIn("\x00", ea.ascii_inline("a\x00b", 60, "X"))
+
+
+class ProjectBundleTests(unittest.TestCase):
+    """validate_project_sources: project bundle six.radio.project/1 and multi-source mode."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _bundle(self, name="project.zip", **kw) -> Path:
+        return write_project_zip(self.tmp / name, [
+            ("stations/01", "Night Drive FM",
+             [track(1, "Midnight Runner", "Neon Riot"), track(2, "Dust & Chrome", "Ekko Drift")],
+             {"stationId": "st-1", "nameLocales": {"ru": "Ночной Драйв"}}),
+            ("stations/02", "Test FM Two", [track(1, "Tone", "Unit")], {"stationId": "st-2"}),
+        ], **kw)
+
+    def test_bundle_two_stations(self):
+        items, rep = ea.validate_project_sources([self._bundle()], deep=True)
+        try:
+            self.assertTrue(rep.ok, rep.to_list())
+            self.assertEqual([it[0]["stationId"] for it in items], ["st-1", "st-2"])
+            self.assertEqual([it[2] for it in items], ["stations/01", "stations/02"])
+            self.assertEqual([len(it[0]["tracks"]) for it in items], [2, 1])
+            self.assertEqual(items[0][0]["nameLocales"], {"russian": "Ночной Драйв"})
+            self.assertEqual(items[1][0]["nameLocales"], {})
+        finally:
+            ea.close_sources(items)
+
+    def test_project_keep_original_flag_propagates(self):
+        items, rep = ea.validate_project_sources([self._bundle(project_over={"keepOriginalLoudness": True})])
+        try:
+            self.assertTrue(rep.ok, rep.to_list())
+            self.assertTrue(all(it[0]["keepOriginalLoudness"] for it in items))
+        finally:
+            ea.close_sources(items)
+
+    def test_multi_source_mode(self):
+        z1 = write_zip(self.tmp / "a.zip", "Night Drive FM", [track(1, "Song A", "Artist")])
+        z2 = write_zip(self.tmp / "b.zip", "Test FM Two", [track(1, "Song B", "Artist")])
+        items, rep = ea.validate_project_sources([z1, z2])
+        try:
+            self.assertTrue(rep.ok, rep.to_list())
+            self.assertEqual([it[0]["name"] for it in items], ["Night Drive FM", "Test FM Two"])
+            self.assertEqual([it[2] for it in items], [None, None])
+        finally:
+            ea.close_sources(items)
+
+    def test_bundle_schema_and_stray_file(self):
+        items, rep = ea.validate_project_sources([self._bundle("bad_schema.zip", project_over={"schema": "six.radio.project/9"})])
+        self.assertEqual(items, [])
+        self.assertIn("project_schema", error_codes(rep))
+        items, rep = ea.validate_project_sources([self._bundle("stray.zip", extra_entries={"notes.txt": b"hi"})])
+        self.assertEqual(items, [])
+        self.assertIn("project_entry_unexpected", error_codes(rep))
+
+    def test_bundle_unsafe_or_missing_dirs(self):
+        p = write_project_zip(self.tmp / "evil.zip", [("../evil", "Evil FM", [track(1, "S", "A")], None)])
+        items, rep = ea.validate_project_sources([p])
+        self.assertEqual(items, [])
+        self.assertIn("project_station_dir", error_codes(rep))
+        # declared station folder absent from the archive
+        with zipfile.ZipFile(self.tmp / "missing.zip", "w") as z:
+            z.writestr("project.json", json.dumps({"schema": "six.radio.project/1",
+                                                   "stations": [{"dir": "stations/01"}, {"dir": "stations/02"}]}))
+            z.writestr("stations/01/station.json", json.dumps(
+                {"schema": "six.radio.source/1", "stationId": "s1", "name": "One FM", "mode": "add",
+                 "icon": "icon.png", "tracks": [track(1, "Song", "Artist")]}))
+            z.writestr("stations/01/icon.png", make_png())
+            z.writestr("stations/01/audio/001.mp3", b"ID3" + b"\x01" * 4000)
+        items, rep = ea.validate_project_sources([self.tmp / "missing.zip"])
+        self.assertEqual(items, [])
+        self.assertIn("project_station_missing", error_codes(rep))
+
+    def test_empty_sources(self):
+        items, rep = ea.validate_project_sources([])
+        self.assertEqual(items, [])
+        self.assertIn("project_empty", error_codes(rep))
+
+
+@unittest.skipUnless(STAGING_OK, f"staging layer not present: {STAGING}")
+class ProjectPlanTests(unittest.TestCase):
+    """plan_project on the real v0.47.0 registry (stock + POSHLAYA MOLLY + MOBLAND)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.registry = ea.StagingRegistry(STAGING)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _manifests(self, bundle: Path) -> list[dict]:
+        items, rep = ea.validate_project_sources([bundle])
+        self.assertTrue(rep.ok, rep.to_list())
+        out = [it[0] for it in items]
+        ea.close_sources(items)
+        return out
+
+    def _bundle(self, name="project.zip", stations=None) -> Path:
+        stations = stations or [
+            ("stations/01", "Night Drive FM",
+             [track(1, "Midnight Runner", "Neon Riot"), track(2, "Dust & Chrome", "Ekko Drift")],
+             {"stationId": "st-1"}),
+            ("stations/02", "Test FM Two", [track(1, "Tone", "Unit"), track(2, "Second Song", "Unit")],
+             {"stationId": "st-2"}),
+        ]
+        return write_project_zip(self.tmp / name, stations)
+
+    def test_two_station_plan_ids_and_wheel_positions(self):
+        pp, rep = ea.plan_project(self._manifests(self._bundle()), self.registry)
+        self.assertTrue(rep.ok, rep.to_list())
+        s1, s2 = pp["stations"]
+        self.assertEqual(s1["identity"]["station"]["label"], "radio_night_drive_fm")
+        self.assertEqual(s2["identity"]["station"]["label"], "radio_test_fm_two")
+        self.assertEqual([t["trackid"] for t in s1["identity"]["tracks"]], [1013, 1014])
+        self.assertEqual([t["trackid"] for t in s2["identity"]["tracks"]], [1018, 1020])
+        self.assertEqual([s1["identity"]["station"]["wheel_pos"], s2["identity"]["station"]["wheel_pos"]],
+                         [26000, 27000])
+        # 3rd+ custom station beyond the proven 26-item wheel: warning, not an error
+        self.assertIn("wheel_capacity_unproven", codes(rep))
+        self.assertTrue(rep.ok)
+        # title object hashes are station-unique even for identical titles across stations
+        self.assertEqual([t["track_slug"] for t in s1["identity"]["tracks"]], ["midnight_runner", "dust_chrome"])
+        fmt = ea.format_project_plan(pp)
+        self.assertEqual(fmt["schema"], "six.radio.project/1")
+        self.assertEqual(fmt["stations"][0]["identity"]["station"]["wheel_pos"], 26000)
+        self.assertEqual(fmt["stations"][0]["identity"]["tracks"][0]["track_id"], "t1")
+
+    def test_identical_titles_across_stations_do_not_collide(self):
+        stations = [
+            ("stations/01", "Night Drive FM", [track(1, "Песня раз", "Артист")], {"stationId": "st-1"}),
+            ("stations/02", "Test FM Two", [track(1, "Песня раз", "Артист")], {"stationId": "st-2"}),
+        ]
+        pp, rep = ea.plan_project(self._manifests(self._bundle("dup_titles.zip", stations)), self.registry)
+        self.assertTrue(rep.ok, rep.to_list())
+        h = [s["identity"]["tracks"][0]["hashes"] for s in pp["stations"]]
+        self.assertNotEqual(h[0]["title"], h[1]["title"])
+        self.assertNotEqual(h[0]["track"], h[1]["track"])
+        self.assertNotEqual(h[0]["sound"], h[1]["sound"])
+        self.assertEqual(pp["stations"][0]["identity"]["tracks"][0]["trackid"], 1013)
+        self.assertEqual(pp["stations"][1]["identity"]["tracks"][0]["trackid"], 1014)
+
+    def test_pins_keep_trackids_across_reorder_and_add(self):
+        base = self._manifests(self._bundle())
+        pp1, rep1 = ea.plan_project(base, self.registry)
+        self.assertTrue(rep1.ok, rep1.to_list())
+        pins = ea.pins_from_report({"project": ea.format_project_plan(pp1)})
+        self.assertEqual(pins, {"st-1": {"t1": 1013, "t2": 1014}, "st-2": {"t1": 1018, "t2": 1020}})
+        # reorder tracks and add a new first station: pinned tracks keep their trackid, new ones get fresh ids
+        stations = [
+            ("stations/00", "Brand New FM", [track(1, "Fresh", "New")], {"stationId": "st-0"}),
+            ("stations/01", "Night Drive FM",
+             [track(2, "Dust & Chrome", "Ekko Drift"), track(1, "Midnight Runner", "Neon Riot")],
+             {"stationId": "st-1"}),
+            ("stations/02", "Test FM Two", [track(1, "Tone", "Unit"), track(2, "Second Song", "Unit"),
+                                            track(3, "Third", "Unit")],
+             {"stationId": "st-2"}),
+        ]
+        pp2, rep2 = ea.plan_project(self._manifests(self._bundle("v2.zip", stations)), self.registry,
+                                    pinned_trackids=pins)
+        self.assertTrue(rep2.ok, rep2.to_list())
+        got = {s["stationId"]: {t["track_id"]: t["trackid"] for t in s["identity"]["tracks"]} for s in pp2["stations"]}
+        self.assertEqual(got["st-1"], {"t2": 1014, "t1": 1013})
+        self.assertEqual(got["st-2"], {"t1": 1018, "t2": 1020, "t3": 1023})
+        self.assertEqual(got["st-0"]["t1"], 1022)  # first free trackid not used by pins
+        # reordered playlist keeps track slugs (streams/AWC names) of pinned tracks
+        self.assertEqual([t["track_slug"] for t in pp2["stations"][1]["identity"]["tracks"]],
+                         ["dust_chrome", "midnight_runner"])
+
+    def test_pin_validation_errors(self):
+        base = self._manifests(self._bundle())
+        cases = [
+            ({"st-1": {"t1": 1003}}, "trackid_pin_taken"),
+            ({"st-1": {"t1": 1013}, "st-2": {"t1": 1013}}, "trackid_pin_dup"),
+            ({"st-1": {"t1": 99}}, "trackid_pin_invalid"),
+            ({"st-1": {"t1": True}}, "trackid_pin_invalid"),
+            ({"st-1": {"nope": 1013}}, None),  # pin for a removed track is ignored
+        ]
+        for pins, want in cases:
+            pp, rep = ea.plan_project(base, self.registry, pinned_trackids=pins)
+            if want is None:
+                self.assertTrue(rep.ok, rep.to_list())
+                self.assertEqual(pp["stations"][0]["identity"]["tracks"][0]["trackid"], 1013)
+            else:
+                self.assertIn(want, error_codes(rep), (pins, rep.to_list()))
+                self.assertFalse(rep.ok)
+
+    def test_duplicate_station_id_and_slug_dedup(self):
+        stations = [
+            ("stations/01", "Night Drive FM", [track(1, "A", "B")], {"stationId": "same"}),
+            ("stations/02", "Other FM", [track(1, "C", "D")], {"stationId": "same"}),
+        ]
+        _, rep = ea.plan_project(self._manifests(self._bundle("dupid.zip", stations)), self.registry)
+        self.assertIn("project_dup_station_id", error_codes(rep))
+        stations = [
+            ("stations/01", "Test FM", [track(1, "A", "B")], {"stationId": "a"}),
+            ("stations/02", "Test-FM!", [track(1, "C", "D")], {"stationId": "b"}),
+        ]
+        pp, rep = ea.plan_project(self._manifests(self._bundle("slugdup.zip", stations)), self.registry)
+        self.assertTrue(rep.ok, rep.to_list())
+        self.assertEqual([s["identity"]["station"]["slug"] for s in pp["stations"]], ["test_fm", "test_fm_2"])
+        self.assertIn("station_slug_dedup", codes(rep))
+        self.assertNotEqual(pp["stations"][0]["identity"]["station"]["hash"],
+                            pp["stations"][1]["identity"]["station"]["hash"])
+
+    def test_existing_station_name_is_rejected(self):
+        stations = [("stations/01", "MOBLAND", [track(1, "Starburster", "Fontaines D.C.")], {"stationId": "m"})]
+        pp, rep = ea.plan_project(self._manifests(self._bundle("mob.zip", stations)), self.registry)
+        ec = error_codes(rep)
+        self.assertIn("station_taken", ec)
+        self.assertIn("tl_hash_taken", ec)
+
+    def test_keep_original_loudness_warning(self):
+        stations = [("stations/01", "Night Drive FM", [track(1, "A", "B")], {"stationId": "a"})]
+        pp, rep = ea.plan_project(self._manifests(self._bundle("orig.zip", stations)), self.registry,
+                                  keep_original_loudness=True)
+        self.assertTrue(rep.ok, rep.to_list())
+        self.assertTrue(pp["stations"][0]["keep_original_loudness"])
+        self.assertIn("original_loudness", codes(rep))
+
+    def test_class14_limit(self):
+        stations = [("stations/01", "Night Drive FM", [track(1, "A", "B")], {"stationId": "a"})]
+        base = self._manifests(self._bundle("lim.zip", stations))
+        with mock.patch.object(self.registry, "class14_count", 255):
+            _, rep = ea.plan_project(base, self.registry)
+        self.assertIn("class14_limit", error_codes(rep))
+
+    def test_cli_validate_and_plan_project_with_pins_report(self):
+        bundle = self._bundle("cli.zip")
+        out1 = self.tmp / "plan1.json"
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = ea.main(["validate-project", "--project", str(bundle), "--deep"])
+        self.assertEqual(rc, 0, buf.getvalue())
+        self.assertIn("validate-project: OK", buf.getvalue())
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = ea.main(["plan-project", "--project", str(bundle), "--json", str(out1)])
+        self.assertEqual(rc, 0, buf.getvalue())
+        data = json.loads(out1.read_text(encoding="utf-8"))
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["adapter"], ea.STAGE2_ADAPTER_VERSION)
+        self.assertEqual([s["identity"]["tracks"][0]["trackid"] for s in data["identity"]["stations"]], [1013, 1018])
+        # --pins accepts the previous plan-project report JSON (identity tree, not the summary list)
+        self.assertEqual(ea.pins_from_report(data),
+                         {"st-1": {"t1": 1013, "t2": 1014}, "st-2": {"t1": 1018, "t2": 1020}})
+        out2 = self.tmp / "plan2.json"
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = ea.main(["plan-project", "--project", str(bundle), "--pins", str(out1), "--json", str(out2)])
+        self.assertEqual(rc, 0, buf.getvalue())
+        data2 = json.loads(out2.read_text(encoding="utf-8"))
+        self.assertEqual([[t["trackid"] for t in s["identity"]["tracks"]] for s in data2["identity"]["stations"]],
+                         [[1013, 1014], [1018, 1020]])
+        # broken project -> exit 1 with issues, never a traceback
+        bad = write_project_zip(self.tmp / "bad.zip", [("stations/01", "", [track(1, "A", "B")], None)])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = ea.main(["plan-project", "--project", str(bad)])
+        self.assertEqual(rc, 1)
+        self.assertIn("plan-project: FAIL", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

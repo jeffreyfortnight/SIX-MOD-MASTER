@@ -14,9 +14,14 @@
   `mode: "add"`, `icon: "icon.png"` 768×768, `tracks[]` с `id/title/artist/durationMs/path/source`,
   аудио без перекодирования в `audio/001.<ext>`). ZIP — промежуточный формат редактора, не формат
   установки Konchelga Radio.
-- **Статус:** только UI/локальный экспорт ZIP. Установки в игру, адаптера, валидатора манифеста и
-  генерации игровых данных здесь ещё нет — это отдельные задачи (см. `PROJECT_STATE.md`,
-  `docs/KONCHELGA_ROADMAP.md`).
+- **Статус:** UI/локальный экспорт ZIP + **main-процесс моста (сессия 120)**: `bridge-core.cjs` (чистый Node:
+  валидация IPC-нагрузок, задания сборки/установки, блокировка цели, отмена, `iconFromUrl` с SSRF-проверками),
+  `preload.cjs` (sandboxed `window.sixBridge`), `desktop.cjs` (каналы `six:info|targets|status|plan|build|verify|
+  install|rollback|cancel|icon-from-url`, события `six:event`). Сборка слоя — `mods/konchelga_radio/tools/
+  editor_build.py` (ступень 2, см. `docs/EDITOR_ADAPTER.md`), валидация/план — `editor_adapter.py`.
+  **Renderer (`src/`) к `window.sixBridge` ещё не подключён** — в интерфейсе по-прежнему только локальный
+  экспорт ZIP (кнопок «Проверить/Собрать/Установить/Откатить» и полей `nameLocales`/чекбокса громкости нет).
+  Тесты моста: `node --test bridge-core.test.cjs` — 12/12.
 - **Сборка (Windows x64):** `npm ci` → `npm run build` → `npx electron desktop.cjs` (или
   `build-windows.cmd` для portable EXE). Готовый `release/SIX-Radio-Editor.exe` в git **не входит**
   (в папке лежат только `release/SHA256.txt` и `release/.icon-ico/icon.ico`); `node_modules/` и
@@ -48,17 +53,18 @@
 
 ## Что дальше
 
-1. **Адаптер `station.json` (`six.radio.source/1`)** — ступень 1 уже в репозитории:
+1. **Ступени 1–2 сделаны (сессия 120).** Адаптер `six.radio.source/1` / `six.radio.project/1` —
    [`mods/konchelga_radio/tools/editor_adapter.py`](../mods/konchelga_radio/tools/editor_adapter.py)
-   (`validate`/`plan`: строгая валидация манифеста/иконки/треков и лимитов, детерминированные игровые
-   идентификаторы — хеш станции, `name64`, `trackid`, ключи меток, ID банков/контейнеров — и проверка их
-   уникальности против стока и наших станций). Контракт и CLI — [`docs/EDITOR_ADAPTER.md`](../docs/EDITOR_ADAPTER.md).
-2. **Генерация слоя** (AWC/объекты/`BankSizes`/ZMT/иконка/13 локалей → staging) — ступень 2: мульти-станционный
-   проект (N станций, пересборка с кэшем AWC), нормализация громкости по умолчанию + чекбокс «оригинал»,
-   иконка из любой картинки → 768×768, имя станции базовое + переводы; перенос AWC из временного хоста
-   `flash_fm.rpf` в собственный `.rpf` пак — отдельным шагом.
-3. **Установка и лаунчеры:** слой лаунчер-агностичный (RPF-дельта + манифест), установка — профили целей;
-   сейчас цель — VODKA (`mods\rpf`), для других лаунчеров нужны их правила загрузки модов.
-4. Связка Electron ↔ адаптер — только через узкий preload/contextBridge и валидируемые IPC-команды
-   (Node не включать в renderer); прогресс/логи проверки показывать отдельно, успех не отмечать по
-   одному факту создания ZIP.
+   (`validate`/`plan`/`validate-project`/`plan-project`: валидация, детерминированные идентификаторы, коллизии,
+   `nameLocales`, `keepOriginalLoudness`, пины `trackid`, `WheelPosition`); сборщик слоя —
+   [`mods/konchelga_radio/tools/editor_build.py`](../mods/konchelga_radio/tools/editor_build.py)
+   (`targets`/`plan`/`build`/`verify`/`install`/`rollback`: AWC Opus 256k/20 мс −10.3 LUFS или оригинал, объекты
+   `music_common`/`sounds_common`, `BankSizes`, ZMT, иконка 768→512 PNG, 13 локалей, гейты, бэкап/откат).
+   Контракт, CLI и результаты проверок — [`docs/EDITOR_ADAPTER.md`](../docs/EDITOR_ADAPTER.md).
+2. **Renderer:** подключить `window.sixBridge` в `src/` — выбор цели (VODKA/папка), «Проверить», «Собрать»,
+   «Установить», «Откатить», лог `six:event`; любая картинка → 768×768 PNG; чекбокс «оставить громкость
+   оригинала» с предупреждением; переводы имени по 13 локалям; экспорт проектного бандла `project.json` +
+   `stations/<k>/…`. Успех не отмечать по одному факту создания ZIP.
+3. **Свой `.rpf` пак** вместо временного хоста `flash_fm.rpf` (`AWC_HOST`/`TABLE1_PREFIX`) — отдельным шагом.
+4. **Другие лаунчеры:** профили целей кроме `vodka`/`custom` (нужны их правила загрузки модов); слой
+   лаунчер-агностичный (RPF-дельта + манифест).

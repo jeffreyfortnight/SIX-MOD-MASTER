@@ -172,9 +172,18 @@ RAGE 9 / RPF9).
   (`validate`/`plan`: лимиты и структура ZIP, PNG 768×768, треки; детерминированные игровые имена, хеши,
   `trackid` и проверка коллизий по staging v0.47.0; 29 тестов, `session.py tests` 271 OK). Контракт и CLI —
   [`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md).
-- [ ] **Адаптер SIX Radio Editor — ступень 2 (следующий шаг):** генерация слоя (AWC/объекты/`BankSizes`/ZMT/
-  иконка/локали → staging) + Electron-мост (preload/contextBridge, валидированный IPC, прогресс/логи), «сборка
-  мода» в редакторе.
+- [x] **Адаптер SIX Radio Editor — ступень 2 и Electron-мост (сессия 120):** `mods/konchelga_radio/tools/editor_build.py`
+  (сборка слоя из N станций или бандла `six.radio.project/1`: AWC Opus 256k/20 мс −10.3 LUFS или оригинал, кэш
+  AWC, объекты `music_common`/`sounds_common`, `BankSizes`, ZMT, иконка 768×768 → 512×512 PNG, 13 локалей,
+  гейты fail-closed, установка в профили `vodka`/`custom` с бэкапом вне `mods_dir` и откатом); адаптер
+  `editor_adapter.py` расширен (`validate-project`/`plan-project`, `nameLocales`, `keepOriginalLoudness`, пины
+  `trackid`, `WheelPosition`); мост `ui/six-radio-editor/{bridge-core.cjs,preload.cjs,desktop.cjs}` (sandboxed
+  `window.sixBridge`, валидируемые IPC, `target_busy`, отмена, `iconFromUrl` с SSRF-проверками). Тесты: адаптер 50,
+  сборщик 17, `session.py tests` 309 OK (skipped 56), node 12/12; изолированный smoke install/upgrade/rollback/
+  uninstall настоящим vicerpf — PASS; VODKA и игра не трогались. Renderer (`src/`) к мосту ещё не подключён.
+- [ ] **SIX Radio Editor — подключение renderer:** `window.sixBridge` в `ui/six-radio-editor/src/` (проверить /
+  собрать / установить / откатить, выбор цели, лог `six:event`, любая картинка → 768×768 PNG, чекбокс «оригинал»,
+  переводы 13 локалей, экспорт `project.json`).
 - [ ] **Инструментация v0.13.0/проба v0.42.0** — добавить `0x657C50D8` (MOBLAND) в фильтры наблюдения и один
   прогон с полным прослушиванием обеих станций; **лечение гонки предвыбора** (`0x807870`/`0x808300`/`0x245E880`)
   или фиксация как допустимого поведения «живого эфира»; свои джинглы/перебивки (по желанию); перенос AWC из
@@ -221,7 +230,7 @@ SIX MOD MASTER/
 │  ├─ RADIO_PRIOR_ART.md  обзор чужих радио-модов GTA VI (кто что сделал, что взять)
 │  ├─ KONCHELGA_ROADMAP.md стены, реестр опровергнутого, страховка от кругов
 │  ├─ RADIO_FULL_PICTURE.md полная картина по радио через v0.47.0 / сессию 117 (§15–§17): перебивки, треки, названия, эфир, 2-я станция, лимиты
-│  ├─ EDITOR_ADAPTER.md   адаптер SIX Radio Editor: манифест six.radio.source/1, игровые идентификаторы, коллизии (ступень 1)
+│  ├─ EDITOR_ADAPTER.md   адаптер и сборка SIX Radio Editor: six.radio.source/1 и six.radio.project/1, идентификаторы, коллизии, editor_build.py, Electron-мост (ступени 1–2)
 │  └─ ROADMAP.md          будущие моды: пропсы, одежда, машины, город
 ├─ tools/                 общие скрипты (fetch-tools.ps1, аудит AWC/банков/цепочек)
 ├─ ui/

@@ -52,9 +52,15 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
   колесо/UI 26/26, `MOBLAND` с именем и иконкой, `POSHLAYA MOLLY` — без перебивок и все треки до EOF; гонка
   предвыбора жива (4 дубля из 9 setup), `MOBLAND` в эфире 112–117 с и её цикл логами не покрыт. Повтор «как есть»
   сейчас не нужен.
-- **Следующий шаг — UI:** адаптер SIX Radio Editor, **ступень 2** (AWC Opus CBR 256k/20 мс −10.3 LUFS, объекты
-  `music_common`/`sounds_common`, `BankSizes`, ZMT, иконка в `ttdb_ui.ttpf`, 13 локалей, staging + установка с
-  бэкапом/откатом) и Electron-мост (preload/contextBridge, валидированный IPC, прогресс/логи).
+- **Сделано в сессии 120 — UI, ступень 2 и Electron-мост:** `tools/editor_build.py` (сборка слоя из N станций или
+  бандла `six.radio.project/1`: AWC Opus 256k/20 мс −10.3 LUFS или оригинал, кэш AWC, `music_common`/
+  `sounds_common`/`BankSizes`/ZMT, иконка 768×768 → 512×512 PNG, 13 локалей, гейты, установка в профили
+  `vodka`/`custom` с бэкапом/откатом), адаптер `editor_adapter.py` расширен до ступени 2, мост
+  `ui/six-radio-editor/{bridge-core.cjs,preload.cjs,desktop.cjs}`. Тесты: 309 OK (`skipped=56`), node 12/12;
+  изолированный smoke install/upgrade/rollback/uninstall — PASS. См. `docs/EDITOR_ADAPTER.md`.
+- **Дальше — UI:** подключить renderer (`ui/six-radio-editor/src/`) к `window.sixBridge` (проверка, сборка,
+  установка, откат, выбор цели, лог `six:event`, любая картинка → 768×768 PNG, чекбокс «оригинал», переводы 13
+  локалей, экспорт `project.json`).
 - **Потом:** свой отдельный `.rpf` пак вместо временного хоста `flash_fm.rpf`; инструментация v0.13.0/проба
   v0.42.0 с `0x657C50D8` в фильтрах + один прогон с полным прослушиванием обеих станций; лечение гонки
   предвыбора (`0x807870`/`0x808300`/`0x245E880`) или фиксация как допустимого поведения «живого эфира»;
@@ -107,7 +113,9 @@ TL 0x0F1BFFD1 row 98219 → ext[98219] (0x29C9079D, 4) → class-15 (наш)
   `sref_range_check.py`, `companion_census.py`, `check_owner_audio.py`, `chain_audit.py`,
   `chain_diff.py`), анализ прогонов (`radio72.py`…`radio81.py`, `audit71.py`, `audit_run26.py`,
   `timeline70.py`, `control71.py`), `session.py` (жизненный цикл прогона), `editor_adapter.py`
-  (адаптер SIX Radio Editor `six.radio.source/1`: `validate`/`plan`, см. `docs/EDITOR_ADAPTER.md`), `patches/` (патч vicerpf),
+  (адаптер SIX Radio Editor `six.radio.source/1` и `six.radio.project/1`: `validate`/`plan`/`validate-project`/
+  `plan-project`, ступени 1–2), `editor_build.py` (сборка слоя редактора, гейты, установка/откат),
+  см. `docs/EDITOR_ADAPTER.md`, `patches/` (патч vicerpf),
   тесты `test_*.py`. `radio78.py` — legacy (его внутренний `radio73.py` требует хуки v0.5.5 / один
   запуск и даёт `HOOKS_UNAVAILABLE`; долг, чинить отдельно).
 - `vise/` — `konchelga_runtime_hooks.c` **v0.12.0** (22 read-only хуков: регистрация/категория/
