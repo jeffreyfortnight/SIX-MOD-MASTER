@@ -10,13 +10,38 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY и MOBLAND
 
-**Слой v0.47.0 установлен — READY к прогону 61 (сессия 117, игра после установки не запускалась)**
+**Прогон 61 на v0.47.0 — CLOSED VALID с оговорками (сессия 119, 25.12.2026)**
+([`run61/ANALYSIS.md`](mods/konchelga_radio/evidence/run61/ANALYSIS.md),
+[`summary.json`](mods/konchelga_radio/evidence/run61/summary.json),
+[`run61/logs/`](mods/konchelga_radio/evidence/run61/logs/)):
+- **Колесо/UI 26/26:** `m_TotalStations` 142→**143**, `m_NumWheelStations` 23→**24**, `m_UIStations.m_Count`/`ui_cap`
+  25→**26/26**, `visible_stations` 23→**24**, `max_visible_wheel_pos` 24000→**25000**. `UI[24]` — `POSHLAYA MOLLY`
+  (`0xec536d31`), `UI[25]` — `MOBLAND` (`0x657c50d8`, иконка `0x9854bafe287adcc5`). Скриншот владельца: колесо с
+  выбранной MOBLAND и HUD «MOBLAND / STARBURSTER / FONTAINES D.C.».
+- **`POSHLAYA MOLLY` — музыка без перебивок и все треки до EOF:** 7 окон звучания (вход с середины, реинит 42.640),
+  все 5 окон с `5->6` доиграны до естественного конца (`kill(7)` 10/10, `kill(2)`=0, `weighted_list` 9/9 музыка,
+  `track_select`=0), но **гонка предвыбора жива**: 4 дубля из 9 `type=1` setup — rayskiye×2 на входе, `budu→budu`
+  (402.406), `rayskiye→rayskiye` (795.094, слот не дошёл).
+- **`MOBLAND` — вход подтверждён, цикл 3 треков логами не покрыт:** 6 строк входа в 677.812 (`type=1`,
+  `tracklist count=3`, музыкальная программа `0x002000b2`/`0x2be42a81`), в эфире **112.235 с** до реинита PM /
+  **117.25 с** до звука PM (117 с < 264.8 с — все 3 трека не могли прозвучать). Её `state_wr`/`duration`/`position`/
+  `kill`/банки — вне фильтров хуков v0.12.0 и пробы v0.41.0.
+- **Повтор прогона сейчас не нужен:** он не даст логов MOBLAND и не лечит гонку. Для лог-доказательства цикла MOBLAND
+  сначала нужны хуки v0.13.0 / проба v0.42.0 с `0x657C50D8` в фильтрах, затем один прогон с полным прослушиванием
+  обеих станций. Следующий шаг — UI: адаптер SIX Radio Editor, ступень 2 (AWC/объекты/`BankSizes`/ZMT/иконка/
+  локали/staging) + Electron-мост.
+- **Слой в VODKA:** v0.47.0 (`session 117 CLOSED`, установленный `audio.rpf` SHA `54db809d…3ef6`); откат —
+  `work/session116/staging-v0.46.0` + проба v0.41.0.
+- **Безопасность лаунчера:** `C:\unreal_project\VODKA\vodka-launcher.exe` полностью заблокирован от интернета
+  правилами брандмауэра Windows по пути `.exe` (вход + исход, все профили; доменная подмена не обойдёт).
+
+**Слой v0.47.0 (сессия 117) — установлен и проверен прогоном 61**
 ([`run61/PROTOCOL.md`](mods/konchelga_radio/evidence/run61/PROTOCOL.md),
 [`build-v0.47.0.json`](mods/konchelga_radio/evidence/run61/build-v0.47.0.json),
 [`post-install-verify.json`](mods/konchelga_radio/evidence/run61/post-install-verify.json)):
 - **Станция №1 `POSHLAYA MOLLY` побайтно без правок к run 60:** те же 3 трека (`budu 1003` → `rayskiye 1005` →
-  `beamer_boy 1006`) и `flags_byte = 3` — проверяем на чистом старте игры, повторяется ли стартовый дубль трека №1.
-- **Новая вторая станция `MOBLAND`** (`radio_mobland`, `0x657C50D8`, `name64` `0x9854BAFE287ADCC5`,
+  `beamer_boy 1006`) и `flags_byte = 3`.
+- **Вторая станция `MOBLAND`** (`radio_mobland`, `0x657C50D8`, `name64` `0x9854BAFE287ADCC5`,
   `WheelPosition = 25000`, `flags_byte = 3`, свой плейлист `0x45E3F4FD`):
   1. **Starburster — Fontaines D.C.** (опенинг MobLand, `trackid 1008`, 264.824 с, банк **4993/`0x1381`**);
   2. **The Foggy Dew — The Young Dubliners** (`trackid 1010`, 191.913 с, банк **4994/`0x1382`**);
@@ -24,16 +49,10 @@ RAGE 9 / RPF9).
   Все AWC Opus CBR 256k/20 мс (640 Б), −10.3 LUFS, TP ≤ −1.0 dBTP, свои class-7 теги исполнителей; иконка в
   `ttdb_ui.ttpf`, запись в `radiostationmetadata.zmt` (26 станций), `class-14` 143 станции, метки 13 локалей
   (`trackid` 1715, `global` +10 на локаль).
-- **Гейты:** `test_build_v0470.py` 18/18 OK, `session.py tests` 242 OK (skipped=56), `prerun_verify --profile v47`
-  PASS (staging и извлечённое из VODKA), негативы `v47↔v46` FAIL, `v46` регрессия PASS, `vicerpf mod check`
-  0 errors / 8 штатных added-entry warnings, `probe_offset_audit` 89/89, Rust 34/34, post-install read-back
-  **`ALL_PASS: true`** (установленный `audio.rpf` SHA `54db809d…3ef6`). Проба v0.41.0 и хуки v0.12.0 не менялись.
-- **Ждёт прогона 61 (владелец, по факту, 1 запуск):** A — старт `POSHLAYA MOLLY` (дубль трека №1? цикл?);
-  B — появится ли **26-я станция на колесе UI** (`atArray` был 25/25), иконка/`MOBLAND`, эфир из 3 треков по кругу
-  на свежей истории, HUD; C — возврат на `POSHLAYA MOLLY` (кросс-помехи общего `class-30`).
-  **Откат на подтверждённый run 60 слой:** `work/session116/staging-v0.46.0` + проба v0.41.0.
-- **Безопасность лаунчера:** `C:\unreal_project\VODKA\vodka-launcher.exe` полностью заблокирован от интернета
-  правилами брандмауэра Windows по пути `.exe` (вход + исход, все профили; доменная подмена не обойдёт).
+- **Гейты (сессия 117):** `test_build_v0470.py` 18/18 OK, `session.py tests` 242 OK (skipped=56), `prerun_verify
+  --profile v47` PASS (staging и извлечённое из VODKA), негативы `v47↔v46` FAIL, `v46` регрессия PASS, `vicerpf mod
+  check` 0 errors / 8 штатных added-entry warnings, `probe_offset_audit` 89/89, Rust 34/34, post-install read-back
+  **`ALL_PASS: true`**. Проба v0.41.0 и хуки v0.12.0 не менялись.
 
 **Прогон 60 (сессия 116, слой v0.46.0) — CLOSED, VALID, одна стартовая аномалия**
 ([`run60/ANALYSIS.md`](mods/konchelga_radio/evidence/run60/ANALYSIS.md),
@@ -140,9 +159,11 @@ RAGE 9 / RPF9).
   любая, порядок дальше строго по плейлисту — подтверждено в прогоне 60 (`flags_byte=3`, `0x245E880`).
 - [x] **Сборка и установка второй станции (v0.47.0, сессия 117):** `MOBLAND` (`0x657C50D8`, 3 трека сериала,
   иконка, ZMT 26, `class-14` 143, метки 13 локалей); станция №1 побайтно не тронута. Все гейты и read-back зелёные.
-- [ ] **Прогон 61 (v0.47.0, владелец, по факту):** старт `POSHLAYA MOLLY` без аномалии + рост UI-колеса
-  (проверить `atArray` 25/25 на 26-й станции) + эфир `MOBLAND` + отсутствие кросс-помех при переключении.
-  Протокол — [`run61/PROTOCOL.md`](mods/konchelga_radio/evidence/run61/PROTOCOL.md).
+- [x] **Прогон 61 (v0.47.0, владелец, по факту) — CLOSED VALID с оговорками:** колесо/UI **26/26** (26-я станция
+  `MOBLAND` с именем и иконкой), `POSHLAYA MOLLY` — без перебивок и все треки до EOF; но гонка предвыбора жива
+  (4 дубля из 9 `type=1` setup: rayskiye×2, `budu→budu`, `rayskiye→rayskiye` запланирован), а `MOBLAND` была в
+  эфире 112–117 с и её цикл логами не покрыт (вне фильтров хуков v0.12.0/пробы v0.41.0). Отчёт —
+  `evidence/run61/ANALYSIS.md`.
 - [x] **Набросок интерфейса SIX Radio Editor 0.1.0 — в репозитории (сессия 118):**
   [`ui/six-radio-editor/`](ui/six-radio-editor/README.md) — побайтная копия исходников
   `C:\unreal_project\UI\arcane-style-radio-builder (2)` (36 файлов); только UI и локальный экспорт ZIP
@@ -150,11 +171,14 @@ RAGE 9 / RPF9).
 - [x] **Адаптер SIX Radio Editor — ступень 1 (сессия 118):** `mods/konchelga_radio/tools/editor_adapter.py`
   (`validate`/`plan`: лимиты и структура ZIP, PNG 768×768, треки; детерминированные игровые имена, хеши,
   `trackid` и проверка коллизий по staging v0.47.0; 29 тестов, `session.py tests` 271 OK). Контракт и CLI —
-  [`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md). Генерация слоя (AWC/объекты/`BankSizes`/ZMT/иконка/локали →
-  staging) — ступень 2, после прогона 61.
-- [ ] Свои джинглы/перебивки (по желанию владельца — сейчас переходы беззвучные); перенос AWC из
-  временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; адаптер SIX Radio Editor — ступень 2
-  («сборка мода» в редакторе — после прогона 61); покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
+  [`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md).
+- [ ] **Адаптер SIX Radio Editor — ступень 2 (следующий шаг):** генерация слоя (AWC/объекты/`BankSizes`/ZMT/
+  иконка/локали → staging) + Electron-мост (preload/contextBridge, валидированный IPC, прогресс/логи), «сборка
+  мода» в редакторе.
+- [ ] **Инструментация v0.13.0/проба v0.42.0** — добавить `0x657C50D8` (MOBLAND) в фильтры наблюдения и один
+  прогон с полным прослушиванием обеих станций; **лечение гонки предвыбора** (`0x807870`/`0x808300`/`0x245E880`)
+  или фиксация как допустимого поведения «живого эфира»; свои джинглы/перебивки (по желанию); перенос AWC из
+  временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
 
 [Дорожная карта и стены](docs/KONCHELGA_ROADMAP.md) · [Полная картина](docs/RADIO_FULL_PICTURE.md) · [Другие моды](docs/ROADMAP.md)
 
@@ -220,8 +244,8 @@ SIX MOD MASTER/
 ```powershell
 cd "C:\unreal_project\SIX MOD MASTER"
 python mods\konchelga_radio\tools\session.py check     # мод, загрузчик, диагностика, SHA слоя
-python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (сессия 117: 242 OK, 0 fail/error, skipped=56 исторические; нужен Python 3.10 с capstone)
-# v0.47.0 установлен (session 117 READY, ждёт прогона 61); prepare нужен только для новой сборки NN:
+python mods\konchelga_radio\tools\session.py tests     # все Python-тесты (сессия 118: 271 OK, 0 fail/error, skipped=56 исторические; нужен Python 3.10 с capstone)
+# v0.47.0 установлен (session 117 CLOSED, прогон 61 разобран); prepare нужен только для новой сборки NN:
 python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> --staging work\session<NN>\staging-vX.Y.Z --probe work\probe\konchelga_probe_vX.Y.Z.dll
 python mods\konchelga_radio\tools\session.py finish --closed --id <NN>
 ```

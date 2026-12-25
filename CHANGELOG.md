@@ -1,3 +1,46 @@
+## Сессия 119 (25.12.2026) — прогон 61 CLOSED VALID (две станции на колесе 26/26); гонка предвыбора жива; слепая зона MOBLAND; ответ про повтор и вопросы по UI
+
+- **Прогон 61 закрыт штатно (`CLOSED VALID`, разбор `evidence/run61/ANALYSIS.md` + `summary.json` +
+  `logs/*.log.gz` + `scripts/run61_metrics.py`):**
+  - Сессия 117 закрыта `finish --closed --id 117` (`closed=2026-12-25T10:10:48+02:00`, `archive_unchanged=true`,
+    `audio_sha256=54db809d…3ef6`). Один запуск 15 мин 21.5 с (`07:50:58.192Z` → `08:06:19.711Z` → `TerminateProcess`),
+    без краша. Хуки v0.12.0 22/22 `ok(0)` (t 5 969…918 859 мс), проба v0.41.0 1 attach (344 родительских сэмпла
+    `leafwatch`, привязка `t_hooks = t_probe − 105033350`, ошибка < 0.2 с), VISE `loaded=2, failed=0`.
+  - **Колесо/UI 26/26 [запуск]:** `m_TotalStations` 142→**143**, `m_NumWheelStations` 23→**24**,
+    `m_UIStations.m_Count`/`ui_cap` 25→**26/26**, `visible_stations` 23→**24**, `max_visible_wheel_pos`
+    24000→**25000**, `station_slots_valid=143/143`; `UI[24]` — PM (`match=true`), `UI[25]` — `0x657c50d8`
+    иконка `0x9854bafe287adcc5` (`radio_mobland`). Скриншот владельца 10:02:28 (UTC+2, ~9 с после входа в MOBLAND):
+    колесо с выбранной MOBLAND и её иконкой, HUD «MOBLAND / STARBURSTER / FONTAINES D.C.» (уменьшенная копия —
+    `evidence/run61/screenshot_mobland_100228.png`).
+  - **POSHLAYA MOLLY (`0xEC536D31`):** 7 окон звучания (+5 тихих `type=3` по 0 мс в `state=5`); все 5 окон с `5->6`
+    доиграны до естественного EOF (`kill(7)` 10/10, caller `0x4fd405c`, экстраполяция позиции = `d350` ±0.34 с);
+    `kill(2)` на наших станциях = 0; `weighted_list` 9/9 музыка (`prog_entries=1, list_count=1`), `track_select` = 0,
+    `program_select` 5, `category_select` 5; вход с середины (`f88=97.72`, `position ret=99.07`), реинит 42.640 →
+    повторный вход с 98.09.
+  - **Гонка предвыбора (как в run 60, теперь и в середине прогона):** из 9 `type=1` setup — 4 `repeat_of_started`
+    (39.078 rayskiye — слот заменён реинитом; 43.359 rayskiye после rayskiye; 402.406 budu после budu; 795.094
+    rayskiye после rayskiye — слот на 933.575 с не дошёл), 3 `correct_next` (83.875 beamer, 222.469 budu, 598.750
+    rayskiye), 2 `direct_start`. Цепочка `out00` 45.175 → 183.688 → 363.782 → 560.123 → 756.464 → 894.977 с дублями
+    `budu→budu` и `rayskiye→rayskiye`. Слышимая последовательность PM: rayskiye (хвост) → rayskiye (полный) →
+    beamer → budu → budu (до перехода на MOBLAND ~79 с) → [MOBLAND] → rayskiye (123.8 с до конца).
+  - **MOBLAND (`0x657C50D8`):** ровно 6 строк в 677.812 (`program_select`, `category_select active_state=5`,
+    `tracklist_enum count=3`, `wrapper_enum count=1`, `stream_setup type=1 obj=0x2930F8790 track=0x10E7DAE28
+    out00=903.8554`, `stream_pick w44=0x0101`); программа/категория те же, что у PM (`0x002000b2` / `0x2be42a81`).
+    В эфире 112.235 с до реинита PM (790.047) / 117.25 с до звука PM (795.062) — 117 с < 264.8 с, все 3 трека
+    физически не могли прозвучать. Её `state_wr`/`duration`/`position`/`kill`/`weighted_list`/банки — вне фильтров
+    хуков v0.12.0 и пробы v0.41.0 (в `leafwatch` банков `0x1381`–`0x1383` — 0). Во время MOBLAND проба видит PM-деку
+    `0x2930F83E0` в `state=5` (budu, `d170` 124.77→154.32, 25 сэмплов, 723.4–752.9 с).
+  - **Вывод:** прогон валиден для слоя двух станций (колесо/UI, вход, музыка без перебивок, EOF треков PM); «идеальный
+    цикл без дублей» логами не подтверждён (дубли PM), цикл MOBLAND логами не покрыт. Повтор «как есть» сейчас не
+    нужен: он не даст логов MOBLAND и не лечит гонку; для лог-доказательства цикла MOBLAND сначала нужны хуки
+    v0.13.0 / проба v0.42.0 с `0x657C50D8` в фильтрах, затем один прогон с полным прослушиванием обеих станций.
+    Решение по решающей таблице §5 PROTOCOL — строка 2 (гонка предвыбора), с уточнением про дубли в середине прогона.
+  - **Документы:** `PROJECT_STATE.md`, `evidence/README.md`, `mods/konchelga_radio/evidence/run61/{ANALYSIS.md,
+    summary.json, logs/README.md, logs/SHA256SUMS*.txt}`, `.workbuddy-ai/memory/` — обновлены; логи заархивированы
+    в `evidence/run61/logs/*.log.gz` (round-trip SHA сверен с `work/session117/logs/SHA256SUMS.txt`).
+- **Не делалось:** игра не запускалась; слой v0.47.0 не менялся; адаптер ступень 2 и UI не начинались (ответ владельцу
+  с вопросами по UI — в конце сессии).
+
 ## Сессия 118 (25.12.2026) — набросок интерфейса SIX Radio Editor в репозитории; адаптер манифеста `six.radio.source/1`, ступень 1 (валидация + план идентификаторов + коллизии)
 
 - **Хвост сессии 117 закоммичен и запушен:** незакоммиченные (staged) файлы сессии 117 (v0.47.0, run 60/61,
