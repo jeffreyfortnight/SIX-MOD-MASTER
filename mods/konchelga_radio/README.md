@@ -48,12 +48,15 @@ audio-config (`music_common`/`sounds_common`), наш AWC-пак, метки в 
 
 ## После run 61 — что дальше (полная картина — [`docs/RADIO_FULL_PICTURE.md`](../../docs/RADIO_FULL_PICTURE.md) §17–§18)
 
+- **Прогон 63 закрыт (`CLOSED VALID`, [`evidence/run63/ANALYSIS.md`](evidence/run63/ANALYSIS.md)): дубли побеждены.**
+  Хуки v0.14.0 — 26/26 `ok(0)`, `# fix early_commit=1`; **11 `fix_commit`** (PM 6, MOB 5) — все с переездом головы
+  кольца на стартовавший трек и предвыбором следующего по TL (`successor_ok 11/11`, дублей **0**); поздние вызовы
+  `0x1733E70` с `p310=0` → no-op; `kill(7)` 10/10, `kill(2)`=0. Владелец: «Мы победили дубли. Картина выглядит
+  идеальной» (MOB foggy → Lust For Life полный; PM rayskiye → Beamer Boy полный → «Буду твоим пёсиком»).
 - **Прогон 62 закрыт (`CLOSED VALID`, [`evidence/run62/ANALYSIS.md`](evidence/run62/ANALYSIS.md)):** причина дублей
   доказана — `stream+0x3AB=0` (`0x245B170(cat)`, нашего `0x2BE42A81` в whitelist нет) → коммит `0x1733E70` только
   поздно (`caller=0x1270e6`), а предвыбор `0x245E880` читает старую голову кольца через 16–265 мс (10 дублей из 16
-  окон: PM 7/9, MOB 3/7). Лечение — **хуки v0.14.0** (`fc59bed2…116a`): ранний коммит на входе `state5_eval` для
-  наших 2 станций / `type==1` / `cat 0x2BE42A81`, отключается `KONCHELGA_NO_FIX=1`; офлайн-реплей run 62 — дублей 0/16.
-  Прогон 63 (короткий, за владельцем) — [`evidence/run63/PROTOCOL.md`](evidence/run63/PROTOCOL.md).
+  окон: PM 7/9, MOB 3/7). Лечение — хуки v0.14.0 (`fc59bed2…116a`), отключается `KONCHELGA_NO_FIX=1`.
 - **Прогон 61 закрыт (`CLOSED VALID` с оговорками, [`evidence/run61/ANALYSIS.md`](evidence/run61/ANALYSIS.md)):**
   колесо/UI 26/26, `MOBLAND` с именем и иконкой, `POSHLAYA MOLLY` — без перебивок и все треки до EOF; гонка
   предвыбора (лечится v0.14.0), `MOBLAND` в эфире 112–117 с (в run 62 — уже полные окна).
@@ -226,17 +229,15 @@ copy work\build\hooks\konchelga_runtime_hooks.asi C:\unreal_project\VODKA\plugin
 
 ## Установленные версии и откат
 
-- **Текущее состояние (сессия 123, 25.12.2026):** в VODKA установлен слой **v0.47.0** (не менялся с прогона 61;
+- **Текущее состояние (сессия 123, прогон 63 закрыт, 25.12.2026):** в VODKA установлен слой **v0.47.0** (не менялся;
   `VODKA\mods\rpf\audio.rpf` SHA `54db809d58289f27827703fdf94614de32644c40a80e5bb8a0a586efbf687ef6`, 38 файлов манифеста,
   состав — [`evidence/run61/PROTOCOL.md`](evidence/run61/PROTOCOL.md) §1: станция №1 `POSHLAYA MOLLY` `0xEC536D31` +
-  станция №2 `MOBLAND` `0x657C50D8`, колесо 26/26). `work/session123/session.json` → **`state=READY` (`id=123`)**,
-  `session.py check` → `STATUS: OK`, проба **v0.42.0** (`7626b598…19ce3`, цель `mob` + `mob1..mob3`), хуки **v0.14.0**
-  (`fc59bed2…116a`, 214 016 Б: 26 наблюдателей + **лечение дублей** — ранний коммит истории `0x1733E70` на входе
-  `state5_eval` для наших 2 станций / `type==1` / `cat 0x2BE42A81`; отключается `KONCHELGA_NO_FIX=1`) и c208
-  (`68cb67ce…`) активны, VISE активен. **Прогон 63 готов — владельцу только перезапустить лаунчер и запустить игру**
-  (короткий протокол: один чистый переход на MOBLAND, по желанию PM — [`evidence/run63/PROTOCOL.md`](evidence/run63/PROTOCOL.md));
-  после закрытия игры агент выполняет `finish --closed --id 123`. Прогон 62 (`CLOSED VALID`) — причина дублей и лечение:
-  [`evidence/run62/ANALYSIS.md`](evidence/run62/ANALYSIS.md). Прежние данные (v0.46.0 и раньше) — ниже, исторические разделы.
+  станция №2 `MOBLAND` `0x657C50D8`, колесо 26/26). `work/session123/session.json` → **`state=CLOSED`**
+  (`archive_unchanged=true`), прогон 63 — **`CLOSED VALID`**: хуки **v0.14.0** (`fc59bed2…116a`: 26 наблюдателей +
+  **лечение дублей** — ранний коммит истории `0x1733E70` на входе `state5_eval` для наших 2 станций / `type==1` /
+  `cat 0x2BE42A81`; отключается `KONCHELGA_NO_FIX=1`) отработали 11/11, дублей **0** — [`evidence/run63/ANALYSIS.md`](evidence/run63/ANALYSIS.md);
+  диагностика после `finish` отключена (проба `work/probe/konchelga_probe_v0.42.0.dll`, хуки в `.disabled`), loader
+  остаётся активным. Прежние данные (v0.46.0 и раньше) — ниже, исторические разделы.
 - **Данные v0.47.0 (сессия 117; поверх v0.46.0, сток не тронут):** добавлена вторая станция **MOBLAND** (`0x657C50D8`,
   `WheelPosition=25000`, `class-16` клон с `flags_byte=3` и 19 слотами → TL `0x45E3F4FD`, 3 трека `Starburster` 1008 /
   `The Foggy Dew` 1010 / `Lust For Life (The Prodigy Remix)` 1012, банки 4993–4995 = `0x1381`–`0x1383`, 3 разных тега,

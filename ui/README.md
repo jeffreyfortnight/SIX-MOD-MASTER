@@ -3,6 +3,38 @@
 Исходники интерфейса редактора пользовательских радиостанций **SIX Radio Editor 0.1.0** —
 набросок, добавленный в репозиторий сессией 118 (25.12.2026) для ближайшей работы.
 
+## Как открыть редактор (окно Windows, НЕ браузер)
+
+- **Готовый файл (сессия 123, собран и проверен):** `six-radio-editor\release\SIX-Radio-Editor.exe` — портативный
+  x64, 93 028 608 Б, sha256 `8863693459938bd5e10ea704f48da7d8a18c0a99a5b932b559fe408e567bbbe1` → **просто двойной
+  клик**: открывается отдельное окно Windows «SIX RADIO EDITOR» (Electron/Chromium, `sandbox: true`,
+  `contextIsolation: true`, без адресной строки и вкладок браузера). Portable EXE сам распаковывается во временную
+  папку и запускается; в git не входит (`.gitignore`), пересобирается `build-windows.cmd` или
+  `npx electron-builder --win --x64`.
+- **Запасной вариант — распакованная сборка:** `six-radio-editor\release\win-unpacked\SIX Radio Editor.exe`
+  (тот же Electron, запускается без распаковки; в `.gitignore`).
+- **Для разработки:** `cd ui\six-radio-editor` → `npm ci` → `npm run build` → `npx electron desktop.cjs`.
+  В обычном браузере (`npm run dev` / `vite preview`) вкладка Release показывает баннер «Desktop bridge is not
+  available» — там доступен только локальный экспорт; всё, что собирает/устанавливает слой, работает только в
+  окне Electron.
+- **Конфиг моста для EXE:** `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` (создан в сессии 123):
+  `{"toolsDir": "C:\\unreal_project\\SIX MOD MASTER\\mods\\konchelga_radio\\tools",
+  "pythonPath": "C:\\Users\\ItcyP\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"}` — чтобы EXE находил
+  `editor_build.py` и Python 3.10 из любого места запуска (проверено из `C:\Windows\Temp`: `info` → `toolsReady=true,
+  pythonReady=true`; `targets` → `ok`, установлен Konchelga FM native demo 0.47.0, `game_running=false`, база
+  staging v0.47.0). Альтернативы: переменные `SIX_KONCHELGA_TOOLS_DIR` / `SIX_PYTHON` или запуск из папки
+  репозитория (поиск `mods\konchelga_radio\tools` вверх по дереву).
+- **Как пользоваться (вкладка Release):** 1) «Refresh target» — проверить цель VODKA (или Custom folder);
+  2) «The game is closed» — галочка (обязательна для Install/Rollback); 3) **Check (plan)** — read-only проверка
+  проекта и план (`trackid`, `wheel_pos`, коллизии); 4) **Build layer** — сборка слоя (Opus/AWC, объекты, иконка
+  768→512, локали, гейты; минуты, прогресс идёт в лог ниже); 5) **Install to target** — установка с бэкапом и
+  read-back (нужен jobId успешной сборки в этой сессии редактора); 6) **Verify installed** / **Rollback** — проверка
+  и откат. Имена по 13 локалям и чекбокс «Keep original loudness» — в меню станции `··· → Translations & loudness`.
+- **Что НЕ проверено вживую:** реальные Build/Install/Rollback из GUI (в сессии 123 проверены tsc/vite/сборка EXE,
+  запуск окна и `info`/`targets` из моста; установка слоя из редактора требует закрытой игры и запускается
+  владельцем). Старые подписи наброска — на русском, новый блок Release/модалки — на английском (перевод — отдельный
+  шаг).
+
 ## `six-radio-editor/`
 
 - **Источник:** `C:\unreal_project\UI\arcane-style-radio-builder (2)` (36 файлов, 4,6 МБ), перенесён

@@ -1,3 +1,44 @@
+## Сессия 123 · прогон 63 (25.12.2026) — прогон 63 `CLOSED VALID`: **дубли побеждены**, лечение v0.14.0 подтверждено запуском; SIX Radio Editor собран портативным Windows EXE
+
+- **Прогон 63 закрыт владельцем** (`work/session123/session.json`: `state=CLOSED`, `archive_unchanged=true`,
+  `audio.rpf` `54db809d…3ef6` — слой v0.47.0 не менялся). Хуки v0.14.0: шапка `# konchelga runtime hooks v0.14.0
+  session 123 …`, 26/26 `ok(0)`, `# fix early_commit=1 (KONCHELGA_NO_FIX opt-out) commit=0x7ff8e6553e70
+  lock=0x7ff8e4e24b40 unlock=0x7ff8e9bbdab0 scope=OUR_STATION|MOBLAND_STATION only, type==1, cat==0x2BE42A81, …`;
+  проба v0.42.0 (`attach pid=0.42.0`); c208 2/2; VISE `loaded=2, failed=0`; запись `6 344→471 047` мс (464.7 с),
+  361 804 строки. Итоговой строки `# summary fix_early_commit` в логе нет (лог обрывается на закрытии игры, как и
+  в run 62) — срабатывания считаны по строкам `fix_commit`: **11**. Разбор: `evidence/run63/ANALYSIS.md`,
+  `summary.json` (40 529 Б), `scripts/run63_metrics.py` (копия run 62 + разбор `fix_commit` → секция `fix_commits`).
+- **Отчёт владельца ↔ логи** (сдвиг часов владельца относительно хуков ≈76 с: последняя строка `471 047` мс ↔
+  закрытие на 6:35): MOBLAND — foggy с первой секунды, слышал ~35 с (окно `45 813`–`113 985`, 68.17 с; настроился в
+  середине) → **lust_for_life** (`113 860`–`413 953`, 300.093 с ≈ полная 300.141), затем в фоне starburster до
+  закрытия; PM (переключение ≈2:00) — rayskiye ~38 с остатка (окно `95 219`–`233 922`, 138.703 с ≈ полная 138.513) →
+  **beamer_boy** (`233 735`–`413 860`, 180.125 с ≈ полная 180.094, кончился на 5:38 у владельца = «5:35») →
+  **budu_tvoim_pesikom** (`413 828`–`471 047`, 57.2 с до закрытия в 6:35). Вывод владельца: «Мы победили дубли.
+  Картина выглядит идеальной».
+- **Исполнение лечения (проверено запуском):** 11/11 `fix_commit` (PM 6, MOB 5): `state=5 type=1 f3ab=0
+  cat_h=0x2be42a81 p310!=0→0`, `ringT` голова→стартовавший трек, затем `seq_pick` через 15–265 мс при свежей голове
+  выбрал `list[(i+1)%3]` TL — **`successor_ok 11/11`, дублей 0** (run 62: 10 из 16). Двойного коммита нет: у MOB 3
+  поздних вызова `0x1733E70` (`caller=0x1270e6`) уже с `p310=0` → no-op; `commit_caller_by_cat.effective`:
+  `2be42a81` = 11 × `0xb27246bf` (наш фикс) + 25 × `0x1270e6` (сток с той же категорией), `d74f5bb8`/`b90d8504` —
+  по 1 × `0x126f94`. `kill(7)` 10 (PM 6, MOB 4), `kill(2)`=0, `track_select` наших = 0, `weighted_list` 10 (музыка).
+  Стартовые короткие окна 4.9/2.8/2.9 с и первый слот foggy 68.2 с — штатная перестройка потоков движка при
+  тюнинге (не дубли; в run 62 тоже было 4.9 с); после стабилизации все треки полной длины. **D81 закрыт.**
+- **SIX Radio Editor — собран Windows EXE (окно, не браузер):** после проверок (tsc 0 ошибок, `npm run build` OK,
+  node 12/12, бандл→`editor_build plan ok:true`) выполнен `npx electron-builder --win --x64` (в окружении WorkBuddy
+  сняты `ELECTRON_RUN_AS_NODE`/`NODE_OPTIONS`, иначе shim ломает удаление локалей и EXE запускается как Node):
+  **`ui/six-radio-editor/release/SIX-Radio-Editor.exe`** — portable x64, 93 028 608 Б, sha256
+  `8863693459938bd5e10ea704f48da7d8a18c0a99a5b932b559fe408e567bbbe1` (`release/SHA256.txt` обновлён; portable exe,
+  `win-unpacked/` и `builder-debug.yml` добавлены в `.gitignore`). Смоук: и portable EXE, и
+  `release/win-unpacked/SIX Radio Editor.exe` открывают окно «SIX RADIO EDITOR» (`Responding=True`, 5 процессов
+  main/renderer/GPU), закрытие чистое. Конфиг моста для EXE: `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json`
+  (`toolsDir=C:\unreal_project\SIX MOD MASTER\mods\konchelga_radio\tools`, `pythonPath=…\Python310\python.exe`);
+  проверено из чужого cwd (`C:\Windows\Temp`): `info` → `toolsReady=true, pythonReady=true`, `targets` → `ok`,
+  installed `Konchelga FM native demo 0.47.0`, `game_running=false`, base staging v0.47.0. Реальные
+  Build/Install/Rollback из GUI в сессии не запускались.
+- **Документы:** `evidence/run63/ANALYSIS.md` (новый), `evidence/run63/summary.json`, `evidence/run63/scripts/
+  run63_metrics.py`, `evidence/README.md`, `PROJECT_STATE.md`, `docs/KONCHELGA_ROADMAP.md` (D81 ✅), `docs/
+  RADIO_FULL_PICTURE.md` §20.6, `ui/README.md` (запуск EXE), `README.md`, `mods/konchelga_radio/README.md`.
+
 ## Сессия 123 (25.12.2026) — прогон 62 CLOSED VALID: причина дублей доказана; хуки v0.14.0 (ранний коммит истории `0x1733E70` на входе `state5_eval` — лечение дублей); `session 123 READY` к прогону 63
 
 - **Прогон 62 закрыт владельцем** (`work/session122/session.json`: `state=CLOSED`, `closed=15:38:20+02:00`,

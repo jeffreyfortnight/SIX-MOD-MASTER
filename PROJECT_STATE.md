@@ -1,6 +1,34 @@
 # Состояние проекта
 
-Обновлено (сессия 123): (**Прогон 62 — `CLOSED VALID`; причина дублей доказана (поздний коммит истории вне whitelist `0x245B170`), лечение встроено в хуки v0.14.0 и установлено; `session 123 READY` для короткого проверочного прогона 63; слой v0.47.0 не менялся, игра после подготовки не запускалась.**)
+Обновлено (сессия 123, прогон 63): (**Прогон 63 — `CLOSED VALID`: ДУБЛИ ПОБЕЖДЕНЫ, лечение хуков v0.14.0 подтверждено запуском (11/11 `fix_commit` → предвыбор взял следующего по TL, дублей 0); слой v0.47.0 не менялся. SIX Radio Editor: renderer подключён к `window.sixBridge`, собран портативный Windows EXE `ui/six-radio-editor/release/SIX-Radio-Editor.exe` (93 028 608 Б, sha256 `88636934…bbe1`) — открывается окном «SIX RADIO EDITOR» (Electron), не браузером; двойной клик, конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` прописан.**)
+- **Прогон 63 (`evidence/run63/ANALYSIS.md`, `summary.json`, `scripts/run63_metrics.py`):** владелец прошёл короткий
+  сценарий, закрыл игру сам (`session 123 CLOSED`, `archive_unchanged=true`, `audio.rpf` `54db809d…3ef6`); хуки
+  v0.14.0 — 26/26 `ok(0)`, шапка `# fix early_commit=1`, проба v0.42.0, VISE `loaded=2, failed=0`; запись
+  `6 344→471 047` мс (464.7 с, 361 804 строки). **Владелец: «Мы победили дубли. Картина выглядит идеальной».**
+  Логи: MOB foggy (окно `45 813`–`113 985`, слышал ~35 с) → **lust_for_life** `113 860`–`413 953` (300.093 с ≈ полная
+  300.141) → starburster (57 с до закрытия); PM (переключение ≈2:00): rayskiye (окно `95 219`–`233 922`, 138.703 с ≈
+  полная 138.513, слышал ~35 с) → **beamer_boy** `233 735`–`413 860` (180.125 с ≈ полная 180.094) → budu (с 5:38 до
+  закрытия 6:35). Сдвиг часов владельца относительно хуков ≈76 с (последняя строка `471 047` мс ↔ 6:35).
+- **Исполнение лечения:** 11 строк `fix_commit` (PM 6, MOB 5): в каждой `f3ab=0`, `cat_h=0x2be42a81`, `p310→0`,
+  голова кольца `ringT` переехала на стартовавший трек, `seq_pick` через 15–265 мс выбрал `list[(i+1)%3]` TL —
+  `successor_ok 11/11`, **дублей 0** (run 62: 10 из 16). Двойного коммита нет: 3 поздних вызова `0x1733E70` у MOB
+  (`caller=0x1270e6`) уже с `p310=0` → no-op; `caller_by_cat.effective`: `2be42a81` — 11 × `0xb27246bf` (наш фикс) +
+  25 × `0x1270e6` (сток с той же категорией); `d74f5bb8`/`b90d8504` — `0x126f94`. `kill(7)` 10/10, `kill(2)`=0,
+  `track_select` наших = 0. Стартовые короткие окна 4.9/2.8/2.9 с и первый слот foggy 68.2 с — штатная перестройка
+  потоков движка при тюнинге (не дубли; после стабилизации все треки полной длины).
+- **SIX Radio Editor к использованию:** `npx tsc --noEmit` 0 ошибок, `npm run build` OK (single-file 2.15 МБ),
+  `node --test bridge-core.test.cjs` 12/12; `npx electron-builder --win --x64` (env `ELECTRON_RUN_AS_NODE`/`NODE_OPTIONS`
+  сняты) → **`ui/six-radio-editor/release/SIX-Radio-Editor.exe`** (portable, 93 028 608 Б, sha256
+  `8863693459938bd5e10ea704f48da7d8a18c0a99a5b932b559fe408e567bbbe1`; `release/SHA256.txt` обновлён; `win-unpacked/`
+  и portable exe в `.gitignore`). Смоук: portable EXE и `win-unpacked\SIX Radio Editor.exe` открывают окно
+  «SIX RADIO EDITOR» (`Responding=True`), закрытие чистое. Конфиг моста
+  `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` (`toolsDir` = `mods\konchelga_radio\tools`, `pythonPath` =
+  Python 3.10) — проверено из чужого cwd: `info` `toolsReady=true, pythonReady=true`, `targets` `ok, installed 0.47.0,
+  game_running=false, base staging v0.47.0`. Реальные Build/Install из GUI не запускались (нужен закрытый клиент).
+- **Не сделано:** GUI-прогон Build/Install/Rollback владельцем; перевод старых русских подписей наброска на
+  английский; свой `.rpf` пак; другие лаунчеры; опционально — ровный старт с полного трека (отдельная тема).
+
+Обновлено (сессия 123, до прогона 63): (**Прогон 62 — `CLOSED VALID`; причина дублей доказана (поздний коммит истории вне whitelist `0x245B170`), лечение встроено в хуки v0.14.0 и установлено; `session 123 READY` для короткого проверочного прогона 63; слой v0.47.0 не менялся, игра после подготовки не запускалась.**)
 - **Прогон 62 (`evidence/run62/ANALYSIS.md`, `summary.json`, `scripts/run62_metrics.py`):** владелец закрыл игру сам
   (`session 122 CLOSED`, `archive_unchanged=true`); хуки v0.13.0 26/26 `ok(0)`, проба v0.42.0, VISE `loaded=2, failed=0`;
   запись хуков 5.8 с → **1 263.2 с (20:57)**, 550 487 строк. Слух владельца (MOBLAND: foggy → снова foggy ~1 мин →

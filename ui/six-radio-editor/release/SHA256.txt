@@ -1,1 +1,1 @@
-054f0d6c6c95eec71278d418620c238f961cdd4491b183467c4258712ed1eeb1  release/SIX-Radio-Editor.exe
+8863693459938bd5e10ea704f48da7d8a18c0a99a5b932b559fe408e567bbbe1  release/SIX-Radio-Editor.exe

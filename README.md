@@ -10,21 +10,21 @@ RAGE 9 / RPF9).
 
 ## Сейчас · POSHLAYA MOLLY и MOBLAND
 
-**Прогон 63 — READY (сессия 123, 25.12.2026): дубль трека подряд побеждён в хуках v0.14.0, ждём короткую проверку.**
-Прогон 62 закрыт владельцем (`CLOSED VALID`): логи 20:57, хуки v0.13.0 26/26, проба v0.42.0 — причина дублей доказана
-([`run62/ANALYSIS.md`](mods/konchelga_radio/evidence/run62/ANALYSIS.md), [`summary.json`](mods/konchelga_radio/evidence/run62/summary.json)):
-у музыкальной категории `0x2BE42A81` `stream+0x3AB = 0x245B170(cat) = 0` (whitelist 15 категорий), поэтому коммит
-истории `0x1733E70` уходит в позднюю ветку `state5_eval` (`caller=0x1270e6`, через 31–93 с), а предвыбор следующего
-слота `0x245E880` (`flags_byte=3`, `list[(i+1)%3]`) читает старую голову кольца уже через 16–265 мс после `4→5` —
-отсюда 10 дублей из 16 окон (PM 7/9 — цепочка beamer, MOB 3/7 — foggy×2 на старте и запланированный lust-дубль).
-**Хуки v0.14.0** (`fc59bed2…116a`, 214 016 Б, `prerun_verify --profile v47` PASS 26/26): в `state5_eval` до оригинала
-для наших 2 станций, `type==1`, `cat 0x2BE42A81`, `state==5`, `f3ab==0`, при отложенном узле (`+0x308|+0x310`) —
-штатный `0x1733E70` под тем же замком потока; сток/Flash FM/`type=3` не трогаются, `KONCHELGA_NO_FIX=1` отключает.
-Офлайн-реплей run 62 (`fix_replay`): дублей **0/16**. Слой **v0.47.0** не менялся (`audio.rpf` `54db809d…3ef6`),
-`work/session123/session.json` → `state=READY` (hooks v0.14.0 + probe v0.42.0), `session.py check` → `STATUS: OK`; игра
-не запускалась. **Протокол прогона 63** — [`run63/PROTOCOL.md`](mods/konchelga_radio/evidence/run63/PROTOCOL.md):
-короткий — перезапустить лаунчер VODKA, на `MOBLAND` дослушать до одного чистого перехода (после foggy — lust, не
-foggy снова), по желанию PM; после закрытия — `finish --closed --id 123` → `run63/ANALYSIS.md`.
+**Прогон 63 — `CLOSED VALID`: ДУБЛИ ПОБЕЖДЕНЫ (сессия 123, 25.12.2026).** Владелец: «Мы победили дубли. Картина
+выглядит идеальной». Логи: хуки **v0.14.0** (`fc59bed2…116a`) 26/26 `ok(0)`, `# fix early_commit=1`, проба v0.42.0,
+VISE `loaded=2, failed=0`; **11 строк `fix_commit`** (PM 6, MOB 5) — в каждой голова кольца истории переехала на
+стартовавший трек до предвыбора, и `seq_pick` через 15–265 мс выбрал следующего по TL: `successor_ok 11/11`,
+**дублей 0** (в run 62 было 10 из 16 окон); двойного коммита нет (поздние вызовы `0x1733E70` с `p310=0` → no-op);
+`kill(7)` 10/10, `kill(2)`=0. Слух ↔ логи (сдвиг часов ≈76 с): MOB foggy (~35 с) → Lust For Life (300.093 с ≈
+полная), PM rayskiye (~35 с) → Beamer Boy (180.125 с ≈ полная, кончился на 5:38) → «Буду твоим пёсиком» до
+закрытия в 6:35. Причина и лечение — [`run62/ANALYSIS.md`](mods/konchelga_radio/evidence/run62/ANALYSIS.md),
+разбор прогона — [`run63/ANALYSIS.md`](mods/konchelga_radio/evidence/run63/ANALYSIS.md) (+ `summary.json`);
+слой **v0.47.0** не менялся (`audio.rpf` `54db809d…3ef6`), `session 123 CLOSED`, `archive_unchanged=true`.
+**SIX Radio Editor — готовое окно Windows (не браузер):** `ui/six-radio-editor/release/SIX-Radio-Editor.exe`
+(portable x64, 93 МБ, sha256 `88636934…bbe1`; двойной клик → окно «SIX RADIO EDITOR»); вкладка **Release** подключена к
+`window.sixBridge` (Check/Build/Verify/Install/Rollback, лог, пины, `keep original loudness`), 13 локалей имени,
+иконка из URL; конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` — см.
+[`ui/README.md`](ui/README.md).
 - **SIX Radio Editor, ступень 2 + Electron-мост (сессия 120):** `editor_build.py` (сборка слоя из `six.radio.source/1`
   и бандла `six.radio.project/1`: AWC, объекты, `BankSizes`, ZMT, иконка 768→512, локали, install/rollback `vodka`/`custom`),
   адаптер ступени 2, `ui/six-radio-editor/{bridge-core,preload,desktop}.cjs`; `session.py tests` 309 OK, node 12/12,
@@ -206,11 +206,14 @@ foggy снова), по желанию PM; после закрытия — `fini
   пины `trackid`, чекбокс «оригинал»), `projectBundle` (`six.radio.project/1`), модалки «Translations & loudness»
   (13 локалей) и «Icon from URL» (768×768 PNG). Проверено: tsc 0 ошибок, `npm run build` OK, node 12/12, бандл
   прогнан `editor_build.py plan --project` → `ok: true`. GUI-прогон Electron — за владельцем.
-- [x] **Прогон 62 + лечение дублей (сессии 121–123):** хуки v0.13.0/проба v0.42.0 сняли полную логику MOBLAND и
-  миллисекундную гонку; причина доказана, хуки v0.14.0 (ранний коммит истории на входе `state5_eval`, opt-out
-  `KONCHELGA_NO_FIX=1`) установлены, `session 123 READY` — короткий проверочный прогон 63 за владельцем.
-- [ ] **После прогона 63:** закрыть D81 (`evidence/run63/ANALYSIS.md`); свои джинглы/перебивки (по желанию); перенос
-  AWC из временного хоста `flash_fm.rpf` в финальный собственный `.rpf` пак; покрытие `VOICE_WATCH`; A2 (D66) при рецидиве.
+- [x] **Прогоны 62–63 + лечение дублей (сессии 121–123):** причина доказана, хуки v0.14.0 (ранний коммит истории на
+  входе `state5_eval`, opt-out `KONCHELGA_NO_FIX=1`) подтверждены прогоном 63 (`CLOSED VALID`): `fix_commit` 11/11
+  вели к следующему по TL треку, дублей 0 (D81 закрыт, `evidence/run63/ANALYSIS.md`).
+- [x] **SIX Radio Editor — готовый Windows EXE:** `ui/six-radio-editor/release/SIX-Radio-Editor.exe` (portable, окно
+  Electron, не браузер; sha256 `88636934…bbe1`), конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json`;
+  см. `ui/README.md`. Осталось: GUI-прогон Build/Install/Rollback владельцем и перевод старых русских подписей наброска.
+- [ ] **Дальше:** свои джинглы/перебивки (по желанию); перенос AWC из временного хоста `flash_fm.rpf` в финальный
+  собственный `.rpf` пак; покрытие `VOICE_WATCH`; A2 (D66) при рецидиве; другие лаунчеры (профили целей).
 
 [Дорожная карта и стены](docs/KONCHELGA_ROADMAP.md) · [Полная картина](docs/RADIO_FULL_PICTURE.md) · [Другие моды](docs/ROADMAP.md)
 

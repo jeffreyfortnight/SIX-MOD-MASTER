@@ -1309,3 +1309,26 @@ SIX Radio Editor, плюс задача расширения UI колеса, е
   bridge-core.test.cjs` 12/12, ZIP по структуре `projectBundle` → `editor_build.py plan --project` `ok: true`
   (`trackid 1013`, `nameLocales`, `original_loudness`, `pins`). GUI-запуск Electron и реальные build/install из
   интерфейса не выполнялись; перевод старых русских подписей наброска на английский — следующий шаг UI.
+
+### 20.6 Прогон 63 `CLOSED VALID` — дубли побеждены; портативный EXE редактора (сессия 123, 25.12.2026)
+
+- **Итог run 63 (`evidence/run63/ANALYSIS.md`, `summary.json`, `scripts/run63_metrics.py`):** хуки v0.14.0 26/26
+  `ok(0)`, `# fix early_commit=1`, проба v0.42.0, VISE `loaded=2, failed=0`, запись 464.7 с; слой v0.47.0 не менялся
+  (`archive_unchanged=true`). Владелец: «Мы победили дубли. Картина выглядит идеальной».
+- **11 `fix_commit` (PM 6, MOB 5):** в каждом `f3ab=0`, `cat_h=0x2be42a81`, `p310→0`, `ringT` голова→стартовавший
+  трек; следующий `seq_pick` (15–265 мс) выбрал `list[(i+1)%3]` TL — `successor_ok 11/11`, **дублей 0** (run 62:
+  10 из 16 окон). Поздние вызовы `0x1733E70` (MOB 3 × `caller=0x1270e6`) уже с `p310=0` → no-op. `kill(7)` 10/10,
+  `kill(2)`=0, `track_select` наших = 0.
+- **Слух ↔ логи** (сдвиг часов владельца ≈76 с): MOB foggy (окно `45 813`–`113 985`, слышал ~35 с) → lust_for_life
+  `113 860`–`413 953` (300.093 с ≈ полная 300.141) → starburster до закрытия; PM (переключение ≈2:00): rayskiye
+  (окно `95 219`–`233 922`, 138.703 с ≈ полная 138.513) → beamer_boy `233 735`–`413 860` (180.125 с ≈ полная
+  180.094; «5:35» владельца = hooks 5:38) → budu_tvoim_pesikom `413 828`–`471 047` (57.2 с до закрытия 6:35).
+  Стартовые короткие окна 4.9/2.8/2.9 с и первый слот foggy 68.2 с — штатная перестройка потоков движка при
+  тюнинге (не дубли; как 4.9-секундное окно run 62), после стабилизации все треки полной длины.
+- **SIX Radio Editor — готовое окно Windows:** `npx electron-builder --win --x64` (в окружении WorkBuddy сняты
+  `ELECTRON_RUN_AS_NODE`/`NODE_OPTIONS`) → portable **`ui/six-radio-editor/release/SIX-Radio-Editor.exe`** (93 028 608 Б,
+  sha256 `88636934…bbe1`, `release/SHA256.txt` обновлён; exe/`win-unpacked/`/`builder-debug.yml` в `.gitignore`).
+  Смоук: portable EXE и `win-unpacked\SIX Radio Editor.exe` открывают окно «SIX RADIO EDITOR» (`Responding=True`),
+  закрытие чистое. Конфиг моста `%LOCALAPPDATA%\SIX Radio Editor\bridge-config.json` (`toolsDir`, `pythonPath` =
+  Python 3.10) — `info` `toolsReady=true, pythonReady=true`, `targets` ok из чужого cwd. Build/Install/Rollback из GUI
+  ещё не запускались (нужен закрытый клиент).

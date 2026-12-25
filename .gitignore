@@ -91,3 +91,8 @@ desktop.ini
 !mods/konchelga_radio/evidence/run48/logs/**
 !mods/konchelga_radio/evidence/run49/logs/**
 out/
+
+# SIX Radio Editor local packaging output (portable EXE / unpacked build not tracked; rebuilt by build-windows.cmd)
+ui/six-radio-editor/release/SIX-Radio-Editor.exe
+ui/six-radio-editor/release/win-unpacked/
+ui/six-radio-editor/release/builder-debug.yml
