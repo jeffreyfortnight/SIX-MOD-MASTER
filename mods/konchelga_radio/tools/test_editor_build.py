@@ -233,6 +233,24 @@ class TargetAndPathSafetyTests(unittest.TestCase):
         self.assertIn("staging manifest missing", str(cm.exception))
         self.assertFalse(mods.exists())
 
+    def test_vicerpf_failure_summary_reports_reason_code_and_lock_hint(self):
+        locked = {"output_tail": "note: x\nwarning: y\n"
+                                 "error: moving C:/m/vicerpf/packages/Konchelga FM native demo aside: "
+                                 "Отказано в доступе. (os error 5) (access refused: the file may be open in the game "
+                                 "or another program, or read-only)\n"}
+        reason, code, hint = eb._vicerpf_failure_summary(locked)
+        self.assertEqual(code, "target_locked")
+        self.assertTrue(reason.startswith("moving C:/m/vicerpf/packages/Konchelga FM native demo aside"))
+        self.assertNotIn("error:", reason.lower())
+        self.assertIn("File Explorer", hint)
+        reason2, code2, hint2 = eb._vicerpf_failure_summary({"output_tail": "error: mod manifest version mismatch"})
+        self.assertEqual((reason2, code2, hint2), ("mod manifest version mismatch", "vicerpf_failed", ""))
+        reason3, code3, _ = eb._vicerpf_failure_summary({"output_tail": ""})
+        self.assertEqual((reason3, code3), ("", "vicerpf_failed_unknown"))
+        long_reason, _, _ = eb._vicerpf_failure_summary({"output_tail": "error: " + "x" * 900})
+        self.assertEqual(len(long_reason), 500)
+        self.assertTrue(long_reason.endswith("..."))
+
     def test_cli_install_without_closed_prints_json_exit2(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):

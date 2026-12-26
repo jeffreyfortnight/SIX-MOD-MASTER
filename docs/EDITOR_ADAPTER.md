@@ -219,6 +219,10 @@ CLI: `targets | plan | build | verify | install | rollback | import-layer | list
   state-файл на цель (переживают перезапуск редактора).
 - `vicerpf mod install` (атомарен), затем post-install read-back через vicerpf: `cat`/`convert`/`verify` + сверка
   BC7 с PIL, `mods.json`, `packlist_rel.txt`, AWC побайтно, метки 13 локалей, ZMT, иконки → `ALL_PASS`.
+- Ненулевой код `vicerpf mod install`: `_vicerpf_failure_summary` берёт последнюю строку `error:` из вывода
+  vicerpf, ставит отчёту `code` (`target_locked` при `access refused`/`os error 5|32` — папку старого пакета
+  или архив держит другое приложение, например окно Проводника; иначе `vicerpf_failed`), `error` с причиной и
+  `hint` (что закрыть); `code`/`reason` пишутся в журнал (`install_failed_vicerpf`).
 - `rollback` переустанавливает сохранённый предыдущий пакет (или `vicerpf mod uninstall`, если до этого пакета не
   было) и проверяет установленные архивы против него.
 - `verify` — read-only read-back установленного архива против ожидаемого staging/пакета; `targets` — read-only

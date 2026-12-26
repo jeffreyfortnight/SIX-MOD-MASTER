@@ -3275,6 +3275,25 @@ def _run_vicerpf_mod(vicerpf: Path, args: list[str], *, action_label: str, progr
     return {"ok": r.returncode == 0, "returncode": r.returncode, "output_tail": out_txt[-4000:]}
 
 
+def _vicerpf_failure_summary(vi: dict[str, Any]) -> tuple[str, str, str]:
+    """(reason, code, hint) from a failed vicerpf run: its last error line, a stable code, an actionable hint."""
+    tail = str(vi.get("output_tail") or "")
+    lines = [ln.strip() for ln in tail.splitlines() if ln.strip()]
+    err_lines = [ln for ln in lines if ln.lower().startswith("error:")]
+    reason = err_lines[-1] if err_lines else (lines[-1] if lines else "")
+    reason = re.sub(r"^error\s*:\s*", "", reason, flags=re.I)
+    if len(reason) > 500:
+        reason = reason[:497] + "..."
+    low = reason.lower()
+    if any(s in low for s in ("access refused", "access is denied", "os error 5", "os error 32",
+                              "being used by another process", "отказано в доступе")):
+        return reason, "target_locked", (
+            "the installed package folder or a deployed archive is locked by another program — close File "
+            "Explorer windows and other apps opened inside the VODKA mods folder (mods\\vicerpf\\packages, "
+            "mods\\rpf), then retry")
+    return reason, ("vicerpf_failed" if reason else "vicerpf_failed_unknown"), ""
+
+
 def install_layer(staging_dir: Path, *, profile: str = "vodka",
                   custom_mods_dir: Path | str | None = None, layer: str | None = None,
                   closed: bool = False,
@@ -3371,15 +3390,18 @@ def install_layer(staging_dir: Path, *, profile: str = "vodka",
 
     if not vi["ok"]:
         # vicerpf install is all-or-nothing; never overwrite a prior good rollback point on failed install.
-        _journal(sdir, mods_dir, "install_failed_vicerpf", {"rc": vi["returncode"]})
+        reason, vi_code, hint = _vicerpf_failure_summary(vi)
+        _journal(sdir, mods_dir, "install_failed_vicerpf", {"rc": vi["returncode"], "code": vi_code, "reason": reason})
+        err = ("vicerpf mod install failed: " + reason if reason
+               else "vicerpf mod install failed (target folder left unchanged by vicerpf)")
         report = {
-            "ok": False, "action": "install", "stage": "vicerpf_install",
+            "ok": False, "action": "install", "stage": "vicerpf_install", "code": vi_code,
             "target": target, "staging_dir": str(staging_dir), "version": man["version"],
             "vicerpf_result": vi, "game_folder_untouched": game_untouched, "loader_untouched": loader_untouched,
             "rollback_available": bool((prev_state or {}).get("rollback_available")),
-            "mod_check": mc, "error": "vicerpf mod install failed (target folder left unchanged by vicerpf)",
+            "mod_check": mc, "error": err, "hint": hint,
         }
-        raise BuildFailure("vicerpf mod install failed", report)
+        raise BuildFailure(err, report)
 
     # Install landed in vicerpf: record rollback point BEFORE running our read-back gate.
     st_now = dict(prev_state or {})

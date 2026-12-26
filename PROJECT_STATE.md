@@ -1,26 +1,37 @@
 # Состояние проекта
 
 Живой снимок «сейчас» (без истории); история по сессиям — [CHANGELOG.md](CHANGELOG.md) (свежие) и
-[CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) (сессии 1–127), стены и реестр опровергнутого —
+[CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) (сессии 1–128), стены и реестр опровергнутого —
 [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md), техническая картина —
 [docs/RADIO_FULL_PICTURE.md](docs/RADIO_FULL_PICTURE.md), индекс прогонов —
 [mods/konchelga_radio/evidence/README.md](mods/konchelga_radio/evidence/README.md).
 
-## Сейчас (сессия 128, 26.12.2026)
+## Сейчас (сессия 129, 26.12.2026)
 
 - **Радио работает, дубли побеждены (без изменений).** Прогон **63** — `CLOSED VALID`: хуки **v0.14.0**
   (`fc59bed2…116a`, 26/26 `ok(0)`, `# fix early_commit=1`), проба v0.42.0, VISE `loaded=2, failed=0`;
   **11 строк `fix_commit`** (PM 6, MOB 5) → `successor_ok 11/11`, **дублей 0**, `kill(7)` 10/10,
   `kill(2)=0`; владелец: «Мы победили дубли. Картина выглядит идеальной». Разборы:
   `evidence/run63/ANALYSIS.md`, `evidence/run62/ANALYSIS.md`; **D81 закрыт**.
-- **Установлено в VODKA:** слой **`0.48.359212013`** (41 файл) — собран владельцем в сессии 126 на
-  старой базе v0.47.0 (POSHLAYA MOLLY + MOBLAND) + своя станция KONCHELGA; третья станция
-  подтверждена в игре, всего **27 станций на колесе** (логи не снимались). `audio.rpf` SHA
-  `b6a4028268b86a20ed99c2ecefde59ae204f92108d6e161b79defb5d6d24153c`. `session.py check` →
-  `STATUS: OK`; проба и хуки после `finish` прогона 63 выключены (`.disabled`), loader и VISE активны.
-  В сессии 128 игра, VODKA и `work/base-layer-v0.47.0` не трогались.
-- **Ступень 3 «полный контроль над модом» — реализовано в коде, офлайн-тесты зелёные, игрового
-  пилота ещё не было:**
+- **Установлено в VODKA (сессия 129):** слой **`0.48.360022722`** (`Konchelga FM native demo`,
+  36 файлов) — **чистый сток 1.0.2 + KONCHELGA (5 треков, music-only)**, собран из GUI редактора;
+  заменил `0.48.359212013` (41 файл, база v0.47.0 + PM/MOBLAND + KONCHELGA, 27 станций на колесе —
+  подтверждено владельцем в сессии 126). Установка — `editor_build.py install`: бэкап прежнего пакета
+  вне `mods_dir` (откат доступен), `vicerpf mod install` rc=0, read-back **`ALL_PASS`** (3 мета-бинаря
+  байт-в-байт, 5 AWC по sha256/joaat, 13 локалей, ZMT 25 станций = сток 24 + KONCHELGA, иконка; папка
+  игры и loader не тронуты); `audio.rpf` 28 579 303 920 Б, `data.rpf` 486 401 520 Б, `ttdb_ui.ttpf`
+  845 316 608 Б. **В игре ещё не проверено** (пилот за владельцем; ожидание — 25 станций на колесе,
+  PM/MOBLAND отсутствуют). Проба и хуки после `finish` прогона 63 выключены (`.disabled`), loader и
+  VISE активны.
+- **Сбой установки из GUI 26.12, причина:** обе попытки (`0.48.360021000`, `0.48.360022722`) падали на
+  `vicerpf mod install` (rc=1): `moving ...\mods\vicerpf\packages\Konchelga FM native demo aside:
+  access refused (os error 5)` — папку старого пакета держало окно Проводника (17 directory-handle,
+  вкладки в подпапках пакета). Окно закрыто → установка прошла. Диагностика в `editor_build.py`:
+  `_vicerpf_failure_summary` → код `target_locked` (или `vicerpf_failed`), `error` с последней строкой
+  `error:` vicerpf, `hint` (закрыть окна Проводника в `mods\vicerpf\packages` / `mods\rpf`), то же в
+  журнале; тест `test_vicerpf_failure_summary_reports_reason_code_and_lock_hint`.
+- **Ступень 3 «полный контроль над модом» — код готов, слой `0.48.360022722` собран и установлен,
+  игрового пилота ещё не было:**
   - **Чистый сток вместо v0.47.0.** Новый `mods/konchelga_radio/tools/stock_base_layer.py` собирает
     из игры (только чтение) `work/base-layer-stock`: 30 стоковых файлов (music_common `2400fd0e…ae08`
     11 030 779 Б, sounds_common `6ee6638a…6a7d` 15 574 463 Б, BankSizes `bacbfd62…c5e4` 399 540 Б,
@@ -53,7 +64,10 @@
     стоковые иконки, манифест `baseLayer 1.0.2`; runtime пересобран и проверен `verify_stock_layer`
     (OK). `release-dist/` пересобран 26.12.2026: ZIP `f214584e…0c24`, Setup `4c6850f1…cbeb3`, EXE
     `a0b2449f…24d0` (`SHA256.txt`); упакованный `resources/runtime/base-layer` проверен
-    `verify_stock_layer` (30 файлов, 141, 24 иконки). **GUI нового EXE не запускался.**
+    `verify_stock_layer` (30 файлов, 141, 24 иконки). Владелец запускал EXE сессии 128: сборка слоя
+    `0.48.360022722` из GUI прошла. В сессии 129 `prepare:runtime` обновлён после правки
+    `editor_build.py` (диагностика установки); `release-dist/` не пересобирался (EXE занят
+    запущенным редактором).
 - **Проверено в сессии 128 (запуском):** `session.py tests` (Python 3.10) — **Ran 202 tests, OK
   (skipped=56)** (новый `test_stage3_stock.py` — 17 тестов: верификация стока, синтез `class-16`,
   якоря стока, канонические метки, отказы импорта, кандидаты, retarget/preview, round-trip
@@ -62,6 +76,10 @@
   prepare:runtime` — OK; `tools/repo_guard.py` — PASS; `stock_base_layer.py --verify-only
   --no-mod-check` — OK; импорт v0.47.0 + сборка импортированного проекта (CLI) — OK. **GUI
   приложения не запускался** (Electron-окно, кнопки импорта/сборки — за владельцем).
+- **Проверено в сессии 129 (запуском):** повтор `vicerpf mod install` — причина сбоя (см. выше);
+  `editor_build.py install` — rc=0, read-back `ALL_PASS`; `test_editor_build.py` — 19 OK; `node --test
+  bridge-core.test.cjs` — 30/30; `session.py tests` — **Ran 203 tests, OK (skipped=56)**;
+  `prepare:runtime` — OK; `tools/repo_guard.py` — PASS. Пересборка `release-dist` не делалась.
 - **Цель:** новые радиостанции (не замена стоковых), играющие через нативный аудиодвижок игры; с
   сессии 128 редактор собирает мод только из выбранных станций проекта на чистом стоке.
 
@@ -155,7 +173,7 @@ D1–D81 (`docs/KONCHELGA_ROADMAP.md`); повторно не проверять
   момент фактического включения — наблюдения run 59; после `flags_byte=3` и лечения v0.14.0 не
   воспроизводились как проблема, отдельно не перепроверялись.
 - **Колесо > 27 и ступень 3** (сборка на чистом стоке, импорт/отключение/удаление/правка станций) в
-  игре не проверялись; нужен пилот владельца.
+  игре не проверялись; слой `0.48.360022722` установлен (сессия 129) — нужен пилот владельца.
 
 ## Артефакты и откат
 
@@ -193,11 +211,12 @@ D1–D81 (`docs/KONCHELGA_ROADMAP.md`); повторно не проверять
 
 ## Следующий шаг
 
-1. **Игровой пилот ступени 3 (владелец):** пересобрать `SIX RADIO EDITOR` (`build-windows.cmd` или
-   `npm run build` + electron-builder), в «Мои радиостанции» → «Импортировать станции…» выбрать
-   установленный пакет VODKA `Konchelga FM native demo` (PM, MOBLAND, KONCHELGA), снять с сборки
-   PM и MOBLAND, собрать слой и установить. В игре проверить: KONCHELGA играет, лишних станций на
-   колесе нет (24 стоковых + 1 = 25). Затем — правка трека/иконки и возврат PM/MOBLAND импортом.
+1. **Игровой пилот ступени 3 (владелец):** слой `0.48.360022722` (сток 1.0.2 + KONCHELGA, 5 треков)
+   уже установлен в VODKA (сессия 129). Запустить игру через VODKA и проверить: на колесе 25 станций
+   (24 стоковых + KONCHELGA), KONCHELGA играет все 5 треков (music-only), PM/MOBLAND нет; при сбое —
+   «Откатить» в редакторе (бэкап `0.48.359212013`). Затем — правка трека/иконки, импорт станций и
+   возврат PM/MOBLAND импортом; пересборка `release-dist` (`build-windows.cmd`) подхватит диагностику
+   установки.
 2. **По желанию/позже:** свой `.rpf` пак вместо временного хоста `flash_fm.rpf`; профили других
    лаунчеров; подпись кода (Authenticode); свои джинглы/перебивки; перевод названий на 13 локалей;
    колесо > 27.

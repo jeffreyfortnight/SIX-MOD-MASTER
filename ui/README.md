@@ -9,7 +9,8 @@
 
 `six-radio-editor/release-dist/` (вне git; `build-windows.cmd`): `SIX RADIO EDITOR\SIX Radio Editor.exe`,
 `SIX-Radio-Editor-win-x64.zip`, `SIX-Radio-Editor-Setup.exe` (NSIS, без подписи), `SHA256.txt` — пересобраны
-26.12.2026 (сессия 128: ZIP `f214584e…0c24`, Setup `4c6850f1…cbeb3`, EXE `a0b2449f…24d0`). В
+26.12.2026 (сессия 128: ZIP `f214584e…0c24`, Setup `4c6850f1…cbeb3`, EXE `a0b2449f…24d0`; в сессии 129
+обновлён только `build-resources/runtime`). В
 `resources/runtime/`: 12 Python-модулей сборщика, **чистый сток 1.0.2** (30 файлов, `class-14` 141, колесо
 24), **`vicerpf` v0.13.0**, `editor_library.json` (24 стоковые станции), `assets/stock-icons/` (24 иконки
 256×256), `runtime-manifest.json`.
@@ -35,10 +36,11 @@
 (Chromium + станции), `staging-builds/`, `cache/` (+ `preview/` Ogg Opus), `downloads/`, `tools/`,
 `state/` (+ `imported-awc/` — готовые AWC импорта), `backups/`.
 
-Проверено (сессия 128, офлайн): `tsc` 0, `npm run build` OK, bridge 30/30, `session.py tests` 202 OK
-(skipped=56), `prepare:runtime` OK, `repo_guard` PASS; ранее — NSIS `/S /D=` + деинсталляция rc=0,
-Playwright-смоук EXE 0.2.0 (`SMOKE_ALL_OK`), установка из GUI владельцем (`0.48.359212013`, 27 на колесе).
-**Не проверено:** GUI сессии 128 (импорт/сборка/прослушивание) и пересборка `release-dist`; колесо > 27.
+Проверено (сессия 129): `test_editor_build` 19 OK, bridge 30/30, `session.py tests` 203 OK
+(skipped=56), `prepare:runtime`, `repo_guard` PASS, `editor_build install` → `ALL_PASS`
+(`0.48.360022722` установлен); ранее — `tsc` 0, build, NSIS, смоук EXE, сборка из GUI владельцем
+(установка падала: окно Проводника, `os error 5`).
+**Не проверено:** игровой пилот ступени 3, GUI импорта/прослушивания, колесо > 27.
 
 ## Разработка
 

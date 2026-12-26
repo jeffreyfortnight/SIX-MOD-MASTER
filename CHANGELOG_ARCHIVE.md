@@ -1,9 +1,89 @@
-# CHANGELOG — архив (сессии 1–127)
+# CHANGELOG — архив (сессии 1–128)
 
 Архив истории сессий и прогонов проекта SIX MOD MASTER. Не читать на старте сессии: актуальные записи —
 в [CHANGELOG.md](CHANGELOG.md), снимок состояния — в [PROJECT_STATE.md](PROJECT_STATE.md).
 Сессии 1–120 перенесены без изменений при уборке сессии 127 (25.12.2026); сессия 127 — при обновлении
-архива в сессии 128 (26.12.2026).
+архива в сессии 128 (26.12.2026); сессия 128 — при обновлении архива в сессии 129 (26.12.2026).
+
+## Сессия 128 (25–26.12.2026) — ступень 3 «полный контроль над модом»: чистая стоковая база, сборка с нуля, импорт локальных сборок, прослушивание AWC; игра и VODKA не трогались
+
+- **Продолжение после обрыва:** предыдущий агент остановился посреди ступени 3 — в рабочей копии лежали
+  незакоммиченные `stock_base_layer.py`, правки `editor_build.py` (+1158 строк), `editor_adapter.py`,
+  `bridge-core.cjs`, новый `editor_library.json` и собранный `work/base-layer-stock`. Старые тесты
+  ожидали v0.47.0 (16 падений), UI/упаковка/документы не были обновлены. Всё доведено до целого
+  состояния и закоммичено одним набором.
+- **Чистый стоковый базовый слой (`mods/konchelga_radio/tools/stock_base_layer.py`, новый, standalone):**
+  читает игру только на чтение, кэширует стоковые бинарники в `work/stock-base` (SHA-256 закреплены:
+  music_common `2400fd0e…` 11 030 779 Б, sounds_common `6ee6638a…` 15 574 463 Б, BankSizes `bacbfd62…`
+  399 540 Б, ZMT `4205b874…` 1808 Б), конвертит 13 локалей `global`/`trackid` через официальный
+  `vicerpf convert` в JSON с каноническими `0xXXXXXXXX`-ключами, собирает `work/base-layer-stock`
+  (30 файлов, пакет `Konchelga FM native demo` `1.0.2`, `class-14` 141, колесо 24, ZMT 24) и
+  `editor_library.json` (24 стоковые станции: hash-метка, `name`/`name_ru`, `wheel_pos`, `tracks: []`,
+  иконка `assets/stock-icons/<name64>.png`); 24 иконки 256×256 из `ttdb_ui.ttpf` — в `work/stock-icons`
+  (вне git); `verify_stock_layer` — fail-closed проверка чистоты (файлы, SHA, отсутствие
+  AWC/PNG/бинарных `.zldbmt`, запрет хэшей PM/MOBLAND/KONCHELGA/OUR_C30/C31, сверка библиотеки).
+- **Сборка с нуля на чистом стоке (`editor_build.py`):** `DEFAULT_BASE_STAGING = work/base-layer-stock`;
+  `class-16` синтезируется `build_station_class16` (408 Б, `flags_byte=3`, 19 слотов → TL, пары
+  (178, 10485), +0x18 → music-only class-30; якоря `STATION_HEADER_EXT`/`SILENT_PAIR_ROW` проверены на
+  стоке), PM-шаблон `0xEC536D31` больше не читается; music-only class-30/31 добавляется на чистый сток
+  (на v0.47.0 переиспользуется); подписи `_canon_label_map`/`canon_label_key` понимают и hex-, и
+  именованные ключи `vicerpf ≥0.13`; `class-16` в ZMT/sounds/BankSizes переносятся на чистый сток;
+  0 станций → `project_empty` до касания цели. Предупреждение колеса — по фактическому числу станций
+  на колесе (`WHEEL_PROVEN_TOTAL = 27`, сессия 126).
+- **Импорт локальных сборок:** `import-layer` (только чтение исходной папки) находит не-стоковые
+  `class-16`, читает имя и 13 локалей, иконку PNG, треки (заголовок/исполнитель/trackid/длительность
+  из AWC-гейтов), копирует готовые AWC в `<home>/state/imported-awc/<sha256>.awc`;
+  `list-import-candidates` (пакеты VODKA `mods/vicerpf/packages`, сборки редактора, бэкапы);
+  `awc-preview` (декодер AWC → Ogg Opus в `cache/preview`); в `editor_adapter.py` — `awcRef`-треки
+  (`path audio/NNN.awc`, 64 hex SHA-256, файл в ZIP необязателен); в `build_layer` — `--imported-awc-dir`,
+  `retarget_awc` (патч cid/sid + MK_TRACKID при неизменных Opus-байтах, полные гейты заново) и
+  `retarget_cached_awc` (кэш), ffmpeg требуется только для не-импортированных треков. Проверено на
+  `work/base-layer-v0.47.0`: импорт PM + MOBLAND (6 треков, 43.7 МБ), сборка импортированного проекта —
+  38 файлов, `vicerpf mod check` 0 ошибок, треки 1003/1005/1006/1008/1010/1012; `list-import-candidates`
+  нашёл установленный пакет `Konchelga FM native demo` `0.48.359212013` и бэкапы.
+- **Мост и UI:** `bridge-core.cjs` — `listImportCandidates`, `importLayerStations` (запрет перекрытия
+  layer/store/стока), `awcPreview` (проверка пути и размера preview-файла), `_resolveBaseStaging`
+  (не берёт v0.47.0), `library()` (стоковые иконки из `work/stock-icons`/`runtime`); `preload.cjs`/
+  `desktop.cjs` — три новых IPC-канала. UI: «Мои радиостанции» — «В сборке: X из Y», перемещение
+  станций (порядок = колесо), бейдж «импорт», кнопка и диалог «Импортировать станции…» (кандидаты,
+  выбор папки, пересканирование, итог и предупреждения), 24 стоковые станции — справочный список
+  (без треков, с позицией колеса); «Редактор» — импортированные треки играют через `awcPreview`
+  (Blob в Player, без хранения аудио в браузере), `projectBundle` кладёт `awcRef`-треки без
+  аудиофайлов; Release — «24 стоковых + отмеченные станции проекта», тексты под чистый сток;
+  RU/EN — новые ключи (`imp.*`, `lib.import*`, `lib.buildCount`, `rel.baseLine`, `base.noTracks` …).
+- **Упаковка:** `scripts/prepare-runtime.mjs` — чистый сток (проверка имени, версии 1.0.2, 30 файлов,
+  запрет `.awc/.png/.zldbmt` в манифесте), 24 стоковые иконки в `runtime/assets/stock-icons`,
+  `editor_library.json` (24 станции), `runtime-manifest.json` (`baseLayer 1.0.2`, `stockStations`,
+  `stockIcons`), self-check проверяет `STOCK_WHEEL_COUNT`/`WHEEL_PROVEN_TOTAL`; runtime пересобран,
+  `verify_stock_layer` на нём — OK. `release-dist/` пересобран 26.12.2026 (`electron-builder` +
+  `pack-dist.mjs`): ZIP `f214584e…0c24`, Setup `4c6850f1…cbeb3`, EXE `a0b2449f…24d0`; упакованный
+  `resources/runtime/base-layer` проверен `verify_stock_layer` (30 файлов, 141, 24 иконки).
+- **Тесты:** `test_editor_library.py` переписан под сток (24 станции, 141 class-14, иконки 256×256,
+  метки en/ru); `test_editor_adapter.py`/`test_editor_build.py` переведены на чистый сток (trackid
+  1003/1005/1006/1008…, колесо 24000/25000, `class-14` 143, ZMT 26, нет `wheel_capacity_unproven`
+  для 26); `AwcGateTests` строят AWC своим энкодером (ffmpeg); новый `test_stage3_stock.py` — 17
+  тестов (верификация/порча стока, библиотека со старыми станциями, синтез `class-16`, якоря стока,
+  канонические метки, отказы импорта, `list_import_candidates`, retarget/Ogg/`preview_imported_awc`,
+  round-trip build→import→rebuild с кэшем); `bridge-core.test.cjs` — библиотека стока, 3 новых
+  метода моста (валидация/overlap/containment/fail-closed), план на реальной стоковой базе даёт
+  trackid 1003; 30/30.
+- **Документы:** `AI_CONTEXT.md`, `PROJECT_STATE.md`, `CHANGELOG_ARCHIVE.md` (сессия 127 перенесена),
+  `docs/KONCHELGA_ROADMAP.md`, `docs/EDITOR_ADAPTER.md`, `ui/six-radio-editor/README.md`,
+  `mods/konchelga_radio/README.md`, `docs/TOOLS.md`, `ui/README.md`, `docs/WORK_HYGIENE.md`,
+  `docs/GAME_ENVIRONMENT.md`, `README.md`, `evidence/README.md` — актуализированы под чистый сток и
+  ступень 3; в пределах лимитов `tools/repo_guard.py`.
+- **Проверено запуском:** `session.py tests` (Python 3.10) — **Ran 202 tests, OK (skipped=56)**;
+  `node --test bridge-core.test.cjs` — **30/30**; `npx tsc --noEmit` — 0; `npm run build` — OK;
+  `npm run prepare:runtime` — OK; `stock_base_layer.py --verify-only --no-mod-check` — OK;
+  `tools/repo_guard.py` — PASS; `python -m unittest discover -s tools` — 9 OK; CLI-сценарии
+  `import-layer`, `awc-preview`, `list-import-candidates`, `build --project` (импорт) — OK;
+  `probe_offset_audit.py` и Rust-тесты пробы — без изменений (не трогались).
+- **Не делалось:** игра/VODKA/`work/base-layer-v0.47.0` не изменялись, прогонов не было; GUI редактора
+  (кнопки импорта/сборки, прослушивание) не запускался; игровой пилот ступени 3 — за владельцем.
+- **Гигиена `work/`:** `tools/work_hygiene.py` теперь всегда защищает `work/stock-icons` (плюс
+  `base-layer-*`, `stock-base`, `cache`); dry-run после этого показывает только старые черновики в корне
+  `work/` (`probe_*.py`, `zmt_debug/` ~1.9 ГБ, `zmt_real/`, `stock_fetch_*`, `stock_stage_*`,
+  `stock-base-*.json/log`) — их можно удалить `--apply` (не выполнялось).
 
 ## Сессия 127 (25.12.2026) — идеальный порядок: уборка мусора, дубликатов и мёртвого кода, актуальные документы, анти-регресс-страж и CI
 
