@@ -389,6 +389,20 @@ class ImportRoundTripTests(unittest.TestCase):
                                   imported_awc_dir=store, work_parent=work, run_external_check=False)
             self.assertTrue(rep1["ok"], rep1.get("error"))
             self.assertEqual(rep1["audio"]["cache_misses"], 1)
+            # Crash fix (sessions 39, 129): class-16 must be 4-byte aligned in music_common data; clean stock
+            # data_len % 4 == 3, so the appended region starts with a zero pad byte.
+            stock_mc = eb.na.Meta((STAGING / ea.MUSIC_RES).read_bytes(), "stock-music")
+            mc = eb.na.Meta((out1 / ea.MUSIC_RES).read_bytes(), "rebuilt-music")
+            align = rep1["music_common"]["class16_align"]
+            self.assertEqual(align["pad_head"], (-len(stock_mc.data)) % 4)
+            self.assertEqual(len(mc.data) % 4, 0)
+            c16 = [o for o in mc.objects if o.cls == 16]
+            self.assertTrue(all(o.off % 4 == 0 for o in c16), [hex(o.off) for o in c16 if o.off % 4])
+            st_row = rep1["music_common"]["stations"][0]
+            st_o = next(o for o in c16 if o.hash == int(st_row["hash"], 16))
+            self.assertEqual((st_o.off % 4, st_row["data_off"]), (0, "0x%x" % st_o.off))
+            self.assertEqual(struct.unpack_from("<I", mc.data, st_o.off + 0x178)[0], 1)
+            self.assertEqual(rep1["music_common"]["class16_align"]["all_class16_aligned"], True)
 
             imp = eb.import_layer_stations(out1, STAGING, store_dir=store)
             self.assertTrue(imp["ok"])

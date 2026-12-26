@@ -1413,8 +1413,10 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
     stock) shared music-only class-31/class-30 program; class-14 gets K new refs appended at its
     end (u8 count <= 255); all stock objects (except class-14 growth) and all stock ext rows are
     byte-identical (offsets at/after insert shift by +4*K). Stock `data` is byte-packed (stock
-    data_len % 4 may be 3 and stock relocs sit at all byte alignments), so appended objects are
-    packed directly at len(data) with exact byte-offset relocations `8 + obj_off + rel_off`.
+    data_len % 4 may be 3 and stock relocs sit at all byte alignments), so the appended region is
+    first padded with 1–3 zero bytes to a 4-byte boundary: class-16 must sit at data off % 4 == 0
+    (parser 0xF3D620 rounds the pointer up; sessions 39/129), and all new object sizes are multiples
+    of 4, so every new object is 4-byte aligned. Relocations are exact byte offsets `8 + obj_off + rel`.
     """
     m = na.Meta(raw, "stage2-base-music")
     if m.schema != na.SCHEMA_MUSIC:
@@ -1561,6 +1563,17 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
         new_objs.append(("tl", sr["tl_hash"], tl_b, tl_rels))
         new_objs.append(("station", sr["st_hash"], st_bytes, list(EXPECTED_ST_REL)))
 
+    # Crash fix (sessions 39, 129): the engine's class-16 parser (0xF3D620) rounds the station pointer up
+    # to 4 bytes ((ptr+7)&~3) before reading its arrays; all stock class-16 sit at data off % 4 == 0.
+    # Clean stock data is byte-packed (data_len % 4 == 3), so appending straight after it put our
+    # class-16 at off % 4 == 3 and the parser read the pair count as 0xB2000000 (crash 0x133af93, read
+    # 0x16dd00004). Pad the appended region to a 4-byte boundary with zero bytes: every new object
+    # (sizes are multiples of 4) then lands at off % 4 == 0, as on the proven v0.47.0 base (data % 4 == 0).
+    pad_head = (-len(data)) % 4
+    pad_owner = max(m.objects, key=lambda o: o.off).hash if pad_head else None
+    if pad_head:
+        data.extend(b"\0" * pad_head)
+
     obj_offs: dict[int, int] = {}
     new_index_add: list[tuple[int, int]] = []
     obj_rel_file: list[int] = []
@@ -1611,7 +1624,8 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
         if o1 is None:
             raise BuildFailure(f"music read-back: existing object lost {o0.hash:#x}")
         exp_off = o0.off + (4 * K if o0.off >= insert_at else 0)
-        exp_size = c14.size + 4 * K if o0.hash == ea.CLASS14_HASH else o0.size
+        exp_pad = pad_head if o0.hash == pad_owner else 0
+        exp_size = (c14.size + 4 * K if o0.hash == ea.CLASS14_HASH else o0.size) + exp_pad
         if (o1.off, o1.size, o1.cls) != (exp_off, exp_size, o0.cls):
             raise BuildFailure(f"music read-back: existing object header wrong {o0.hash:#x}")
         b0, b1 = m.obj_bytes(o0), after.obj_bytes(o1)
@@ -1621,12 +1635,12 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
                     and b1[c14.size:c14.size + 4 * K] == b"".join(na.p32(r) for r in st_ext_rows)
                     and b1[c14.size + 4 * K:] == b0[c14.size:]):
                 raise BuildFailure("class-14 bytes outside count/new refs changed")
-        elif b0 != b1:
+        elif b1[:len(b0)] != b0 or (exp_pad and any(b1[len(b0):])):
             raise BuildFailure(f"music read-back: existing object content changed {o0.hash:#x}")
 
     for _kind, h, b, _rels in new_objs:
         o1 = after_by_hash.get(h)
-        if o1 is None or after.obj_bytes(o1) != b or o1.off != obj_offs[h]:
+        if o1 is None or o1.off != obj_offs[h] or o1.size != len(b) or after.obj_bytes(o1) != b:
             raise BuildFailure(f"music read-back: new object {h:#x} bytes/offset mismatch")
 
     rel_after = set(after.ext_rel)
@@ -1676,6 +1690,15 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
         if any(struct.unpack_from("<II", st_b, 0x128 + 8 * i) != (music_cat_row, SILENT_PAIR_ROW)
                for i in range(10)) or struct.unpack_from("<I", st_b, 0x184)[0] != 3:
             raise BuildFailure("station class-16 pairs or flags_byte=3 invalid")
+        st_o = after_by_hash[sr["st_hash"]]
+        if st_o.off % 4:
+            raise BuildFailure(f"station class-16 {sr['st_hash']:#x} is not 4-byte aligned (data off "
+                               f"0x{st_o.off:x}): parser 0xF3D620 reads the pair count shifted (0xB2000000)")
+        if struct.unpack_from("<I", after.data, st_o.off + 0x178)[0] != 1:
+            raise BuildFailure("station class-16 +0x178 pair count is not 1")
+
+    if any(o.off % 4 for o in after.objects if o.cls == 16):
+        raise BuildFailure("music read-back: a class-16 object is not 4-byte aligned")
 
     for t in tracks_in:
         th = t["track_hash"]
@@ -1717,10 +1740,13 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
             "c30_hash": ea.hx(b43.OUR_C30_HASH), "c30_row": c30_row, "reused_existing": prog_reused,
             "c31_row": (c31_row if not prog_reused else None),
         },
+        "class16_align": {"pad_head": pad_head, "pad_owner": (ea.hx(pad_owner) if pad_owner else None),
+                          "all_class16_aligned": True},
         "all_old_objects_byte_identical_except_class14_growth": True,
         "stations": [dict(slug=sr["slug"], hash=ea.hx(sr["st_hash"]), tl_hash=ea.hx(sr["tl_hash"]),
                           wheel_pos=sr["wheel_pos"], tl_size=0x4C + 4 * len(tracks_by_station[sr["slug"]]),
-                          track_count=len(tracks_by_station[sr["slug"]])) for sr in st_runtime],
+                          track_count=len(tracks_by_station[sr["slug"]]),
+                          data_off="0x%x" % after_by_hash[sr["st_hash"]].off) for sr in st_runtime],
     }
     return out, info
 

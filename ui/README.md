@@ -38,7 +38,7 @@
 
 Проверено (сессия 129): `test_editor_build` 19 OK, bridge 30/30, `session.py tests` 203 OK
 (skipped=56), `prepare:runtime`, `repo_guard` PASS, `editor_build install` → `ALL_PASS`
-(`0.48.360022722` установлен); ранее — `tsc` 0, build, NSIS, смоук EXE, сборка из GUI владельцем
+(`0.48.360030440` установлен); ранее — `tsc` 0, build, NSIS, смоук EXE, сборка из GUI владельцем
 (установка падала: окно Проводника, `os error 5`).
 **Не проверено:** игровой пилот ступени 3, GUI импорта/прослушивания, колесо > 27.
 
