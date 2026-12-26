@@ -89,8 +89,18 @@
  *   virtual state5 handler 0x126f60 synchronously, so the commit lands before the pre-pick).
  *   Stock stations, Flash FM and type-3 companion streams are never touched. Logs one
  *   `fix_commit` row per commit. With KONCHELGA_NO_FIX=1 the plugin stays 100% read-only.
+ * Session 129/130 (v0.15.0), scope made data-driven for editor builds on the clean stock base:
+ *   - KONCHELGA_STATION 0x14F52D80u (first editor-built station on the clean stock layer) is a
+ *     built-in default of the fix/watch scope;
+ *   - any further custom station hash is read once at attach from
+ *     <runner dir>\konchelga_runtime_hooks.scope.txt (hex hashes, one per line, '#' comments),
+ *     written by SIX Radio Editor install_layer for the stations of the installed layer;
+ *   - the fix branch checks is_ours_station(sh) = OUR | MOBLAND | KONCHELGA | scope file, so an
+ *     editor build on any clean stock base gets the same early commit without a rebuild;
+ *   - a missing scope file leaves the built-in defaults only (never widens to stock stations).
  * Output:
  *   <runner dir>\konchelga_runtime_hooks.log
+ *   <runner dir>\konchelga_runtime_hooks.scope.txt (optional input, read at attach)
  *
  * Hooked RVAs:
  *   0x242ea80  class-14 station-list walk (count, our ext row 0x17FAE)
@@ -139,6 +149,10 @@
 #define MOB_TRACK1  0x034A3480u
 #define MOB_TRACK2  0x61C25322u
 #define MOB_TRACK3  0x727BC545u
+/* v0.15.0: KONCHELGA FM (editor build on the clean stock base) + data-driven scope file. */
+#define KONCHELGA_STATION 0x14F52D80u
+#define SCOPE_FILE_NAME   L"konchelga_runtime_hooks.scope.txt"
+#define MAX_SCOPE_STATIONS 64u
 
 static const uint8_t kExp0[16] = {0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x56,0x57,0x55,0x53,0x48,0x81,0xEC,0x88};
 static const uint8_t kExp1[16] = {0x41,0x57,0x41,0x56,0x56,0x57,0x55,0x53,0x48,0x83,0xEC,0x38,0x48,0x85,0xD2,0x0F};
@@ -251,6 +265,11 @@ static fn1v_t g_fix_lock_fn = NULL;
 static fn1v_t g_fix_unlock_fn = NULL;
 static int g_fix_enabled = 1;
 static uint64_t g_fix_commits = 0;
+/* v0.15.0: station hashes from <runner dir>\konchelga_runtime_hooks.scope.txt (read once at attach). */
+static uint32_t g_scope_stations[MAX_SCOPE_STATIONS];
+static uint32_t g_scope_count = 0;
+static int g_scope_file_present = 0;
+static wchar_t g_scope_path[MAX_PATH];
 /* Defined lower in this file (history ring readers); forward declarations for detour13. */
 static void* hist_lookup(void* station, uint32_t cat_hash);
 static void* hist_ring_track(void* hist);
@@ -379,6 +398,7 @@ static uint32_t scan_targets(const void* p, size_t n)
         if (v == MOB_TRACK1) mask |= 0x80u;
         if (v == MOB_TRACK2) mask |= 0x100u;
         if (v == MOB_TRACK3) mask |= 0x200u;
+        if (v == KONCHELGA_STATION) mask |= 0x400u;
     }
     return mask;
 }
@@ -395,18 +415,102 @@ static int should_log(unsigned idx)
     return 1;
 }
 
+/* v0.15.0: scope file parser. Accepts 1..8 hex digits with an optional 0x prefix. */
+static int parse_scope_hash(const char* s, size_t n, uint32_t* out)
+{
+    uint64_t v = 0;
+    size_t i = 0;
+    if (n == 0) return 0;
+    if (n > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) i = 2;
+    if (i >= n || n - i > 8) return 0;
+    for (; i < n; ++i) {
+        char c = s[i];
+        uint32_t d;
+        if (c >= '0' && c <= '9') d = (uint32_t)(c - '0');
+        else if (c >= 'a' && c <= 'f') d = (uint32_t)(c - 'a' + 10);
+        else if (c >= 'A' && c <= 'F') d = (uint32_t)(c - 'A' + 10);
+        else return 0;
+        v = (v << 4) | d;
+    }
+    *out = (uint32_t)v;
+    return 1;
+}
+
+/* Reads <runner dir>\konchelga_runtime_hooks.scope.txt once at attach. Missing/unreadable file
+ * leaves the built-in station hashes only (the fix scope is never widened to stock stations). */
+static void load_scope_file(void)
+{
+    HANDLE h;
+    char buf[4096];
+    DWORD n = 0, i;
+    wchar_t dir[MAX_PATH];
+    wchar_t* slash;
+    g_scope_path[0] = 0;
+    g_scope_count = 0;
+    g_scope_file_present = 0;
+    if (!g_log_path[0]) return;
+    wcscpy(dir, g_log_path);
+    slash = wcsrchr(dir, L'\\');
+    if (!slash) return;
+    *(slash + 1) = 0;
+    _snwprintf(g_scope_path, MAX_PATH - 1, L"%s%s", dir, SCOPE_FILE_NAME);
+    g_scope_path[MAX_PATH - 1] = 0;
+    h = CreateFileW(g_scope_path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                    NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h == INVALID_HANDLE_VALUE) { g_scope_path[0] = 0; return; }
+    g_scope_file_present = 1;
+    if (ReadFile(h, buf, (DWORD)sizeof(buf) - 1, &n, NULL) && n > 0) {
+        buf[n] = 0;
+        i = 0;
+        while (i < n && g_scope_count < MAX_SCOPE_STATIONS) {
+            size_t start, tok_len;
+            uint32_t hsh = 0;
+            char c = buf[i];
+            if (c == '#') { while (i < n && buf[i] != '\n') ++i; continue; }
+            if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == ',' || c == ';') { ++i; continue; }
+            start = (size_t)i;
+            while (i < n) {
+                char d = buf[i];
+                if (d == ' ' || d == '\t' || d == '\r' || d == '\n' || d == ',' || d == ';' || d == '#') break;
+                ++i;
+            }
+            tok_len = (size_t)i - start;
+            if (parse_scope_hash(buf + start, tok_len, &hsh) && hsh != 0) {
+                uint32_t k;
+                int dup = 0;
+                for (k = 0; k < g_scope_count; ++k) {
+                    if (g_scope_stations[k] == hsh) { dup = 1; break; }
+                }
+                if (!dup) g_scope_stations[g_scope_count++] = hsh;
+            }
+        }
+    }
+    CloseHandle(h);
+}
+
+/* v0.15.0: ours = built-in (POSHLAYA MOLLY, MOBLAND, KONCHELGA) + scope-file station hashes. */
+static int is_ours_station(uint32_t sh)
+{
+    uint32_t i;
+    if (sh == OUR_STATION || sh == MOBLAND_STATION || sh == KONCHELGA_STATION) return 1;
+    for (i = 0; i < g_scope_count; ++i) {
+        if (g_scope_stations[i] == sh) return 1;
+    }
+    return 0;
+}
+
 static void mark_ours(unsigned idx, uint32_t hash)
 {
-    if (hash == OUR_STATION || hash == OUR_TL || hash == OUR_TRACK1 || hash == OUR_TRACK2 ||
-        hash == MOBLAND_STATION || hash == MOB_TL || hash == MOB_TRACK1 ||
-        hash == MOB_TRACK2 || hash == MOB_TRACK3)
+    if (hash == OUR_TL || hash == OUR_TRACK1 || hash == OUR_TRACK2 ||
+        hash == MOB_TL || hash == MOB_TRACK1 || hash == MOB_TRACK2 || hash == MOB_TRACK3 ||
+        is_ours_station(hash))
         ++g_ours[idx];
 }
 
-/* v0.13.0: watched stations = ours (POSHLAYA MOLLY) + Flash FM + MOBLAND (0x657C50D8). */
+/* v0.15.0: watched stations = ours (built-in + scope file) + Flash FM. */
 static int is_watched_station(uint32_t sh)
 {
-    return sh == OUR_STATION || sh == FLASH_STATION || sh == MOBLAND_STATION;
+    return is_ours_station(sh) || sh == FLASH_STATION;
 }
 
 /* --- v0.5.2: small hex dump + RNG snapshot (cold fields) --- */
@@ -622,7 +726,7 @@ static uint64_t VISE_CALL detour7(void* a, void* b)
         mark_ours(7, sh7);
         /* v0.4.2: our station and Flash FM are logged unthrottled (run 16 missed our
          * type=2/type=3 picks because other stations consumed the 250 ms throttle). */
-        if (sh7 == OUR_STATION || sh7 == FLASH_STATION || sh7 == MOBLAND_STATION) { if (!want7) ++g_logged[7]; want7 = 1; }
+        if (is_watched_station(sh7)) { if (!want7) ++g_logged[7]; want7 = 1; }
         if (want7)
         log_linef("%llu\t%lu\tstream_pick\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw44=0x%04x\tw46=0x%04x\tret=%p\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
@@ -630,7 +734,7 @@ static uint64_t VISE_CALL detour7(void* a, void* b)
     }
     if (type == 2u) {
         uint32_t sht = station_hash(a);
-        if (sht == OUR_STATION || sht == FLASH_STATION || sht == MOBLAND_STATION) {
+        if (is_watched_station(sht)) {
             char ehex[2 * 0x140 + 2];
             uint16_t r618 = 0, r61a = 0; uint32_t r61c = 0; uint8_t b650 = 0, b655 = 0;
             uint8_t b122 = 0, b123 = 0; uint32_t d128 = 0, d12c = 0, d130 = 0;
@@ -741,7 +845,7 @@ static uint64_t VISE_CALL detour8(void* a, void* b, void* c)
         /* v0.7.0 (session 95): the v0.6.0 f88 write (obj+0x88 = 0) is REVERTED. D46: the f88
          * predicate branch of state5_eval is dead (slot+0x348 is always the empty sentinel);
          * the plugin is 100% read-only again. */
-        if (sh8 == OUR_STATION || sh8 == FLASH_STATION || sh8 == MOBLAND_STATION) { if (!want8) ++g_logged[8]; want8 = 1; }
+        if (is_watched_station(sh8)) { if (!want8) ++g_logged[8]; want8 = 1; }
         if (want8)
         log_linef("%llu\t%lu\tstream_setup\tobj=%p\tstation=0x%08x\ttype=%u\tcat=%p\ttrack=%p\tout20=%p\tout00=%.4f\tw46=0x%04x\tret=0x%llx\n",
              (unsigned long long)(GetTickCount64() - g_t0), (unsigned long)GetCurrentThreadId(),
@@ -1234,12 +1338,13 @@ static uint64_t VISE_CALL detour13(void* a)
         watch_add_handle(b.h340, a);
         watch_add_handle(b.h348, a);
     }
-    /* v0.14.0 (session 123) FIX: early history commit for OUR two stations only. Replicates the
+    /* v0.14.0 (session 123) FIX: early history commit for our stations only. Replicates the
      * engine's own stream+0x3ab==1 (talk-category whitelist) path of 0x126f60: at state-5 entry
      * with a pending history node and +0x3ab==0, commit under the stream guard before the
      * next-slot pre-pick (16-265 ms later) can read the stale ring head. KONCHELGA_NO_FIX=1
-     * disables it (plugin stays a pure reader). Stock stations / Flash FM are never touched. */
-    if (snap && g_fix_enabled && (sh == OUR_STATION || sh == MOBLAND_STATION) &&
+     * disables it (plugin stays a pure reader). Stock stations / Flash FM are never touched.
+     * v0.15.0: scope = is_ours_station(sh): OUR | MOBLAND | KONCHELGA | scope-file hashes. */
+    if (snap && g_fix_enabled && is_ours_station(sh) &&
         g_fix_commit_fn && g_fix_lock_fn && g_fix_unlock_fn) {
         uint32_t st54 = 0, stype = 0, f3ab = 0, cat_h = 0, trk_h = 0, ring_b = 0, ring_a = 0, d9c0 = 0;
         uint64_t p308 = 0, p310 = 0;
@@ -2066,7 +2171,7 @@ static void log_host(vise_log_level_t level, const char* text)
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 {
     static const char kPluginName[] = "Konchelga runtime hooks observer";
-    static const char kVer[] = "0.14.0";
+    static const char kVer[] = "0.15.0";
     static const char kAuthor[] = "SIX MOD MASTER";
     wchar_t exe[MAX_PATH];
     wchar_t* slash;
@@ -2100,13 +2205,14 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         _snwprintf(g_log_path, MAX_PATH - 1, L"%s%s", exe, LOG_NAME);
         g_log_path[MAX_PATH - 1] = 0;
     }
+    load_scope_file();
     memset(&ti, 0, sizeof(ti));
     ti.size = (uint32_t)sizeof(ti);
     if (host->target_image && host->target_image(host->ctx, &ti) == VISE_OK) {
         g_base = ti.base_address; g_image_size = ti.image_size;
     }
 
-    log_linef("# konchelga runtime hooks v0.14.0 session 123 (26 hooks; 26 read-only observers + ONE deliberate fix path: early history commit FUN_141733e70 for OUR_STATION/MOBLAND type-1 music streams (cat 0x2BE42A81) with stream+0x3ab==0 at state5_eval entry, replicating the engine's own +0x3ab==1 whitelist commit; disable with env KONCHELGA_NO_FIX=1 -> 100%% observer; v0.13.0 observers: detour22 resched 0x808300, detour23 sched_fire 0x807870, detour24 commit 0x1733E70, detour25 seq_pick 0x245E880, MOBLAND 0x657C50D8 in watched filters and scan_targets mask 0x20/0x40/0x80/0x100/0x200; seek_desc NOT hooked)\n");
+    log_linef("# konchelga runtime hooks v0.15.0 session 130 (26 hooks; 26 read-only observers + ONE deliberate fix path: early history commit FUN_141733e70 for our type-1 music streams (cat 0x2BE42A81) with stream+0x3ab==0 at state5_eval entry, replicating the engine's own +0x3ab==1 whitelist commit; scope=OUR_STATION|MOBLAND_STATION|KONCHELGA_STATION + konchelga_runtime_hooks.scope.txt; disable with env KONCHELGA_NO_FIX=1 -> 100%% observer; v0.13.0 observers: detour22 resched 0x808300, detour23 sched_fire 0x807870, detour24 commit 0x1733E70, detour25 seq_pick 0x245E880, MOBLAND 0x657C50D8 in watched filters and scan_targets mask 0x20/0x40/0x80/0x100/0x200/0x400; seek_desc NOT hooked)\n");
     _snprintf(line, sizeof(line) - 1, "# image_base=0x%llx image_size=0x%llx\n",
               (unsigned long long)g_base, (unsigned long long)g_image_size);
     append_line(line);
@@ -2121,10 +2227,27 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         g_fix_unlock_fn = (fn1v_t)(uintptr_t)(g_base + 0x4D9DAB0ull);
         if (!g_base) { g_fix_enabled = 0; }
         _snprintf(line, sizeof(line) - 1,
-                  "# fix early_commit=%d (KONCHELGA_NO_FIX opt-out) commit=0x%llx lock=0x%llx unlock=0x%llx scope=OUR_STATION|MOBLAND_STATION only, type==1, cat==0x2BE42A81, stream+0x3ab==0, state==5, pending(+0x308|+0x310)!=0\n",
+                  "# fix early_commit=%d (KONCHELGA_NO_FIX opt-out) commit=0x%llx lock=0x%llx unlock=0x%llx scope=OUR_STATION|MOBLAND_STATION|KONCHELGA_STATION+scope_file, type==1, cat==0x2BE42A81, stream+0x3ab==0, state==5, pending(+0x308|+0x310)!=0\n",
                   g_fix_enabled, (unsigned long long)(g_base + 0x1733E70ull),
                   (unsigned long long)(g_base + 0x4B40ull), (unsigned long long)(g_base + 0x4D9DAB0ull));
         append_line(line);
+        {
+            char sc[768];
+            int pos;
+            uint32_t k;
+            pos = _snprintf(sc, sizeof(sc) - 4, "# fix scope builtin=0x%08x,0x%08x,0x%08x scope_file=%d loaded=%u",
+                            OUR_STATION, MOBLAND_STATION, KONCHELGA_STATION,
+                            g_scope_file_present, (unsigned)g_scope_count);
+            if (pos < 0) pos = 0;
+            for (k = 0; k < g_scope_count; ++k) {
+                int add;
+                if ((size_t)pos > sizeof(sc) - 16) break;
+                add = _snprintf(sc + pos, sizeof(sc) - (size_t)pos, ",0x%08x", g_scope_stations[k]);
+                if (add <= 0) break;
+                pos += add;
+            }
+            if ((size_t)pos < sizeof(sc) - 2) { sc[pos++] = '\n'; sc[pos] = 0; append_line(sc); }
+        }
     }
     if (host->query_capability) {
         vise_str_view_t cap; cap.data = "hooks"; cap.len = 5;
@@ -2176,8 +2299,9 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host)
             append_line(line);
         }
         _snprintf(line, sizeof(line) - 1,
-                  "# summary fix_early_commit enabled=%d commits=%llu\n",
-                  g_fix_enabled, (unsigned long long)g_fix_commits);
+                  "# summary fix_early_commit enabled=%d commits=%llu scope_file=%d scope_extra=%u\n",
+                  g_fix_enabled, (unsigned long long)g_fix_commits,
+                  g_scope_file_present, (unsigned)g_scope_count);
         append_line(line);
         LeaveCriticalSection(&g_cs);
         DeleteCriticalSection(&g_cs);

@@ -226,6 +226,12 @@ CLI: `targets | plan | build | verify | install | rollback | import-layer | list
   vicerpf, ставит отчёту `code` (`target_locked` при `access refused`/`os error 5|32` — папку старого пакета
   или архив держит другое приложение, например окно Проводника; иначе `vicerpf_failed`), `error` с причиной и
   `hint` (что закрыть); `code`/`reason` пишутся в журнал (`install_failed_vicerpf`).
+- **Фикс дублей (сессия 130, `profile="vodka"`):** `custom_station_hashes(staging)` = не-стоковые class-16
+  staging → `deploy_duplicate_fix_hooks(VODKA, hashes)`: копирует `konchelga_runtime_hooks.asi`
+  (`SIX_HOOKS_ASI` → `<runtime>/hooks/` → dev) в `VODKA\plugins\`, убирает `.disabled`-копию, пишет
+  `VODKA\konchelga_runtime_hooks.scope.txt` и сверяет sha/scope; ошибки `hooks_no_plugin_dir`/
+  `hooks_vise_inactive`/`hooks_binary_missing`/`hooks_deploy_verify_failed` останавливают установку до
+  цели; отчёт/state — `duplicate_fix`, журнал `install_failed_hooks`; `custom` → `skipped_non_vodka`.
 - `rollback` переустанавливает сохранённый предыдущий пакет (или `vicerpf mod uninstall`, если до этого пакета не
   было) и проверяет установленные архивы против него.
 - `verify` — read-only read-back установленного архива против ожидаемого staging/пакета; `targets` — read-only
@@ -309,8 +315,8 @@ CLI: `targets | plan | build | verify | install | rollback | import-layer | list
   `DEFAULT_VICERPF` = `SIX_VICERPF` → `<runtime>/vicerpf/vicerpf.exe` → dev-билд; `SIX_GAME_DIR`, `SIX_VODKA_MODS`,
   `SIX_FFMPEG`/`SIX_FFPROBE`, `SIX_VICERPF_NAMES`/`VICERPF_NAMES`, `SIX_EDITOR_HOME`, `SIX_EDITOR_CACHE_DIR`/
   `SIX_EDITOR_STATE_DIR`/`SIX_EDITOR_BACKUP_DIR`. В пакете `MOD` = `<папка>/resources/runtime` (`tools/`, `base-layer/`,
-  `vicerpf/`, `editor_library.json`, `assets/stock-icons/`, `runtime-manifest.json`; в сессии 128 `prepare-runtime.mjs`
-  проверяет, что базовый слой — чистый сток 1.0.2 (30 файлов, без `.awc/.png/.zldbmt`), и копирует 24 стоковые иконки).
+  `vicerpf/`, `hooks/`, `editor_library.json`, `assets/stock-icons/`, `runtime-manifest.json`;
+  `prepare-runtime.mjs` проверяет чистый сток 1.0.2 (30 файлов) и копирует 24 иконки + хуки v0.15.0).
   Встроен официальный **`vicerpf` v0.13.0** (zip SHA-256 `9ba3f8a6313f943589366c3df5107cd8bef8e7ff44d7a54f8a5495ea0129df28`);
   `editor_build.py` нормализует ключи `.zldbmt` JSON через `_canon_label_map` (поддерживает и имена лейблов из нового
   vicerpf, и `0x…` ключи — сравнение по `joaat` хэшам). Проверено интеграционным прогоном с v0.13.0 (18 OK).

@@ -1,87 +1,69 @@
 # Состояние проекта
 
 Живой снимок «сейчас» (без истории); история по сессиям — [CHANGELOG.md](CHANGELOG.md) (свежие) и
-[CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) (сессии 1–128), стены и реестр опровергнутого —
+[CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) (сессии 1–129), стены и реестр опровергнутого —
 [docs/KONCHELGA_ROADMAP.md](docs/KONCHELGA_ROADMAP.md), техническая картина —
 [docs/RADIO_FULL_PICTURE.md](docs/RADIO_FULL_PICTURE.md), индекс прогонов —
 [mods/konchelga_radio/evidence/README.md](mods/konchelga_radio/evidence/README.md).
 
-## Сейчас (сессия 129, 26.12.2026)
+## Сейчас (сессия 130, 26.12.2026)
 
-- **Радио работает, дубли побеждены (без изменений).** Прогон **63** — `CLOSED VALID`: хуки **v0.14.0**
-  (`fc59bed2…116a`, 26/26 `ok(0)`, `# fix early_commit=1`), проба v0.42.0, VISE `loaded=2, failed=0`;
-  **11 строк `fix_commit`** (PM 6, MOB 5) → `successor_ok 11/11`, **дублей 0**, `kill(7)` 10/10,
-  `kill(2)=0`; владелец: «Мы победили дубли. Картина выглядит идеальной». Разборы:
-  `evidence/run63/ANALYSIS.md`, `evidence/run62/ANALYSIS.md`; **D81 закрыт**.
-- **Установлено в VODKA (сессия 129):** слой **`0.48.360030440`** (`Konchelga FM native demo`,
-  36 файлов) — **чистый сток 1.0.2 + KONCHELGA (5 треков, music-only)**, пересобран после краша
-  `0.48.360022722` (та же станция/треки: `0x14F52D80`, streams, trackid 1003/1005/1006/1008/1010;
-  отличия — `music_common` +1 байт выравнивания и PNG иконки). Точка отката — рабочий
-  `0.48.359212013` (база v0.47.0 + PM/MOBLAND + KONCHELGA, 27 станций, сессия 126), бэкап
-  `backups/…/20261226_010636_1f2814_0.48.360030440/package`. Read-back `verify` — **`ALL_PASS`**
-  (3 мета-бинаря байт-в-байт, 5 AWC по sha256/joaat, 13 локалей, ZMT 25 станций = сток 24 +
-  KONCHELGA, иконка; игра и loader не тронуты); `audio.rpf` 28 579 303 920 Б, `data.rpf`
-  486 401 520 Б, `ttdb_ui.ttpf` 845 316 864 Б. **В игре исправленный слой ещё не проверен**
-  (ожидание — 25 станций, PM/MOBLAND нет). Проба/хуки прогона 63 `.disabled`, loader и VISE активны.
-- **Краш на загрузке в мир в `0.48.360022722` (старая проблема сессий 37/39):** `0xC0000005` в
-  `larp-image+0x133af93`, read `0x16dd00004`, `r12=0xb2000000` — парсер `class-16` (`0xF3D620`)
-  округляет указатель вверх до 4 байт; на чистом стоке `data_len % 4 == 3`, и `class-16` KONCHELGA
-  лёг по `0x6d157f` (mod 4 = 3) → счётчик пар прочитан как `0xB2000000`. Исправлено в
-  `patch_music_common`: нулевой паддинг appended-области до 4 байт (`pad_head=1`, новые объекты по
-  `off % 4 == 0`, как на v0.47.0) + read-back `off % 4 == 0`, `+0x178 == 1`, «все `class-16`
-  выровнены»; `class16_align`/`data_off` в отчёте, проверки в `test_build_import_rebuild`. Слой
-  пересобран через `import-layer` (без перекодирования).
-- **Сбой установки из GUI 26.12:** `vicerpf mod install` rc=1 — папку старого пакета держало окно
-  Проводника (`access refused (os error 5)`, 17 directory-handle); окно закрыто. Диагностика:
-  `_vicerpf_failure_summary` → `code` `target_locked`/`vicerpf_failed`, `error` с последней строкой
-  `error:` vicerpf, `hint` (закрыть окна Проводника в папке модов), в журнал `code`/`reason`; тест
-  `test_vicerpf_failure_summary_reports_reason_code_and_lock_hint`.
-- **Ступень 3 «полный контроль над модом» — код готов, слой `0.48.360030440` установлен, в игре
-  ещё не подтверждён:**
-  - **Чистый сток вместо v0.47.0.** Новый `mods/konchelga_radio/tools/stock_base_layer.py` собирает
-    из игры (только чтение) `work/base-layer-stock`: 30 стоковых файлов (music_common `2400fd0e…ae08`
-    11 030 779 Б, sounds_common `6ee6638a…6a7d` 15 574 463 Б, BankSizes `bacbfd62…c5e4` 399 540 Б,
-    ZMT 1808 Б `4205b874…fb8b`, 13 локалей JSON), `class-14` 141, колесо 24 (1000…23000), ZMT 24,
-    метки `trackid` 1703 / `table1` 4990; **ни одного AWC/PNG** и ни одного объекта
-    PM/MOBLAND/KONCHELGA. `editor_library.json` — 24 стоковые станции (hash-метки, `tracks: []`,
-    иконки 256×256 в `work/stock-icons` → `<runtime>/assets/stock-icons`), `wheel_total=24`,
-    `wheel_proven_total=27`.
-  - **Сборка с нуля на чистом стоке.** `editor_build.py`: `class-16` синтезируется
-    `build_station_class16` (408 Б, 19 слотов → TL, пары (178, 10485), `flags_byte=3`, без
-    PM-шаблона), music-only class-30/31 добавляется на чистый сток; `DEFAULT_BASE_STAGING =
-    work/base-layer-stock`, поэтому отключённые/удалённые станции не оставляют следов; 0 станций →
-    `project_empty` до касания цели.
-  - **Импорт станций из локальной сборки.** `import-layer` читает локальную папку слоя/пакета
-    (только чтение): находит не-стоковые class-16 (имя и 13 локалей, иконка PNG, треки, trackid),
-    копирует готовые AWC в `<home>/state/imported-awc/<sha256>.awc`; при сборке трек с `awcRef`
-    переиспользуется через `retarget_awc` (cid/sid + MK_TRACKID, Opus-байты не трогаются, гейты
-    заново) — без перекодирования и без ffmpeg. `list-import-candidates` находит пакеты VODKA,
-    сборки редактора и бэкапы; `awc-preview` декодирует AWC в Ogg Opus для прослушивания.
-    Проверено на `work/base-layer-v0.47.0`: PM+MOBLAND (6 треков), сборка — 38 файлов, `mod check` 0 ошибок.
-  - **Мост и UI.** `bridge-core.cjs` + `preload.cjs` + `desktop.cjs`: `listImportCandidates`,
-    `importLayerStations`, `awcPreview`; `_resolveBaseStaging` не берёт v0.47.0; `library()` читает
-    стоковые иконки из `work/stock-icons`. UI: «Мои радиостанции» — счётчик «В сборке: X из Y»,
-    перемещение станций (порядок = колесо), бейдж «импорт», кнопка «Импортировать станции…»
-    (кандидаты / выбор папки / итог), 24 стоковые станции — справочный список; «Редактор» —
-    прослушивание импортированных треков через `awcPreview`; Release — сборка из отмеченных станций
-    на чистом стоке.
-  - **Упаковка.** `prepare-runtime.mjs` копирует чистый сток (проверка 1.0.2 / 30 файлов), 24
-    стоковые иконки, манифест `baseLayer 1.0.2`; runtime пересобран и проверен `verify_stock_layer`
-    (OK). `release-dist/` пересобран 26.12.2026: ZIP `f214584e…0c24`, Setup `4c6850f1…cbeb3`, EXE
-    `a0b2449f…24d0` (`SHA256.txt`); упакованный `resources/runtime/base-layer` проверен
-    `verify_stock_layer` (30 файлов, 141, 24 иконки). EXE сессии 128 владелец запускал: сборка из GUI
-    прошла. В сессии 129 `prepare:runtime` обновлён после правок `editor_build.py` (диагностика
-    установки, выравнивание `class-16`); `release-dist/` не пересобирался.
-- **Проверено в сессии 128 (запуском):** `session.py tests` (Python 3.10) — **Ran 202 tests, OK
-  (skipped=56)** (вкл. новый `test_stage3_stock.py` — 17 тестов); `node --test bridge-core.test.cjs`
-  — **30/30**; `npx tsc --noEmit` — 0; `npm run build` — OK; `prepare:runtime` — OK; `repo_guard` —
-  PASS; `stock_base_layer.py --verify-only` — OK; импорт v0.47.0 + сборка (CLI) — OK. GUI не
-  запускался (за владельцем).
-- **Проверено в сессии 129 (запуском):** `test_stage3_stock.py` 17 OK; `test_editor_build.py` 19 OK;
-  `node --test bridge-core.test.cjs` 30/30; `session.py tests` — **Ran 203 tests, OK (skipped=56)**;
-  `prepare:runtime` OK; `tools/repo_guard.py` PASS; `build`/`install`/`rollback`/`verify` — `ALL_PASS`;
-  причина сбоя `vicerpf mod install` воспроизведена. Пересборка `release-dist` не делалась; в игре
-  `0.48.360030440` ещё не проверялся.
+- **Дубли вернулись на чистом стоке (26.12, `0.48.360030440`) — причина найдена чтением файлов/логов
+  (в игре не перепроверялось):** в `VODKA\plugins` были только `locales` и `.disabled` — хуки v0.14.0
+  лежали выключенными (`vise.log` последнего запуска: `loaded=0`), а сам фикс v0.14.0 охватывал только
+  `OUR_STATION 0xEC536D31`/`MOBLAND_STATION 0x657C50D8`, которых на чистом стоке нет (единственная наша —
+  KONCHELGA `0x14F52D80` — вне scope). Тот же механизм, что run 62 (D81). Run **63** (v0.47.0-база):
+  11/11 `fix_commit` (PM 6, MOB 5), дублей 0 — `evidence/run63/ANALYSIS.md`; **D81 закрыт** для тогдашних
+  станций, но рецепт не был встроен в сборщик.
+- **Хуки v0.15.0 (сессия 130, `4ee6493b…da9d2e`, 216 576 Б, MSVC `/W4 /WX`):** встроенный scope
+  `OUR_STATION|MOBLAND_STATION|KONCHELGA_STATION` + `<VODKA>\konchelga_runtime_hooks.scope.txt` (hex-хеши
+  станций, читается один раз при attach; нет файла — только встроенные; стоковые не затрагиваются);
+  фикс в `detour13` по `is_ours_station(sh)`. Развёрнуто в VODKA: `plugins\konchelga_runtime_hooks.asi`
+  (sha `4ee6493b…`), `.disabled`-копия удалена, scope `0x14f52d80`; старый лог run 63 убран в
+  `work\logs-archive\`; c208/probe остаются `.disabled`. **В игре v0.15.0 ещё не проверялся** —
+  ожидание: 25 станций, KONCHELGA без дублей, в свежем `konchelga_runtime_hooks.log` шапка v0.15.0,
+  `# fix scope … loaded=1`, строки `fix_commit` с `station=0x14f52d80` и `successor_ok`.
+- **Правильный рецепт в сборщике (`editor_build.py`):** `custom_station_hashes` (class-16 staging минус
+  чистый сток) + `deploy_duplicate_fix_hooks` (fail-closed: `hooks_no_plugin_dir`/`hooks_vise_inactive`/
+  `hooks_binary_missing`; атомарная запись ASI и scope, read-back); `install_layer(profile="vodka")`
+  вызывает это до касания цели, отчёт/состояние получают `duplicate_fix` (`active`, станции, sha),
+  журнал `install_failed_hooks`; профиль `custom` — `skipped_non_vodka`. Установка в VODKA без активного
+  фикса дублей теперь невозможна. `prepare-runtime.mjs` кладёт `runtime/hooks/konchelga_runtime_hooks.asi`
+  v0.15.0 (+ манифест `hooks`), `Release.tsx` показывает `hint` и `duplicate_fix`; `release-dist`
+  пересобран: ZIP `dee2f2cd…f3e`, Setup `5dd82780…c56`, EXE `b44c8b10…9889`.
+- **Установлено в VODKA (сессия 129, без изменений в 130):** слой **`0.48.360030440`** (36 файлов) —
+  чистый сток 1.0.2 + KONCHELGA (5 треков, `0x14F52D80`, trackid 1003/1005/1006/1008/1010). Точка
+  отката — `0.48.359212013` (v0.47.0 + PM/MOBLAND + KONCHELGA, 27 станций), бэкап
+  `backups/…/20261226_010636_1f2814_0.48.360030440/package`; read-back **`ALL_PASS`**. В игре слой
+  ещё не проверялся (25 станций, PM/MOBLAND нет); loader и VISE активны.
+- **Краш `0.48.360022722` на загрузке (сессии 37/39; исправлено в 129):** `0xC0000005` в
+  `larp-image+0x133af93`, `r12=0xb2000000` — `class-16` лёг по `0x6d157f` (mod 4 = 3; сток
+  `data_len % 4 == 3`), парсер `0xF3D620` (`(ptr+7)&~3`) прочитал счётчик пар как `0xB2000000`.
+  Фикс: нулевой паддинг appended-области до 4 байт (`pad_head=1`), read-back `off % 4 == 0`,
+  `+0x178 == 1`, `class16_align`/`data_off` в отчёте, проверки в тестах.
+- **Сбой установки из GUI (129):** `vicerpf mod install` rc=1 — папку пакета держало окно Проводника
+  (закрыто). `_vicerpf_failure_summary`: `code` `target_locked`/`vicerpf_failed`, `error`, `hint`;
+  `Release.tsx` показывает `hint`; тест `test_vicerpf_failure_summary_…`.
+- **Ступень 3 «полный контроль над модом» (сессии 128–130):** `stock_base_layer.py` собирает из игры
+  (только чтение) `work/base-layer-stock` — 30 стоковых файлов, `class-14` 141, колесо 24, ZMT 24,
+  ноль AWC/PNG/наших объектов; `editor_library.json` — 24 стоковые станции. `editor_build.py`:
+  `class-16` синтезируется `build_station_class16` (408 Б, 19 слотов, `flags_byte=3`, пары
+  (178, 10485), без PM-шаблона), music-only class-30/31 на чистом стоке; `DEFAULT_BASE_STAGING =
+  work/base-layer-stock`; 0 станций → `project_empty`. `import-layer` находит не-стоковые class-16,
+  копирует AWC в `<home>/state/imported-awc`, `retarget_awc` меняет cid/sid/MK_TRACKID без
+  перекодирования; `list-import-candidates`, `awc-preview`. Мост/UI: импорт, порядок (= колесо),
+  «В сборке X из Y», прослушивание, Release на чистом стоке. `prepare-runtime.mjs` кладёт сток,
+  иконки и хуки v0.15.0; `release-dist` пересобран 26.12 (ZIP `dee2f2cd…f3e`, Setup `5dd82780…c56`,
+  EXE `b44c8b10…9889`); EXE сессии 128 владелец запускал — сборка из GUI прошла.
+- **Проверено запуском (130):** `test_editor_build.py` — 23 OK; `test_stage3_stock.py` — 17 OK;
+  `node --test bridge-core.test.cjs` — 30/30; `tsc --noEmit` — 0; `npm run build` — OK;
+  `prepare:runtime` — OK (self-check видит `runtime/hooks/konchelga_runtime_hooks.asi`);
+  `release-dist` пересобран; `session.py tests` — **Ran 207 tests, OK (skipped=56)**; `repo_guard` —
+  PASS; хуки v0.15.0 развёрнуты в VODKA (`deploy_duplicate_fix_hooks`: sha совпал, scope `0x14f52d80`).
+  В игре не проверялось.
+- **Проверено ранее (128–129):** `session.py tests` 203 OK (skipped=56); `build`/`install`/
+  `rollback`/`verify` — `ALL_PASS`; причина сбоя `vicerpf mod install` воспроизведена; импорт v0.47.0
+  + сборка (CLI) — OK.
 - **Цель:** новые радиостанции (не замена стоковых), играющие через нативный аудиодвижок игры; с
   сессии 128 редактор собирает мод только из выбранных станций на чистом стоке.
 
@@ -100,6 +82,7 @@
 | Причина дублей: поздний коммит истории `0x1733E70`; хуки v0.13.0 + проба v0.42.0 | 10 дублей из 16 `type=1` окон; цепочка `0x245E880` читает старую голову | прогон 62 |
 | Лечение: ранний коммит истории на входе `state5_eval` (хуки v0.14.0) | **11/11 `successor_ok`, дублей 0**, `kill(2)=0`; владелец: «победили дубли» | прогон 63 |
 | Сборка и установка из GUI редактора (слой `0.48.359212013`: база v0.47.0 + KONCHELGA) | третья станция работает, 27 на колесе (логи не снимались) | сессия 126, владелец |
+| Чистый сток `0.48.360030440`: `0.48.360022722` упал на загрузке (class-16 mod 4 = 3) → выравнивание; `0.48.360030440` загрузился, но дубли (хуки были выключены, KONCHELGA вне scope v0.14.0) | краш исправлен; дубли — лечение v0.15.0 развёрнуто, ждём запуск владельца | сессия 129–130 |
 
 Закрытые ранние загадки (A1/A2, class-8, sref, streaming pool, `state 4→5` и т.д.) — в реестре
 D1–D81 (`docs/KONCHELGA_ROADMAP.md`); повторно не проверять.
@@ -148,10 +131,11 @@ D1–D81 (`docs/KONCHELGA_ROADMAP.md`); повторно не проверять
   `+0x308/+0x310` — узлы отложенной истории. `0x126F60` (`state5_eval`) коммитит `0x1733E70` сразу
   при `+0x3AB==1`, иначе поздно при `f94==2 && [S+0x61C]==stream+0x9C && provider(+0x340)`.
   `0x245E880` (`seq_pick`) читает `ring[head]` (`0x1CC3E0`) через 16–265 мс после `4→5` → старая
-  голова → дубль. Лечение v0.14.0: в `detour13` до оригинала для наших станций (`0xEC536D31`,
-  `0x657C50D8`), `state==5`, `type==1`, `cat_h==0x2BE42A81`, `f3ab==0`, `(+0x308|+0x310)!=0` —
-  вызвать `0x1733E70(stream)` под замком `0x4B40(stream+0x2D0)` (та же операция, что немедленная
-  ветка); оригинал видит `p310==0` → no-op. Opt-out `KONCHELGA_NO_FIX=1`.
+  голова → дубль. Лечение v0.15.0: в `detour13` до оригинала для наших станций (`is_ours_station`:
+  `0xEC536D31`, `0x657C50D8`, `0x14F52D80` + `<VODKA>\konchelga_runtime_hooks.scope.txt`), `state==5`,
+  `type==1`, `cat_h==0x2BE42A81`, `f3ab==0`, `(+0x308|+0x310)!=0` — вызвать `0x1733E70(stream)` под
+  замком `0x4B40(stream+0x2D0)` (та же операция, что немедленная ветка); оригинал видит `p310==0` →
+  no-op. Opt-out `KONCHELGA_NO_FIX=1`.
 - **HUD-названия (D26):** `"RTT_%08X"` → `joaat("<trackid>S")`/`"<trackid>A"` в `trackid.zldbmt` (13
   локалей). На чистом стоке `trackid`-метки `<n>S/A` уже заняты у 1001, 1002, 1004, 1007, 1009,
   1011, 1015–1017, 1019, 1021, 1025 … 1703 …; первые свободные — 1003, 1005, 1006, 1008, 1010,
@@ -177,8 +161,8 @@ D1–D81 (`docs/KONCHELGA_ROADMAP.md`); повторно не проверять
   момент фактического включения — наблюдения run 59; после `flags_byte=3` и лечения v0.14.0 не
   воспроизводились как проблема, отдельно не перепроверялись.
 - **Колесо > 27 и ступень 3** (сборка на чистом стоке, импорт/отключение/удаление/правка станций) в
-  игре не проверялись; первый запуск `0.48.360022722` упал на загрузке (выравнивание `class-16`,
-  исправлено), слой `0.48.360030440` установлен — нужен повторный запуск владельца.
+  игре не проверялись; `0.48.360030440` загружается, но с выключенными хуками давал дубли — лечение
+  v0.15.0 развёрнуто, нужен запуск владельца (свежий `konchelga_runtime_hooks.log`).
 
 ## Артефакты и откат
 
@@ -216,12 +200,12 @@ D1–D81 (`docs/KONCHELGA_ROADMAP.md`); повторно не проверять
 
 ## Следующий шаг
 
-1. **Игровой пилот ступени 3 (владелец):** слой `0.48.360030440` (сток 1.0.2 + KONCHELGA, 5 треков,
-   выравнивание `class-16` исправлено) установлен в VODKA. Запустить игру и проверить: на колесе
-   25 станций (24 стоковых + KONCHELGA), KONCHELGA играет все 5 треков (music-only), PM/MOBLAND нет;
-   при сбое — «Откатить» (вернёт рабочий `0.48.359212013`). Затем — правка трека/иконки, импорт
-   станций и возврат PM/MOBLAND импортом; пересборка `release-dist` (`build-windows.cmd`) подхватит
-   диагностику установки и выравнивание.
+1. **Игровой пилот ступени 3 (владелец):** слой `0.48.360030440` (сток 1.0.2 + KONCHELGA, 5 треков)
+   установлен; хуки v0.15.0 активны (`plugins\konchelga_runtime_hooks.asi`, scope `0x14f52d80`).
+   Запустить игру и проверить: 25 станций на колесе (24 стоковых + KONCHELGA), все 5 треков
+   music-only, **дублей нет**; в `VODKA\konchelga_runtime_hooks.log` — шапка v0.15.0, `# fix scope …
+   loaded=1`, строки `fix_commit` с `station=0x14f52d80`; при проблеме — «Откатить» в редакторе
+   (вернёт `0.48.359212013`). Дальше — правка трека/иконки, импорт станций, возврат PM/MOBLAND.
 2. **По желанию/позже:** свой `.rpf` пак вместо временного хоста `flash_fm.rpf`; профили других
    лаунчеров; подпись кода (Authenticode); свои джинглы/перебивки; перевод названий на 13 локалей;
    колесо > 27.

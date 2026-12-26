@@ -71,8 +71,8 @@ Audio metadata lives in `audio.rpf/core.metadata.rpf/`; radio AWC banks live in
     read-only dumps over new detours. **Never linearly disassemble the whole `.text` (~99.6 MB) with
     Python Capstone** (RAM/swap exhaustion on 24.12.2026). Use `bytes.find` + binary search over
     `.pdata`, and targeted Ghidra headless decompilation on small RVA lists (`-readOnly -noanalysis`,
-    ONE `-postScript` per invocation). The only intentional write path is hooks v0.14.0 (early history
-    commit, opt-out `KONCHELGA_NO_FIX=1`), scoped to our two stations only.
+    ONE `-postScript` per invocation). The only intentional write path is hooks v0.15.0 (early history
+    commit, opt-out `KONCHELGA_NO_FIX=1`), scoped to our stations only (built-in + scope file).
 11. **Probe reliability gate (session 108, D59–D63):** no new probe offset/field may reach `prepare` or
     a game run without (a) synthetic unit tests on EVERY read field (`FakeMem` via `Mem` trait;
     `rustc --test` on `konchelga_stream_diag.rs`) and (b) `python mods/konchelga_radio/tools/probe_offset_audit.py`
@@ -83,7 +83,7 @@ Audio metadata lives in `audio.rpf/core.metadata.rpf/`; radio AWC banks live in
     via PowerShell/.NET `FileInfo.Delete()` — see [`docs/WORK_HYGIENE.md`](docs/WORK_HYGIENE.md)).
 13. **Agent memory is bounded — the repo is the source of truth** (owner decision, 23.12.2026).
     Workspace `MEMORY.md` (≤3000 chars) is only a pointer index. Durable facts go to `PROJECT_STATE.md`
-    (snapshot), `CHANGELOG.md` (history; sessions 1–122 archived in `CHANGELOG_ARCHIVE.md`),
+    (snapshot), `CHANGELOG.md` (history; sessions 1–129 archived in `CHANGELOG_ARCHIVE.md`),
     `docs/KONCHELGA_ROADMAP.md` (D-registry), `evidence/README.md` (evidence index).
 14. **Documents are size-limited and link-checked.** `tools/repo_guard.py` enforces limits (AI_CONTEXT
     15 KiB, PROJECT_STATE 25 KiB, README 16 KiB, CHANGELOG 64 KiB, per-README limits, docs/*.md ≤45 KiB
@@ -116,10 +116,11 @@ the mod's [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA_ROA
   matched TL 11/11, duplicates 0, `kill(2)=0`, no double commit (`p310=0` → no-op). Owner: "Мы победили
   дубли. Картина выглядит идеальной". D81 closed.
 
-**Installed in VODKA:** the owner's last in-game layer is `0.48.359212013` (41 files: v0.47.0 base +
-own station KONCHELGA, built from the editor GUI in session 126; third station confirmed in game, 27
-stations on the wheel, no logs captured). `session.py check` → `STATUS: OK`; diagnostics (hooks
-v0.14.0, c208, probe v0.42.0) are disabled after `finish` and enabled only for runs.
+**Installed in VODKA:** clean-stock layer `0.48.360030440` (36 files: stock 1.0.2 + KONCHELGA 5 tracks,
+station `0x14F52D80`; read-back `ALL_PASS`, rollback point `0.48.359212013`). Hooks **v0.15.0** are
+active permanently in `VODKA\plugins` with scope `0x14f52d80` — deployed by `editor_build.py install`
+on every VODKA install (fail-closed); c208/probe stay disabled. Not yet run in game (duplicates on
+26.12: hooks were disabled and v0.14.0 lacked KONCHELGA).
 
 **SIX Radio Editor 0.2.0** (`ui/six-radio-editor/`, self-contained `SIX RADIO EDITOR` folder):
 `editor_adapter.py` (stage 1: `six.radio.source/1`, `six.radio.project/1`, `validate`/`plan`,
@@ -130,12 +131,11 @@ layer 1.0.2 + 24-station library) + Electron bridge + React UI (RU/EN, setup wiz
 stations with import/order/toggle, stock reference list, Release, storage cleanup). Details:
 [`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md), [`ui/README.md`](ui/README.md).
 
-**Stage 3 (session 128) — implemented, offline tests green, no game pilot yet:** `work/base-layer-stock`
-(30 stock files, `class-14` 141, 24 wheel stations, zero AWC/PNG) replaces v0.47.0; every build starts
-from it, so disabled/deleted stations leave no leftovers; `import-layer` copies custom stations
-(PM/MOBLAND/KONCHELGA) from a local layer folder with ready AWCs (retargeted, zero re-encoding);
-`awc-preview` decodes them to Ogg Opus for listening in the editor. **Next:** the owner's game pilot
-of a clean build (plan in `docs/KONCHELGA_ROADMAP.md`).
+**Stage 3 (sessions 128–130):** `work/base-layer-stock` (30 stock files, `class-14` 141, 24 wheel
+stations, zero AWC/PNG) replaces v0.47.0; every build starts from it; `import-layer` copies custom
+stations with ready AWCs (retargeted, zero re-encoding); `awc-preview` plays them. Session 129 fixed
+class-16 4-byte alignment (crash 0.48.360022722); session 130 added hooks v0.15.0 + fail-closed
+hook/scope deployment in `install_layer`. **Next:** owner's in-game check of the layer.
 
 ## Tooling on the owner's machine
 
@@ -158,9 +158,10 @@ of a clean build (plan in `docs/KONCHELGA_ROADMAP.md`).
   tests, `-D warnings` clean): leaf-watch targets PM/Flash/MOBLAND, `bankmap_key` for 14 keys, `wave`,
   `slot16`, `bitflip`, `prov_ptr`, `s4_gate`, `state_trace`, `voice`/`ring` rows from shared bridges.
   Built with `rustc --edition=2021 --crate-type cdylib -O -C panic=abort`; DLLs in `work/probe/`.
-- `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks **v0.14.0** (26 hooks, `/W4 /WX`):
-  read-only detours + `fix_commit` early history commit (scoped to our stations, `type==1`,
-  `cat==0x2BE42A81`). `konchelga_c208_hook.c` — class-208 constructor hook v0.1.0.
+- `mods/konchelga_radio/vise/konchelga_runtime_hooks.c` — VISE hooks **v0.15.0** (26 hooks, `/W4 /WX`):
+  read-only detours + `fix_commit` early history commit (scoped to OUR/MOBLAND/KONCHELGA + scope-file
+  station hashes, `type==1`, `cat==0x2BE42A81`); the editor ships it as `runtime/hooks/` and installs
+  it into `VODKA\plugins` on every install. `konchelga_c208_hook.c` — class-208 hook v0.1.0.
 - RE tooling: Ghidra 12.2 headless (`C:\Users\ItcyP\Tools\mcp\ghidra_12.2_PUBLIC`), project
   `work/re/ghidra_projects/game87`, read-only exe copy `work/re/game_scarlett_master.exe`. JDK 25 is
   `C:\Users\ItcyP\.jdks\jdk-25.0.5.1+2` — set `$env:JAVA_HOME` per process before `analyzeHeadless.bat`

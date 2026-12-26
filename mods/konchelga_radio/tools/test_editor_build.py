@@ -251,6 +251,84 @@ class TargetAndPathSafetyTests(unittest.TestCase):
         self.assertEqual(len(long_reason), 500)
         self.assertTrue(long_reason.endswith("..."))
 
+    def test_deploy_duplicate_fix_hooks_installs_plugin_and_scope(self):
+        root = self.tmp / "vodka"
+        plugins = root / "plugins"
+        (plugins / ".disabled").mkdir(parents=True)
+        (root / "xinput1_4.dll").write_bytes(b"proxy")
+        stale = plugins / ".disabled" / eb.HOOKS_ASI_NAME
+        stale.write_bytes(b"old")
+        fake_asi = self.tmp / "hooks.asi"
+        fake_asi.write_bytes(b"MZ fake hooks v0.15.0")
+        res = eb.deploy_duplicate_fix_hooks(root, [0x14F52D80, 0xABCDEF01, 0x14F52D80], hooks_asi=fake_asi)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["status"], "active")
+        self.assertEqual(res["stations"], ["0x14f52d80", "0xabcdef01"])
+        active = plugins / eb.HOOKS_ASI_NAME
+        self.assertEqual(active.read_bytes(), fake_asi.read_bytes())
+        self.assertEqual(res["hook_sha256"], eb.sha256_file(fake_asi))
+        self.assertFalse(stale.exists())
+        self.assertTrue(res["stale_disabled_removed"])
+        scope_path = root / eb.HOOKS_SCOPE_NAME
+        scope = scope_path.read_text(encoding="utf-8")
+        self.assertIn("0x14f52d80", scope)
+        self.assertIn("0xabcdef01", scope)
+        self.assertEqual(res["scope_path"], str(scope_path.resolve()))
+        # reinstall replaces the scope instead of appending; an empty list clears it
+        res2 = eb.deploy_duplicate_fix_hooks(root, [0x11112222], hooks_asi=fake_asi)
+        self.assertFalse(res2["stale_disabled_removed"])
+        scope2 = scope_path.read_text(encoding="utf-8")
+        self.assertIn("0x11112222", scope2)
+        self.assertNotIn("0x14f52d80", scope2)
+        res3 = eb.deploy_duplicate_fix_hooks(root, [], hooks_asi=fake_asi)
+        self.assertEqual(res3["stations"], [])
+        self.assertNotIn("0x11112222", scope_path.read_text(encoding="utf-8"))
+
+    def test_deploy_duplicate_fix_hooks_fails_closed(self):
+        fake_asi = self.tmp / "hooks.asi"
+        fake_asi.write_bytes(b"MZ")
+        root = self.tmp / "vodka_noplugins"
+        root.mkdir()
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.deploy_duplicate_fix_hooks(root, [0x14F52D80], hooks_asi=fake_asi)
+        self.assertEqual(cm.exception.report["code"], "hooks_no_plugin_dir")
+        root2 = self.tmp / "vodka_novise"
+        (root2 / "plugins").mkdir(parents=True)
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.deploy_duplicate_fix_hooks(root2, [0x14F52D80], hooks_asi=fake_asi)
+        self.assertEqual(cm.exception.report["code"], "hooks_vise_inactive")
+        self.assertIn("VISE", cm.exception.report["hint"])
+        (root2 / "xinput1_4.dll.off").write_bytes(b"proxy")
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.deploy_duplicate_fix_hooks(root2, [0x14F52D80], hooks_asi=fake_asi)
+        self.assertIn("xinput1_4.dll.off", cm.exception.report["hint"])
+        (root2 / "xinput1_4.dll").write_bytes(b"proxy")
+        (root2 / "plugins" / eb.HOOKS_ASI_NAME).write_bytes(b"keep me")
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.deploy_duplicate_fix_hooks(root2, [0x14F52D80], hooks_asi=self.tmp / "missing.asi")
+        self.assertEqual(cm.exception.report["code"], "hooks_binary_missing")
+        # fail-closed: previous active plugin untouched, no scope written
+        self.assertEqual((root2 / "plugins" / eb.HOOKS_ASI_NAME).read_bytes(), b"keep me")
+        self.assertFalse((root2 / eb.HOOKS_SCOPE_NAME).exists())
+
+    def test_custom_station_hashes_requires_stock_and_staging_music(self):
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.custom_station_hashes(self.tmp / "nostaging", stock_staging=self.tmp / "nostock")
+        self.assertEqual(cm.exception.report["code"], "staging_invalid")
+        st = self.tmp / "stage"
+        (st / eb.MUSIC).parent.mkdir(parents=True)
+        (st / eb.MUSIC).write_bytes(b"\x00" * 16)
+        with self.assertRaises(eb.BuildFailure) as cm:
+            eb.custom_station_hashes(st, stock_staging=self.tmp / "nostock")
+        self.assertEqual(cm.exception.report["code"], "stock_base_missing")
+        if (eb.DEFAULT_BASE_STAGING / eb.MUSIC).is_file():
+            self.assertEqual(eb.custom_station_hashes(eb.DEFAULT_BASE_STAGING), [])
+
+    def test_default_hooks_asi_resolves_bundled_or_dev_binary(self):
+        p = eb.default_hooks_asi()
+        self.assertEqual(p.name, eb.HOOKS_ASI_NAME)
+        self.assertTrue(p.is_absolute())
+
     def test_cli_install_without_closed_prints_json_exit2(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):

@@ -403,6 +403,9 @@ class ImportRoundTripTests(unittest.TestCase):
             self.assertEqual((st_o.off % 4, st_row["data_off"]), (0, "0x%x" % st_o.off))
             self.assertEqual(struct.unpack_from("<I", mc.data, st_o.off + 0x178)[0], 1)
             self.assertEqual(rep1["music_common"]["class16_align"]["all_class16_aligned"], True)
+            # Duplicate-fix scope (session 130): the only non-stock class-16 station is the one built.
+            self.assertEqual(eb.custom_station_hashes(out1, stock_staging=STAGING),
+                             [int(st_row["hash"], 16)])
 
             imp = eb.import_layer_stations(out1, STAGING, store_dir=store)
             self.assertTrue(imp["ok"])

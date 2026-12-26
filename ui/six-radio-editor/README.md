@@ -72,7 +72,7 @@
 3. **Python 3.10+ + Pillow (`PIL`)** — запускает `editor_build.py` (в 1 клик — в `<home>/tools/python`).
 4. **ffmpeg / ffprobe** — Opus-перекодирование и длительность (в 1 клик — в `<home>/tools/ffmpeg/bin`; импортированным AWC не нужны).
 5. **Системные утилиты Windows** (`tasklist`; файловые операции Node). Сторонние распаковщики ZIP не нужны — `zip-extract.cjs` (CRC32, zip-slip).
-6. **VISE (`letilav0/VISE`, на 25.12.2026 `v0.9.10`)** — **не используется и не встраивается**: скриптовый расширитель Luau/`.asi` для хуков/проб в игре (стоит в VODKA владельца).
+6. **VISE (`letilav0/VISE`, на 25.12.2026 `v0.9.10`)** — не встраивается, но нужен для фикса дублей: редактор ставит свой `runtime/hooks/konchelga_runtime_hooks.asi` v0.15.0 в `VODKA\plugins\` (scope — `konchelga_runtime_hooks.scope.txt`), без активного VISE установка падает `hooks_vise_inactive`.
 
 Переменные окружения, которые мост передаёт в дочерний Python (`configEnv()` из `bridge-config.json` + явный `env` вызова имеет приоритет): `SIX_EDITOR_HOME`, `SIX_GAME_DIR`, `SIX_VODKA_MODS`, `SIX_VICERPF`, `SIX_BASE_STAGING`, `SIX_FFMPEG`/`SIX_FFPROBE`, `SIX_VICERPF_NAMES` (и `VICERPF_NAMES`), `SIX_EDITOR_CACHE_DIR`/`SIX_EDITOR_STATE_DIR`/`SIX_EDITOR_BACKUP_DIR`, `SIX_IMPORTED_AWC_DIR`, `SIX_EDITOR_PREVIEW_DIR`. `cwd` дочернего Python — `<home>` (чтобы относительные пути и временные папки не писались в репозиторий и не зависели от места запуска).
 
@@ -85,7 +85,7 @@
 Remove-Item Env:ELECTRON_RUN_AS_NODE, Env:NODE_OPTIONS -ErrorAction SilentlyContinue
 cd "C:\unreal_project\SIX MOD MASTER\ui\six-radio-editor"
 npm ci
-npm run prepare:runtime   # build-resources/runtime: tools closure + clean stock base-layer 1.0.2 + 24 stock icons + vicerpf 0.13.0 + self-check
+npm run prepare:runtime   # build-resources/runtime: tools closure + clean stock base-layer 1.0.2 + 24 stock icons + vicerpf 0.13.0 + hooks v0.15.0 + self-check
 npm test --if-present     # или: node --test bridge-core.test.cjs
 npx tsc --noEmit
 npm run build             # vite single-file dist/index.html
@@ -94,16 +94,15 @@ $env:RELEASE_DIR = (Resolve-Path release-dist).Path
 node scripts/pack-dist.mjs  # -> release-dist/SIX RADIO EDITOR/, SIX-Radio-Editor-win-x64.zip, SIX-Radio-Editor-Setup.exe, SHA256.txt
 ```
 
-Эти же команды выполняет `build-windows.cmd`. Если `release-dist/win-unpacked/resources/app.asar` занят фоновым процессом (Windows не даёт удалить/переименовать), можно задать другое имя папки через `--config.directories.output=<папка>` и `RELEASE_DIR`.
+Эти же команды выполняет `build-windows.cmd`. Если `release-dist/win-unpacked/resources/app.asar` занят фоновым процессом, можно задать другое имя папки через `--config.directories.output=<папка>` и `RELEASE_DIR`.
 
 Ручной запуск для разработки: `npm run dev` (только браузерное превью UI, без моста) или `npm run build` → `npx electron desktop.cjs` (`SIX_EDITOR_HOME` задать во временную папку, чтобы не трогать профиль владельца).
 
-## Проверено (сессии 125–128)
+## Проверено (сессии 125–130)
 
 - `npx tsc --noEmit` — 0 ошибок; `npm run build` — OK (single-file `dist/index.html`); RU/EN — паритет
-  ключей проверяет `tools/repo_guard.py`; `node --test bridge-core.test.cjs` — **30/30 PASS**
-  (сессия 128: библиотека стока + 3 новых метода импорта/preview); `session.py tests` — 202 OK
-  (Python 3.10, сессия 128); `test_vicerpf013` — 18 OK (официальный vicerpf v0.13.0).
+  ключей проверяет `tools/repo_guard.py`; `node --test bridge-core.test.cjs` — **30/30 PASS**;
+  `session.py tests` — 207 OK (Python 3.10, сессия 130); `test_vicerpf013` — 18 OK (vicerpf v0.13.0).
 - NSIS Setup (`/S /D=<папка>`) и деинсталлятор (`/S`): rc=0, после удаления ярлыков/ключей/папок не остаётся.
 - Playwright-смоук упакованного EXE 0.2.0 (изолированный `SIX_EDITOR_HOME` в `%TEMP%`) — **`SMOKE_ALL_OK`**:
   мастер из 5 зелёных шагов, `SIX MOD MASTER` нигде в UI, 0 переполнений на 1500×960 и 980×680, live-проверка
@@ -111,6 +110,5 @@ node scripts/pack-dist.mjs  # -> release-dist/SIX RADIO EDITOR/, SIX-Radio-Edito
   запуск без мастера.
 - **Проверено владельцем (сессия 126):** сборка и установка из GUI пройдены — слой `0.48.359212013`
   (v0.47.0 + KONCHELGA), третья станция работает в игре (всего 27 на колесе; логи не снимались).
-  **Не проверено вживую:** EXE сессии 128 вручную не запускался (импорт/сборка/прослушивание в GUI);
-  однокликовый `install_python` в реальную сеть (проверен код-ревью, SHA-256 пин сверен с `python.org`);
-  колесо > 27; игровой пилот ступени 3 — за владельцем (`docs/KONCHELGA_ROADMAP.md`).
+  **Не проверено вживую:** EXE сессии 130 вручную не запускался; `install_python` в реальную сеть
+  (пин сверен с `python.org`); колесо > 27; игровой пилот — за владельцем (`docs/KONCHELGA_ROADMAP.md`).

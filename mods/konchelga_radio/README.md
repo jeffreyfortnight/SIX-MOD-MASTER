@@ -14,10 +14,10 @@
 | Своя music-only программа и громкость стока | **Проверено запуском** (run 57–63: 100 % music, −10.3 LUFS, `AWC_DEFECT.md`) |
 | D72/D73/D26: второй трек, чистые переходы, названия в HUD | **Проверено запуском** (run 59, v0.45.0: rayskiye 138.5 с, HUD-названия) |
 | Живой вход + циклический плейлист (`flags_byte=3`) | **Проверено запуском** (run 60: 3 трека, `0x245E880` без `track_select`, стойла после `kill(7)` нет) |
-| Дубли побеждены (ранний коммит истории `0x1733E70`, хуки v0.14.0) | **Проверено запуском** (run 63 `CLOSED VALID`: 11/11 `fix_commit`, дублей 0, `kill(2)=0`) |
+| Дубли побеждены (ранний коммит истории `0x1733E70`, хуки v0.14.0/v0.15.0) | **Проверено запуском** (run 63: 11/11 `fix_commit`, дублей 0); v0.15.0 (KONCHELGA) — ждёт запуска |
 | Вторая станция MOBLAND (3 трека, иконка, ZMT 26, `class-14` 143) | **Проверено запуском** (run 61: колесо 26/26; run 62–63: полные окна треков) |
 | Сборка из GUI SIX Radio Editor (`0.48.359212013`: база v0.47.0 + KONCHELGA) | **Проверено владельцем** (сессия 126: третья станция в игре, 27 на колесе; логи не снимались) |
-| Ступень 3: чистый сток, сборка с нуля, импорт сборок, прослушивание AWC | **Реализовано и проверено офлайн** (сессия 128: 202 теста OK, `test_stage3_stock.py`, импорт v0.47.0 → сборка 38 файлов, `mod check` 0 ошибок); **в игре не проверялось** |
+| Ступень 3: чистый сток, сборка с нуля, импорт сборок, прослушивание AWC | **Проверено офлайн** (сессия 130: 207 тестов OK, `test_stage3_stock.py`, импорт v0.47.0 → сборка 38 файлов); **в игре не проверялось** |
 | Колесо > 27 станций, игровой пилот ступени 3 | **Не проверено** (пилот — за владельцем, план — `docs/KONCHELGA_ROADMAP.md`) |
 
 Разборы: [`evidence/run63/ANALYSIS.md`](evidence/run63/ANALYSIS.md), [`run62/ANALYSIS.md`](evidence/run62/ANALYSIS.md),
@@ -26,9 +26,8 @@
 
 ## Что установлено сейчас
 
-- В VODKA — слой **`0.48.359212013`** (41 файл), собранный владельцем из SIX Radio Editor: база v0.47.0
-  (POSHLAYA MOLLY + MOBLAND) + своя станция KONCHELGA. `audio.rpf` SHA
-  `b6a4028268b86a20ed99c2ecefde59ae204f92108d6e161b79defb5d6d24153c`; `session.py check` → `STATUS: OK`.
+- В VODKA — слой **`0.48.360030440`** (36 файлов, сессия 129): чистый сток 1.0.2 + KONCHELGA (5 треков,
+  `0x14F52D80`), read-back `ALL_PASS`; точка отката — `0.48.359212013` (v0.47.0 + PM/MOBLAND + KONCHELGA).
 - **Чистый стоковый базовый слой 1.0.2** (`work/base-layer-stock`, 30 файлов; собирает
   `tools/stock_base_layer.py` из игры только на чтение) — вход сборщика редактора с сессии 128:
   стоковые `music_common`/`sounds_common`/`BankSizes`, ZMT 24 записи, 13 локалей JSON; `class-14` 141,
@@ -48,10 +47,10 @@
   - все AWC — Opus CBR 256k/20 мс (640 Б), −10.3 LUFS, TP ≤ −1.0 dBTP, по 7 маркеров бита; теги class-7
     разведены; иконки 512×512 PNG в `ttdb_ui.ttpf`; ZMT 26 записей; `class-14` 143; метки 13 локалей
     (`trackid` 1715). AWC лежат в `flash_fm.rpf` — временный хост, не финальная схема.
-- **Диагностика:** хуки `konchelga_runtime_hooks.asi` **v0.14.0** (`fc59bed2…116a`, 26 функций;
-  единственный намеренный write-путь — `fix_commit`, opt-out `KONCHELGA_NO_FIX=1`), `konchelga_c208_hook.asi`
-  v0.1.0 (`68cb67ce…`), проба **v0.42.0** (`7626b598…19ce3`). После `finish` прогона 63 проба и хуки
-  выключены (`.disabled`), loader и VISE активны; включает их `session.py prepare`.
+- **Фикс дублей активен постоянно:** хуки `konchelga_runtime_hooks.asi` **v0.15.0** (`4ee6493b…da9d2e`,
+  26 функций; единственный намеренный write-путь — `fix_commit`, opt-out `KONCHELGA_NO_FIX=1`) стоят в
+  `VODKA\plugins\`, scope — `VODKA\konchelga_runtime_hooks.scope.txt` (`0x14f52d80`); `konchelga_c208_hook.asi`
+  v0.1.0 и проба **v0.42.0** — `.disabled`. Для прогонов `session.py prepare` включает пробу/хуки.
 - **Откат:** в редакторе — `backups/` в `<home>` и кнопка «Откатить»; вручную — `session.py prepare
   --closed --id <NN> --staging <staging> --probe <dll>`; снятие мода — `vicerpf mod uninstall "Konchelga
   FM native demo" --mods C:/unreal_project/VODKA/mods --layer vodka`.
@@ -80,8 +79,9 @@ TL 0x0F1BFFD1 → class-15 (наш) → class-8 (25 Б, длительность
 - Плейлист: `flags_byte` (`class-16 +0x184`) = 3: бит 0 → `0xF3D4F0` последовательный `list[(i+1)%N]` в
   `0x245E880`, бит 1 → `0x1BE0D70` случайный первый трек.
 - Гонка предвыбора и лечение: `state5_eval 0x126F60` коммитит историю `0x1733E70` поздно (при `f94==2`);
-  `seq_pick 0x245E880` читает старую голову кольца. Хуки v0.14.0 вызывают `0x1733E70(stream)` на входе
-  `state5_eval` для наших станций, `state==5`, `type==1`, `cat 0x2BE42A81`, `f3ab==0`, `(+0x308|+0x310)!=0`.
+  `seq_pick 0x245E880` читает старую голову кольца. Хуки v0.15.0 вызывают `0x1733E70(stream)` на входе
+  `state5_eval` для наших станций (scope: `OUR/MOBLAND/KONCHELGA` + `scope.txt`), `state==5`, `type==1`,
+  `cat 0x2BE42A81`, `f3ab==0`, `(+0x308|+0x310)!=0`.
 - HUD-названия: RTT `trackid` → `joaat("<trackid>S"/"<trackid>A")` в `trackid.zldbmt` (13 локалей).
 
 ## Структура
@@ -94,7 +94,7 @@ TL 0x0F1BFFD1 → class-15 (наш) → class-8 (25 Б, длительность
   см. [`docs/EDITOR_ADAPTER.md`](../../docs/EDITOR_ADAPTER.md)), `patches/` (патч vicerpf), тесты
   `test_*.py` (14 файлов: `test_build_v0*`, `test_editor_*`, `test_stage3_stock`, `test_native_author`,
   `test_session`, `test_stock_integrity`, `test_work_hygiene`).
-- `vise/` — `konchelga_runtime_hooks.c` v0.14.0 (26 хуков: регистрация/категория/плейлист, `stream_pick`,
+- `vise/` — `konchelga_runtime_hooks.c` v0.15.0 (26 хуков: регистрация/категория/плейлист, `stream_pick`,
   `stream_setup`, kill/eval/duration/position, `release_eval v2`, `state_wr`, `bundle_dtor`, `state_set`,
   `voice_start` + бридж `Local\KonchelgaVoiceBridge.v1`, `v_writer` + `...VWriterBridge.v1`, `resched`,
   `sched_fire`, `commit`, `seq_pick`, `fix_commit`), `konchelga_c208_hook.c`, `build-runtime-hooks.cmd`, `sdk/`.
@@ -112,7 +112,7 @@ TL 0x0F1BFFD1 → class-15 (наш) → class-8 (25 Б, длительность
 cd "C:\unreal_project\SIX MOD MASTER"
 python tools\repo_guard.py                              # страж репозитория и документов
 python mods\konchelga_radio\tools\session.py check      # STATUS OK
-python mods\konchelga_radio\tools\session.py tests      # Python 3.10 (Pillow, capstone): 202 теста OK (skipped=56)
+python mods\konchelga_radio\tools\session.py tests      # Python 3.10 (Pillow, capstone): 207 тестов OK (skipped=56)
 python mods\konchelga_radio\tools\probe_offset_audit.py # аудит offset'ов пробы (89 проверок)
 
 # новая сборка/проба (при закрытой игре):
@@ -146,7 +146,7 @@ mods\konchelga_radio\vise\build-runtime-hooks.cmd
   начала); для N > 2 порядок плейлиста соблюдается циклически («после №4 идёт №5»).
 - Гейты перед прогоном: `prerun_verify.py --profile v47`, `stock_integrity.py`, `vicerpf mod check`,
   `vicerpf verify --deep`, post-install read-back.
-- Хуки — read-only, кроме задокументированного `fix_commit` v0.14.0; никаких per-station per-tick
+- Хуки — read-only, кроме задокументированного `fix_commit` v0.15.0; никаких per-station per-tick
   detour'ов; новые detour'ы на функции >4 аргументов — только после проверки арности и stock-smoke.
 - **Никакой линейной дизассембляции `.text` (~99.6 МБ) в Python Capstone** (вешает ОС по RAM/swap).
   Только `bytes.find` + `.pdata` и точечный Ghidra headless `-readOnly -noanalysis` с одним `-postScript`.

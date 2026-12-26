@@ -5,6 +5,7 @@
  * `extraResources`, so the whole program + all its build components live in one SIX RADIO EDITOR folder):
  *   runtime/
  *     tools/                  editor_build.py + full local Python import closure (*.py only)
+ *     hooks/                  konchelga_runtime_hooks.asi (duplicate-track fix plugin, v0.15.0)
  *     base-layer/             verified clean stock base layer 1.0.2: 30 stock files only
  *                             (music_common / sounds_common / BankSizes / 24-item ZMT / 13 stock
  *                             locale label pairs; zero AWC, zero PNG, zero PM/MOBLAND/KONCHELGA)
@@ -48,6 +49,11 @@ const STOCK_ICONS_SRC = process.env.SIX_STOCK_ICONS_DIR
 const STOCK_LAYER_VERSION = "1.0.2";
 const STOCK_LAYER_FILES = 30;
 const STOCK_WHEEL_STATIONS = 24;
+const HOOKS_ASI_NAME = "konchelga_runtime_hooks.asi";
+const HOOKS_VERSION = "0.15.0";
+const HOOKS_ASI_SRC = process.env.SIX_HOOKS_ASI
+  ? path.resolve(process.env.SIX_HOOKS_ASI)
+  : path.join(REPO, "work", "build", "hooks", HOOKS_ASI_NAME);
 
 function rmDirSafe(dir, expectedParent) {
   const r = path.resolve(dir);
@@ -201,6 +207,18 @@ async function main() {
   });
   fs.writeFileSync(path.join(outV, "VERSION.txt"), `${VICERPF_VERSION}\n`, "utf8");
 
+  // 4b. Duplicate-fix VISE plugin (installed into VODKA\plugins + scoped by install_layer)
+  if (!fs.existsSync(HOOKS_ASI_SRC)) {
+    throw new Error(
+      `duplicate-fix hooks plugin not found at ${HOOKS_ASI_SRC} — run mods/konchelga_radio/vise/build-runtime-hooks.cmd first`
+    );
+  }
+  const hooksSha = await sha256File(HOOKS_ASI_SRC);
+  const outHooks = path.join(OUT_RT, "hooks");
+  fs.mkdirSync(outHooks, { recursive: true });
+  fs.copyFileSync(HOOKS_ASI_SRC, path.join(outHooks, HOOKS_ASI_NAME));
+  console.log(`copied hooks plugin ${HOOKS_ASI_NAME} (${hooksSha.slice(0, 12)}…) into runtime/hooks`);
+
   // 5. Manifest + license notes
   const manifest = {
     schema: "six.radio.runtime/1",
@@ -209,17 +227,19 @@ async function main() {
     baseLayer: STOCK_LAYER_VERSION,
     stockStations: STOCK_WHEEL_STATIONS,
     stockIcons: libStations.length,
+    hooks: { file: `hooks/${HOOKS_ASI_NAME}`, version: HOOKS_VERSION, sha256: hooksSha },
     pythonFiles: pyFiles,
     pythonPipPackages: ["Pillow"],
   };
   fs.writeFileSync(path.join(OUT_RT, "runtime-manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
   // Sanity check: import editor_build.py from the copied runtime with an isolated cwd and verify defaults.
-  const code = "import json, editor_build as eb, editor_adapter as ea; print(json.dumps({'vicerpf': str(eb.DEFAULT_VICERPF), 'staging': str(eb.DEFAULT_BASE_STAGING), 'stockWheel': ea.STOCK_WHEEL_COUNT, 'stockProven': ea.WHEEL_PROVEN_TOTAL, 'ok': eb.DEFAULT_VICERPF.is_file() and (eb.DEFAULT_BASE_STAGING / 'vicerpf-mod.json').is_file()}))";
+  const code = "import json, editor_build as eb, editor_adapter as ea; print(json.dumps({'vicerpf': str(eb.DEFAULT_VICERPF), 'staging': str(eb.DEFAULT_BASE_STAGING), 'hooks': str(eb.default_hooks_asi()), 'stockWheel': ea.STOCK_WHEEL_COUNT, 'stockProven': ea.WHEEL_PROVEN_TOTAL, 'ok': eb.DEFAULT_VICERPF.is_file() and (eb.DEFAULT_BASE_STAGING / 'vicerpf-mod.json').is_file() and eb.default_hooks_asi().is_file()}))";
   const env = { ...process.env };
   delete env.SIX_VICERPF;
   delete env.SIX_BASE_STAGING;
   delete env.SIX_KONCHELGA_TOOLS_DIR;
+  delete env.SIX_HOOKS_ASI;
   const pyCandidates = [
     process.env.SIX_TEST_PYTHON,
     process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Programs", "Python", "Python310", "python.exe") : null,
@@ -244,6 +264,7 @@ async function main() {
   const check = JSON.parse(out.trim().split(/\r?\n/).pop());
   if (!check.ok || path.resolve(check.vicerpf) !== path.resolve(outV, "vicerpf.exe") ||
       path.resolve(check.staging) !== path.resolve(OUT_RT, "base-layer") ||
+      path.resolve(check.hooks) !== path.resolve(outHooks, HOOKS_ASI_NAME) ||
       check.stockWheel !== STOCK_WHEEL_STATIONS || check.stockProven !== 27) {
     throw new Error("standalone runtime self-check failed: " + out);
   }

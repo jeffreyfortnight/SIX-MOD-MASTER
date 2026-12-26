@@ -832,6 +832,9 @@ export function Release({
               {result.data.code ? ` (${String(result.data.code)})` : ""}
             </p>
           ) : null}
+          {result.data.hint ? (
+            <p className="rel-warn">{String(result.data.hint)}</p>
+          ) : null}
           {issues.length > 0 && (
             <ul className="rel-issues">
               {issues.map((i, n) => (
@@ -863,6 +866,14 @@ export function Release({
             {result.data.rolledBack !== undefined ? (
               <span>
                 {t("rel.rollback")}: {boolText(result.data.rolledBack)}
+              </span>
+            ) : null}
+            {asRecord(result.data.duplicate_fix).status ? (
+              <span>
+                hooks: {String(asRecord(result.data.duplicate_fix).status)}
+                {asArray(asRecord(result.data.duplicate_fix).stations).length > 0
+                  ? ` (${asArray(asRecord(result.data.duplicate_fix).stations).map(String).join(", ")})`
+                  : ""}
               </span>
             ) : null}
           </div>
@@ -949,6 +960,14 @@ export function Release({
                 <>
                   <dt>rolledBack</dt>
                   <dd>{boolText(result.data.rolledBack)}</dd>
+                </>
+              ) : null}
+              {asRecord(result.data.duplicate_fix).status ? (
+                <>
+                  <dt>duplicate_fix</dt>
+                  <dd className="mono">
+                    {JSON.stringify(result.data.duplicate_fix)}
+                  </dd>
                 </>
               ) : null}
             </dl>

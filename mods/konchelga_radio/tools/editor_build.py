@@ -185,6 +185,21 @@ GAME_PROC_NAMES = ("game_scarlett_master.exe",)
 
 DEFAULT_BASE_STAGING = _env_path("SIX_BASE_STAGING", ea.DEFAULT_STAGING)
 
+# Duplicate-track fix (engine late history commit, D81): VISE plugin + per-layer station scope.
+HOOKS_ASI_NAME = "konchelga_runtime_hooks.asi"
+HOOKS_SCOPE_NAME = "konchelga_runtime_hooks.scope.txt"
+
+
+def default_hooks_asi() -> Path:
+    """Duplicate-fix plugin: SIX_HOOKS_ASI env -> bundled `<runtime>/hooks/` -> dev `work/build/hooks/`."""
+    if os.environ.get("SIX_HOOKS_ASI", "").strip():
+        return _env_path("SIX_HOOKS_ASI", WORK / "build/hooks" / HOOKS_ASI_NAME)
+    for cand in (HERE.parent / "hooks" / HOOKS_ASI_NAME, WORK / "build" / "hooks" / HOOKS_ASI_NAME):
+        if cand.is_file():
+            return cand
+    return HERE.parent / "hooks" / HOOKS_ASI_NAME
+
+
 VICERPF_TIMEOUT = 1800
 CHECK_TIMEOUT = 300
 FFMPEG_TIMEOUT = 900
@@ -3320,12 +3335,111 @@ def _vicerpf_failure_summary(vi: dict[str, Any]) -> tuple[str, str, str]:
     return reason, ("vicerpf_failed" if reason else "vicerpf_failed_unknown"), ""
 
 
+def custom_station_hashes(staging_dir: Path, *, stock_staging: Path | None = None) -> list[int]:
+    """class-16 station hashes present in the staging layer but not in the clean stock base layer.
+
+    Used as the duplicate-fix scope for the installed layer: only custom stations get the early
+    history commit, stock stations are never touched by the hook."""
+    stage_music = Path(staging_dir) / MUSIC
+    if not stage_music.is_file():
+        raise BuildFailure(f"staging music_common missing: {stage_music}",
+                           {"ok": False, "code": "staging_invalid"}, exit_code=2)
+    base = Path(stock_staging if stock_staging is not None else DEFAULT_BASE_STAGING)
+    stock_music = base / MUSIC
+    if not stock_music.is_file():
+        raise BuildFailure(f"clean stock base layer music_common missing: {stock_music}",
+                           {"ok": False, "code": "stock_base_missing"}, exit_code=2)
+    try:
+        m_stage = na.Meta(stage_music.read_bytes(), "hooks-stage-music")
+        m_stock = na.Meta(stock_music.read_bytes(), "hooks-stock-music")
+    except na.NativeError as e:
+        raise BuildFailure(f"cannot parse music_common for the duplicate-fix scope: {e}",
+                           {"ok": False, "code": "staging_invalid"}, exit_code=2)
+    if m_stage.schema != na.SCHEMA_MUSIC or m_stock.schema != na.SCHEMA_MUSIC:
+        raise BuildFailure("music_common schema mismatch while computing the duplicate-fix scope",
+                           {"ok": False, "code": "staging_invalid"}, exit_code=2)
+    stage16 = {o.hash for o in m_stage.objects if o.cls == 16}
+    stock16 = {o.hash for o in m_stock.objects if o.cls == 16}
+    return sorted(h & 0xFFFFFFFF for h in (stage16 - stock16) if h & 0xFFFFFFFF)
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    tmp = path.with_name(path.name + "." + uuid.uuid4().hex[:8] + ".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(tmp, path)
+
+
+def deploy_duplicate_fix_hooks(vodka_root: Path, station_hashes: list[int], *,
+                               hooks_asi: Path | None = None) -> dict[str, Any]:
+    """Deploy the duplicate-fix VISE plugin and its station scope into a VODKA root (fail-closed).
+
+    Without this hook the engine commits the started music track to the history ring too late and
+    the next-slot pre-pick repeats it (D81 / run 62). Every VODKA-target install must end with the
+    plugin active and the scope listing the layer's custom stations; anything else raises."""
+    root = Path(vodka_root).resolve()
+    plugins = root / "plugins"
+    disabled = plugins / ".disabled"
+    asi_src = Path(hooks_asi) if hooks_asi is not None else default_hooks_asi()
+    active = plugins / HOOKS_ASI_NAME
+    off = disabled / HOOKS_ASI_NAME
+    scope_path = root / HOOKS_SCOPE_NAME
+    hashes = sorted({int(h) & 0xFFFFFFFF for h in station_hashes if int(h) & 0xFFFFFFFF})
+
+    def fail(code: str, msg: str, hint: str = "") -> None:
+        raise BuildFailure(msg, {
+            "ok": False, "action": "duplicate_fix_hooks", "code": code,
+            "vodka_root": str(root), "hook_path": str(active), "scope_path": str(scope_path),
+            "error": msg, "hint": hint,
+        }, exit_code=1)
+
+    if not plugins.is_dir():
+        fail("hooks_no_plugin_dir", f"VISE plugin directory not found: {plugins}",
+             "install/enable VISE in the VODKA launcher (its plugins folder is required for the "
+             "duplicate-track fix), then retry")
+    if not (root / "xinput1_4.dll").is_file():
+        hint = ("VISE entry proxy is disabled (xinput1_4.dll.off) — re-enable VISE via the VODKA "
+                "launcher, then retry" if (root / "xinput1_4.dll.off").is_file() else
+                "VISE is not installed in this VODKA folder — install VISE via the VODKA launcher, then retry")
+        fail("hooks_vise_inactive", f"VISE is not active in {root}: duplicate-track fix would not load", hint)
+    if not asi_src.is_file():
+        fail("hooks_binary_missing", f"duplicate-fix plugin binary not found: {asi_src}",
+             "editor package is incomplete or hooks were not built — rebuild the editor runtime "
+             "(build-runtime-hooks.cmd + prepare:runtime)")
+
+    src_sha = sha256_file(asi_src)
+    tmp = active.with_name(active.name + "." + uuid.uuid4().hex[:8] + ".tmp")
+    shutil.copyfile(asi_src, tmp)
+    os.replace(tmp, active)
+    stale_disabled = False
+    if off.is_file():
+        off.unlink()  # VODKA reports a file conflict when active+disabled copies coexist
+        stale_disabled = True
+    scope_txt = ("# SIX Radio Editor duplicate-fix scope: custom station hashes of the installed layer\n"
+                 "# read by konchelga_runtime_hooks.asi at game start; one hex hash per line\n"
+                 + "\n".join(f"0x{h:08x}" for h in hashes) + "\n")
+    _atomic_write_text(scope_path, scope_txt)
+
+    got_sha = sha256_file(active) if active.is_file() else None
+    got_scope = scope_path.read_text(encoding="utf-8") if scope_path.is_file() else ""
+    missing = [f"0x{h:08x}" for h in hashes if f"0x{h:08x}" not in got_scope.lower()]
+    if got_sha != src_sha or missing:
+        fail("hooks_deploy_verify_failed", "installed duplicate-fix hook or scope file failed read-back",
+             "retry install and check permissions on the VODKA folder")
+    return {
+        "ok": True, "status": "active", "action": "duplicate_fix_hooks",
+        "vodka_root": str(root), "hook_path": str(active), "hook_sha256": got_sha,
+        "scope_path": str(scope_path), "stations": [f"0x{h:08x}" for h in hashes],
+        "stale_disabled_removed": stale_disabled,
+    }
+
+
 def install_layer(staging_dir: Path, *, profile: str = "vodka",
                   custom_mods_dir: Path | str | None = None, layer: str | None = None,
                   closed: bool = False,
                   game_dir: Path = DEFAULT_GAME_DIR, vicerpf: Path = DEFAULT_VICERPF,
                   state_dir: Path | None = None, backup_root: Path | None = None,
                   work_dir: Path | None = None,
+                  hooks_asi: Path | None = None,
                   process_checker: Callable[[], dict[str, Any]] = check_game_closed,
                   progress: ProgressFn = _noop_progress) -> dict[str, Any]:
     """Install a staging layer into a target profile (atomic vicerpf deploy + read-back + rollback point)."""
@@ -3362,6 +3476,31 @@ def install_layer(staging_dir: Path, *, profile: str = "vodka",
 
     env_before = _env_fingerprint(game_dir, mods_dir)
     mod_name = str(man["name"])
+
+    # Duplicate-track fix (D81): the layer only plays without repeats when the VISE plugin is
+    # active and its scope lists this layer's custom stations. Deploy before touching the target.
+    if profile == "vodka":
+        try:
+            dup_stations = custom_station_hashes(staging_dir)
+            duplicate_fix = deploy_duplicate_fix_hooks(mods_dir.parent, dup_stations, hooks_asi=hooks_asi)
+        except BuildFailure as hbf:
+            rep = dict(hbf.report or {})
+            rep.update({
+                "ok": False, "action": "install", "stage": "duplicate_fix_hooks",
+                "target": target, "staging_dir": str(staging_dir), "version": man["version"],
+                "mod_check": mc,
+                "rollback_available": bool((_load_state(sdir, mods_dir) or {}).get("rollback_available")),
+            })
+            _journal(sdir, mods_dir, "install_failed_hooks", {"code": rep.get("code"), "error": str(hbf)})
+            raise BuildFailure(str(hbf), rep, exit_code=hbf.exit_code) from hbf
+    else:
+        duplicate_fix = {
+            "ok": True, "status": "skipped_non_vodka", "action": "duplicate_fix_hooks",
+            "stations": [],
+            "note": "duplicate-fix hook applies to the VODKA target only (no VISE in custom targets)",
+        }
+    progress(f"duplicate-fix hooks: {duplicate_fix['status']}"
+             + (f" ({', '.join(duplicate_fix.get('stations') or [])})" if duplicate_fix.get("stations") else ""))
 
     # locate currently installed package (case-insensitive, matching vicerpf's mods.json name)
     pkgs_root = mods_dir / "vicerpf/packages"
@@ -3442,6 +3581,7 @@ def install_layer(staging_dir: Path, *, profile: str = "vodka",
             "created_at": state_base["updated_at"],
         },
         "installed": {"staging_dir": str(staging_dir), "version": man["version"], "at": state_base["updated_at"]},
+        "duplicate_fix": duplicate_fix,
         "last_verify_ok": None, "needs_attention": False,
     })
     _save_state(sdir, mods_dir, st_now)
@@ -3463,6 +3603,7 @@ def install_layer(staging_dir: Path, *, profile: str = "vodka",
             "rollback_available": True, "rollback_kind": backup_info["kind"],
             "rollback_previous_version": backup_info["previous_version"],
             "game_folder_untouched": game_untouched, "loader_untouched": loader_untouched,
+            "duplicate_fix": duplicate_fix,
             "error": "install deployed, but post-install binary read-back FAILED — use Rollback to restore previous state",
         })
         raise BuildFailure("post-install read-back failed; rollback state saved", report) from bf
@@ -3478,6 +3619,7 @@ def install_layer(staging_dir: Path, *, profile: str = "vodka",
         "vicerpf_result": vi, "mod_check": mc, "verify": vres,
         "rollback_available": True, "rollback": st_now["rollback"],
         "game_folder_untouched": game_untouched, "loader_untouched": loader_untouched,
+        "duplicate_fix": duplicate_fix,
         "process_check": proc_info,
     }
 
