@@ -2699,3 +2699,77 @@ dialog section:has(.storage-panel) {
     flex: 1 1 100%;
   }
 }
+
+/* ---- Session 128 (stage 3): stock stations, station order, import dialog ---- */
+.library-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.entry-actions button.entry-move {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.entry-actions button:disabled {
+  opacity: 0.38;
+  cursor: default;
+  border-color: #ffffff14;
+}
+.imp-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  max-height: 260px;
+  overflow: auto;
+}
+.imp-cand {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #131622b3;
+  cursor: pointer;
+}
+.imp-cand.on {
+  border-color: #49e7ee66;
+  background: #49e7ee10;
+}
+.imp-cand input {
+  accent-color: var(--pink);
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.imp-cand > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.imp-cand small {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.imp-summary {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid #49e7ee40;
+  border-radius: 6px;
+  background: #49e7ee0d;
+}
+.imp-summary p {
+  margin: 0;
+}
+.imp-issues {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #ffcf8a;
+  font-size: 12px;
+  line-height: 1.5;
+}

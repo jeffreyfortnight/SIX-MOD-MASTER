@@ -352,20 +352,27 @@ class StagingPlanTests(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def test_registry_v0470(self):
+    def test_registry_stock(self):
+        """Clean stock base: 141 class-14 refs (24 wheel stations), 13 locales, zero custom stations."""
         r = self.registry
         self.assertEqual(r.locales, 13)
-        self.assertGreaterEqual(len(r.stations), 143)
-        self.assertIn(0xEC536D31, r.stations)
-        self.assertIn(0x657C50D8, r.stations)
-        self.assertEqual(len(r.trackid_keys), 1715)
-        self.assertEqual(len(r.table1_names), 4996)
-        self.assertGreaterEqual(len(r.music_hashes), 86751)
-        self.assertGreaterEqual(len(r.sounds_hashes), 242011)
-        for n in (1003, 1005, 1006, 1008, 1010, 1012):
-            self.assertTrue(r.is_trackid_taken(n), n)
-        self.assertFalse(r.is_trackid_taken(1013))
-        self.assertIn("core.radiostation.flash_fm\\mobland_starburster", r.table1_names)
+        self.assertEqual(len(r.stations), 141)
+        self.assertEqual(len(r.stations), r.class14_count)
+        self.assertNotIn(0xEC536D31, r.stations)  # POSHLAYA MOLLY is NOT in clean stock
+        self.assertNotIn(0x657C50D8, r.stations)  # MOBLAND is NOT in clean stock
+        self.assertEqual(len(r.trackid_keys), 1703)
+        self.assertEqual(len(r.table1_names), 4990)
+        self.assertEqual(len(r.music_hashes), 86715)
+        self.assertEqual(len(r.sounds_hashes), 241999)
+        # 1003/1005 are free on clean stock (the old v0.47.0 layer took them for PM);
+        # 1703 is the last stock custom-trackid-style key.
+        self.assertFalse(r.is_trackid_taken(1003))
+        self.assertFalse(r.is_trackid_taken(1005))
+        self.assertTrue(r.is_trackid_taken(1703))
+        self.assertEqual(r.max_wheel_below_radio_off, 23000)
+        self.assertEqual(len(r.wheel_positions), 25)  # 24 stock stations + Radio Off (99000)
+        for gone in ("budu_tvoim_pesikom", "mobland_starburster", "rayskiye_tsvety", "beamer_boy"):
+            self.assertFalse(any(gone in n for n in r.table1_names), gone)
 
     def test_fresh_station_plans_clean(self):
         tracks = [track(1, "Midnight Runner", "Neon Riot"), track(2, "Dust & Chrome", "Ekko Drift")]
@@ -375,22 +382,29 @@ class StagingPlanTests(unittest.TestCase):
         ident, coll = ea.plan(m, self.registry)
         self.assertTrue(coll.ok, coll.to_list())
         self.assertEqual(ident["station"]["label"], "radio_night_drive_fm")
-        self.assertEqual([t["trackid"] for t in ident["tracks"]], [1013, 1014])
+        self.assertEqual([t["trackid"] for t in ident["tracks"]], [1003, 1005])
         self.assertEqual([t["track_slug"] for t in ident["tracks"]], ["midnight_runner", "dust_chrome"])
 
-    def test_existing_mobland_is_rejected(self):
-        tracks = [track(i + 1, title, artist) for i, (title, artist) in enumerate(MOBLAND_TRACKS)]
-        p = write_zip(self.tmp / "mob.zip", "MOBLAND", tracks)
-        m, rep = ea.validate_source(p)
-        self.assertTrue(rep.ok, rep.to_list())
+    def test_mobland_and_konchelga_are_free_on_clean_stock(self):
+        """Stage 3: on clean stock PM/MOBLAND/KONCHELGA are ordinary project stations (no collisions)."""
+        for name, tracks in (
+            ("MOBLAND", [track(i + 1, title, artist) for i, (title, artist) in enumerate(MOBLAND_TRACKS)]),
+            ("POSHLAYA MOLLY", [track(1, "Буду твоим пёсиком", "POSHLAYA MOLLY")]),
+            ("KONCHELGA", [track(1, "Song", "Artist")]),
+        ):
+            p = write_zip(self.tmp / f"{name[:3].lower()}.zip", name, tracks)
+            m, rep = ea.validate_source(p)
+            self.assertTrue(rep.ok, rep.to_list())
+            ident, coll = ea.plan(m, self.registry)
+            self.assertTrue(coll.ok, coll.to_list())
+            self.assertEqual(ident["station"]["label"], ea.resolve_station(ea.slugify(name, 20))["label"])
+        # a stock station that HAS a named label (Flash FM -> radio_flash_fm = 0x89290E4E) is rejected
+        p = write_zip(self.tmp / "ff.zip", "Flash FM", [track(1, "Song", "Artist")])
+        m, _ = ea.validate_source(p)
         ident, coll = ea.plan(m, self.registry)
-        self.assertIsNotNone(ident)
-        ec = error_codes(coll)
-        for want in ("station_taken", "tl_hash_taken", "container_taken", "table1_taken",
-                     "title_key_taken", "music_hash_taken", "sound_hash_taken"):
-            self.assertIn(want, ec)
-        # "The Foggy Dew" -> the_foggy_dew (not the hand-built foggy_dew): only the title collides there
-        self.assertEqual(ident["tracks"][1]["track_slug"], "the_foggy_dew")
+        self.assertEqual(ident["station"]["hash"], 0x89290E4E)
+        self.assertIn("station_taken", error_codes(coll))
+        self.assertIn("station_key_taken", error_codes(coll))
 
     def test_cyrillic_name_slug_and_clean_plan(self):
         tracks = [track(1, "Полночный бег", "Неон Райот")]
@@ -446,7 +460,7 @@ class CliTests(unittest.TestCase):
         data = json.loads(out.read_text(encoding="utf-8"))
         self.assertTrue(data["ok"])
         self.assertEqual(data["identity"]["station"]["label"], "radio_night_drive_fm")
-        self.assertEqual(data["identity"]["tracks"][0]["trackid"], 1013)
+        self.assertEqual(data["identity"]["tracks"][0]["trackid"], 1003)
         self.assertEqual(data["registry"]["locales"], 13)
         self.assertIn("plan: OK", text)
 
@@ -636,7 +650,7 @@ class ProjectBundleTests(unittest.TestCase):
 
 @unittest.skipUnless(STAGING_OK, f"staging layer not present: {STAGING}")
 class ProjectPlanTests(unittest.TestCase):
-    """plan_project on the real v0.47.0 registry (stock + POSHLAYA MOLLY + MOBLAND)."""
+    """plan_project on the real clean-stock registry (24 stock wheel stations, zero custom)."""
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -669,18 +683,18 @@ class ProjectPlanTests(unittest.TestCase):
         s1, s2 = pp["stations"]
         self.assertEqual(s1["identity"]["station"]["label"], "radio_night_drive_fm")
         self.assertEqual(s2["identity"]["station"]["label"], "radio_test_fm_two")
-        self.assertEqual([t["trackid"] for t in s1["identity"]["tracks"]], [1013, 1014])
-        self.assertEqual([t["trackid"] for t in s2["identity"]["tracks"]], [1018, 1020])
+        self.assertEqual([t["trackid"] for t in s1["identity"]["tracks"]], [1003, 1005])
+        self.assertEqual([t["trackid"] for t in s2["identity"]["tracks"]], [1006, 1008])
         self.assertEqual([s1["identity"]["station"]["wheel_pos"], s2["identity"]["station"]["wheel_pos"]],
-                         [26000, 27000])
-        # 3rd+ custom station beyond the proven 26-item wheel: warning, not an error
-        self.assertIn("wheel_capacity_unproven", codes(rep))
+                         [24000, 25000])
+        # 24 stock + 2 custom = 26 on the wheel: within the proven 27-station live wheel -> no warning
+        self.assertNotIn("wheel_capacity_unproven", codes(rep))
         self.assertTrue(rep.ok)
         # title object hashes are station-unique even for identical titles across stations
         self.assertEqual([t["track_slug"] for t in s1["identity"]["tracks"]], ["midnight_runner", "dust_chrome"])
         fmt = ea.format_project_plan(pp)
         self.assertEqual(fmt["schema"], "six.radio.project/1")
-        self.assertEqual(fmt["stations"][0]["identity"]["station"]["wheel_pos"], 26000)
+        self.assertEqual(fmt["stations"][0]["identity"]["station"]["wheel_pos"], 24000)
         self.assertEqual(fmt["stations"][0]["identity"]["tracks"][0]["track_id"], "t1")
 
     def test_identical_titles_across_stations_do_not_collide(self):
@@ -694,15 +708,15 @@ class ProjectPlanTests(unittest.TestCase):
         self.assertNotEqual(h[0]["title"], h[1]["title"])
         self.assertNotEqual(h[0]["track"], h[1]["track"])
         self.assertNotEqual(h[0]["sound"], h[1]["sound"])
-        self.assertEqual(pp["stations"][0]["identity"]["tracks"][0]["trackid"], 1013)
-        self.assertEqual(pp["stations"][1]["identity"]["tracks"][0]["trackid"], 1014)
+        self.assertEqual(pp["stations"][0]["identity"]["tracks"][0]["trackid"], 1003)
+        self.assertEqual(pp["stations"][1]["identity"]["tracks"][0]["trackid"], 1005)
 
     def test_pins_keep_trackids_across_reorder_and_add(self):
         base = self._manifests(self._bundle())
         pp1, rep1 = ea.plan_project(base, self.registry)
         self.assertTrue(rep1.ok, rep1.to_list())
         pins = ea.pins_from_report({"project": ea.format_project_plan(pp1)})
-        self.assertEqual(pins, {"st-1": {"t1": 1013, "t2": 1014}, "st-2": {"t1": 1018, "t2": 1020}})
+        self.assertEqual(pins, {"st-1": {"t1": 1003, "t2": 1005}, "st-2": {"t1": 1006, "t2": 1008}})
         # reorder tracks and add a new first station: pinned tracks keep their trackid, new ones get fresh ids
         stations = [
             ("stations/00", "Brand New FM", [track(1, "Fresh", "New")], {"stationId": "st-0"}),
@@ -717,9 +731,9 @@ class ProjectPlanTests(unittest.TestCase):
                                     pinned_trackids=pins)
         self.assertTrue(rep2.ok, rep2.to_list())
         got = {s["stationId"]: {t["track_id"]: t["trackid"] for t in s["identity"]["tracks"]} for s in pp2["stations"]}
-        self.assertEqual(got["st-1"], {"t2": 1014, "t1": 1013})
-        self.assertEqual(got["st-2"], {"t1": 1018, "t2": 1020, "t3": 1023})
-        self.assertEqual(got["st-0"]["t1"], 1022)  # first free trackid not used by pins
+        self.assertEqual(got["st-1"], {"t2": 1005, "t1": 1003})
+        self.assertEqual(got["st-2"], {"t1": 1006, "t2": 1008, "t3": 1012})
+        self.assertEqual(got["st-0"]["t1"], 1010)  # first free trackid not used by pins
         # reordered playlist keeps track slugs (streams/AWC names) of pinned tracks
         self.assertEqual([t["track_slug"] for t in pp2["stations"][1]["identity"]["tracks"]],
                          ["dust_chrome", "midnight_runner"])
@@ -727,17 +741,17 @@ class ProjectPlanTests(unittest.TestCase):
     def test_pin_validation_errors(self):
         base = self._manifests(self._bundle())
         cases = [
-            ({"st-1": {"t1": 1003}}, "trackid_pin_taken"),
-            ({"st-1": {"t1": 1013}, "st-2": {"t1": 1013}}, "trackid_pin_dup"),
+            ({"st-1": {"t1": 1703}}, "trackid_pin_taken"),
+            ({"st-1": {"t1": 1003}, "st-2": {"t1": 1003}}, "trackid_pin_dup"),
             ({"st-1": {"t1": 99}}, "trackid_pin_invalid"),
             ({"st-1": {"t1": True}}, "trackid_pin_invalid"),
-            ({"st-1": {"nope": 1013}}, None),  # pin for a removed track is ignored
+            ({"st-1": {"nope": 1003}}, None),  # pin for a removed track is ignored
         ]
         for pins, want in cases:
             pp, rep = ea.plan_project(base, self.registry, pinned_trackids=pins)
             if want is None:
                 self.assertTrue(rep.ok, rep.to_list())
-                self.assertEqual(pp["stations"][0]["identity"]["tracks"][0]["trackid"], 1013)
+                self.assertEqual(pp["stations"][0]["identity"]["tracks"][0]["trackid"], 1003)
             else:
                 self.assertIn(want, error_codes(rep), (pins, rep.to_list()))
                 self.assertFalse(rep.ok)
@@ -760,12 +774,21 @@ class ProjectPlanTests(unittest.TestCase):
         self.assertNotEqual(pp["stations"][0]["identity"]["station"]["hash"],
                             pp["stations"][1]["identity"]["station"]["hash"])
 
-    def test_existing_station_name_is_rejected(self):
+    def test_stock_names_are_free_and_three_custom_trips_the_wheel_warning(self):
+        """Stage 3: MOBLAND/PM/KONCHELGA are normal stations on clean stock; > 27 on the wheel only warns."""
         stations = [("stations/01", "MOBLAND", [track(1, "Starburster", "Fontaines D.C.")], {"stationId": "m"})]
         pp, rep = ea.plan_project(self._manifests(self._bundle("mob.zip", stations)), self.registry)
-        ec = error_codes(rep)
-        self.assertIn("station_taken", ec)
-        self.assertIn("tl_hash_taken", ec)
+        self.assertTrue(rep.ok, rep.to_list())
+        self.assertEqual(pp["stations"][0]["identity"]["station"]["label"], "radio_mobland")
+        self.assertEqual(pp["stations"][0]["identity"]["tracks"][0]["trackid"], 1003)
+        # 24 stock + 4 custom = 28 > 27 proven -> warning, build still allowed
+        four = [(f"stations/{i:02d}", f"Extra {i} FM", [track(1, "Song", "Artist")], {"stationId": f"e{i}"})
+                for i in range(1, 5)]
+        pp4, rep4 = ea.plan_project(self._manifests(self._bundle("four.zip", four)), self.registry)
+        self.assertTrue(rep4.ok, rep4.to_list())
+        self.assertIn("wheel_capacity_unproven", codes(rep4))
+        self.assertEqual([s["identity"]["station"]["wheel_pos"] for s in pp4["stations"]],
+                         [24000, 25000, 26000, 27000])
 
     def test_keep_original_loudness_warning(self):
         stations = [("stations/01", "Night Drive FM", [track(1, "A", "B")], {"stationId": "a"})]
@@ -797,10 +820,10 @@ class ProjectPlanTests(unittest.TestCase):
         data = json.loads(out1.read_text(encoding="utf-8"))
         self.assertTrue(data["ok"])
         self.assertEqual(data["adapter"], ea.STAGE2_ADAPTER_VERSION)
-        self.assertEqual([s["identity"]["tracks"][0]["trackid"] for s in data["identity"]["stations"]], [1013, 1018])
+        self.assertEqual([s["identity"]["tracks"][0]["trackid"] for s in data["identity"]["stations"]], [1003, 1006])
         # --pins accepts the previous plan-project report JSON (identity tree, not the summary list)
         self.assertEqual(ea.pins_from_report(data),
-                         {"st-1": {"t1": 1013, "t2": 1014}, "st-2": {"t1": 1018, "t2": 1020}})
+                         {"st-1": {"t1": 1003, "t2": 1005}, "st-2": {"t1": 1006, "t2": 1008}})
         out2 = self.tmp / "plan2.json"
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -808,7 +831,7 @@ class ProjectPlanTests(unittest.TestCase):
         self.assertEqual(rc, 0, buf.getvalue())
         data2 = json.loads(out2.read_text(encoding="utf-8"))
         self.assertEqual([[t["trackid"] for t in s["identity"]["tracks"]] for s in data2["identity"]["stations"]],
-                         [[1013, 1014], [1018, 1020]])
+                         [[1003, 1005], [1006, 1008]])
         # broken project -> exit 1 with issues, never a traceback
         bad = write_project_zip(self.tmp / "bad.zip", [("stations/01", "", [track(1, "A", "B")], None)])
         buf = io.StringIO()

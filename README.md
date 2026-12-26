@@ -8,43 +8,47 @@ RAGE 9 / RPF9).
 - Игра (только чтение): `C:\unreal_project\jeff_alpha_project`
 - Лаунчер: `C:\unreal_project\VODKA\vodka-launcher.exe`
 
-## Сейчас (сессия 127, 25.12.2026)
+## Сейчас (сессия 128, 26.12.2026)
 
-**Порядок и защита от регресса (сессия 127).** Из репозитория убраны мёртвые скрипты, дубликаты,
-логи и аудио-бинарники; документы сокращены до рабочих размеров, старая история сессий 1–122
-вынесена в [`CHANGELOG_ARCHIVE.md`](CHANGELOG_ARCHIVE.md) (читать по необходимости, не на старте).
-Добавлены `tools/repo_guard.py` (запрещённые файлы, лимиты размеров документов, мёртвые ссылки,
-замыкание импортов `editor_build.py`, паритет RU/EN, зависимости UI) и CI
-`.github/workflows/ci.yml` (страж, Python- и Rust-тесты, аудит offset'ов пробы, тесты моста, `tsc`,
-Vite-сборка). Правила для агента — [`AI_CONTEXT.md`](AI_CONTEXT.md), снимок — [`PROJECT_STATE.md`](PROJECT_STATE.md).
+**Радио в игре — работает (без изменений).** Две станции мода Konchelga Radio — **POSHLAYA MOLLY**
+(`0xEC536D31`, 3 трека) и **MOBLAND** (`0x657C50D8`, 3 трека) — играют через нативный аудиодвижок игры.
+Прогон 63 **CLOSED VALID**: дубли побеждены (хуки v0.14.0, 11/11 `fix_commit`, дублей 0; D81 закрыт).
+В сессии 126 владелец собрал и установил из SIX Radio Editor слой `0.48.359212013` (старая база v0.47.0
++ своя станция KONCHELGA) — третья станция в игре, 27 на колесе (логи не снимались).
+`session.py check` → `STATUS: OK`. Правила для агента — [`AI_CONTEXT.md`](AI_CONTEXT.md), снимок —
+[`PROJECT_STATE.md`](PROJECT_STATE.md).
 
-**Радио в игре — работает.** Две станции мода Konchelga Radio — **POSHLAYA MOLLY** (`0xEC536D31`,
-3 трека) и **MOBLAND** (`0x657C50D8`, 3 трека) — играют через нативный аудиодвижок игры. Прогон 63
-**CLOSED VALID**: дубли побеждены (хуки v0.14.0, 11/11 `fix_commit` → следующий трек по плейлисту,
-дублей 0; в прогоне 62 было 10 из 16). Разборы: [`run63/ANALYSIS.md`](mods/konchelga_radio/evidence/run63/ANALYSIS.md),
-[`run62/ANALYSIS.md`](mods/konchelga_radio/evidence/run62/ANALYSIS.md). Базовый слой **v0.47.0**
-(`audio.rpf` `54db809d…3ef6`) проверен прогонами 61–63; в сессии 126 владелец собрал и установил из
-SIX Radio Editor слой `0.48.359212013` (база v0.47.0 + своя станция KONCHELGA) и подтвердил в игре
-третью станцию — 27 станций на колесе (логи не снимались). `session.py check` → `STATUS: OK`.
+**Ступень 3 «полный контроль над модом» — реализовано и проверено офлайн (сессия 128), игрового пилота
+ещё не было; игра и VODKA не трогались:**
+- **Чистый сток вместо v0.47.0:** `stock_base_layer.py` собирает из игры (только чтение)
+  `work/base-layer-stock` — 30 стоковых файлов (`class-14` 141, колесо 24, ZMT 24), без AWC/PNG и без
+  PM/MOBLAND/KONCHELGA; `editor_library.json` — 24 стоковые станции (справочный список, иконки 256×256).
+- **Сборка с нуля:** каждая сборка стартует с чистого стока, поэтому снятые и удалённые станции не
+  оставляют следов; `class-16` синтезируется без PM-шаблона; 0 станций → `project_empty`.
+- **Импорт готовых сборок:** `import-layer` / `list-import-candidates` / `awc-preview`; в редакторе —
+  «Импортировать станции…» (пакеты VODKA, свои сборки, бэкапы, выбор папки); готовые AWC копируются в
+  `<home>/state/imported-awc` и переиспользуются без перекодирования (`retarget_awc`); импортированные
+  треки играют в «Редакторе» (AWC → Ogg Opus).
+- **UI:** «Мои радиостанции» — «В сборке: X из Y», порядок станций = порядок на колесе, бейдж «импорт»,
+  диалог импорта; Release собирает слой из отмеченных станций на чистом стоке; RU/EN.
+- **Проверено:** `session.py tests` — 202 OK (skipped=56; новый `test_stage3_stock.py` — 17 тестов),
+  bridge 30/30, `tsc` 0, `npm run build` OK, `prepare:runtime` OK (сток 1.0.2 проверен), `repo_guard`
+  PASS; импорт `work/base-layer-v0.47.0` → сборка импортированного проекта — 38 файлов, `vicerpf mod
+  check` 0 ошибок. **Не проверено:** GUI нового EXE и `release-dist` (пересобрать `build-windows.cmd`),
+  игровой пилот ступени 3, колесо > 27.
 
 **SIX Radio Editor 0.2.0** — окно Windows на Electron со встроенным сборщиком слоя. Раздача
-самодостаточна: папка **`SIX RADIO EDITOR`** (репозиторий `SIX MOD MASTER` не нужен), внутри
-`resources/runtime/` — 12 Python-модулей сборщика, базовый слой v0.47.0, официальный `vicerpf` v0.13.0.
-Готовые артефакты — в `ui/six-radio-editor/release-dist/` (не в git): `SIX RADIO EDITOR/SIX Radio
-Editor.exe`, `SIX-Radio-Editor-win-x64.zip`, `SIX-Radio-Editor-Setup.exe`, `SHA256.txt`; хэши и
-описание — [`ui/README.md`](ui/README.md). Мастер первого запуска **CONNECT SIX RADIO EDITOR** (5
-шагов, live-проверка, установка Python/Pillow, ffmpeg и списка имён в 1 клик), «Мои радиостанции» с
-read-only карточками базового слоя, плейлист (выделение + `Del` + «Вернуть»), компактный Release
-(«Собрать слой» / «Установить в цель» / «Проверить» / «Откатить»), RU/EN, свой фон, панель «Диск и
-временные файлы» с безопасной очисткой. Проверено: `tsc` 0, `npm run build` OK, тесты моста 27/27,
-RU/EN 371 ключ, NSIS-установка и деинсталляция rc=0, Playwright-смоук упакованного EXE
-(`SMOKE_ALL_OK`), установка из GUI владельцем. Не проверено: колесо > 27 станций, правка/отключение
-базовых станций.
+самодостаточна: папка **`SIX RADIO EDITOR`** (репозиторий не нужен), в `resources/runtime/` — 12
+Python-модулей сборщика, **чистый сток 1.0.2** (30 файлов), официальный `vicerpf` v0.13.0, 24 стоковые
+иконки 256×256. Сборка — `build-windows.cmd` → `ui/six-radio-editor/release-dist/` (не в git). Мастер
+**CONNECT SIX RADIO EDITOR**, «Мои радиостанции» + импорт, плейлист, Release, RU/EN, свой фон, «Диск и
+временные файлы». Подробности — [`ui/README.md`](ui/README.md),
+[`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md), [`docs/KONCHELGA_ROADMAP.md`](docs/KONCHELGA_ROADMAP.md).
 
-**План «Полный контроль над модом» (ступень 3)** — в [`docs/KONCHELGA_ROADMAP.md`](docs/KONCHELGA_ROADMAP.md)
-(сессия 126): чистая стоковая база вместо v0.47.0, шаблон `class-16` без `0xEC536D31`, импорт
-PM/MOBLAND/KONCHELGA в редактируемый проект, сборка только из выбранных станций (отключение/удаление/
-правка треков и иконки без остатков), единый список станций в UI, тесты и игровой пилот.
+**Следующий шаг — игровой пилот ступени 3 (владелец):** пересобрать `SIX RADIO EDITOR`, в «Моих
+радиостанциях» → «Импортировать станции…» выбрать установленный пакет VODKA `Konchelga FM native demo`
+(PM, MOBLAND, KONCHELGA), снять PM и MOBLAND, собрать слой и установить; в игре 24 стоковых + KONCHELGA
+= 25 на колесе, лишних станций нет.
 
 ## ROADMAP · POSHLAYA MOLLY
 
@@ -58,7 +62,8 @@ PM/MOBLAND/KONCHELGA в редактируемый проект, сборка т
 - [x] Дубли побеждены (хуки v0.14.0, ранний коммит истории `0x1733E70`) — run 63 CLOSED VALID, D81 закрыт.
 - [x] SIX Radio Editor: ступени 1–2 (адаптер, `editor_build.py`, мост), UI 0.1.0 → 0.2.0, EXE/ZIP/Setup.
 - [x] Уборка репозитория, анти-регресс-страж и CI (сессия 127).
-- [ ] Полный контроль над модом (ступень 3): чистая база, правка/отключение базовых станций, колесо > 27.
+- [x] Ступень 3 в коде (сессия 128): чистый сток, сборка с нуля, импорт локальных сборок, прослушивание AWC, UI.
+- [ ] Ступень 3 в игре (пилот владельца) и колесо > 27.
 - [ ] Свой `.rpf` пак вместо временного хоста `flash_fm.rpf`; другие лаунчеры (профили целей); подпись кода.
 
 [Дорожная карта и стены](docs/KONCHELGA_ROADMAP.md) · [Полная картина](docs/RADIO_FULL_PICTURE.md) ·
@@ -70,8 +75,9 @@ PM/MOBLAND/KONCHELGA в редактируемый проект, сборка т
 2. **Файлы игры и бинарники в git не коммитим.** `.gitignore` исключает `.rpf`, `.awc`, `.opus`,
    `.mp3`, `.m4a`, `.dll`, `.asi`, `.exe`, `.log`, `.zip`, `work/`, `node_modules/`, `dist/`,
    `release-dist/`. Аудио мода (`mods/konchelga_radio/assets/audio/`) — локальное; в git лежат только
-   `assets/data/radiostationmetadata.zmt` и `assets/icons/*.png`. Базовый слой v0.47.0 — в
-   `work/base-layer-v0.47.0` (локально), в раздачу редактора попадает при сборке.
+   `assets/data/radiostationmetadata.zmt` и `assets/icons/*.png`. Чистый стоковый базовый слой 1.0.2 —
+   в `work/base-layer-stock` (локально, собирает `stock_base_layer.py`), в раздачу редактора попадает при
+   упаковке.
 3. **Временные материалы** (черновики, отчёты) можно коммитить на время работы; после интеграции они
    удаляются, в репозитории остаются только код, финальные ассеты и документация.
 4. **Каждая сессия** обновляет `PROJECT_STATE.md` (снимок «сейчас») и `CHANGELOG.md` (запись о сессии),
@@ -94,7 +100,7 @@ SIX MOD MASTER/
 ├─ README.md              этот файл
 ├─ AI_CONTEXT.md          бриф для внешнего ИИ и ревьюера (EN, <= 15 КиБ)
 ├─ PROJECT_STATE.md       текущее состояние: проверено / прочитано / гипотезы / дальше
-├─ CHANGELOG.md           история сессий (последние) + CHANGELOG_ARCHIVE.md (сессии 1–122)
+├─ CHANGELOG.md           история сессий (последние) + CHANGELOG_ARCHIVE.md (сессии 1–127)
 ├─ .github/workflows/ci.yml  CI: repo_guard, Python/Rust-тесты, тесты моста, tsc, Vite-сборка
 ├─ docs/                  ровно 7 документов: TOOLS, GAME_ENVIRONMENT, KONCHELGA_ROADMAP,
 │                         RADIO_FULL_PICTURE, EDITOR_ADAPTER, WORK_HYGIENE, ROADMAP
@@ -105,7 +111,7 @@ SIX MOD MASTER/
 ├─ mods/
 │  ├─ README.md           список модов
 │  └─ konchelga_radio/    ★ Konchelga Radio (POSHLAYA MOLLY, MOBLAND)
-│     ├─ tools/           сборки слоёв, гейты, session.py, editor_adapter/editor_build, тесты
+│     ├─ tools/           сборки слоёв, гейты, session.py, editor_adapter/editor_build/stock_base_layer, тесты
 │     ├─ vise/            хуки VISE (runtime hooks v0.14.0, c208)
 │     ├─ probe/           read-only проба (Rust, v0.42.0)
 │     ├─ evidence/        отчёты, JSON, протоколы и логи прогонов (индекс — evidence/README.md)

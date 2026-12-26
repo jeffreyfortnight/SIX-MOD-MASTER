@@ -33,6 +33,8 @@ class WorkHygieneTests(unittest.TestCase):
         self._mk("base-layer-v0.47.0/vicerpf-mod.json", b"{}")
         self._mk("cache/vicerpf/vicerpf.zip", b"zip")
         self._mk("stock-base/music_common.dat86.rel", b"rel")
+        self._mk("stock-icons/a9f0c7e3951a62e2.png", b"png")
+        self._mk("base-layer-stock/vicerpf-mod.json", b"{}")
         self._mk("vicerpf-src/target/release/vicerpf.exe", b"exe")
         self._mk("build/hooks/konchelga_runtime_hooks.asi", b"asi")
         self._mk("session117/staging-old/vicerpf-mod.json", b"{}")
@@ -45,6 +47,8 @@ class WorkHygieneTests(unittest.TestCase):
         self.assertNotIn("base-layer-v0.47.0", names)
         self.assertNotIn("cache", names)
         self.assertNotIn("stock-base", names)
+        self.assertNotIn("stock-icons", names)
+        self.assertNotIn("base-layer-stock", names)
         self.assertNotIn("vicerpf-src", names)
         self.assertNotIn("build", names)
 

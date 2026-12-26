@@ -98,6 +98,63 @@ export type LibraryResult = BridgeResult & {
   base_layer?: BaseLayer | null;
 };
 
+/** A local layer/package folder on this PC the user may import custom stations from. */
+export type ImportCandidate = {
+  layer_dir: string;
+  name: string;
+  version: string | null;
+  kind: "vodka_package" | "staging_build" | "backup" | string;
+  modified: number;
+};
+
+export type ImportCandidatesResult = BridgeResult & {
+  candidates?: ImportCandidate[];
+  stock_staging_ok?: boolean;
+};
+
+export type ImportedTrack = {
+  title: string;
+  artist: string;
+  durationMs: number;
+  awcRef: string;
+  size: number;
+  originalTrackid: number | null;
+  originalStream: string;
+  loudnessMode: string;
+};
+
+export type ImportedStation = {
+  sourceHash: string;
+  sourceWheelPos: number;
+  name: string;
+  nameLocales: Record<string, string>;
+  iconPngBase64: string | null;
+  iconLabel: string | null;
+  keepOriginalLoudness: boolean;
+  tracks: ImportedTrack[];
+  totalAwcBytes: number;
+};
+
+export type ImportLayerResult = BridgeResult & {
+  layer_dir?: string;
+  stations_found?: number;
+  stations_skipped?: number;
+  custom_candidates?: number;
+  tracks_found?: number;
+  awc_files_scanned?: number;
+  stations?: ImportedStation[];
+  issues?: { level: string; code: string; message: string; where?: string | null }[];
+};
+
+export type AwcPreviewResult = BridgeResult & {
+  awcRef?: string;
+  dataBase64?: string;
+  mime?: string;
+  bytes?: number;
+  duration_ms?: number;
+  cache_hit?: boolean;
+};
+
 export type SetupFields = {
   vodkaDir: {
     value: string;
@@ -232,6 +289,9 @@ export type SixBridge = {
   cancel(payload: { requestId?: string; jobId?: string }): Promise<BridgeResult>;
   iconFromUrl(url: string): Promise<IconFromUrlResult>;
   library?: () => Promise<LibraryResult>;
+  listImportCandidates?: (payload?: { limit?: number; requestId?: string }) => Promise<ImportCandidatesResult>;
+  importLayerStations?: (payload: { layerDir: string; requestId?: string }) => Promise<ImportLayerResult>;
+  awcPreview?: (payload: { awcRef: string; requestId?: string }) => Promise<AwcPreviewResult>;
   setup?: () => Promise<SetupReport>;
   checkSetup?: (payload: SetupPayload) => Promise<SetupReport>;
   saveSetup?: (payload: SetupPayload) => Promise<SetupReport>;

@@ -1,74 +1,251 @@
 {
   "schema": "six.radio.library/1",
-  "updated": "2026-12-25",
   "base_layer": {
     "name": "Konchelga FM native demo",
-    "version": "0.47.0",
-    "staging": "work/base-layer-v0.47.0",
-    "wheel_total": 26,
-    "wheel_proven_total": 26,
+    "version": "1.0.2",
+    "staging": "work/base-layer-stock",
+    "wheel_total": 24,
+    "wheel_proven_total": 27,
     "stations": [
       {
-        "id": "poshlaya-molly",
-        "hash": "0xEC536D31",
-        "name": "POSHLAYA MOLLY",
-        "label": "radio_konchelga_fm",
-        "wheel_pos": 24000,
-        "icon": "assets/icons/icon-poshlaya-molly.png",
-        "tracks": [
-          {
-            "title": "Буду твоим пёсиком",
-            "artist": "POSHLAYA MOLLY",
-            "duration_ms": 196341,
-            "trackid": 1003,
-            "stream": "budu_tvoim_pesikom"
-          },
-          {
-            "title": "Райские цветы",
-            "artist": "POSHLAYA MOLLY",
-            "duration_ms": 138513,
-            "trackid": 1005,
-            "stream": "rayskiye_tsvety"
-          },
-          {
-            "title": "Beamer Boy",
-            "artist": "POSHLAYA MOLLY",
-            "duration_ms": 180094,
-            "trackid": 1006,
-            "stream": "beamer_boy"
-          }
-        ]
+        "id": "stock-f3992334",
+        "name": "AfroBank FM",
+        "name_ru": "AfroBank FM",
+        "hash": "0xF3992334",
+        "label": "0xF3992334",
+        "wheel_pos": 1000,
+        "icon": "assets/stock-icons/a9f0c7e3951a62e2.png",
+        "tracks": []
       },
       {
-        "id": "mobland",
-        "hash": "0x657C50D8",
-        "name": "MOBLAND",
-        "label": "radio_mobland",
-        "wheel_pos": 25000,
-        "icon": "assets/icons/icon-mobland.png",
-        "tracks": [
-          {
-            "title": "Starburster",
-            "artist": "Fontaines D.C.",
-            "duration_ms": 264824,
-            "trackid": 1008,
-            "stream": "mobland_starburster"
-          },
-          {
-            "title": "The Foggy Dew",
-            "artist": "The Young Dubliners",
-            "duration_ms": 191913,
-            "trackid": 1010,
-            "stream": "mobland_foggy_dew"
-          },
-          {
-            "title": "Lust for Life (The Prodigy Remix)",
-            "artist": "Iggy Pop",
-            "duration_ms": 300141,
-            "trackid": 1012,
-            "stream": "mobland_lust_for_life"
-          }
-        ]
+        "id": "stock-f2082835",
+        "name": "Back Country Radio",
+        "name_ru": "Back Country Radio",
+        "hash": "0xF2082835",
+        "label": "0xF2082835",
+        "wheel_pos": 2000,
+        "icon": "assets/stock-icons/e9165d5ef981d091.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-5869fb39",
+        "name": "The Chamber 106.6",
+        "name_ru": "The Chamber 106.6",
+        "hash": "0x5869FB39",
+        "label": "0x5869FB39",
+        "wheel_pos": 3000,
+        "icon": "assets/stock-icons/a5832a72153db6a1.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-e3d4f136",
+        "name": "Circoloco Records Radio",
+        "name_ru": "Circoloco Records Radio",
+        "hash": "0xE3D4F136",
+        "label": "0xE3D4F136",
+        "wheel_pos": 4000,
+        "icon": "assets/stock-icons/1e309f2c63eeb493.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-a9a65866",
+        "name": "Cocoteo FM",
+        "name_ru": "Cocoteo FM",
+        "hash": "0xA9A65866",
+        "label": "0xA9A65866",
+        "wheel_pos": 5000,
+        "icon": "assets/stock-icons/1047634647d264e3.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-cbc02b72",
+        "name": "Dirty South Classics",
+        "name_ru": "Dirty South Classics",
+        "hash": "0xCBC02B72",
+        "label": "0xCBC02B72",
+        "wheel_pos": 6000,
+        "icon": "assets/stock-icons/2e4eface3675392e.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-6c585bec",
+        "name": "Emotion 98.3",
+        "name_ru": "Emotion 98.3",
+        "hash": "0x6C585BEC",
+        "label": "0x6C585BEC",
+        "wheel_pos": 7000,
+        "icon": "assets/stock-icons/c17c29bfcf53a50c.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-89290e4e",
+        "name": "Flash FM",
+        "name_ru": "Flash FM",
+        "hash": "0x89290E4E",
+        "label": "0x89290E4E",
+        "wheel_pos": 8000,
+        "icon": "assets/stock-icons/3deba55f48dff63c.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-bd3ee99f",
+        "name": "Gloriana Blues Radio",
+        "name_ru": "Gloriana Blues Radio",
+        "hash": "0xBD3EE99F",
+        "label": "0xBD3EE99F",
+        "wheel_pos": 9000,
+        "icon": "assets/stock-icons/2c53570927ddeffb.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-bd4f1e73",
+        "name": "Honey FM",
+        "name_ru": "Honey FM",
+        "hash": "0xBD4F1E73",
+        "label": "0xBD4F1E73",
+        "wheel_pos": 10000,
+        "icon": "assets/stock-icons/fd6bf09db2eff2d0.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-ef31c3e4",
+        "name": "Kaleidoscope FM",
+        "name_ru": "Kaleidoscope FM",
+        "hash": "0xEF31C3E4",
+        "label": "0xEF31C3E4",
+        "wheel_pos": 11000,
+        "icon": "assets/stock-icons/de373e51e225568f.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-0d1d1def",
+        "name": "Leonida Jazz Radio",
+        "name_ru": "Leonida Jazz Radio",
+        "hash": "0x0D1D1DEF",
+        "label": "0x0D1D1DEF",
+        "wheel_pos": 12000,
+        "icon": "assets/stock-icons/ba05ab4c4eeb3867.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-1e46dd6f",
+        "name": "Radio La Ola",
+        "name_ru": "Radio La Ola",
+        "hash": "0x1E46DD6F",
+        "label": "0x1E46DD6F",
+        "wheel_pos": 13000,
+        "icon": "assets/stock-icons/126e65a7c5022869.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-fd094486",
+        "name": "Thrillbilly Mud Club Radio",
+        "name_ru": "Thrillbilly Mud Club Radio",
+        "hash": "0xFD094486",
+        "label": "0xFD094486",
+        "wheel_pos": 13500,
+        "icon": "assets/stock-icons/4565e7460cd71e92.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-2d31ab60",
+        "name": "Radio On-U",
+        "name_ru": "Radio On-U",
+        "hash": "0x2D31AB60",
+        "label": "0x2D31AB60",
+        "wheel_pos": 14000,
+        "icon": "assets/stock-icons/c5f0175e7adb39d0.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-cbecb4f9",
+        "name": "Stockyard FM",
+        "name_ru": "Stockyard FM",
+        "hash": "0xCBECB4F9",
+        "label": "0xCBECB4F9",
+        "wheel_pos": 15000,
+        "icon": "assets/stock-icons/105acb2a26a0e144.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-52d5c2c4",
+        "name": "Symphony FM",
+        "name_ru": "Symphony FM",
+        "hash": "0x52D5C2C4",
+        "label": "0x52D5C2C4",
+        "wheel_pos": 16000,
+        "icon": "assets/stock-icons/998ce7caf79b6b77.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-914c61b6",
+        "name": "The Vault Radio",
+        "name_ru": "The Vault Radio",
+        "hash": "0x914C61B6",
+        "label": "0x914C61B6",
+        "wheel_pos": 17000,
+        "icon": "assets/stock-icons/718dc4e912037335.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-cbca9aa8",
+        "name": "The Wipe",
+        "name_ru": "The Wipe",
+        "hash": "0xCBCA9AA8",
+        "label": "0xCBCA9AA8",
+        "wheel_pos": 18000,
+        "icon": "assets/stock-icons/16e5aaf4681f32fd.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-a7e557a1",
+        "name": "VCRR",
+        "name_ru": "VCRR",
+        "hash": "0xA7E557A1",
+        "label": "0xA7E557A1",
+        "wheel_pos": 19000,
+        "icon": "assets/stock-icons/d7e05effc431294a.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-f7aa5da0",
+        "name": "Vice City FM",
+        "name_ru": "Vice City FM",
+        "hash": "0xF7AA5DA0",
+        "label": "0xF7AA5DA0",
+        "wheel_pos": 20000,
+        "icon": "assets/stock-icons/c176ec7c3d4760fc.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-c93a6878",
+        "name": "V-Rock",
+        "name_ru": "V-Rock",
+        "hash": "0xC93A6878",
+        "label": "0xC93A6878",
+        "wheel_pos": 21000,
+        "icon": "assets/stock-icons/0becec32ec868791.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-8aa15692",
+        "name": "WKTT",
+        "name_ru": "WKTT",
+        "hash": "0x8AA15692",
+        "label": "0x8AA15692",
+        "wheel_pos": 22000,
+        "icon": "assets/stock-icons/1f5a153c36033d58.png",
+        "tracks": []
+      },
+      {
+        "id": "stock-acbc6409",
+        "name": "Worldwide FM",
+        "name_ru": "Worldwide FM",
+        "hash": "0xACBC6409",
+        "label": "0xACBC6409",
+        "wheel_pos": 23000,
+        "icon": "assets/stock-icons/4359c7f4810a61c7.png",
+        "tracks": []
       }
     ]
   }

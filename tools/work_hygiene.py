@@ -3,9 +3,10 @@
 
 Policy (docs/WORK_HYGIENE.md): keep the current session (if any), an explicit --rollback
 staging (and its session), the active probe, `work/build` (compiled hooks), `work/vicerpf-src`
-(patched vicerpf), plus `base-layer-*` (e.g. base-layer-v0.47.0 used by SIX Radio Editor),
-`work/stock-base` (stock baseline for stock_integrity.py) and `work/cache` — base layers, the
-stock baseline and tool caches are ALWAYS protected and never pruned. `work/re`
+(patched vicerpf), plus `base-layer-*` (clean stock base-layer-stock and the old v0.47.0 layer
+used by SIX Radio Editor), `work/stock-base` (stock baseline for stock_integrity.py + stock
+binary cache), `work/stock-icons` (24 stock station icons for the bundled runtime) and
+`work/cache` — base layers, stock inputs and tool caches are ALWAYS protected and never pruned. `work/re`
 (RE dumps / Ghidra project) is kept only with --keep-re (or an explicit --keep work/re).
 
 SAFETY: only ever touches paths under --work; never the game folder, VODKA, or git-tracked files
@@ -94,10 +95,11 @@ def build_plan(work: Path, extra_keep: list[str], rollback: str | None,
 
     for k in extra_keep:
         add(k)
-    # Base layers (e.g. work/base-layer-v0.47.0), the stock baseline and tool caches are
-    # permanent working inputs.
+    # Base layers (work/base-layer-stock, base-layer-v0.47.0, ...), the stock baseline, stock
+    # icons and tool caches are permanent working inputs.
     for child in work.iterdir():
-        if child.is_dir() and (child.name.startswith("base-layer-") or child.name in ("cache", "stock-base")):
+        if child.is_dir() and (child.name.startswith("base-layer-")
+                               or child.name in ("cache", "stock-base", "stock-icons")):
             add(child)
     add(work / "build")
     ls = latest_session(work)

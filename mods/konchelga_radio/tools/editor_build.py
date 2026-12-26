@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""SIX Radio Editor -> Konchelga Radio stage 2: layer builder, gates, install/rollback.
+"""SIX Radio Editor -> Konchelga Radio stage 3: layer builder, gates, install/rollback.
 
-Stage 2 builds a Konchelga vicerpf staging layer on top of `base_staging` (default
-work/base-layer-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND) from one or more editor
-stations (ZIP/folder six.radio.source/1 or a multi-station bundle six.radio.project/1):
+Stage 3 builds a vicerpf staging layer FROM SCRATCH on a clean stock `base_staging` (default
+work/base-layer-stock or bundled `<runtime>/base-layer`: stock music_common / sounds_common /
+BankSizes / 24-item ZMT / 13-locale stock labels ONLY — no PM, MOBLAND, KONCHELGA or other AWCs)
+from the project's selected stations (six.radio.source/1 or six.radio.project/1 bundle):
 
+  - Base root is clean stock, so disabled/deleted/renamed project stations leave ZERO leftovers
+    in music_common, sounds_common, BankSizes, ZMT, icons or labels: every build starts clean.
+  - 0 stations -> clear `project_empty` refusal before any staging or target is touched; an
+    already-installed mod in VODKA is never deleted or modified by plan/build/refusal. VODKA
+    changes ONLY on explicit `install` or `rollback`.
   - audio: source (mp3|wav|flac|ogg|m4a|opus|aac) -> 48 kHz stereo float WAV (ffmpeg, -vn)
            -> Opus CBR 256 kbps, 20 ms frames, 640 B packets
            -> default loudness normalization to -10.3 LUFS / TP <= -1.0 dBTP (EBU R128 loop
@@ -13,22 +19,30 @@ stations (ZIP/folder six.radio.source/1 or a multi-station bundle six.radio.proj
            -> make_awc.py bank (MK_TRACKID = trackid, 7-point stock cue grid, stock markers);
            -> persistent content-keyed AWC disk cache so adding/reordering a station does NOT
               re-encode unchanged tracks.
+           -> tracks with `awcRef` (imported stations) reuse their ready AWC from the local
+              imported-AWC store via `retarget_awc` (cid + MK_TRACKID patch, Opus bytes untouched,
+              full `check_awc_gates` re-verified — ZERO re-encoding).
   - music_common (schema 86): class-14 +4*K refs (u8 count <= 255), per track tag class-7 /
     title class-12 / track class-15 / RTT / RTB objects, per station CLEAN stock-shaped direct
-    tracklist class-17 (b[1]=0x04, size 0x4C+4*N, N+1 relocs — never a resized dirty clone) and
-    class-16 station cloned from our proven music-only station 1 (0xEC536D31, 19 slots -> TL,
-    pairs (178,10485), flags_byte=3, WheelPosition u32 < 99000); all existing objects and ext
-    rows byte-identical (class-14 grows by K entries).
+    tracklist class-17 (b[1]=0x04, size 0x4C+4*N, N+1 relocs) and a PURE-SYNTHESIZED 408 B class-16
+    (`build_station_class16`, no PM template needed: 19 slots -> TL, pairs (178,10485),
+    flags_byte=3, WheelPosition u32 < 99000) pointing +0x18 to a shared music-only class-30/31
+    program appended once per build from b43 builders on clean stock. All stock objects and ext
+    rows stay byte-identical (only class-14 grows by K entries).
   - sounds_common (schema 166): class-8 + leaf pairs, sref rows, section 1 (existing bank IDs
     unchanged), ext_rel, table1 names re-encoded with b43 codec (round-trip verified).
   - BankSizes (schema 26): rows appended at end of BankSizes object, count/offsets shifted.
-  - radiostationmetadata.zmt: existing staged ZMT items preserved (pack -> convert XML ->
+  - radiostationmetadata.zmt: existing staged (stock) ZMT items preserved (pack -> convert XML ->
     append items -> pack -> cat binary + XML verify; unmodified round-trip proven first).
   - icons: editor 768x768 PNG -> 512x512 RGBA PNG in data/ttdb/ui/ttdb_ui.ttpf/<label>.png
-    (vicerpf converts to a NEW BC7 texture keyed by name64(label); 768x768 is rejected by
-    vicerpf because no stock texture has that size to copy its form from — verified s120).
+    (vicerpf converts to a NEW BC7 texture keyed by name64(label)).
   - labels: trackid + global zldbmt JSON in all 13 locales; station key = per-locale name from
     nameLocales[locale] with base name fallback; old keys never overwritten.
+
+Layer import: `import_layer_stations(layer_dir, stock_staging)` reads custom (non-stock class-14)
+stations from a LOCAL layer/package folder on disk and copies their AWCs into the local imported-AWC
+store (`SIX_IMPORTED_AWC_DIR`, default `<SIX_EDITOR_HOME>/state/imported-awc`). Nothing from any
+other mod is bundled or forced onto users; import is strictly user-initiated from local files.
 
 Gates: internal fail-closed read-back of every patched binary + tree diff + manifest check +
 `vicerpf mod check` (0 errors; every new icon warning explicitly states `is added as <name64>`).
@@ -46,7 +60,7 @@ Install / rollback (never writes to the game folder, never kills processes):
   - rollback reinstalls the backed-up previous package (or `mod uninstall` if none existed)
     and verifies installed archives against that previous package.
 
-CLI: targets | plan | build | verify | install | rollback.
+CLI: targets | plan | build | verify | install | rollback | import-layer | list-import-candidates | awc-preview.
 stdout carries ONLY the final JSON object; progress lines go to stderr (UTF-8, flushed).
 Exit codes: 0 = ok; 1 = validation / collision / gate / install / read-back failure;
 2 = usage / missing environment / refused unsafe operation.
@@ -54,6 +68,7 @@ Exit codes: 0 = ok; 1 = validation / collision / gate / install / read-back fail
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -113,6 +128,18 @@ BANK_SIZES = ea.BANK_RES
 MUSIC_CAT_HASH = 0x2BE42A81
 SHARED_CAT_ROW = 178
 SILENT_PAIR_ROW = 10485
+SILENT_PAIR_HASH = 0xE8110925
+# Fixed stock ext anchors of the proven music-only class-16 recipe (verified identical on clean
+# stock 1.0.2.1 and on v0.47.0). Used by pure synthesis — PM class-16 0xEC536D31 is never read.
+STATION_HEADER_EXT = (
+    (8829, 0xEAECC0F3, 4),
+    (10342, 0xEE8B0571, 4),
+    (10260, 0x9B354AD6, 4),
+    (10261, 0xBA3D1A4B, 4),
+    (10307, 0xF23FD06F, 4),
+    (10308, 0xD9210F0F, 32),
+)
+STATION_SIZE = 408
 EXPECTED_ST_REL = sorted([0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x30]
                          + [0x40 + 12 * i for i in range(19)]
                          + [0x128 + 4 * j for j in range(20)]
@@ -223,6 +250,20 @@ def default_cache_dir() -> Path:
     if env:
         return Path(env)
     return default_editor_home() / "cache" / "awc"
+
+
+def imported_awc_store_dir() -> Path:
+    """Content-addressed store of imported ready AWCs (kept in `state/`, never wiped by temp cleanup)."""
+    return _env_path("SIX_IMPORTED_AWC_DIR", default_editor_home() / "state" / "imported-awc").resolve()
+
+
+def default_preview_dir() -> Path:
+    """Regenerable Ogg Opus preview cache directory (safe to clean at any time)."""
+    if os.environ.get("SIX_EDITOR_PREVIEW_DIR", "").strip():
+        return _env_path("SIX_EDITOR_PREVIEW_DIR", "").resolve()
+    if os.environ.get("SIX_EDITOR_CACHE_DIR", "").strip():
+        return (Path(os.environ["SIX_EDITOR_CACHE_DIR"]).resolve().parent / "preview").resolve()
+    return (default_editor_home() / "cache" / "preview").resolve()
 
 
 def find_ffmpeg() -> tuple[Path | None, Path | None]:
@@ -529,6 +570,213 @@ def encode_track_awc(src_audio: Path, stream: str, trackid: int, *,
         b46._remove_tree_safely(sub, tmp_dir.resolve(), "trk_")
 
 
+# --------------------------------------------------------------------------- AWC reuse & preview
+def retarget_awc(raw: bytes, stream: str, trackid: int) -> tuple[bytes, dict[str, Any]]:
+    """Rebind a ready AWC to `stream` (cid/sid) and `trackid` (MK_TRACKID) with zero audio re-encoding.
+
+    Patches exactly three header/marker fields produced by make_awc.build_awc:
+      1. stream-info table word 1 at 0x24 -> cid | 0x20000000
+      2. tag 0x48 music header channel-0 cid u32 at t48_off + 12
+      3. the single tag 0xBD MK_TRACKID marker's float32 value
+    Opus audio tag 0x55 and block table 0xA3 stay byte-identical. Result is verified by the full
+    fail-closed `check_awc_gates` (cid, format, MK_TRACKID, 7-point beat grid, 640 B packets, parse_awc).
+    """
+    if not isinstance(stream, str) or not re.fullmatch(r"[a-z0-9_]+", stream):
+        raise BuildFailure(f"invalid stream name for AWC retarget: {stream!r}")
+    if isinstance(trackid, bool) or not isinstance(trackid, int) or not (1 <= trackid <= 1_000_000):
+        raise BuildFailure(f"invalid trackid for AWC retarget: {trackid!r}")
+    try:
+        back = ma.parse_back(raw)
+    except Exception as e:
+        raise BuildFailure(f"ready AWC header parse failed (unsupported music AWC layout): {e}") from e
+    tags = {}
+    for i in range(4):
+        v = struct.unpack_from("<Q", raw, 0x28 + 8 * i)[0]
+        tags[v >> 56] = ((v >> 28) & 0x0FFFFFFF, v & 0x0FFFFFFF)
+    if 0x48 not in tags or 0xBD not in tags:
+        raise BuildFailure("ready AWC missing 0x48/0xBD tags")
+    cid = na.joaat(stream) & 0x1FFFFFFF
+    out = bytearray(raw)
+    struct.pack_into("<I", out, 0x24, cid | 0x20000000)
+    t48_off = tags[0x48][1]
+    if t48_off + 28 > len(raw):
+        raise BuildFailure("ready AWC 0x48 tag out of range")
+    struct.pack_into("<I", out, t48_off + 12, cid)
+    bd_size, bd_off = tags[0xBD]
+    mk_count = 0
+    for rec in range(bd_off, bd_off + bd_size - 15, 16):
+        if struct.unpack_from("<I", raw, rec)[0] == ma.MK_TRACKID:
+            struct.pack_into("<I", out, rec + 4, ma.f32_bits(float(trackid)))
+            mk_count += 1
+    if mk_count != 1:
+        raise BuildFailure(f"ready AWC MK_TRACKID marker count {mk_count} != 1")
+    result = bytes(out)
+    info = check_awc_gates(result, stream, trackid)
+    info["retargeted_from_sha256"] = sha256_bytes(raw)
+    info["opus_audio_sha256"] = sha256_bytes(raw[back["data_off"]:back["data_off"] + back["data_size"]])
+    return result, info
+
+
+def _ogg_crc(data: bytes) -> int:
+    """Ogg page CRC (CRC-32 direct, poly 0x04C11DB7, init 0, no reflection, no final xor)."""
+    crc = 0
+    for b in data:
+        crc ^= b << 24
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x04C11DB7) & 0xFFFFFFFF if crc & 0x80000000 else (crc << 1) & 0xFFFFFFFF
+    return crc
+
+
+def _ogg_page(pkts: list[bytes], granule: int, seq: int, header_type: int, serial: int) -> bytes:
+    segs: list[int] = []
+    body = bytearray()
+    for p in pkts:
+        q = len(p)
+        while q >= 255:
+            segs.append(255)
+            q -= 255
+        segs.append(q)
+        body.extend(p)
+    if not segs or len(segs) > 255:
+        raise BuildFailure(f"internal Ogg page segment count invalid: {len(segs)}")
+    head = bytearray(struct.pack("<4sBBqIIIB", b"OggS", 0, header_type, granule, serial, seq, 0, len(segs)))
+    head.extend(bytes(segs))
+    page = bytearray(bytes(head) + bytes(body))
+    # Ogg header: 0..3 magic, 4 ver, 5 type, 6..13 granule, 14..17 serial, 18..21 seq, 22..25 CRC, 26 nseg
+    struct.pack_into("<I", page, 22, _ogg_crc(bytes(page)))
+    return bytes(page)
+
+
+def _ogg_verify_pages(ogg: bytes) -> None:
+    """Verify Ogg capture, CRC (offset 22), serial consistency and sequential page numbers."""
+    pos = 0
+    seq_exp = 0
+    serial: int | None = None
+    n_pages = 0
+    while pos < len(ogg):
+        if pos + 27 > len(ogg) or ogg[pos:pos + 4] != b"OggS" or ogg[pos + 4] != 0:
+            raise BuildFailure(f"Ogg page sync/version invalid at offset {pos}")
+        nseg = ogg[pos + 26]
+        if nseg == 0:
+            raise BuildFailure("Ogg page has zero segments")
+        body = pos + 27 + nseg
+        end = body + sum(ogg[pos + 27:body])
+        if end > len(ogg):
+            raise BuildFailure("Ogg page body exceeds file size")
+        want_crc = struct.unpack_from("<I", ogg, pos + 22)[0]
+        zeroed = ogg[pos:pos + 22] + b"\0\0\0\0" + ogg[pos + 26:end]
+        if _ogg_crc(zeroed) != want_crc:
+            raise BuildFailure(f"Ogg page CRC mismatch at offset {pos}")
+        ser, seq = struct.unpack_from("<II", ogg, pos + 14)
+        if serial is None:
+            serial = ser
+        elif ser != serial:
+            raise BuildFailure("Ogg serial changed across pages")
+        if seq != seq_exp:
+            raise BuildFailure(f"Ogg page sequence {seq} != expected {seq_exp}")
+        seq_exp += 1
+        n_pages += 1
+        pos = end
+    if pos != len(ogg) or n_pages < 3:
+        raise BuildFailure("Ogg pages do not cover whole file or lack header pages")
+
+
+def awc_to_ogg_opus(raw: bytes) -> bytes:
+    """Extract Opus packets from a music AWC (tags 0x55/0xA3/0x48) and wrap them into Ogg Opus (.opus).
+
+    Pure stdlib inverse of make_awc.music_data: each block holds `npages` 2 KiB pages of
+    `<u16 len><packet>` records; Opus packets themselves are returned untouched. Output plays in
+    any Ogg Opus player (Chromium `<audio>`, ffmpeg) and round-trips through `ma.parse_ogg`.
+    """
+    try:
+        back = ma.parse_back(raw)
+    except Exception as e:
+        raise BuildFailure(f"AWC parse failed for preview: {e}") from e
+    if (back["channels"], back["codec"], back["rate"]) != (2, 11, 48000):
+        raise BuildFailure(f"AWC preview supports stereo 48 kHz Opus only, got {back}")
+    tags = {}
+    for i in range(4):
+        v = struct.unpack_from("<Q", raw, 0x28 + 8 * i)[0]
+        tags[v >> 56] = ((v >> 28) & 0x0FFFFFFF, v & 0x0FFFFFFF)
+    d_size, d_off = tags[0x55]
+    nblocks = int(back["blocks"])
+    bsize = int(back["block_size"])
+    page_sz = ma.PAGE
+    if nblocks <= 0 or bsize < 4 * page_sz or d_size <= 0 or d_off + d_size > len(raw):
+        raise BuildFailure("AWC music data block geometry invalid")
+
+    packets: list[bytes] = []
+    for bi in range(nblocks):
+        boff = d_off + bi * bsize
+        if boff + 24 > d_off + d_size:
+            raise BuildFailure(f"AWC block {bi} header beyond data tag")
+        hdr = struct.unpack_from("<6I", raw, boff)
+        if hdr[0] != 0xFFFFFFFF:
+            raise BuildFailure(f"AWC block {bi} magic {hdr[0]:#x} != 0xFFFFFFFF")
+        npages = hdr[1]
+        hdr_span = ((24 + 4 * npages + page_sz - 1) // page_sz) * page_sz
+        pstart = boff + hdr_span
+        if npages == 0 or npages >= (bsize // page_sz) or pstart + npages * page_sz > d_off + d_size:
+            raise BuildFailure(f"AWC block {bi} page span out of range (npages={npages})")
+        for j in range(npages):
+            pg = raw[pstart + j * page_sz:pstart + (j + 1) * page_sz]
+            c = 0
+            while c + 2 <= page_sz:
+                ln = struct.unpack_from("<H", pg, c)[0]
+                if ln == 0:
+                    break
+                if c + 2 + ln > page_sz:
+                    raise BuildFailure(f"AWC block {bi} page {j} record crosses page boundary")
+                packets.append(pg[c + 2:c + 2 + ln])
+                c += 2 + ln
+            if any(pg[c:]):
+                raise BuildFailure(f"AWC block {bi} page {j} non-zero bytes after last record")
+    if not packets:
+        raise BuildFailure("AWC contains no Opus packets")
+
+    pre_skip = ma.PRE_SKIP
+    samples = int(back["ns"]) // 2
+    serial = 0x53495836  # "SIX6"
+    out = bytearray()
+    opus_head = (b"OpusHead" + bytes([1, 2]) + struct.pack("<H", pre_skip)
+                 + struct.pack("<I", 48000) + struct.pack("<h", 0) + bytes([0]))
+    opus_tags = b"OpusTags" + struct.pack("<II", 0, 0)
+    out.extend(_ogg_page([opus_head], 0, 0, 0x02, serial))
+    out.extend(_ogg_page([opus_tags], 0, 1, 0x00, serial))
+    seq = 2
+    cum = 0
+    group: list[bytes] = []
+    seg_count = 0
+    prev_gran = 0
+    for idx, p in enumerate(packets):
+        segs_p = (len(p) // 255) + 1
+        if group and seg_count + segs_p > 255:
+            gran = max(prev_gran, pre_skip + cum)
+            out.extend(_ogg_page(group, gran, seq, 0x00, serial))
+            prev_gran = gran
+            seq += 1
+            group = []
+            seg_count = 0
+        group.append(p)
+        seg_count += segs_p
+        cum += ma.packet_samples(p)
+        if idx == len(packets) - 1:
+            end_gran = max(prev_gran, pre_skip + samples)
+            out.extend(_ogg_page(group, end_gran, seq, 0x04, serial))
+            seq += 1
+    ogg = bytes(out)
+    try:
+        _ogg_verify_pages(ogg)
+        _ch, ps, parsed_pkts, _gran = ma.parse_ogg(ogg)
+        if ps != pre_skip or parsed_pkts != packets or _ch != 2:
+            raise BuildFailure("Ogg Opus round-trip packet mismatch")
+    except BuildFailure:
+        raise
+    except Exception as e:
+        raise BuildFailure(f"Ogg Opus round-trip failed: {e}") from e
+    return ogg
+
+
 # --------------------------------------------------------------------------- music objects
 def build_clean_direct_tl(track_ext_rows: list[int], music_cat_ext_row: int) -> tuple[bytes, list[int]]:
     """Stock-shaped class-17 direct tracklist (b[1]=0x04), size 0x4C + 4*N, N+1 relocations.
@@ -553,14 +801,620 @@ def build_clean_direct_tl(track_ext_rows: list[int], music_cat_ext_row: int) -> 
     return bytes(b), rels
 
 
+def retarget_cached_awc(raw_awc: bytes, stream: str, trackid: int, awc_ref: str,
+                        cache_dir: Path | None, *, progress: ProgressFn = _noop_progress
+                        ) -> tuple[bytes, dict[str, Any]]:
+    """Content-keyed cached wrapper around `retarget_awc` (zero audio re-encoding on every rebuild)."""
+    key_obj = {"v": "retarget-awc-v1", "awc_ref": awc_ref, "stream": stream, "trackid": trackid}
+    cache_key = sha256_bytes(json.dumps(key_obj, sort_keys=True).encode("ascii"))
+    entry_dir = (Path(cache_dir) / cache_key[:2] / cache_key) if cache_dir is not None else None
+    if entry_dir is not None and (entry_dir / "track.awc").is_file() and (entry_dir / "meta.json").is_file():
+        try:
+            cached_awc = (entry_dir / "track.awc").read_bytes()
+            cached_meta = json.loads((entry_dir / "meta.json").read_text(encoding="utf-8"))
+            if cached_meta.get("cache_key") == cache_key and cached_meta.get("info", {}).get("sha256") == sha256_bytes(cached_awc):
+                gate = check_awc_gates(cached_awc, stream, trackid)
+                info = dict(cached_meta["info"])
+                info.update(gate)
+                info["cache_hit"] = True
+                info["imported_reuse"] = True
+                progress(f"imported AWC cache HIT {stream} (trackid {trackid}, {gate['duration_ms']} ms)")
+                return cached_awc, info
+        except Exception as e:
+            progress(f"retarget cache entry invalid for {stream} ({e}); retargeting again")
+
+    result, gate = retarget_awc(raw_awc, stream, trackid)
+    info = {
+        **gate,
+        "cache_hit": False, "cache_key": cache_key, "imported_reuse": True,
+        "source_sha256": awc_ref, "source_bytes": len(raw_awc),
+        "loudness_mode": "imported_original", "iterations": [], "warnings": [],
+        "target_lufs": None, "tp_ceiling_dbtp": None,
+    }
+    if entry_dir is not None:
+        try:
+            entry_dir.mkdir(parents=True, exist_ok=True)
+            tmp_a = entry_dir / ("track.awc." + uuid.uuid4().hex[:8] + ".tmp")
+            tmp_j = entry_dir / ("meta.json." + uuid.uuid4().hex[:8] + ".tmp")
+            tmp_a.write_bytes(result)
+            tmp_j.write_text(json.dumps(json_safe({"cache_key": cache_key, "info": info}),
+                                        ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+            os.replace(tmp_a, entry_dir / "track.awc")
+            os.replace(tmp_j, entry_dir / "meta.json")
+        except OSError as e:
+            progress(f"warning: could not write retarget cache for {stream}: {e}")
+    progress(f"imported AWC retargeted {stream}: {gate['duration_ms']} ms, {len(result)} B (no re-encoding)")
+    return result, info
+
+
+def preview_imported_awc(awc_ref: str, *, store_dir: Path | None = None,
+                         preview_dir: Path | None = None) -> dict[str, Any]:
+    """Convert an imported store AWC to cached Ogg Opus (.opus) for in-editor listening.
+
+    Read-only for the store AWC; writes only a regenerable `.opus` cache file under `cache/preview`.
+    Returns `path` so the Electron bridge can verify containment under its own cache root before
+    reading bytes back to the renderer.
+    """
+    if not isinstance(awc_ref, str) or not re.fullmatch(r"[0-9a-f]{64}", awc_ref):
+        raise BuildFailure("awcRef must be 64 lowercase hex characters", exit_code=2)
+    store = (Path(store_dir).resolve() if store_dir is not None else imported_awc_store_dir().resolve())
+    src = (store / f"{awc_ref}.awc").resolve()
+    if src.parent != store:
+        raise BuildFailure("imported AWC path escapes store directory", exit_code=2)
+    if not src.is_file():
+        raise BuildFailure(f"imported AWC not found in local store: {awc_ref}", exit_code=2)
+    pdir = (Path(preview_dir).resolve() if preview_dir is not None else default_preview_dir())
+    out_path = (pdir / f"{awc_ref}.opus").resolve()
+    if out_path.parent != pdir:
+        raise BuildFailure("preview path escapes preview cache directory", exit_code=2)
+    raw = src.read_bytes()
+    if sha256_bytes(raw) != awc_ref:
+        raise BuildFailure("imported AWC content does not match its SHA-256 reference")
+    cached = False
+    if out_path.is_file() and out_path.stat().st_size > 64:
+        ogg = out_path.read_bytes()
+        try:
+            _ogg_verify_pages(ogg)
+            _c, _p, pkts, _g = ma.parse_ogg(ogg)
+            if pkts and _c == 2:
+                cached = True
+            else:
+                ogg = b""
+        except Exception:
+            ogg = b""
+    else:
+        ogg = b""
+    if not cached:
+        ogg = awc_to_ogg_opus(raw)
+        pdir.mkdir(parents=True, exist_ok=True)
+        tmp = out_path.with_name(out_path.name + "." + uuid.uuid4().hex[:8] + ".tmp")
+        tmp.write_bytes(ogg)
+        os.replace(tmp, out_path)
+    _ch, _ps, _pkts, gran = ma.parse_ogg(ogg)
+    dur_ms = max(0, int(round(max(0, gran - _ps) * 1000.0 / 48000.0)))
+    return {
+        "ok": True, "command": "awc-preview", "awcRef": awc_ref, "path": str(out_path),
+        "preview_root": str(pdir), "bytes": len(ogg), "sha256": sha256_bytes(ogg),
+        "duration_ms": dur_ms, "cache_hit": cached,
+    }
+
+
+# --------------------------------------------------------------------------- local layer import
+def _u32(b: bytes | bytearray, off: int) -> int:
+    return struct.unpack_from("<I", b, off)[0]
+
+
+def _c14_hashes(m: "na.Meta") -> list[int]:
+    if ea.CLASS14_HASH not in m.by_hash:
+        raise BuildFailure("class-14 registry missing in music_common")
+    c14 = m.objects[m.by_hash[ea.CLASS14_HASH]]
+    if c14.cls != 14 or c14.size < 8:
+        raise BuildFailure("class-14 object shape invalid")
+    count = m.data[c14.off + 5]
+    out: list[int] = []
+    for i in range(count):
+        r = _u32(m.data, c14.off + 8 + 4 * i)
+        if r < len(m.ext):
+            out.append(m.ext[r][0])
+    return out
+
+
+def _clean_text(s: Any, max_chars: int) -> str:
+    if not isinstance(s, str):
+        return ""
+    t = ea.CONTROL_RE.sub("", s).strip()
+    return t[:max_chars].rstrip()
+
+
+def _label_lookup(labels_by_loc: dict[str, dict[str, str]], key: str, max_chars: int) -> str:
+    ordered = ["american"] + [l for l in LOCALES if l != "american"]
+    for loc in ordered:
+        v = _clean_text(labels_by_loc.get(loc, {}).get(key), max_chars)
+        if v:
+            return v
+    return ""
+
+
+def _awc_file_summary(path: Path) -> dict[str, Any] | None:
+    """Read only the AWC header/tag table and 0xBD markers block (never loads MBs of Opus audio)."""
+    try:
+        fsize = path.stat().st_size
+        if fsize < 0x100:
+            return None
+        with open(path, "rb") as f:
+            hdr = f.read(0x48)
+            if len(hdr) < 0x48 or hdr[:4] != b"ADAT":
+                return None
+            flags, n, end = struct.unpack_from("<III", hdr, 4)
+            if flags != ma.FLAGS or n != 2 or not (0x48 <= end <= 0x1000):
+                return None
+            tags: dict[int, tuple[int, int]] = {}
+            for i in range(4):
+                v = struct.unpack_from("<Q", hdr, 0x28 + 8 * i)[0]
+                tags[v >> 56] = ((v >> 28) & 0x0FFFFFFF, v & 0x0FFFFFFF)
+            if 0x48 not in tags or 0xBD not in tags:
+                return None
+            _t48_sz, t48_off = tags[0x48]
+            bd_sz, bd_off = tags[0xBD]
+            if t48_off + 28 > fsize or bd_sz <= 0 or bd_sz > 4_000_000 or bd_off + bd_sz > fsize:
+                return None
+            f.seek(t48_off)
+            t48 = f.read(28)
+            if len(t48) < 28:
+                return None
+            cid = _u32(t48, 12)
+            f.seek(bd_off)
+            bd = f.read(bd_sz)
+        tid: int | None = None
+        for rec in range(0, len(bd) - 15, 16):
+            if struct.unpack_from("<I", bd, rec)[0] == ma.MK_TRACKID:
+                val = struct.unpack("<f", struct.pack("<I", struct.unpack_from("<I", bd, rec + 4)[0]))[0]
+                if 1.0 <= val <= 1_000_000.0 and abs(val - round(val)) < 1e-3:
+                    tid = int(round(val))
+                break
+        return {"path": path, "cid": cid, "trackid": tid, "size": fsize, "stem": path.stem}
+    except OSError:
+        return None
+
+
+def _store_imported_awc(store: Path, raw: bytes, expected_sha: str) -> Path:
+    store.mkdir(parents=True, exist_ok=True)
+    dst = (store / f"{expected_sha}.awc").resolve()
+    if dst.parent != store:
+        raise BuildFailure("imported AWC store path escapes store root", exit_code=2)
+    if dst.is_file() and dst.stat().st_size == len(raw):
+        return dst
+    tmp = store / f".{expected_sha}.{uuid.uuid4().hex[:8]}.tmp"
+    tmp.write_bytes(raw)
+    os.replace(tmp, dst)
+    return dst
+
+
+def _load_layer_labels(layer_dir: Path) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]]]:
+    g_by: dict[str, dict[str, str]] = {}
+    t_by: dict[str, dict[str, str]] = {}
+    for loc in LOCALES:
+        d = layer_dir / f"data.rpf/data/lang/{loc}_final.rpf"
+        for kind, dest in (("global", g_by), ("trackid", t_by)):
+            p = d / f"{kind}.zldbmt.json"
+            out: dict[str, str] = {}
+            if p.is_file():
+                try:
+                    raw = json.loads(p.read_text(encoding="utf-8"))
+                    if isinstance(raw, dict):
+                        for k, v in raw.items():
+                            if isinstance(v, str):
+                                out[ea.canon_label_key(k)] = v
+                except (OSError, ValueError):
+                    pass
+            dest[loc] = out
+    return g_by, t_by
+
+
+def _import_icon_base64(icon_path: Path) -> str | None:
+    try:
+        im = Image.open(icon_path)
+        im.load()
+        im = im.convert("RGBA")
+        w, h = im.size
+        if w <= 0 or h <= 0:
+            return None
+        s = min(w, h)
+        im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s))
+        if im.size != (ea.ICON_SIDE, ea.ICON_SIDE):
+            im = im.resize((ea.ICON_SIDE, ea.ICON_SIDE), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, format="PNG", optimize=False)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return None
+
+
+def _station_tl_rows(m: "na.Meta", st_b: bytes) -> list[int]:
+    """Find a class-17 TL referenced by a station's 19 slots and return its track ext rows (cls 15)."""
+    tl_hash: int | None = None
+    for slot in range(19):
+        off = 0x40 + 12 * slot
+        if off + 4 > len(st_b):
+            break
+        row = _u32(st_b, off)
+        if row < len(m.ext) and m.ext[row][1] == 4:
+            h = m.ext[row][0]
+            idx = m.by_hash.get(h)
+            if idx is not None and m.objects[idx].cls == 17:
+                tl_hash = h
+                break
+    if tl_hash is None:
+        return []
+    tl_obj = m.objects[m.by_hash[tl_hash]]
+    tl_b = m.obj_bytes(tl_obj)
+    rows: list[int] = []
+    n_decl = _u32(tl_b, 0x48) if len(tl_b) >= 0x4C else 0
+    if 0 < n_decl <= ea.LIMITS["tracks"] and 0x4C + 4 * n_decl <= len(tl_b):
+        cand = [_u32(tl_b, 0x4C + 4 * i) for i in range(n_decl)]
+    else:
+        cand = [_u32(tl_b, off) for off in range(0x4C, len(tl_b) - 3, 4)]
+    seen: set[int] = set()
+    for r in cand:
+        if r in seen or r >= len(m.ext) or m.ext[r][1] != 4:
+            continue
+        idx = m.by_hash.get(m.ext[r][0])
+        if idx is not None and m.objects[idx].cls == 15:
+            seen.add(r)
+            rows.append(r)
+    return rows
+
+
+def import_layer_stations(layer_dir: Path, stock_staging: Path, *,
+                          store_dir: Path | None = None,
+                          progress: ProgressFn = _noop_progress) -> dict[str, Any]:
+    """Import custom (non-stock) stations from a LOCAL staged-format layer/package folder on disk.
+
+    Generic and strictly user-initiated: discovers custom `class-14` stations (layer `class-14` minus
+    clean-stock `class-14`), reads names in all 13 locales, icon PNG, track order + titles/artists, and
+    reuses each track's ready AWC by copying it (content-addressed by SHA-256, verified) into the local
+    imported-AWC store (`store_dir`). Audio is NEVER re-encoded and never bundled into git/installers.
+
+    `layer_dir` and `stock_staging` are strictly READ-ONLY. Only `store_dir` (default
+    `<editor home>/state/imported-awc`) is written, and it is refused if it overlaps `layer_dir`,
+    `stock_staging`, or the game folder.
+    """
+    layer_dir = Path(layer_dir).expanduser().resolve()
+    stock_staging = Path(stock_staging).expanduser().resolve()
+    store = Path(store_dir).expanduser().resolve() if store_dir is not None else imported_awc_store_dir()
+    issues: list[dict[str, Any]] = []
+
+    def warn(code: str, message: str, where: str | None = None) -> None:
+        issues.append({"level": "warning", "code": code, "message": message, "where": where})
+
+    if not layer_dir.is_dir():
+        raise BuildFailure(f"layer folder does not exist: {layer_dir}", exit_code=2)
+    if layer_dir.is_symlink():
+        raise BuildFailure(f"refusing symlink layer folder: {layer_dir}", exit_code=2)
+    for label, other in (("layer folder", layer_dir), ("stock staging", stock_staging),
+                         ("game folder", DEFAULT_GAME_DIR)):
+        if _paths_overlap(store, other):
+            raise BuildFailure(f"imported AWC store {store} overlaps {label} {other} — refusing to write there",
+                               exit_code=2)
+    layer_music_path = layer_dir / MUSIC
+    stock_music_path = stock_staging / MUSIC
+    if not layer_music_path.is_file():
+        raise BuildFailure(f"layer music_common is missing: {layer_music_path}", exit_code=2)
+    if not stock_music_path.is_file():
+        raise BuildFailure(f"clean stock base music_common is missing (needed to tell stock from custom): "
+                           f"{stock_music_path}", exit_code=2)
+
+    progress("import: parsing layer and clean-stock music_common")
+    try:
+        m_layer = na.Meta(layer_music_path.read_bytes(), "import-layer-music")
+        m_stock = na.Meta(stock_music_path.read_bytes(), "import-stock-music")
+    except na.NativeError as e:
+        raise BuildFailure(f"cannot parse layer metadata for import: {e}") from e
+    if m_layer.schema != na.SCHEMA_MUSIC or m_stock.schema != na.SCHEMA_MUSIC:
+        raise BuildFailure("music_common schema is not 86")
+
+    stock_c14 = set(_c14_hashes(m_stock))
+    layer_c14 = _c14_hashes(m_layer)
+    order_idx = {h: i for i, h in enumerate(layer_c14)}
+    seen_h: set[int] = set()
+    for h in layer_c14:
+        if h in stock_c14 or h in seen_h or h not in m_layer.by_hash:
+            continue
+        o = m_layer.objects[m_layer.by_hash[h]]
+        if o.cls != 16 or o.size < 0x44:
+            continue
+        seen_h.add(h)
+
+    g_by, t_by = _load_layer_labels(layer_dir)
+
+    awc_dir = layer_dir / AWC_DIR_REL
+    awc_list: list[dict[str, Any]] = []
+    if awc_dir.is_dir():
+        for p in sorted(awc_dir.glob("*.awc")):
+            if p.is_file() and not p.is_symlink():
+                s = _awc_file_summary(p)
+                if s is not None:
+                    awc_list.append(s)
+    awc_by_tid: dict[int, list[dict[str, Any]]] = {}
+    for s in awc_list:
+        if s["trackid"] is not None:
+            awc_by_tid.setdefault(int(s["trackid"]), []).append(s)
+
+    icon_dir = layer_dir / ICON_DIR_REL
+    icon_by_hash: dict[int, Path] = {}
+    if icon_dir.is_dir():
+        for p in sorted(icon_dir.glob("*.png")):
+            if p.is_file():
+                icon_by_hash.setdefault(na.joaat(p.stem), p)
+
+    ordered_custom_hashes = sorted(
+        seen_h,
+        key=lambda h: (_u32(m_layer.data, m_layer.objects[m_layer.by_hash[h]].off + 0x0C), order_idx[h]),
+    )
+    progress(f"import: found {len(ordered_custom_hashes)} custom class-16 candidate(s) above stock ({len(stock_c14)} stock refs)")
+    out_stations: list[dict[str, Any]] = []
+    skipped_stations = 0
+
+    for st_hash in ordered_custom_hashes:
+        s_idx = m_layer.by_hash[st_hash]
+        st_obj = m_layer.objects[s_idx]
+        st_b = m_layer.obj_bytes(st_obj)
+        src_wheel = _u32(st_b, 0x0C)
+        if src_wheel >= ea.RADIO_OFF_WHEEL_POS:
+            continue
+        st_key = ea.hx(st_hash)
+        name_locales: dict[str, str] = {}
+        for loc in LOCALES:
+            nm = _clean_text(g_by.get(loc, {}).get(st_key), ea.LIMITS["name_chars"])
+            if nm:
+                name_locales[loc] = nm
+        name = name_locales.get("american") or next(iter(name_locales.values()), "")
+        if not name:
+            warn("import_name_fallback", f"station 0x{st_hash:08X} has no name label; using hex label as name",
+                 st_key)
+            name = f"Station {st_hash:08X}"
+            name_locales = {}
+
+        tr_rows = _station_tl_rows(m_layer, st_b)
+        tracks_out: list[dict[str, Any]] = []
+        for ti_pos, r in enumerate(tr_rows, 1):
+            th = m_layer.ext[r][0]
+            t_idx = m_layer.by_hash[th]
+            tr_b = m_layer.obj_bytes(m_layer.objects[t_idx])
+            if len(tr_b) < 0x14:
+                warn("import_track_short", f"track object 0x{th:08X} too short", st_key)
+                continue
+            sound_row = _u32(tr_b, 0x0C)
+            sound_hash = m_layer.ext[sound_row][0] if sound_row < len(m_layer.ext) else None
+            trackid: int | None = None
+            if sound_hash is not None:
+                rtt_idx = m_layer.by_hash.get(na.joaat(f"RTT_{sound_hash:08X}"))
+                if rtt_idx is not None:
+                    rb = m_layer.obj_bytes(m_layer.objects[rtt_idx])
+                    if len(rb) >= 20 and _u32(rb, 8) == 1 and _u32(rb, 12) == 1:
+                        cand_tid = _u32(rb, 16)
+                        if 1 <= cand_tid <= 1_000_000:
+                            trackid = cand_tid
+
+            # Inline fallbacks from class-12 title (+0x10 in class-15) and class-7 tag
+            inline_title = ""
+            inline_artist = ""
+            title_row = _u32(tr_b, 0x10)
+            if title_row < len(m_layer.ext):
+                tit_idx = m_layer.by_hash.get(m_layer.ext[title_row][0])
+                if tit_idx is not None and m_layer.objects[tit_idx].cls == 12:
+                    tit_b = m_layer.obj_bytes(m_layer.objects[tit_idx])
+                    inline_title = tit_b[12:].split(b"\x00", 1)[0].decode("ascii", "ignore").strip()
+                    if len(tit_b) >= 0x68:
+                        tag_row = _u32(tit_b, 0x64)
+                        if tag_row < len(m_layer.ext):
+                            tag_idx = m_layer.by_hash.get(m_layer.ext[tag_row][0])
+                            if tag_idx is not None:
+                                tag_b = m_layer.obj_bytes(m_layer.objects[tag_idx])
+                                inline_artist = tag_b[5:].split(b"\x00", 1)[0].decode("ascii", "ignore").strip()
+
+            title = _label_lookup(t_by, ea.hx(na.joaat(f"{trackid}S")), ea.LIMITS["title_chars"]) if trackid else ""
+            artist = _label_lookup(t_by, ea.hx(na.joaat(f"{trackid}A")), ea.LIMITS["artist_chars"]) if trackid else ""
+            title = title or _clean_text(inline_title, ea.LIMITS["title_chars"]) or f"Track {ti_pos}"
+            artist = artist or _clean_text(inline_artist, ea.LIMITS["artist_chars"]) or "Unknown Artist"
+
+            cands = awc_by_tid.get(trackid, []) if trackid is not None else []
+            if not cands:
+                warn("import_track_no_awc",
+                     f"track {ti_pos} ({title!r}, trackid={trackid}) has no matching AWC in layer flash_fm folder",
+                     st_key)
+                continue
+            cand = cands[0]
+            awc_path: Path = cand["path"]
+            if cand["size"] > ea.LIMITS["audio_bytes"]:
+                warn("import_awc_too_large", f"AWC {awc_path.name} exceeds size limit", st_key)
+                continue
+            try:
+                raw_awc = awc_path.read_bytes()
+            except OSError as e:
+                warn("import_awc_unreadable", f"cannot read {awc_path.name}: {e}", st_key)
+                continue
+            awc_sha = sha256_bytes(raw_awc)
+            probe_stream = f"imp{st_hash:08x}_{ti_pos:04d}"
+            probe_tid = trackid if trackid is not None else 500_000
+            try:
+                _rt_bytes, gate = retarget_awc(raw_awc, probe_stream, probe_tid)
+            except BuildFailure as e:
+                warn("import_awc_unsupported", f"AWC {awc_path.name} is not a compatible editor music AWC: {e}", st_key)
+                continue
+            _store_imported_awc(store, raw_awc, awc_sha)
+            tracks_out.append({
+                "title": title, "artist": artist, "durationMs": int(gate["duration_ms"]),
+                "awcRef": awc_sha, "size": len(raw_awc),
+                "originalTrackid": trackid, "originalStream": cand["stem"],
+                "loudnessMode": "imported_original",
+            })
+
+        if not tracks_out:
+            skipped_stations += 1
+            warn("import_station_no_tracks", f"station {name!r} (0x{st_hash:08X}) yielded 0 importable tracks — skipped",
+                 st_key)
+            continue
+
+        icon_b64: str | None = None
+        ip = icon_by_hash.get(st_hash)
+        if ip is not None:
+            icon_b64 = _import_icon_base64(ip)
+        if not icon_b64:
+            warn("import_icon_missing", f"no icon PNG matching {st_key} found in layer ttdb_ui.ttpf folder — "
+                 "choose an icon in the editor before building", st_key)
+
+        out_stations.append({
+            "sourceHash": st_key, "sourceWheelPos": src_wheel,
+            "name": name, "nameLocales": name_locales,
+            "iconPngBase64": icon_b64, "iconLabel": ip.stem if ip is not None else None,
+            "keepOriginalLoudness": False,
+            "tracks": tracks_out,
+            "totalAwcBytes": sum(t["size"] for t in tracks_out),
+        })
+
+    return {
+        "ok": True, "command": "import-layer", "layer_dir": str(layer_dir),
+        "stock_staging": str(stock_staging), "store_dir": str(store),
+        "stock_class14_hashes": len(stock_c14), "layer_class14_count": len(layer_c14),
+        "custom_candidates": len(ordered_custom_hashes), "stations_found": len(out_stations),
+        "stations_skipped": skipped_stations,
+        "awc_files_scanned": len(awc_list), "tracks_found": sum(len(s["tracks"]) for s in out_stations),
+        "stations": out_stations, "issues": issues, "warnings": issues,
+    }
+
+
+def list_import_candidates(*, vodka_mods: Path | None = None, editor_home: Path | None = None,
+                           stock_staging: Path | None = None, limit: int = 20) -> dict[str, Any]:
+    """Read-only discovery of local layer/package folders the user might want to import from.
+
+    Never imports automatically; returns candidate folder paths for the UI list. Only shallow,
+    bounded directory checks are performed (no archive parsing, no writes).
+    """
+    home = Path(editor_home).expanduser().resolve() if editor_home is not None else default_editor_home().resolve()
+    vm = Path(vodka_mods).expanduser().resolve() if vodka_mods is not None else DEFAULT_VODKA_MODS.resolve()
+    stock = Path(stock_staging).expanduser().resolve() if stock_staging is not None else Path(DEFAULT_BASE_STAGING).resolve()
+    cands: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def add(path: Path, kind: str) -> None:
+        try:
+            r = path.resolve()
+        except OSError:
+            return
+        key = str(r).lower()
+        if key in seen or not r.is_dir():
+            return
+        man_p = r / MAN
+        music_p = r / MUSIC
+        if not man_p.is_file() and not music_p.is_file():
+            return
+        name = r.name
+        version = None
+        if man_p.is_file():
+            try:
+                m = json.loads(man_p.read_text(encoding="utf-8-sig"))
+                if isinstance(m, dict):
+                    name = str(m.get("name") or name)
+                    version = m.get("version")
+            except (OSError, ValueError):
+                pass
+        try:
+            mtime = r.stat().st_mtime
+        except OSError:
+            mtime = 0.0
+        seen.add(key)
+        cands.append({"layer_dir": str(r), "name": name, "version": version if isinstance(version, str) else None,
+                      "kind": kind, "modified": mtime})
+
+    # 1. VODKA installed packages
+    pkgs = vm / "vicerpf" / "packages"
+    if pkgs.is_dir():
+        for p in sorted(pkgs.iterdir()):
+            add(p, "vodka_package")
+    # 2. Editor previous staging builds (newest first)
+    builds_root = home / "staging-builds"
+    if builds_root.is_dir():
+        bdirs = [p for p in builds_root.iterdir() if p.is_dir() and p.name.startswith("build-")]
+        try:
+            bdirs.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+        except OSError:
+            pass
+        for p in bdirs[:8]:
+            add(p, "staging_build")
+    # 3. Rollback backups (`backups/<target>/<stamp>/package` or `backups/<target>/<stamp>`)
+    backups = home / "backups"
+    if backups.is_dir():
+        for tdir in sorted(backups.iterdir()):
+            if not tdir.is_dir():
+                continue
+            for sdir in sorted(tdir.iterdir()):
+                if not sdir.is_dir():
+                    continue
+                if (sdir / "package").is_dir():
+                    add(sdir / "package", "backup")
+                else:
+                    add(sdir, "backup")
+
+    cands.sort(key=lambda c: c["modified"], reverse=True)
+    cands = cands[: max(1, min(int(limit), 50))]
+    return {
+        "ok": True, "command": "list-import-candidates",
+        "stock_staging": str(stock), "stock_staging_ok": (stock / "vicerpf-mod.json").is_file(),
+        "candidates": cands,
+    }
+
+
+# --------------------------------------------------------------------------- music objects
+def build_station_class16(st_hash: int, wheel_pos: int, tl_row: int, music_cat_row: int,
+                          c30_row: int) -> bytes:
+    """Pure-synthesized 408 B music-only class-16 station (NO PM template dependency).
+
+    Byte layout matches the proven music-only station recipe field-for-field (golden-verified
+    byte-identical against PM 0xEC536D31 in tests): flags_byte=3 (+0x184), tag depth 6 (+0x38),
+    19 slots -> `tl_row` with 0xFFFFFFFF sentinel, 10 pairs (music_cat_row, 10485) at 0x128,
+    music-only class-30 program map row at +0x18, music category row at +0x17C, 47 relocs
+    (`EXPECTED_ST_REL`).
+    """
+    b = bytearray(STATION_SIZE)
+    b[0:8] = bytes.fromhex("1000a0aaaa000000")
+    struct.pack_into("<I", b, 0x08, st_hash)
+    struct.pack_into("<I", b, 0x0C, wheel_pos)
+    struct.pack_into("<I", b, 0x10, 0xBF800000)  # -1.0f
+    struct.pack_into("<I", b, 0x14, 8829)
+    struct.pack_into("<I", b, 0x18, c30_row)
+    struct.pack_into("<I", b, 0x1C, 10342)
+    struct.pack_into("<I", b, 0x20, 10260)
+    struct.pack_into("<I", b, 0x24, 10261)
+    struct.pack_into("<I", b, 0x28, 10307)
+    struct.pack_into("<I", b, 0x2C, 0xFFFFFFFF)
+    struct.pack_into("<I", b, 0x30, 10308)
+    # +0x34 = 0 (untouched); +0x38 tag depth 6; +0x3C slot count 19
+    struct.pack_into("<II", b, 0x38, 6, 19)
+    for slot in range(19):
+        struct.pack_into("<III", b, 0x40 + 12 * slot, tl_row, 0xFFFFFFFF, 0)
+    # slot 18 ends at 0x124 (its 3rd word 0x120 = 0); +0x124 pair count = 10
+    struct.pack_into("<I", b, 0x124, 10)
+    for i in range(10):
+        struct.pack_into("<II", b, 0x128 + 8 * i, music_cat_row, SILENT_PAIR_ROW)
+    struct.pack_into("<I", b, 0x178, 1)
+    struct.pack_into("<I", b, 0x17C, music_cat_row)
+    struct.pack_into("<I", b, 0x180, 64)
+    struct.pack_into("<I", b, 0x184, 3)
+    return bytes(b)
+
+
 # --------------------------------------------------------------------------- music_common patch
 def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in: list[dict[str, Any]],
                        tracks_by_station: dict[str, list[dict[str, Any]]]) -> tuple[bytes, dict[str, Any]]:
-    """Generalized schema-86 builder on any stock-based Konchelga staging.
+    """Generalized schema-86 builder on clean stock (or stock-derived) music_common — PM-free.
 
-    Adds K class-16 stations + K clean class-17 direct TLs + 5 objects per track; class-14 gets
-    K new refs appended at its end (u8 count <= 255); all old objects (except class-14 growth)
-    and all old ext rows are byte-identical (offsets at/after insert shift by +4*K).
+    Adds K class-16 stations + K clean class-17 direct TLs + 5 objects per track + (once on clean
+    stock) shared music-only class-31/class-30 program; class-14 gets K new refs appended at its
+    end (u8 count <= 255); all stock objects (except class-14 growth) and all stock ext rows are
+    byte-identical (offsets at/after insert shift by +4*K). Stock `data` is byte-packed (stock
+    data_len % 4 may be 3 and stock relocs sit at all byte alignments), so appended objects are
+    packed directly at len(data) with exact byte-offset relocations `8 + obj_off + rel_off`.
     """
     m = na.Meta(raw, "stage2-base-music")
     if m.schema != na.SCHEMA_MUSIC:
@@ -571,23 +1425,12 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
     if m.ext_rel != sorted(set(m.ext_rel)):
         raise BuildFailure("source music ext_rel is not strictly sorted unique")
 
-    st_tmpl_obj = m.objects[m.by_hash[b47.ST1_STATION]] if b47.ST1_STATION in m.by_hash else None
-    if st_tmpl_obj is None or st_tmpl_obj.cls != 16 or st_tmpl_obj.size != 408:
-        raise BuildFailure("template station 0xEC536D31 (408 B class-16) missing from base music_common")
-    bst_tmpl = m.obj_bytes(st_tmpl_obj)
-    st_rel_offsets = sorted(r - (8 + st_tmpl_obj.off) for r in m.ext_rel
-                            if 8 + st_tmpl_obj.off <= r < 8 + st_tmpl_obj.off + st_tmpl_obj.size)
-    if st_rel_offsets != EXPECTED_ST_REL:
-        raise BuildFailure(f"template station reloc offsets changed ({len(st_rel_offsets)})")
-    if struct.unpack_from("<I", bst_tmpl, 0x38)[0] != 6 or struct.unpack_from("<I", bst_tmpl, 0x3C)[0] != 19:
-        raise BuildFailure("template station +0x38/+0x3C (tag depth 6 / 19 slots) unexpected")
-    if struct.unpack_from("<I", bst_tmpl, 0x124)[0] != 10:
-        raise BuildFailure("template station pair count != 10")
-    if any(struct.unpack_from("<II", bst_tmpl, 0x128 + 8 * i) != (SHARED_CAT_ROW, SILENT_PAIR_ROW)
-           for i in range(10)):
-        raise BuildFailure("template station pairs are not all (178, 10485) — refusing non-music-only template")
-    if struct.unpack_from("<I", bst_tmpl, 0x184)[0] != 3:
-        raise BuildFailure("template station flags_byte at +0x184 is not 3")
+    for row, exp_h, exp_k in STATION_HEADER_EXT:
+        if row >= len(m.ext) or m.ext[row] != (exp_h, exp_k):
+            got = m.ext[row] if row < len(m.ext) else None
+            raise BuildFailure(f"stock class-16 header ext anchor row {row} is {got}, expected {(exp_h, exp_k)}")
+    if SILENT_PAIR_ROW >= len(m.ext) or m.ext[SILENT_PAIR_ROW] != (SILENT_PAIR_HASH, 4):
+        raise BuildFailure(f"silent pair ext row {SILENT_PAIR_ROW} is not {(SILENT_PAIR_HASH, 4)}")
 
     mc_rows = [i for i, x in enumerate(m.ext) if x == (MUSIC_CAT_HASH, 4)]
     if not mc_rows:
@@ -624,6 +1467,36 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
         ext_set.add((h, kind))
         return row
 
+    # Shared music-only program (class-31 + class-30): appended once on clean stock where it is
+    # absent (PM kept its class-30 at row 98224, which does NOT exist on clean stock); reused if
+    # building on a base that already has it. Allocated FIRST so c31/c30 ext rows are deterministic.
+    prog_reused = False
+    c31_row = -1
+    if b43.OUR_C30_HASH in m.by_hash:
+        c30_rows = [i for i, (h, k) in enumerate(m.ext) if h == b43.OUR_C30_HASH and k == 4]
+        if not c30_rows:
+            raise BuildFailure("existing music-only class-30 object has no ext row")
+        c30_row = min(c30_rows)
+        prog_reused = True
+    else:
+        if b43.OUR_C31_HASH in m.by_hash or b43.OUR_C31_HASH in {h for h, _ in m.ext}:
+            raise BuildFailure("music-only class-31 hash exists partially in base music_common")
+        if music_cat_row != b43.MUSIC_CAT_ROW:
+            raise BuildFailure(f"music category row {music_cat_row} != {b43.MUSIC_CAT_ROW} required for program map")
+        if b43.STOCK_WEIGHT_SUBREF_ROW >= len(m.ext) or \
+                m.ext[b43.STOCK_WEIGHT_SUBREF_ROW] != (b43.STOCK_WEIGHT_SUBREF_HASH, 4):
+            raise BuildFailure("stock weight subref ext row 11099 (0xD5DC2864) changed")
+        w_idx = m.by_hash.get(b43.STOCK_WEIGHT_SUBREF_HASH)
+        w_obj = m.objects[w_idx] if w_idx is not None else None
+        if w_obj is None or w_obj.cls != 33 or w_obj.size != 12:
+            raise BuildFailure("stock weight subref 0xD5DC2864 is not a 12-byte class-33 object")
+        wb = m.obj_bytes(w_obj)
+        w_val = struct.unpack_from("<f", wb, 8)[0]
+        if (wb[1] & 3) != 0 or w_val != 1.0:
+            raise BuildFailure("stock weight subref is not a neutral 1.0 weight")
+        c31_row = add_ext(b43.OUR_C31_HASH, 4)
+        c30_row = add_ext(b43.OUR_C30_HASH, 4)
+
     track_rows: list[dict[str, int]] = []
     for t in tracks_in:
         r_sound = add_ext(t["sound_hash"], 2)
@@ -654,6 +1527,11 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
 
     # ---- step 2: append new objects at final offsets --------------------------
     new_objs: list[tuple[str, int, bytes, list[int]]] = []  # (kind_label, hash, bytes, rels_in_obj)
+    if not prog_reused:
+        c31_bytes = b43.build_music_only_class31(subref_row=b43.STOCK_WEIGHT_SUBREF_ROW, cat_row=music_cat_row)
+        c30_bytes = b43.build_music_only_class30(c31_row)
+        new_objs.append(("program31", b43.OUR_C31_HASH, c31_bytes, list(b43.C31_REL_DATA_OFF)))
+        new_objs.append(("program30", b43.OUR_C30_HASH, c30_bytes, list(b43.C30_REL_DATA_OFF)))
     track_tuples_by_hash: dict[int, tuple[int, int, int, int]] = {}
     for t, tr in zip(tracks_in, track_rows):
         tag_b = b47.build_tag_bytes_for(t["tag_inline"].encode("ascii"))
@@ -679,20 +1557,16 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
         tl_b, tl_rels = build_clean_direct_tl(t_ext_rows, music_cat_row)
         tl_rows_by_hash[sr["tl_hash"]] = t_ext_rows
 
-        b_st = bytearray(bst_tmpl)
-        struct.pack_into("<I", b_st, 0x08, sr["st_hash"])
-        struct.pack_into("<I", b_st, 0x0C, sr["wheel_pos"])
-        for slot in range(19):
-            struct.pack_into("<I", b_st, 0x40 + 12 * slot, sr["tl_row"])
+        st_bytes = build_station_class16(sr["st_hash"], sr["wheel_pos"], sr["tl_row"], music_cat_row, c30_row)
         new_objs.append(("tl", sr["tl_hash"], tl_b, tl_rels))
-        new_objs.append(("station", sr["st_hash"], bytes(b_st), st_rel_offsets))
+        new_objs.append(("station", sr["st_hash"], st_bytes, list(EXPECTED_ST_REL)))
 
     obj_offs: dict[int, int] = {}
     new_index_add: list[tuple[int, int]] = []
     obj_rel_file: list[int] = []
     for _kind, h, b, rels_in_obj in new_objs:
-        if len(b) % 4 or len(data) % 4:
-            raise BuildFailure(f"new music object {h:#x} not 4-byte aligned")
+        if len(b) % 4:
+            raise BuildFailure(f"new music object {h:#x} size not a multiple of 4")
         off = len(data)
         data.extend(b)
         obj_offs[h] = off
@@ -794,6 +1668,14 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
                 raise BuildFailure("station class-16 slot does not point to its TL")
             if (8 + after_by_hash[sr["st_hash"]].off + 0x40 + 12 * slot) not in rel_after:
                 raise BuildFailure("station class-16 slot relocation missing")
+        if struct.unpack_from("<I", st_b, 0x18)[0] != c30_row or after.ext[c30_row] != (b43.OUR_C30_HASH, 4):
+            raise BuildFailure("station class-16 +0x18 does not resolve to music-only class-30")
+        if struct.unpack_from("<I", st_b, 0x17C)[0] != music_cat_row or \
+                after.ext[struct.unpack_from("<I", st_b, 0x17C)[0]] != (MUSIC_CAT_HASH, 4):
+            raise BuildFailure("station class-16 +0x17C does not resolve to music category")
+        if any(struct.unpack_from("<II", st_b, 0x128 + 8 * i) != (music_cat_row, SILENT_PAIR_ROW)
+               for i in range(10)) or struct.unpack_from("<I", st_b, 0x184)[0] != 3:
+            raise BuildFailure("station class-16 pairs or flags_byte=3 invalid")
 
     for t in tracks_in:
         th = t["track_hash"]
@@ -831,6 +1713,10 @@ def patch_music_common(raw: bytes, stations_in: list[dict[str, Any]], tracks_in:
         "ext_rel_before": len(m.ext_rel), "ext_rel_after": len(after.ext_rel),
         "class14": {"count_before": count_before, "count_after": count_before + K,
                     "music_cat_ext_row": music_cat_row},
+        "music_only_program": {
+            "c30_hash": ea.hx(b43.OUR_C30_HASH), "c30_row": c30_row, "reused_existing": prog_reused,
+            "c31_row": (c31_row if not prog_reused else None),
+        },
         "all_old_objects_byte_identical_except_class14_growth": True,
         "stations": [dict(slug=sr["slug"], hash=ea.hx(sr["st_hash"]), tl_hash=ea.hx(sr["tl_hash"]),
                           wheel_pos=sr["wheel_pos"], tl_size=0x4C + 4 * len(tracks_by_station[sr["slug"]]),
@@ -1166,10 +2052,23 @@ def build_zmt_from_staged(staged_zmt: bytes, new_station_pairs: list[tuple[int, 
         return r
 
     def pack_one(src_dir: Path, out_dir: Path) -> Path:
-        run_v(["mod", "pack", game_arg, str(src_dir), "--out", str(out_dir), "--layer", "vodka"])
+        r = run_cmd([str(vicerpf), "mod", "pack", game_arg, str(src_dir),
+                     "--out", str(out_dir), "--layer", "vodka"], timeout=CHECK_TIMEOUT)
+        if r.returncode != 0:
+            raise BuildFailure(f"vicerpf mod pack failed during ZMT build (rc={r.returncode}): "
+                               f"{(r.stderr or '')[-600:]} {(r.stdout or '')[-400:]}")
         ar = out_dir / "data.rpf"
+        if not ar.is_file() and out_dir.is_dir():
+            nested = sorted(p for p in out_dir.rglob("data.rpf") if p.is_file())
+            if len(nested) == 1:
+                ar = nested[0]
         if not ar.is_file():
-            raise BuildFailure("vicerpf mod pack did not produce data.rpf for ZMT")
+            listing = [p.relative_to(out_dir).as_posix() for p in out_dir.rglob("*")][:40] \
+                if out_dir.is_dir() else "<out_dir missing>"
+            raise BuildFailure("vicerpf mod pack did not produce data.rpf for ZMT",
+                               {"ok": False, "stage": "zmt_pack",
+                                "out_dir": str(out_dir), "listing": listing,
+                                "stdout": (r.stdout or "")[-800:], "stderr": (r.stderr or "")[-800:]})
         return ar
 
     def convert_to_xml(rpf_file: Path, out_dir: Path) -> Path:
@@ -1297,7 +2196,12 @@ def build_zmt_from_staged(staged_zmt: bytes, new_station_pairs: list[tuple[int, 
         }
         return zmt_out, info
     finally:
-        b46._remove_tree_safely(tmp_root, work_parent, "zmt_eb_")
+        try:
+            rp = tmp_root.resolve()
+            if rp.parent == work_parent and rp.name.startswith("zmt_eb_"):
+                shutil.rmtree(rp, ignore_errors=True)
+        except OSError:
+            pass
 
 
 # --------------------------------------------------------------------------- labels patch
@@ -1344,10 +2248,12 @@ def patch_labels(stage: Path, label_spec: list[dict[str, Any]]) -> dict[str, Any
         tpath = d / "trackid.zldbmt.json"
         if not gpath.is_file() or not tpath.is_file():
             raise BuildFailure(f"{loc}: staged label JSON missing")
-        g = json.loads(gpath.read_text(encoding="utf-8"))
-        t = json.loads(tpath.read_text(encoding="utf-8"))
-        if not isinstance(g, dict) or not isinstance(t, dict):
+        g_raw = json.loads(gpath.read_text(encoding="utf-8"))
+        t_raw = json.loads(tpath.read_text(encoding="utf-8"))
+        if not isinstance(g_raw, dict) or not isinstance(t_raw, dict):
             raise BuildFailure(f"{loc}: label JSON is not an object")
+        g = _canon_label_map(g_raw)
+        t = _canon_label_map(t_raw)
         if b46.STOCK_TRACKID_CHECK_KEY not in t:
             raise BuildFailure(f"{loc}: stock trackid check key missing in staged trackid labels")
 
@@ -1397,20 +2303,23 @@ def _rm_tmp(path: Path, allowed_parent: Path, prefix: str) -> None:
     ra = Path(allowed_parent).resolve()
     if rp.parent != ra or not rp.name.startswith(prefix):
         raise ValueError(f"refusing to remove unexpected temp path: {rp}")
-    try:
-        b46._remove_tree_safely(rp, ra, prefix)
-        return
-    except OSError:
-        pass
-
     def _onerr(func, target, _exc):
         try:
             os.chmod(target, 0o200)
+            func(target)
         except OSError:
             pass
-        func(target)
 
-    shutil.rmtree(rp, onerror=_onerr)
+    try:
+        shutil.rmtree(rp, onerror=_onerr)
+    except OSError:
+        pass
+    # never mask an in-flight build exception with temp-cleanup failures
+    try:
+        if rp.exists():
+            shutil.rmtree(rp, ignore_errors=True)
+    except OSError:
+        pass
 
 
 def _paths_overlap(a: Path, b: Path) -> bool:
@@ -1531,6 +2440,7 @@ def plan_layer(sources: list[Path], *, base_staging: Path = DEFAULT_BASE_STAGING
 def build_layer(sources: list[Path], out_dir: Path, *,
                 base_staging: Path = DEFAULT_BASE_STAGING,
                 cache_dir: Path | None = None,
+                imported_awc_dir: Path | None = None,
                 pinned_trackids: dict[str, dict[str, int]] | None = None,
                 keep_original_loudness: bool = False,
                 version: str | None = None,
@@ -1552,13 +2462,16 @@ def build_layer(sources: list[Path], out_dir: Path, *,
     game_dir = Path(game_dir).resolve()
     vicerpf = Path(vicerpf).resolve()
     cache_dir = Path(cache_dir).resolve() if cache_dir is not None else default_cache_dir().resolve()
+    imp_store = (Path(imported_awc_dir).resolve() if imported_awc_dir is not None
+                 else imported_awc_store_dir())
 
     if out_dir.exists():
         raise BuildFailure(f"output staging already exists (refusing to overwrite): {out_dir}", exit_code=2)
     for label, other in (("base staging", base_staging), ("game folder", game_dir),
                          ("VODKA folder", DEFAULT_VODKA_MODS.parent),
                          ("editor runtime", MOD.resolve()),
-                         ("AWC cache", cache_dir)):
+                         ("AWC cache", cache_dir),
+                         ("imported AWC store", imp_store)):
         if _paths_overlap(out_dir, other):
             raise BuildFailure(f"out_dir {out_dir} overlaps {label} {other} — refusing", exit_code=2)
     for s in sources:
@@ -1571,10 +2484,9 @@ def build_layer(sources: list[Path], out_dir: Path, *,
         raise BuildFailure(f"vicerpf binary missing: {vicerpf}", exit_code=2)
     if not (game_dir / GAME_EXE_NAME).is_file():
         raise BuildFailure(f"game executable missing: {game_dir / GAME_EXE_NAME}", exit_code=2)
-    ff_bin = Path(ffmpeg) if ffmpeg is not None else find_ffmpeg()[0]
-    if ff_bin is None or not Path(ff_bin).is_file():
-        raise BuildFailure("ffmpeg binary not found", exit_code=2)
-    ff_bin = Path(ff_bin).resolve()
+    # Resolved lazily: a project containing ONLY imported ready AWCs (`awcRef`) never re-encodes
+    # audio and therefore does not need ffmpeg at all.
+    ff_bin = Path(ffmpeg).resolve() if ffmpeg is not None else find_ffmpeg()[0]
     # vicerpf cannot convert radiostationmetadata.zmt to XML without its entry-name list. Make that a
     # clear early env error instead of the cryptic "expected 1 converted ZMT XML, got 0" later.
     names = find_vicerpf_names()
@@ -1604,6 +2516,11 @@ def build_layer(sources: list[Path], out_dir: Path, *,
                            {"ok": False, "stage": "plan", "project": formatted_plan, "identity": formatted_plan,
                             "pins": pins, "issues": plan_issues,
                             "warnings": [i for i in plan_issues if i.get("level") == "warning"]})
+
+    need_ffmpeg = any(not t.get("awcRef") for st in pp["stations"] for t in st["manifest"]["tracks"])
+    if need_ffmpeg and (ff_bin is None or not Path(ff_bin).is_file()):
+        raise BuildFailure("ffmpeg binary not found (required to encode non-imported audio tracks)",
+                           exit_code=2)
 
     base_man = json.loads((base_staging / MAN).read_text(encoding="utf-8-sig"))
     for k in ("name", "author", "build", "version", "files"):
@@ -1647,23 +2564,56 @@ def build_layer(sources: list[Path], out_dir: Path, *,
             for t_ident, t_man in zip(s["identity"]["tracks"], m["tracks"]):
                 if t_ident["track_id"] != t_man["id"] or t_ident["path"] != t_man["path"]:
                     raise BuildFailure("track identity/manifest order mismatch")
-                ext = t_man["path"].rsplit(".", 1)[1]
-                src_file = tmp_root / "src_audio" / f"s{si:03d}_{t_man['index']:04d}.{ext}"
-                src_file.parent.mkdir(parents=True, exist_ok=True)
-                try:
-                    arc.extract_entry(t_man["path"], src_file, ea.LIMITS["audio_bytes"])
-                except ea.AdapterError as e:
-                    raise BuildFailure(f"cannot extract {t_man['path']} from station {s['name']!r}: {e}") from e
-                awc_bytes, awc_info = encode_track_awc(
-                    src_file, t_ident["stream"], t_ident["trackid"],
-                    keep_original_loudness=keep_orig, cache_dir=cache_dir,
-                    ffmpeg=ff_bin, tmp_dir=tmp_root / "enc_tmp",
-                    progress=lambda msg, _slug=slug: progress(f"[{_slug}] {msg}"),
-                )
-                try:
-                    src_file.unlink()
-                except OSError:
-                    pass
+                awc_ref = t_man.get("awcRef")
+                if awc_ref is not None:
+                    if not isinstance(awc_ref, str) or not re.fullmatch(r"[0-9a-f]{64}", awc_ref):
+                        raise BuildFailure(f"invalid awcRef for track {t_man.get('title')!r}: {awc_ref!r}")
+                    raw_awc: bytes | None = None
+                    sp = (imp_store / f"{awc_ref}.awc").resolve()
+                    if sp.parent == imp_store and sp.is_file() and not sp.is_symlink():
+                        if not (0 < sp.stat().st_size <= ea.LIMITS["audio_bytes"]):
+                            raise BuildFailure(f"stored imported AWC has invalid size: {sp}")
+                        raw_awc = sp.read_bytes()
+                        if sha256_bytes(raw_awc) != awc_ref:
+                            raise BuildFailure(f"stored imported AWC sha256 mismatch: {sp}")
+                    if raw_awc is None and arc.has(t_man["path"]):
+                        try:
+                            raw_awc = arc.read(t_man["path"], ea.LIMITS["audio_bytes"])
+                        except ea.AdapterError as e:
+                            raise BuildFailure(f"cannot read bundled AWC {t_man['path']} from station "
+                                               f"{s['name']!r}: {e}") from e
+                        if sha256_bytes(raw_awc) != awc_ref:
+                            raise BuildFailure(f"bundled AWC {t_man['path']} sha256 != awcRef")
+                    if raw_awc is None:
+                        raise BuildFailure(
+                            f"imported AWC not found for track {t_man['title']!r} (awcRef {awc_ref}); "
+                            "re-import the source layer on this PC (Import -> local layer) to restore it",
+                            {"ok": False, "stage": "imported_awc_missing", "awcRef": awc_ref},
+                        )
+                    awc_bytes, awc_info = retarget_cached_awc(
+                        raw_awc, t_ident["stream"], t_ident["trackid"], awc_ref, cache_dir,
+                        progress=lambda msg, _slug=slug: progress(f"[{_slug}] {msg}"),
+                    )
+                else:
+                    ext = t_man["path"].rsplit(".", 1)[1]
+                    src_file = tmp_root / "src_audio" / f"s{si:03d}_{t_man['index']:04d}.{ext}"
+                    src_file.parent.mkdir(parents=True, exist_ok=True)
+                    try:
+                        arc.extract_entry(t_man["path"], src_file, ea.LIMITS["audio_bytes"])
+                    except ea.AdapterError as e:
+                        raise BuildFailure(f"cannot extract {t_man['path']} from station {s['name']!r}: {e}") from e
+                    try:
+                        awc_bytes, awc_info = encode_track_awc(
+                            src_file, t_ident["stream"], t_ident["trackid"],
+                            keep_original_loudness=keep_orig, cache_dir=cache_dir,
+                            ffmpeg=ff_bin, tmp_dir=tmp_root / "enc_tmp",
+                            progress=lambda msg, _slug=slug: progress(f"[{_slug}] {msg}"),
+                        )
+                    finally:
+                        try:
+                            src_file.unlink()
+                        except OSError:
+                            pass
                 if awc_info.get("cache_hit"):
                     n_hits += 1
                 done_tracks += 1
@@ -2743,6 +3693,7 @@ def make_parser() -> argparse.ArgumentParser:
     sp.add_argument("--out", required=True, help="output staging directory (must not exist)")
     sp.add_argument("--staging", default=str(DEFAULT_BASE_STAGING))
     sp.add_argument("--cache-dir", default=None)
+    sp.add_argument("--imported-awc-dir", default=None)
     sp.add_argument("--pins", default=None)
     sp.add_argument("--keep-original-loudness", action="store_true")
     sp.add_argument("--version", default=None)
@@ -2776,6 +3727,23 @@ def make_parser() -> argparse.ArgumentParser:
     sp.add_argument("--closed", action="store_true", help="confirm the game is closed")
     sp.add_argument("--state-dir", default=None)
     sp.add_argument("--work-dir", default=None)
+    sp.add_argument("--json", default=None)
+
+    sp = sub.add_parser("import-layer", help="import custom stations from a local layer/package folder (read-only source)")
+    sp.add_argument("--layer", required=True, help="local staged layer / vicerpf package folder")
+    sp.add_argument("--stock-staging", default=str(DEFAULT_BASE_STAGING))
+    sp.add_argument("--store-dir", default=None)
+    sp.add_argument("--json", default=None)
+
+    sp = sub.add_parser("list-import-candidates", help="list local layer/package folders available for import (read-only)")
+    sp.add_argument("--limit", type=int, default=20)
+    sp.add_argument("--stock-staging", default=str(DEFAULT_BASE_STAGING))
+    sp.add_argument("--json", default=None)
+
+    sp = sub.add_parser("awc-preview", help="decode an imported store AWC to cached Ogg Opus for in-editor listening")
+    sp.add_argument("--awc-ref", required=True)
+    sp.add_argument("--store-dir", default=None)
+    sp.add_argument("--preview-dir", default=None)
     sp.add_argument("--json", default=None)
     return p
 
@@ -2815,12 +3783,42 @@ def main(argv: list[str] | None = None) -> int:
             payload = build_layer(
                 sources, out_dir, base_staging=staging,
                 cache_dir=Path(args.cache_dir) if args.cache_dir else None,
+                imported_awc_dir=Path(args.imported_awc_dir) if args.imported_awc_dir else None,
                 pinned_trackids=pins, keep_original_loudness=args.keep_original_loudness,
                 version=args.version, work_parent=args.work_parent,
                 run_external_check=not args.no_mod_check, progress=stderr_progress,
             )
             _emit(payload, args.json)
             return 0
+
+        if args.command == "import-layer":
+            layer_p = Path(args.layer)
+            stock_p = Path(args.stock_staging)
+            store_p = Path(args.store_dir) if args.store_dir else imported_awc_store_dir()
+            _guard_report_path(args.json, [layer_p, stock_p, store_p, DEFAULT_GAME_DIR])
+            payload = import_layer_stations(
+                layer_p, stock_p, store_dir=store_p, progress=stderr_progress,
+            )
+            _emit(payload, args.json)
+            return 0 if payload.get("ok") else 1
+
+        if args.command == "list-import-candidates":
+            stock_p = Path(args.stock_staging)
+            _guard_report_path(args.json, [stock_p, DEFAULT_VODKA_MODS, default_editor_home(), DEFAULT_GAME_DIR])
+            payload = list_import_candidates(
+                vodka_mods=DEFAULT_VODKA_MODS, editor_home=default_editor_home(),
+                stock_staging=stock_p, limit=args.limit,
+            )
+            _emit(payload, args.json)
+            return 0 if payload.get("ok") else 1
+
+        if args.command == "awc-preview":
+            store_p = Path(args.store_dir) if args.store_dir else imported_awc_store_dir()
+            prev_p = Path(args.preview_dir) if args.preview_dir else default_preview_dir()
+            _guard_report_path(args.json, [store_p, prev_p, DEFAULT_GAME_DIR])
+            payload = preview_imported_awc(args.awc_ref, store_dir=store_p, preview_dir=prev_p)
+            _emit(payload, args.json)
+            return 0 if payload.get("ok") else 1
 
         if args.command == "verify":
             prof, cm, lyr = _mods_from_args(args)

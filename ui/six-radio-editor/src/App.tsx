@@ -37,6 +37,9 @@ import {
   Disc3,
   CloudCheck,
   LoaderCircle,
+  PackageOpen,
+  FolderOpen,
+  RefreshCw,
 } from "lucide-react";
 import {
   migrateStations,
@@ -48,6 +51,8 @@ import {
   square,
   isIncluded,
   LOCALES,
+  hasImportedTracks,
+  stationFromImport,
   type Station,
   type Track,
 } from "./studio";
@@ -60,12 +65,15 @@ import {
   toArrayBuffer,
   type BaseLayer,
   type BaseStation,
+  type ImportCandidate,
+  type ImportLayerResult,
 } from "./bridge";
 import {
   I18nProvider,
   useI18n,
   tracksWord,
   stationsWord,
+  hasKey,
   type Key,
   type Lang,
 } from "./i18n";
@@ -83,7 +91,8 @@ type ModalKind =
   | "deleteStation"
   | "locales"
   | "iconUrl"
-  | "base";
+  | "base"
+  | "import";
 
 type Notice = { text: string; action?: { label: string; run: () => void } };
 
@@ -249,12 +258,19 @@ function Studio() {
     [setupEdit, setSetupEdit] = useState(false),
     [motion, animate] = useState(localStorage.sixMotion !== "no"),
     [bg, setBg] = useState(readBackground),
-    [deleteId, setDeleteId] = useState("");
+    [deleteId, setDeleteId] = useState(""),
+    [impCands, setImpCands] = useState<ImportCandidate[] | null>(null),
+    [impSelected, setImpSelected] = useState(""),
+    [impScanning, setImpScanning] = useState(false),
+    [impBusy, setImpBusy] = useState(false),
+    [impError, setImpError] = useState(""),
+    [impResult, setImpResult] = useState<ImportLayerResult | null>(null);
   const backup = useRef<HTMLInputElement>(null),
     photo = useRef<HTMLInputElement>(null),
     music = useRef<HTMLInputElement>(null),
     backdrop = useRef<HTMLInputElement>(null),
-    dragId = useRef("");
+    dragId = useRef(""),
+    previewCache = useRef(new Map<string, Blob>());
   const station = stations.find((s) => s.id === active) || stations[0],
     tracks = station?.tracks ?? [],
     cover = station?.cover ?? "",
@@ -385,6 +401,129 @@ function Studio() {
   }
   function setIncluded(id: string, included: boolean) {
     store((prev) => prev.map((s) => (s.id === id ? { ...s, included } : s)));
+  }
+  function moveStation(id: string, dir: -1 | 1) {
+    store((prev) => {
+      const i = prev.findIndex((s) => s.id === id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= prev.length) return prev;
+      const next = [...prev];
+      const [item] = next.splice(i, 1);
+      next.splice(j, 0, item);
+      return next;
+    });
+  }
+  async function scanImportCandidates() {
+    const bridge = getBridge();
+    setImpResult(null);
+    setImpError("");
+    if (!bridge?.listImportCandidates) {
+      setImpCands([]);
+      setImpError(t("imp.noBridge"));
+      return;
+    }
+    setImpScanning(true);
+    try {
+      const res = await bridge.listImportCandidates({ limit: 30 });
+      if (res.ok && Array.isArray(res.candidates)) {
+        const list = res.candidates;
+        setImpCands(list);
+        setImpSelected((prev) =>
+          prev && prev.trim() ? prev : (list[0]?.layer_dir ?? ""),
+        );
+      } else {
+        setImpCands([]);
+        setImpError(String(res.error || res.code || "error"));
+      }
+    } catch (err) {
+      setImpCands([]);
+      setImpError(String(err));
+    } finally {
+      setImpScanning(false);
+    }
+  }
+  function openImport() {
+    setImpCands(null);
+    setImpSelected("");
+    setImpResult(null);
+    setImpError("");
+    show("import");
+    scanImportCandidates();
+  }
+  async function pickImportFolder() {
+    const bridge = getBridge();
+    if (!bridge?.pickFolder) return;
+    const res = await bridge.pickFolder({
+      kind: "dir",
+      title: t("imp.pickFolder"),
+    });
+    if (res.ok && res.path) {
+      const dir = res.path;
+      const manual: ImportCandidate = {
+        layer_dir: dir,
+        name: dir.split(/[\\/]/).filter(Boolean).pop() || dir,
+        version: null,
+        kind: "manual",
+        modified: Date.now(),
+      };
+      setImpCands((prev) => [
+        manual,
+        ...(prev || []).filter((c) => c.layer_dir !== dir),
+      ]);
+      setImpSelected(dir);
+      setImpResult(null);
+      setImpError("");
+    }
+  }
+  async function runImport() {
+    const bridge = getBridge();
+    if (!bridge?.importLayerStations || !impSelected || impBusy) return;
+    setImpBusy(true);
+    setImpError("");
+    setImpResult(null);
+    try {
+      const res = await bridge.importLayerStations({ layerDir: impSelected });
+      setImpResult(res);
+      if (res.ok) {
+        const found = Array.isArray(res.stations) ? res.stations : [];
+        if (found.length) {
+          const added = found.map((st) => stationFromImport(st));
+          // Append at the end: the station list order is the wheel order.
+          store((prev) => [...prev, ...added]);
+          previewCache.current.clear();
+          say({
+            text: t("imp.done", {
+              stations: added.length,
+              tracks: added.reduce((a, x) => a + x.tracks.length, 0),
+            }),
+          });
+        } else {
+          setImpError(t("imp.noneFound"));
+        }
+      } else {
+        setImpError(String(res.error || res.code || "error"));
+      }
+    } catch (err) {
+      setImpError(String(err));
+    } finally {
+      setImpBusy(false);
+    }
+  }
+  async function resolvePreview(tr: Track): Promise<Blob | null> {
+    if (!tr.awcRef) return null;
+    const hit = previewCache.current.get(tr.awcRef);
+    if (hit) return hit;
+    const bridge = getBridge();
+    if (!bridge?.awcPreview) return null;
+    const res = await bridge.awcPreview({ awcRef: tr.awcRef });
+    if (!res.ok || !res.dataBase64)
+      throw new Error(String(res.error || res.code || "preview"));
+    const bin = atob(res.dataBase64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: res.mime || "audio/ogg" });
+    previewCache.current.set(tr.awcRef, blob);
+    return blob;
   }
   function removeStation(target: Station) {
     const rest = stations.filter((s) => s.id !== target.id);
@@ -616,6 +755,7 @@ function Studio() {
     locales: t("dlg.locales"),
     iconUrl: t("dlg.iconUrl"),
     base: t("dlg.baseStation"),
+    import: t("dlg.import"),
   };
   const tabList = [
     { Icon: SlidersHorizontal, label: t("tab.editor") },
@@ -963,6 +1103,12 @@ function Studio() {
                     <CloudUpload size={18} />
                     {t("lib.openZip")}
                   </button>
+                  {bridge?.importLayerStations && (
+                    <button className="outline" onClick={openImport}>
+                      <PackageOpen size={18} />
+                      {t("lib.import")}
+                    </button>
+                  )}
                 </div>
               </div>
             </section>
@@ -978,19 +1124,38 @@ function Studio() {
           <section className="library">
             <div className="library-title">
               <h2>{t("tab.stations")}</h2>
-              {stations.length > 0 && (
-                <button
-                  className="outline"
-                  onClick={() => backup.current?.click()}
-                >
-                  <CloudUpload size={18} />
-                  {t("lib.openZip")}
-                </button>
-              )}
+              <div className="library-actions">
+                {bridge?.importLayerStations && (
+                  <button
+                    className="outline"
+                    title={t("imp.hint")}
+                    onClick={openImport}
+                  >
+                    <PackageOpen size={18} />
+                    {t("lib.import")}
+                  </button>
+                )}
+                {stations.length > 0 && (
+                  <button
+                    className="outline"
+                    onClick={() => backup.current?.click()}
+                  >
+                    <CloudUpload size={18} />
+                    {t("lib.openZip")}
+                  </button>
+                )}
+              </div>
             </div>
             <div className="lib-section">
               <h3>{t("lib.sectionMine")}</h3>
-              <span>{stationsWord(lang, stations.length)}</span>
+              <span>
+                {stations.length
+                  ? `${t("lib.buildCount", {
+                      on: stations.filter(isIncluded).length,
+                      total: stations.length,
+                    })} · ${stationsWord(lang, stations.length)}`
+                  : stationsWord(lang, stations.length)}
+              </span>
             </div>
             {stations.length ? (
               stations.map((s) => {
@@ -1011,7 +1176,14 @@ function Studio() {
                     >
                       {s.cover ? <img src={s.cover} alt="" /> : <Radio />}
                       <div>
-                        <strong>{s.name}</strong>
+                        <strong>
+                          {s.name}
+                          {hasImportedTracks(s) && (
+                            <span className="badge cyan">
+                              {t("lib.importedBadge")}
+                            </span>
+                          )}
+                        </strong>
                         <small>
                           {tracksWord(lang, s.tracks.length)} ·{" "}
                           {time(s.tracks.reduce((a, x) => a + x.seconds, 0))}
@@ -1021,6 +1193,27 @@ function Studio() {
                       <ChevronRight />
                     </button>
                     <div className="entry-actions">
+                      <button
+                        type="button"
+                        className="entry-move"
+                        title={t("lib.moveUp")}
+                        disabled={stations.findIndex((x) => x.id === s.id) === 0}
+                        onClick={() => moveStation(s.id, -1)}
+                      >
+                        <ArrowUp size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="entry-move"
+                        title={t("lib.moveDown")}
+                        disabled={
+                          stations.findIndex((x) => x.id === s.id) ===
+                          stations.length - 1
+                        }
+                        onClick={() => moveStation(s.id, 1)}
+                      >
+                        <ArrowDown size={15} />
+                      </button>
                       <button
                         type="button"
                         className={"entry-pill" + (on ? " on" : "")}
@@ -1107,8 +1300,12 @@ function Studio() {
                         </span>
                       </strong>
                       <small>
-                        {tracksWord(lang, st.tracks.length)} ·{" "}
-                        {st.tracks.map((x) => x.title).join(" · ")}
+                        {st.wheel_pos !== null && st.wheel_pos !== undefined
+                          ? `${t("base.wheel")} ${st.wheel_pos}`
+                          : ""}
+                        {st.tracks.length
+                          ? ` · ${st.tracks.map((x) => x.title).join(" · ")}`
+                          : ""}
                       </small>
                     </div>
                     <ChevronRight />
@@ -1134,6 +1331,7 @@ function Studio() {
           playing={playing}
           setPlaying={play}
           select={select}
+          resolvePreview={resolvePreview}
         />
       )}
       <input
@@ -1565,28 +1763,32 @@ function Studio() {
                 <dt>{t("base.wheel")}</dt>
                 <dd className="mono">{baseView.wheel_pos ?? "—"}</dd>
               </dl>
-              <table className="base-tracks">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>{t("base.track")}</th>
-                    <th>{t("base.artist")}</th>
-                    <th>{t("base.duration")}</th>
-                    <th>trackid</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {baseView.tracks.map((x, i) => (
-                    <tr key={`${x.trackid}-${i}`}>
-                      <td>{i + 1}</td>
-                      <td>{x.title}</td>
-                      <td>{x.artist}</td>
-                      <td>{time(x.duration_ms / 1000)}</td>
-                      <td className="mono">{x.trackid}</td>
+              {baseView.tracks.length > 0 ? (
+                <table className="base-tracks">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>{t("base.track")}</th>
+                      <th>{t("base.artist")}</th>
+                      <th>{t("base.duration")}</th>
+                      <th>trackid</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {baseView.tracks.map((x, i) => (
+                      <tr key={`${x.trackid}-${i}`}>
+                        <td>{i + 1}</td>
+                        <td>{x.title}</td>
+                        <td>{x.artist}</td>
+                        <td>{time(x.duration_ms / 1000)}</td>
+                        <td className="mono">{x.trackid}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="rel-hint">{t("base.noTracks")}</p>
+              )}
               <p className="rel-hint">
                 {t("base.note", {
                   name: baseView.name,
@@ -1596,6 +1798,106 @@ function Studio() {
               <button className="primary" onClick={close}>
                 {t("base.ok")}
               </button>
+            </>
+          )}
+          {modal === "import" && (
+            <>
+              <p>{t("imp.intro")}</p>
+              {impScanning && (
+                <p className="rel-step">
+                  <LoaderCircle className="animate-spin" size={16} />
+                  {t("imp.scanning")}
+                </p>
+              )}
+              {impCands && impCands.length > 0 && (
+                <div className="imp-list">
+                  {impCands.map((c) => (
+                    <label
+                      key={c.layer_dir}
+                      className={
+                        "imp-cand" + (impSelected === c.layer_dir ? " on" : "")
+                      }
+                    >
+                      <input
+                        type="radio"
+                        name="imp-cand"
+                        checked={impSelected === c.layer_dir}
+                        disabled={impBusy}
+                        onChange={() => {
+                          setImpSelected(c.layer_dir);
+                          setImpResult(null);
+                          setImpError("");
+                        }}
+                      />
+                      <div>
+                        <b>
+                          {c.name}
+                          {c.version ? ` · v${c.version}` : ""}
+                          <span className="badge cyan">
+                            {hasKey(`imp.kind.${c.kind}`)
+                              ? t(`imp.kind.${c.kind}` as Key)
+                              : c.kind}
+                          </span>
+                        </b>
+                        <small className="mono">{c.layer_dir}</small>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {impCands && impCands.length === 0 && !impScanning && (
+                <p className="rel-hint">{t("imp.none")}</p>
+              )}
+              {impError && <p className="rel-warn">{impError}</p>}
+              {impResult && impResult.ok && (
+                <div className="imp-summary">
+                  <p>
+                    {t("imp.summary", {
+                      stations: Number(impResult.stations_found ?? 0),
+                      tracks: Number(impResult.tracks_found ?? 0),
+                      skipped: Number(impResult.stations_skipped ?? 0),
+                    })}
+                  </p>
+                  {Array.isArray(impResult.issues) &&
+                    impResult.issues.length > 0 && (
+                      <ul className="imp-issues">
+                        {impResult.issues.slice(0, 8).map((x, i) => (
+                          <li key={i}>{x.message}</li>
+                        ))}
+                      </ul>
+                    )}
+                </div>
+              )}
+              <div className="pair">
+                <button
+                  type="button"
+                  disabled={impBusy || impScanning}
+                  onClick={pickImportFolder}
+                >
+                  <FolderOpen size={18} />
+                  {t("imp.pickFolder")}
+                </button>
+                <button
+                  type="button"
+                  disabled={impBusy || impScanning}
+                  onClick={scanImportCandidates}
+                >
+                  <RefreshCw size={18} />
+                  {t("imp.rescan")}
+                </button>
+              </div>
+              <button
+                className="primary"
+                disabled={!impSelected || impBusy || impScanning || impResult?.ok === true}
+                onClick={runImport}
+              >
+                {impBusy ? t("imp.importing") : t("imp.import")}
+              </button>
+              {impResult?.ok === true && (
+                <button type="button" onClick={close}>
+                  {t("common.close")}
+                </button>
+              )}
             </>
           )}
         </Modal>

@@ -14,25 +14,33 @@ build/ (собранные хуки), vicerpf-src/        prior/, logs/, analysi
 work/re/ ТОЛЬКО пока RE-задача открыта       work/re/ после закрытия RE-задачи
 ```
 
-- **`work/base-layer-v0.47.0`** — единственный staging-слой, который нужен в `work/`: база сборщика
-  редактора (`editor_build.py`, `editor_adapter.py`, `SIX_BASE_STAGING`), тестов `test_editor_build.py`,
-  `test_editor_library.py`, `test_build_v0470.py` и карточки Release. Удалять нельзя: без него не работают
-  пересборка слоя и тесты v0.47.0 (восстанавливается из установленного мода через `vicerpf`).
-- **`work/stock-base`** — стоковый baseline (`music_common.dat86.rel`, `sounds_common.dat166.rel`) для
-  `mods/konchelga_radio/tools/stock_integrity.py` (сверка инвариантов стока; переопределяется `SIX_STOCK_BASE`).
+- **`work/base-layer-stock`** (+ `work/stock-icons/`) — чистый стоковый базовый слой 1.0.2 (30 файлов),
+  который с сессии 128 нужен в `work/`: база сборщика редактора и тестов (`editor_build.py`,
+  `editor_adapter.py`, `stock_base_layer.py --verify-only`, `SIX_BASE_STAGING`); собирается заново из игры
+  `stock_base_layer.py` (только чтение), 24 иконки — в `work/stock-icons`. `base-layer-*` защищены
+  `work_hygiene.py` автоматически.
+- **`work/base-layer-v0.47.0`** — бывшая база сборщика (PM + MOBLAND); с сессии 128 сборщиком не
+  используется, но остаётся локально как источник для проверки импорта (`import-layer`) и старых тестов.
+  Защищён маской `base-layer-*`; удалять можно только после пилота ступени 3.
+- **`work/stock-base`** — стоковый baseline (`music_common.dat86.rel`, `sounds_common.dat166.rel`,
+  `banksizes.dat26.rel`, `radiostationmetadata.stock.zmt`) для `stock_integrity.py` (переопределяется
+  `SIX_STOCK_BASE`) и кэш `stock_base_layer.py`.
 - **`work/probe/`** — активная проба `konchelga_probe_v0.42.0.dll` (+ `probe_tests_v0420.exe` для
   `rustc --test`), рядом v0.41.0 как запасная.
 - **`work/re/`** — Ghidra-проект, скрипты и дампы (`game_scarlett_master.exe` только читается).
 - **`work/build/`** — собранные хуки (`hooks/`), **`work/cache/`** — кэш `vicerpf`, **`work/vicerpf-src/`** —
   патченный `vicerpf 0.4.0` (`target/release/vicerpf.exe`).
 
-## Состояние на сессию 127 (25.12.2026)
+## Состояние на сессию 128 (26.12.2026)
 
-- В корне `work/` только: `base-layer-v0.47.0`, `stock-base`, `probe`, `re`, `vicerpf-src`, `build`, `cache`.
-  Сессионные папки (`sessionNN`) и staging-слои удалены в сессии 127; dry-run с `--keep-re --keep work\probe`
-  показывает **0 dead entries**.
+- В корне `work/` рабочий набор: `base-layer-stock` (+ `stock-icons`), `base-layer-v0.47.0` (только для
+  проверки импорта), `stock-base`, `probe`, `re`, `vicerpf-src`, `build`, `cache`. Сессионные папки
+  (`sessionNN`) и staging-слои удалены в сессии 127. В сессии 128 при отладке `stock_base_layer.py`
+  остались черновики в корне `work/`: `probe_*.py`, `zmt_debug/` (~1.9 ГБ), `zmt_real/`, `stock_fetch_*`,
+  `stock_stage_*`, `stock-base-*.json/log` — dry-run с `--keep-re --keep work\probe` их показывает;
+  удалить можно владельцу через `tools/work_hygiene.py --apply` (или вручную), на сборку они не влияют.
 - Rollback установленного мода — не через `work/`: `editor_build.py rollback` (бэкапы в `--backup-root`
-  редактора) или `session.py prepare` перед новой сборкой; базовый слой для сборки — `work/base-layer-v0.47.0`.
+  редактора) или `session.py prepare` перед новой сборкой; базовый слой для сборки — `work/base-layer-stock`.
 
 ## Инструмент
 

@@ -34,6 +34,9 @@ const DEFAULT_STDOUT_LIMIT = 64 * 1024 * 1024; // 64 MiB JSON report cap
 const MAX_ICON_BYTES = 8 * 1024 * 1024; // matches adapter LIMITS.icon_bytes
 const MAX_LIBRARY_ICON_BYTES = 4 * 1024 * 1024;
 const LIBRARY_SCHEMA = "six.radio.library/1";
+const AWC_REF_RE = /^[0-9a-f]{64}$/;
+const STOCK_ICON_REL_RE = /^assets[/\\]stock-icons[/\\][0-9a-f]{16}\.png$/;
+const MAX_PREVIEW_BYTES = 64 * 1024 * 1024;
 const BAD_KEYS = new Set(["__proto__", "prototype", "constructor"]);
 const CONTROL_RE = /[\x00-\x1f\x7f]/;
 const REQ_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
@@ -78,6 +81,9 @@ const DEFAULT_TIMEOUTS = Object.freeze({
   setupAction: 30 * 60 * 1000,
   pipInstall: 8 * 60 * 1000,
   download: 20 * 60 * 1000,
+  importLayerStations: 15 * 60 * 1000,
+  listImportCandidates: 60 * 1000,
+  awcPreview: 5 * 60 * 1000,
 });
 
 function isInsideDir(child, parent) {
@@ -524,24 +530,53 @@ class Bridge {
     return path.resolve(cands[0] || path.join(this.runtimeDir, "vicerpf", "vicerpf.exe"));
   }
 
+  _isCleanBaseDir(dir) {
+    const r = path.resolve(dir);
+    const manPath = path.join(r, "vicerpf-mod.json");
+    if (!fs.existsSync(manPath)) return false;
+    // Never fall back to the old v0.47.0 base (it contains PM + MOBLAND); a clean base has 24-item stock roots.
+    if (path.basename(r).toLowerCase() === "base-layer-v0.47.0") return false;
+    try {
+      const man = JSON.parse(fs.readFileSync(manPath, "utf8").replace(/^\uFEFF/, ""));
+      if (man && man.version === "0.47.0") return false;
+    } catch {
+      return false;
+    }
+    return true;
+  }
+
+  _repoRootFromTools() {
+    for (const root of [__dirname, process.cwd(), ...this.extraSearchRoots]) {
+      if (!root) continue;
+      const tools = walkUpForTools(root);
+      if (!tools) continue;
+      return path.resolve(tools, "..", "..", "..");
+    }
+    return null;
+  }
+
   _resolveBaseStaging(cfg) {
     const c = cfg || this._readBridgeConfig();
     const str = (k) => (typeof c[k] === "string" && c[k].trim() ? c[k].trim() : "");
     const cands = [str("baseStaging"), this.options.baseStaging, this.env.SIX_BASE_STAGING].filter(Boolean);
     const bundled = path.join(this.runtimeDir, "base-layer");
     cands.push(bundled);
-    for (const root of [__dirname, process.cwd(), ...this.extraSearchRoots]) {
-      if (!root) continue;
-      const tools = walkUpForTools(root);
-      if (!tools) continue;
-      const repo = path.resolve(tools, "..", "..", "..");
-      cands.push(path.join(repo, "work", "base-layer-v0.47.0"));
-    }
+    const repo = this._repoRootFromTools();
+    if (repo) cands.push(path.join(repo, "work", "base-layer-stock"));
     for (const p of cands) {
       const r = path.resolve(p);
-      if (fs.existsSync(path.join(r, "vicerpf-mod.json"))) return r;
+      if (this._isCleanBaseDir(r)) return r;
     }
     return path.resolve(bundled);
+  }
+
+  _importedAwcStoreDir() {
+    const stateDir = this.stateDir || path.join(this.homeDir, "state");
+    return path.resolve(stateDir, "imported-awc");
+  }
+
+  _previewDir() {
+    return path.resolve(this.homeDir, "cache", "preview");
   }
 
   /** Environment overrides passed to editor_build.py so it never needs the SIX MOD MASTER repo. */
@@ -560,6 +595,8 @@ class Bridge {
     if (vodkaDir) out.SIX_VODKA_MODS = path.join(vodkaDir, "mods");
     out.SIX_VICERPF = this._resolveVicerpfPath(c);
     out.SIX_BASE_STAGING = this._resolveBaseStaging(c);
+    out.SIX_IMPORTED_AWC_DIR = this._importedAwcStoreDir();
+    out.SIX_EDITOR_PREVIEW_DIR = this._previewDir();
     const ff = this._resolveFfmpeg(str("ffmpegDir"));
     if (ff.ffmpeg && ff.ffprobe) {
       out.SIX_FFMPEG = ff.ffmpeg;
@@ -1901,6 +1938,7 @@ class Bridge {
         if (keepOriginalLoudness) args.push("--keep-original-loudness");
         if (version) args.push("--version", version);
         if (this.cacheDir) args.push("--cache-dir", this.cacheDir);
+        args.push("--imported-awc-dir", this._importedAwcStoreDir());
 
         const r = await this._spawnPython(py.cmd, args, {
           op: "build",
@@ -2216,10 +2254,14 @@ class Bridge {
         if (!id || !name) continue;
         let icon = null;
         if (typeof st.icon === "string" && st.icon && !path.isAbsolute(st.icon)) {
-          const iconPath = path.resolve(modRoot, st.icon);
-          const rel = path.relative(modRoot, iconPath);
-          if (rel && !rel.startsWith("..") && !path.isAbsolute(rel)) {
+          const tryIconUnder = (rootDir, relOverride) => {
+            if (!rootDir || icon) return;
+            const iconPath = path.resolve(rootDir, relOverride === undefined ? st.icon : relOverride);
+            const rel = path.relative(path.resolve(rootDir), iconPath);
+            if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) return;
             try {
+              const lst = fs.lstatSync(iconPath);
+              if (!lst.isFile() || lst.isSymbolicLink()) return;
               const stat = fs.statSync(iconPath);
               if (stat.isFile() && stat.size > 12 && stat.size <= MAX_LIBRARY_ICON_BYTES) {
                 const buf = fs.readFileSync(iconPath);
@@ -2227,8 +2269,15 @@ class Bridge {
                 if (mime) icon = `data:${mime};base64,${buf.toString("base64")}`;
               }
             } catch {
-              // icon missing: the station stays listed without a cover
+              // icon missing here: try next candidate root
             }
+          };
+          tryIconUnder(modRoot);
+          tryIconUnder(this.runtimeDir);
+          if (!icon && STOCK_ICON_REL_RE.test(st.icon.replace(/\//g, "\\"))) {
+            // Dev checkout: stock icons are extracted by stock_base_layer.py into <repo>/work/stock-icons/<name64>.png
+            const repo = this._repoRootFromTools();
+            if (repo) tryIconUnder(path.join(repo, "work"), path.join("stock-icons", path.basename(st.icon)));
           }
         }
         const tracks = [];
@@ -2267,6 +2316,107 @@ class Bridge {
           stations,
         },
       };
+    });
+  }
+
+  async listImportCandidates(payload = {}) {
+    return this._wrap(async () => {
+      const p = payload === undefined || payload === null ? {} : payload;
+      assertMap(p, "listImportCandidates payload");
+      assertKeys(p, ["limit", "requestId"], "listImportCandidates");
+      let limit = 20;
+      if (p.limit !== undefined && p.limit !== null) {
+        if (!Number.isInteger(p.limit) || p.limit < 1 || p.limit > 50) {
+          throw new ValidationError("limit must be an integer between 1 and 50");
+        }
+        limit = p.limit;
+      }
+      const requestId = this._optRequestId(p);
+      const r = await this._runPython(
+        "list-import-candidates",
+        ["--limit", String(limit), "--stock-staging", this._resolveBaseStaging()],
+        { timeout: this.timeouts.listImportCandidates, requestId }
+      );
+      return this._mergeReport(r, "list-import-candidates");
+    });
+  }
+
+  async importLayerStations(payload) {
+    return this._wrap(async () => {
+      assertMap(payload, "importLayerStations payload");
+      assertKeys(payload, ["layerDir", "requestId"], "importLayerStations");
+      const layerDir = reqStr(payload.layerDir, "layerDir", { min: 1, max: 1024 }).trim();
+      if (!layerDir || !path.isAbsolute(layerDir)) {
+        throw new ValidationError("layerDir must be an absolute folder path");
+      }
+      const requestId = this._optRequestId(payload);
+      const storeDir = this._importedAwcStoreDir();
+      const stockStaging = this._resolveBaseStaging();
+      const resolvedLayer = path.resolve(layerDir);
+      const clash = [storeDir, stockStaging].some((d) => {
+        const a = process.platform === "win32" ? path.resolve(d).toLowerCase() : path.resolve(d);
+        const b = process.platform === "win32" ? resolvedLayer.toLowerCase() : resolvedLayer;
+        return a === b || a.startsWith(b + path.sep) || b.startsWith(a + path.sep);
+      });
+      if (clash) {
+        throw new ValidationError("layerDir must not overlap the imported-AWC store or clean stock base layer");
+      }
+      const r = await this._runPython(
+        "import-layer",
+        [
+          "--layer", resolvedLayer,
+          "--stock-staging", stockStaging,
+          "--store-dir", storeDir,
+        ],
+        { timeout: this.timeouts.importLayerStations, requestId }
+      );
+      return this._mergeReport(r, "import-layer");
+    });
+  }
+
+  async awcPreview(payload) {
+    return this._wrap(async () => {
+      assertMap(payload, "awcPreview payload");
+      assertKeys(payload, ["awcRef", "requestId"], "awcPreview");
+      const awcRef = reqStr(payload.awcRef, "awcRef", { min: 64, max: 64 });
+      if (!AWC_REF_RE.test(awcRef)) {
+        throw new ValidationError("awcRef must be 64 lowercase hex characters (SHA-256)");
+      }
+      const requestId = this._optRequestId(payload);
+      const storeDir = this._importedAwcStoreDir();
+      const previewDir = this._previewDir();
+      const r = await this._runPython(
+        "awc-preview",
+        ["--awc-ref", awcRef, "--store-dir", storeDir, "--preview-dir", previewDir],
+        { timeout: this.timeouts.awcPreview, requestId }
+      );
+      const merged = this._mergeReport(r, "awc-preview");
+      if (!merged.ok) return merged;
+      const expectedDir = path.resolve(previewDir);
+      const gotPath = merged.path ? path.resolve(String(merged.path)) : "";
+      const norm = (s) => (process.platform === "win32" ? s.toLowerCase() : s);
+      const sameDir = gotPath && norm(path.dirname(gotPath)) === norm(expectedDir);
+      const rightName = gotPath && path.basename(gotPath).toLowerCase() === `${awcRef}.opus`;
+      if (!sameDir || !rightName || merged.awcRef !== awcRef) {
+        return this._fail("preview file path failed containment check", "preview_unsafe", 2);
+      }
+      try {
+        const lst = fs.lstatSync(gotPath);
+        if (!lst.isFile() || lst.isSymbolicLink() || lst.size <= 64 || lst.size > MAX_PREVIEW_BYTES) {
+          return this._fail("preview file has invalid type or size", "preview_unsafe", 2);
+        }
+        const buf = fs.readFileSync(gotPath);
+        return {
+          ...merged,
+          path: gotPath,
+          preview_root: expectedDir,
+          mime: "audio/ogg",
+          bytes: buf.length,
+          dataBase64: buf.toString("base64"),
+        };
+      } catch (e) {
+        return this._fail(`cannot read preview file: ${e && e.message ? e.message : String(e)}`, "preview_read_failed", 1);
+      }
     });
   }
 

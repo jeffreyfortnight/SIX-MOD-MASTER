@@ -87,7 +87,8 @@ const ru = {
   "dlg.deleteStation": "Удалить станцию?",
   "dlg.locales": "Названия и громкость",
   "dlg.iconUrl": "Иконка по ссылке",
-  "dlg.baseStation": "Станция в игре",
+  "dlg.baseStation": "Стоковая станция игры",
+  "dlg.import": "Импорт станций из сборки",
 
   // name / track form
   "form.name": "Название",
@@ -173,14 +174,19 @@ const ru = {
 
   // library («Мои радиостанции»)
   "lib.openZip": "Открыть ZIP",
+  "lib.import": "Импортировать станции…",
+  "lib.importedBadge": "импорт",
   "lib.sectionMine": "Станции проекта",
-  "lib.sectionBase": "В игре · базовый слой v{version}",
-  "lib.sectionBaseNoVersion": "В игре · базовый слой",
+  "lib.sectionBase": "Стоковые станции GTA VI · база v{version}",
+  "lib.sectionBaseNoVersion": "Стоковые станции GTA VI",
+  "lib.buildCount": "В сборке: {on} из {total}",
+  "lib.moveUp": "Выше — раньше на колесе",
+  "lib.moveDown": "Ниже — позже на колесе",
   "lib.empty":
-    "Пока нет своих радиостанций. Создайте первую — она появится здесь.",
+    "Пока нет своих радиостанций. Создайте первую или импортируйте готовую сборку — станции появятся здесь.",
   "lib.baseNote":
-    "Эти станции уже входят в базовый слой v{version} и попадают в игру при каждой сборке; убрать их из сборки пока нельзя. Редактор добавляет новые станции поверх базового слоя.",
-  "lib.baseBadge": "в игре",
+    "24 стоковые станции игры (база v{version}). Они всегда в игре и в мод не входят: редактор собирает слой из отмеченных станций проекта поверх чистого стока.",
+  "lib.baseBadge": "сток",
   "lib.inBuild": "В сборке",
   "lib.notInBuild": "Не в сборке",
   "lib.toggleOn": "Добавить станцию в сборку",
@@ -200,8 +206,33 @@ const ru = {
   "base.artist": "Исполнитель",
   "base.duration": "Длительность",
   "base.note":
-    "«{name}» уже в базовом слое v{version}. Изменить её в редакторе пока нельзя, но она всегда будет в собранном моде. Похожую станцию можно создать заново: новая станция → добавить музыку.",
+    "«{name}» — стоковая станция GTA VI (база v{version}). Она всегда есть в игре и в мод не входит; её плейлист и позиция на колесе заданы игрой и не редактируются.",
+  "base.noTracks":
+    "Стоковая станция игры: треки, плейлист и позиция на колесе заданы игрой и не редактируются.",
   "base.ok": "Понятно",
+
+  // import («Импортировать станции…»)
+  "imp.hint":
+    "Найти пользовательские станции в установленных сборках и папках на этом компьютере",
+  "imp.intro":
+    "Выберите локальную сборку или папку слоя. Редактор найдёт в ней пользовательские станции (не стоковые), добавит их в проект как обычные станции, а готовые AWC скопирует в своё локальное хранилище — без перекодирования и без загрузки из интернета.",
+  "imp.scanning": "Поиск локальных сборок…",
+  "imp.none":
+    "Подходящих сборок не нашлось. Нажмите «Указать папку…» и выберите папку слоя или пакета (с music_common в audio.rpf).",
+  "imp.kind.vodka_package": "пакет VODKA",
+  "imp.kind.staging_build": "сборка редактора",
+  "imp.kind.backup": "резервная копия",
+  "imp.kind.manual": "выбранная папка",
+  "imp.pickFolder": "Указать папку…",
+  "imp.rescan": "Обновить список",
+  "imp.import": "Импортировать в проект",
+  "imp.importing": "Импорт станций…",
+  "imp.done": "Импортировано станций: {stations}, треков: {tracks}",
+  "imp.summary":
+    "Найдено станций: {stations}, треков: {tracks}, пропущено станций: {skipped}",
+  "imp.noneFound":
+    "В этой папке не нашлось пользовательских станций с пригодными AWC.",
+  "imp.noBridge": "Импорт доступен только в приложении SIX Radio Editor.",
 
   // player
   "player.noTrack": "Нет треков",
@@ -250,10 +281,11 @@ const ru = {
   "rel.noPkg": "пакет konchelga не установлен",
   "rel.notAvail": "недоступно: {err}",
   "rel.project": "Проект",
-  "rel.baseStations": "Уже в игре (базовый слой)",
-  "rel.newStations": "Добавятся из проекта",
+  "rel.baseStations": "В игре всегда (сток GTA VI)",
+  "rel.baseLine": "{n} стоковых станций (база v{version}) — в мод не входят",
+  "rel.newStations": "Станции проекта",
   "rel.noPick":
-    "Ни одна станция не отмечена — слой будет собран из одного базового слоя.",
+    "Ни одна станция не отмечена — отметьте хотя бы одну: сборка без станций не делается.",
   "rel.missingCover": "нет иконки",
   "rel.missingTracks": "нет треков",
   "rel.badNameEmpty": "нет названия",
@@ -267,9 +299,9 @@ const ru = {
   "rel.version": "Версия слоя (необязательно, например 0.48.1)",
   "rel.versionPh": "авто",
   "rel.orderHint":
-    "Слой всегда собирается заново: базовый слой {base} + отмеченные станции в этом порядке. Порядок задаёт позицию станции на радиоколесе; снятые с сборки станции в слой не попадут.",
+    "Слой собирается заново на чистом стоке: база {base} + отмеченные станции в порядке списка «Мои радиостанции». Порядок задаёт позицию на радиоколесе; снятые с сборки и удалённые станции в слой не попадут.",
   "rel.totalWarn":
-    "В игре будет {total} станций ({base} в базовом слое + {added} новых). Колесо проверено до {proven} станций — новые могут не появиться в радиоколесе.",
+    "В игре будет {total} станций ({base} стоковых + {added} из проекта). Колесо проверено до {proven} станций — новые могут не появиться в радиоколесе.",
   "rel.actions": "Действия",
   "rel.closed": "Игра и лаунчер закрыты (нужно для установки и отката)",
   "rel.check": "Проверить (план)",
@@ -349,7 +381,7 @@ const ru = {
 
   // Release: empty project / settings entry / first-run setup (folders connection)
   "rel.noStations":
-    "В проекте пока нет радиостанций для сборки. Создайте станцию в разделе «Редактор» — она появится здесь.",
+    "В проекте пока нет радиостанций. Создайте станцию в «Редакторе» или импортируйте готовую сборку в «Моих радиостанциях» — они появятся здесь.",
   "set.setup": "Папки и подключение",
   "set.setupHint": "VODKA, папка игры, Python, ffmpeg, список имён",
   "set.setupButton": "Изменить…",
@@ -400,7 +432,8 @@ const ru = {
   "setup.configError": "Файл настроек не прочитан: {err}",
   "setup.detected": "Найдено автоматически: {list}",
   "setup.nothingDetected": "Автоматически пока ничего не найдено — укажите вручную или установите кнопками.",
-  "setup.bundledOk": "Встроено в программу: сборщик, базовый слой v0.47.0, vicerpf v0.13.0",
+  "setup.bundledOk":
+    "Встроено в программу: сборщик, чистый сток GTA VI (24 станции), vicerpf v0.13.0",
   "setup.bundledBad": "Повреждена папка программы — отсутствуют встроенные файлы: {item}. Распакуйте архив целиком.",
   "setup.ok.vodka": "Папка VODKA найдена: {path}",
   "setup.err.vodka": "Не папка VODKA: укажите папку с vodka-launcher.exe или папкой mods",
@@ -548,7 +581,8 @@ const en: Record<Key, string> = {
   "dlg.deleteStation": "Delete station?",
   "dlg.locales": "Translations & loudness",
   "dlg.iconUrl": "Icon from URL",
-  "dlg.baseStation": "Station in game",
+  "dlg.baseStation": "Stock game station",
+  "dlg.import": "Import stations from a build",
 
   "form.name": "Name",
   "form.nameNew": "e.g. Neon FM",
@@ -623,13 +657,18 @@ const en: Record<Key, string> = {
     "Space toggles playback. “Build mod” opens the Release tab: tick the stations to include, build the layer, verify and install it into the game.",
 
   "lib.openZip": "Open ZIP",
+  "lib.import": "Import stations…",
+  "lib.importedBadge": "imported",
   "lib.sectionMine": "Project stations",
-  "lib.sectionBase": "In game · base layer v{version}",
-  "lib.sectionBaseNoVersion": "In game · base layer",
-  "lib.empty": "No stations of your own yet. Create the first one and it will appear here.",
+  "lib.sectionBase": "GTA VI stock stations · base v{version}",
+  "lib.sectionBaseNoVersion": "GTA VI stock stations",
+  "lib.buildCount": "In build: {on} of {total}",
+  "lib.moveUp": "Move up — earlier on the wheel",
+  "lib.moveDown": "Move down — later on the wheel",
+  "lib.empty": "No stations of your own yet. Create the first one or import an existing build — they will appear here.",
   "lib.baseNote":
-    "These stations are already part of the base layer v{version} and ship with every build; they cannot be excluded from a build yet. The editor adds new stations on top of the base layer.",
-  "lib.baseBadge": "in game",
+    "The 24 stock game stations (base v{version}). They are always in game and are not part of the mod: the editor builds the layer from the ticked project stations on top of clean stock.",
+  "lib.baseBadge": "stock",
   "lib.inBuild": "In build",
   "lib.notInBuild": "Not in build",
   "lib.toggleOn": "Include the station in the build",
@@ -648,8 +687,30 @@ const en: Record<Key, string> = {
   "base.artist": "Artist",
   "base.duration": "Duration",
   "base.note":
-    "“{name}” is already in the base layer v{version}. It cannot be edited here yet, but it is always present in every built mod. To get a similar station, create a new one and add its music.",
+    "“{name}” is a stock GTA VI station (base v{version}). It is always in game and never part of the mod; its playlist and wheel position are defined by the game and are not editable.",
+  "base.noTracks":
+    "Stock game station: its tracks, playlist and wheel position are defined by the game and are not editable.",
   "base.ok": "Got it",
+
+  // import («Import stations…»)
+  "imp.hint": "Find custom stations in installed builds and folders on this PC",
+  "imp.intro":
+    "Pick a local build or layer folder. The editor finds its custom (non-stock) stations, adds them to the project as normal editable stations, and copies their ready AWCs into its local store — no re-encoding, no network downloads.",
+  "imp.scanning": "Looking for local builds…",
+  "imp.none":
+    "No suitable builds found. Click “Choose folder…” and pick a layer or package folder (with music_common under audio.rpf).",
+  "imp.kind.vodka_package": "VODKA package",
+  "imp.kind.staging_build": "editor build",
+  "imp.kind.backup": "backup",
+  "imp.kind.manual": "chosen folder",
+  "imp.pickFolder": "Choose folder…",
+  "imp.rescan": "Refresh list",
+  "imp.import": "Import into project",
+  "imp.importing": "Importing stations…",
+  "imp.done": "Imported stations: {stations}, tracks: {tracks}",
+  "imp.summary": "Stations found: {stations}, tracks: {tracks}, stations skipped: {skipped}",
+  "imp.noneFound": "No custom stations with usable AWCs were found in this folder.",
+  "imp.noBridge": "Import is available in the SIX Radio Editor app only.",
 
   "player.noTrack": "No tracks",
   "player.addMusic": "Add music",
@@ -695,9 +756,10 @@ const en: Record<Key, string> = {
   "rel.noPkg": "no konchelga package installed",
   "rel.notAvail": "not available: {err}",
   "rel.project": "Project",
-  "rel.baseStations": "Already in game (base layer)",
-  "rel.newStations": "Added by this build",
-  "rel.noPick": "No station is ticked — the layer will contain the base layer only.",
+  "rel.baseStations": "Always in game (GTA VI stock)",
+  "rel.baseLine": "{n} stock stations (base v{version}) — not part of the mod",
+  "rel.newStations": "Project stations",
+  "rel.noPick": "No station is ticked — tick at least one: a build without stations is not possible.",
   "rel.missingCover": "no icon",
   "rel.missingTracks": "no tracks",
   "rel.badNameEmpty": "no name",
@@ -711,9 +773,9 @@ const en: Record<Key, string> = {
   "rel.version": "Layer version (optional, e.g. 0.48.1)",
   "rel.versionPh": "auto",
   "rel.orderHint":
-    "The layer is always rebuilt from scratch: base layer {base} + ticked stations in this order. The order defines the station position on the radio wheel; stations left unticked are not included.",
+    "The layer is rebuilt from scratch on clean stock: base {base} + ticked stations in the order of the “Project stations” list. The order defines the position on the radio wheel; unticked and deleted stations leave no trace.",
   "rel.totalWarn":
-    "The game will have {total} stations ({base} in the base layer + {added} new). The wheel is proven up to {proven} stations — new ones may not appear on the radio wheel.",
+    "The game will have {total} stations ({base} stock + {added} from the project). The wheel is proven up to {proven} stations — new ones may not appear on the radio wheel.",
   "rel.actions": "Actions",
   "rel.closed": "The game and launcher are closed (required for Install / Rollback)",
   "rel.check": "Check (plan)",
@@ -790,7 +852,7 @@ const en: Record<Key, string> = {
     "A saved trackid is already taken in the base layer — untick “Reuse trackids” or build without pins.",
 
   "rel.noStations":
-    "There are no radio stations to build yet. Create one in the Editor tab — it will appear here.",
+    "The project has no radio stations yet. Create one in the Editor tab or import an existing build in Project stations — they will appear here.",
   "set.setup": "Folders & connection",
   "set.setupHint": "VODKA, game folder, Python, ffmpeg, names list",
   "set.setupButton": "Change…",
@@ -841,7 +903,7 @@ const en: Record<Key, string> = {
   "setup.configError": "Could not read the settings file: {err}",
   "setup.detected": "Detected automatically: {list}",
   "setup.nothingDetected": "Nothing detected yet — pick manually or install with the buttons.",
-  "setup.bundledOk": "Bundled inside the app: build tools, base layer v0.47.0, vicerpf v0.13.0",
+  "setup.bundledOk": "Bundled inside the app: build tools, clean GTA VI stock (24 stations), vicerpf v0.13.0",
   "setup.bundledBad": "The program folder is incomplete — bundled files missing: {item}. Re-extract the full archive.",
   "setup.ok.vodka": "VODKA folder found: {path}",
   "setup.err.vodka": "Not a VODKA folder: pick the folder containing vodka-launcher.exe or mods",

@@ -46,8 +46,9 @@ Audio metadata lives in `audio.rpf/core.metadata.rpf/`; radio AWC banks live in
 2. **Never commit game files or binaries** (`.rpf`, extracted audio/models, `.awc`, `.opus`, `.mp3`,
    `.exe`, `.dll`, `.asi`, `.log`, `.zip`). Audio assets are local-only
    (`mods/konchelga_radio/assets/audio/` is gitignored); git tracks only our code, docs, icons and
-   `assets/data/radiostationmetadata.zmt`. The base layer v0.47.0 lives in `work/base-layer-v0.47.0`
-   and is bundled into the editor runtime at packaging time, not committed.
+   `assets/data/radiostationmetadata.zmt`. The clean stock base layer (built from the game by
+   `stock_base_layer.py`) lives in `work/base-layer-stock` and is bundled into the editor runtime at
+   packaging time, not committed.
 3. **Work assets are committed temporarily**; once integrated they are removed.
 4. **No invented facts.** Keep "verified by running" and "read in code / data" clearly apart. If
    something is unknown, write "unknown" and what would verify it. This is the owner's #1 rule.
@@ -115,24 +116,26 @@ the mod's [`README.md`](mods/konchelga_radio/README.md) and [`docs/KONCHELGA_ROA
   matched TL 11/11, duplicates 0, `kill(2)=0`, no double commit (`p310=0` → no-op). Owner: "Мы победили
   дубли. Картина выглядит идеальной". D81 closed.
 
-**Installed and working:** base layer v0.47.0 (38 manifest files; PM 3 tracks + MOBLAND 3 tracks; icons,
-ZMT 26 stations, `class-14` 143, 13 locales). In session 126 the owner built and installed a layer from
-the SIX Radio Editor GUI: `0.48.359212013` (base v0.47.0 + own station KONCHELGA), confirmed the third
-station in game (27 stations on the wheel, no logs captured). `session.py check` → `STATUS: OK`;
-diagnostics (hooks v0.14.0, c208, probe v0.42.0) are disabled after `finish` and enabled only for runs.
+**Installed in VODKA:** the owner's last in-game layer is `0.48.359212013` (41 files: v0.47.0 base +
+own station KONCHELGA, built from the editor GUI in session 126; third station confirmed in game, 27
+stations on the wheel, no logs captured). `session.py check` → `STATUS: OK`; diagnostics (hooks
+v0.14.0, c208, probe v0.42.0) are disabled after `finish` and enabled only for runs.
 
 **SIX Radio Editor 0.2.0** (`ui/six-radio-editor/`, self-contained `SIX RADIO EDITOR` folder):
 `editor_adapter.py` (stage 1: `six.radio.source/1`, `six.radio.project/1`, `validate`/`plan`,
-collisions) + `editor_build.py` (stage 2: AWC Opus 256k/20 ms −10.3 LUFS or original, objects,
-`BankSizes`, ZMT, icon 768→512, 13 locales, fail-closed gates, install/rollback `vodka`/`custom`) +
-Electron bridge (`bridge-core.cjs`, `preload.cjs`, `desktop.cjs`) + React UI (RU/EN, setup wizard,
-library with read-only base layer, compact Release, storage cleanup). Details:
+collisions) + `editor_build.py` (AWC Opus 256k/20 ms −10.3 LUFS or original, objects, `BankSizes`,
+ZMT, icon 768→512, 13 locales, fail-closed gates, install/rollback `vodka`/`custom`; clean-stock
+builds, PM-free `class-16`, `import-layer`, `awc-preview`) + `stock_base_layer.py` (clean stock base
+layer 1.0.2 + 24-station library) + Electron bridge + React UI (RU/EN, setup wizard, editable project
+stations with import/order/toggle, stock reference list, Release, storage cleanup). Details:
 [`docs/EDITOR_ADAPTER.md`](docs/EDITOR_ADAPTER.md), [`ui/README.md`](ui/README.md).
 
-**Next (stage 3, plan in `docs/KONCHELGA_ROADMAP.md`, session 126):** clean stock base instead of
-v0.47.0; `class-16` template without `0xEC536D31`; import PM/MOBLAND/KONCHELGA into an editable project;
-build only selected stations (disable/delete/edit tracks and icon without leftovers); unified station
-list in UI; tests and a game pilot (including wheel > 27).
+**Stage 3 (session 128) — implemented, offline tests green, no game pilot yet:** `work/base-layer-stock`
+(30 stock files, `class-14` 141, 24 wheel stations, zero AWC/PNG) replaces v0.47.0; every build starts
+from it, so disabled/deleted stations leave no leftovers; `import-layer` copies custom stations
+(PM/MOBLAND/KONCHELGA) from a local layer folder with ready AWCs (retargeted, zero re-encoding);
+`awc-preview` decodes them to Ogg Opus for listening in the editor. **Next:** the owner's game pilot
+of a clean build (plan in `docs/KONCHELGA_ROADMAP.md`).
 
 ## Tooling on the owner's machine
 

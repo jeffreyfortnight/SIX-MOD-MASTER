@@ -5,43 +5,42 @@
 Подробности — [`six-radio-editor/README.md`](six-radio-editor/README.md), контракт —
 [`docs/EDITOR_ADAPTER.md`](../docs/EDITOR_ADAPTER.md).
 
-## Готовая сборка (0.2.0, пересобрано 25.12.2026, сессия 126)
+## Сборка
 
-Лежит в `six-radio-editor/release-dist/` (игнорируется git, пересобирается `build-windows.cmd`):
-
-- **`SIX RADIO EDITOR/SIX Radio Editor.exe`** — запуск двойным кликом; sha256
-  `14584e9194114e36bd31bbf0e9c45d835ca580bfb65835d20d897cf8d21fc8f8` (202 700 800 Б).
-- **`SIX-Radio-Editor-win-x64.zip`** (~180 МБ) — для передачи другому человеку: единственный корень
-  `SIX RADIO EDITOR/`, внутри `resources/runtime/` (12 Python-модулей замыкания сборщика, базовый слой
-  **v0.47.0**, официальный **`vicerpf` v0.13.0** с `LICENSE`/notices, `editor_library.json`, иконки,
-  `runtime-manifest.json`); sha256 `97a20e8d95e823bb539a312c49da4f9988ad92f153e825d246aeefc62094d8cc`.
-- **`SIX-Radio-Editor-Setup.exe`** (~144 МБ) — установщик NSIS (выбор папки, ярлыки, деинсталлятор);
-  подписи кода нет (SmartScreen → «Подробнее → Выполнить в любом случае»); sha256
-  `aa2dd6f3fab98975d38841a013f5008c77d0c87818139f0a3d193b932afe071d`.
+`six-radio-editor/release-dist/` (вне git; `build-windows.cmd`): `SIX RADIO EDITOR\SIX Radio Editor.exe`,
+`SIX-Radio-Editor-win-x64.zip`, `SIX-Radio-Editor-Setup.exe` (NSIS, без подписи), `SHA256.txt` — пересобраны
+26.12.2026 (сессия 128: ZIP `f214584e…0c24`, Setup `4c6850f1…cbeb3`, EXE `a0b2449f…24d0`). В
+`resources/runtime/`: 12 Python-модулей сборщика, **чистый сток 1.0.2** (30 файлов, `class-14` 141, колесо
+24), **`vicerpf` v0.13.0**, `editor_library.json` (24 стоковые станции), `assets/stock-icons/` (24 иконки
+256×256), `runtime-manifest.json`.
 
 ## Что умеет
 
 - Мастер первого запуска **CONNECT SIX RADIO EDITOR**: 5 шагов (VODKA, игра, Python + Pillow,
-  ffmpeg/ffprobe, список имён), live-проверка без записи конфига, автоопределение и установка в 1 клик.
-- «Мои радиостанции»: свои станции (иконка, музыка, порядок, названия по 13 локалям, громкость) и
-  read-only карточки базового слоя v0.47.0 (POSHLAYA MOLLY, MOBLAND).
+  ffmpeg/ffprobe, список имён), live-проверка без записи конфига, установка в 1 клик.
+- «Мои радиостанции»: станции проекта (иконка, музыка, порядок на колесе, 13 локалей, громкость;
+  «В сборке: X из Y», «Редактировать», «В сборке/Не в сборке», «Выше/Ниже», «Удалить»);
+  «Импортировать станции…» — не-стоковые станции из локальных сборок/папок (пакеты VODKA, свои
+  сборки, бэкапы) с готовыми AWC без перекодирования; 24 стоковые станции GTA VI — справочный список.
+- «Редактор»: плейлист (drag, выделение + `Del`, «Вернуть», поиск, сортировка); импортированные треки
+  играют через `awc-preview` (AWC → Ogg Opus).
 - Release: «Собрать слой», «Установить в цель», «Проверить (план)», «Проверить установленное»,
-  «Откатить»; слой всегда собирается заново из базового слоя + отмеченных станций.
-- RU/EN, свой фон редактора в настройках; блок «Диск и временные файлы» показывает 8 позиций и чистит
-  только временное (staging без активных задач, `cache/`, `downloads/`, `%TEMP%`, кэши Chromium).
+  «Откатить»; слой собирается с нуля на чистом стоке из отмеченных станций (0 станций → `project_empty`);
+  порядок станций = позиция на колесе.
+- RU/EN, свой фон; «Диск и временные файлы» — 8 позиций, чистится только временное.
 
 ## Данные и проверка
 
 `<home>` = `%LOCALAPPDATA%\SIX Radio Editor` (или `SIX_EDITOR_HOME`): `bridge-config.json`, `profile/`
-(Chromium + станции), `staging-builds/`, `cache/`, `downloads/`, `tools/`, `state/`, `backups/`.
+(Chromium + станции), `staging-builds/`, `cache/` (+ `preview/` Ogg Opus), `downloads/`, `tools/`,
+`state/` (+ `imported-awc/` — готовые AWC импорта), `backups/`.
 
-Проверено: `tsc --noEmit` 0, `npm run build` OK, `node --test bridge-core.test.cjs` 27/27, RU/EN 371 ключ,
-`session.py tests` 184 OK, NSIS `/S /D=` + деинсталляция rc=0, Playwright-смоук EXE на 3
-изолированных профилях (`SMOKE_ALL_OK`), установка из GUI владельцем (слой `0.48.359212013`, третья
-станция в игре, 27 на колесе). Не проверено: EXE сессии 126 вручную не запускался; колесо > 27;
-правка/отключение базовых станций (ступень 3, план — `docs/KONCHELGA_ROADMAP.md`).
+Проверено (сессия 128, офлайн): `tsc` 0, `npm run build` OK, bridge 30/30, `session.py tests` 202 OK
+(skipped=56), `prepare:runtime` OK, `repo_guard` PASS; ранее — NSIS `/S /D=` + деинсталляция rc=0,
+Playwright-смоук EXE 0.2.0 (`SMOKE_ALL_OK`), установка из GUI владельцем (`0.48.359212013`, 27 на колесе).
+**Не проверено:** GUI сессии 128 (импорт/сборка/прослушивание) и пересборка `release-dist`; колесо > 27.
 
 ## Разработка
 
-React 19 + Vite + Tailwind, Electron 36, electron-builder 26; сборка — `build-windows.cmd`, команды и
-устройство — в `six-radio-editor/README.md`.
+React 19 + Vite + Tailwind, Electron 36, electron-builder 26; сборка — `build-windows.cmd`, подробности — в
+`six-radio-editor/README.md`.

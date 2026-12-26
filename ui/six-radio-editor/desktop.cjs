@@ -67,6 +67,9 @@ if (!gotLock) {
     handle("six:cancel", (p) => bridge.cancel(p || {}));
     handle("six:icon-from-url", (p) => bridge.iconFromUrl(p));
     handle("six:library", () => bridge.library());
+    handle("six:import-candidates", (p) => bridge.listImportCandidates(p || {}));
+    handle("six:import-layer", (p) => bridge.importLayerStations(p));
+    handle("six:awc-preview", (p) => bridge.awcPreview(p));
     handle("six:setup", () => bridge.setup());
     handle("six:setup-check", (p) => bridge.checkSetup(p || {}));
     handle("six:setup-save", (p) => bridge.saveSetup(p));

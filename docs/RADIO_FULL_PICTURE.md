@@ -8,7 +8,7 @@
 
 Метки: **[запуск]** — проверено в игре; **[код]** — прочитано в коде/данных; **[гипотеза]** — не проверено.
 
-## 0. Коротко (сессия 127)
+## 0. Коротко (сессия 128)
 
 - **Радио работает.** Две станции в базовом слое `v0.47.0`: **POSHLAYA MOLLY** (`0xEC536D31`,
   `radio_konchelga_fm`, колесо 24000; budu `1003` 196.341 с → rayskiye `1005` 138.513 с → beamer_boy `1006`
@@ -22,9 +22,12 @@
 - **Установлено в VODKA:** слой **`0.48.359212013`** (41 файл) — собран владельцем из SIX Radio Editor
   (сессия 126): база v0.47.0 + своя станция KONCHELGA; третья станция работает, всего **27 на колесе**
   (логи не снимались). Проба и хуки после `finish` выключены, loader и VISE активны.
-- **SIX Radio Editor 0.2.0** — самодостаточная раздача `SIX RADIO EDITOR` (12 Python-модулей, базовый слой
-  v0.47.0, официальный `vicerpf` v0.13.0, мастер подключения, Release, чистка диска). Базовые станции пока
-  read-only: сборщик умеет только `mode: "add"`; **ступень 3 «полный контроль»** — следующая.
+- **SIX Radio Editor 0.2.0** — самодостаточная раздача `SIX RADIO EDITOR` (12 Python-модулей, **чистый
+  стоковый базовый слой 1.0.2** вместо v0.47.0, официальный `vicerpf` v0.13.0, мастер подключения, Release,
+  чистка диска). **Ступень 3 «полный контроль» реализована в коде (сессия 128, офлайн-тесты):** сборка слоя
+  с нуля на чистом стоке, `class-16` без PM-шаблона, импорт локальных сборок (`import-layer`, готовые AWC
+  без перекодирования), прослушивание AWC (`awc-preview`), UI импорта/порядка станций; игровой пилот — за
+  владельцем.
 - **Открыто:** O2/O3 (живой вход), колесо > 27, A2 (D66) при рецидиве, свой `.rpf` пак, локализация названий,
   подпись кода, покрытие `VOICE_WATCH` для наших дек.
 
@@ -103,7 +106,7 @@
 ### 1.4 Станция: что нужно на каждую станцию
 
 - **`class-16`:** дескриптор (19 слотов → TL, пары `(178, 10485)`, `flags_byte=3`, `WheelPosition < 99000`);
-  клонируется с проверенной станции или синтезируется (ступень 3 — без зависимости от PM).
+  синтезируется (`build_station_class16`, с сессии 128 — без зависимости от PM).
 - **`class-14`** (список станций): счётчик — **байт** `+5`, максимум 255 (сток 141 → 142 → 143); запись
   `ref` + `WheelPosition` = `max(существующие < 99000) + 1000*k` (Radio Off = 99000, `0x48535026`).
 - **`radiostationmetadata.zmt`:** `Item` станции (pack → convert XML → дописать → pack → сверка).
@@ -193,28 +196,38 @@
 7. **Покрытие `VOICE_WATCH`:** кольцо бриджа на 16 слотов теряет наши `voice_start` → `decseek`/`ring`/`cache`
    по нашим декам 0 строк (выводы об A1 опираются на `leafwatch`/`handle`/`duration`/`position` и слух).
 
-## 5. SIX Radio Editor (сессии 118–127)
+## 5. SIX Radio Editor (сессии 118–128)
 
 - **Ступень 1 — адаптер** (`mods/konchelga_radio/tools/editor_adapter.py`, read-only): `validate` и `plan` —
   строгая проверка ZIP `six.radio.source/1`, детерминированные игровые имена/хеши/`trackid` (1001..15102),
   проверка коллизий по базовому слою, `nameLocales`, `keepOriginalLoudness`, проектный бандл
-  `six.radio.project/1`, пины `trackid`, `WheelPosition`. 50 тестов. Контракт — [`EDITOR_ADAPTER.md`](EDITOR_ADAPTER.md).
-- **Ступень 2 — сборщик** (`editor_build.py`): `targets | plan | build | verify | install | rollback`; AWC
-  (Opus CBR 256k/20 мс, −10.3 LUFS / TP ≤ −1.0 dBTP или оригинал, кэш AWC), `music_common` (чистый `class-17`
-  TL, `class-16` с `flags_byte=3`), `sounds_common` (b43, секция 1, `ext_rel`), `BankSizes`, ZMT, иконка
-  768→512, метки 13 локалей, гейты fail-closed (`vicerpf mod check`, read-back, diff); установка в профили
-  `vodka`/`custom` с бэкапом вне `mods_dir` и откатом. 17 тестов + `test_editor_library.py` (3).
+  `six.radio.project/1`, пины `trackid`, `WheelPosition`, `awcRef`-треки. Контракт — [`EDITOR_ADAPTER.md`](EDITOR_ADAPTER.md).
+- **Ступень 2 — сборщик** (`editor_build.py`): `targets | plan | build | verify | install | rollback` +
+  ступень 3: `import-layer | list-import-candidates | awc-preview`; AWC (Opus CBR 256k/20 мс, −10.3 LUFS /
+  TP ≤ −1.0 dBTP или оригинал, кэш AWC), `music_common` (чистый `class-17` TL, `class-16` с `flags_byte=3`),
+  `sounds_common` (b43, секция 1, `ext_rel`), `BankSizes`, ZMT, иконка 768→512, метки 13 локалей, гейты
+  fail-closed (`vicerpf mod check`, read-back, diff); установка в профили `vodka`/`custom` с бэкапом вне
+  `mods_dir` и откатом.
+- **Ступень 3 (сессия 128):** `stock_base_layer.py` — чистый сток 1.0.2 (`work/base-layer-stock`, 30 файлов,
+  `class-14` 141, колесо 24) + 24-станционная библиотека; `build_station_class16` — синтез `class-16` без
+  PM-шаблона; каждая сборка стартует с чистого стока (снятые/удалённые станции не оставляют следов, 0
+  станций → `project_empty`); импорт локальных сборок с готовыми AWC в `<home>/state/imported-awc` и
+  `retarget_awc` (cid/sid + `MK_TRACKID`, Opus-байты не трогаются, ffmpeg не нужен); `awc-preview` — AWC →
+  Ogg Opus; `test_stage3_stock.py` — 17 тестов.
 - **Electron-мост** (`bridge-core.cjs`, `preload.cjs`, `desktop.cjs`): sandboxed `window.sixBridge`, IPC с
   белым списком ключей, `target_busy`, отмена, `iconFromUrl` с SSRF-проверками, `library()` (read-only
-  `editor_library.json`), мастер `setup`/`checkSetup`/`saveSetup`, `setup-action` (`install_python`,
-  `install_ffmpeg`, `build_names`, `install_loader`), `storageInfo`/`cleanupTemp`. 27 node-тестов.
+  `editor_library.json` — 24 стоковые станции, иконки из `work/stock-icons`/`assets/stock-icons`),
+  `listImportCandidates` / `importLayerStations` / `awcPreview`, мастер `setup`/`checkSetup`/`saveSetup`,
+  `setup-action` (`install_python`, `install_ffmpeg`, `build_names`, `install_loader`),
+  `storageInfo`/`cleanupTemp`. 30 node-тестов.
 - **0.2.0 (сессия 125):** самодостаточная папка `SIX RADIO EDITOR` (`resources/runtime/`: 12 Python-модулей,
-  базовый слой v0.47.0, официальный `vicerpf` v0.13.0, `editor_library.json`, иконки), мастер
-  `CONNECT SIX RADIO EDITOR` из 5 шагов с live-проверкой, `userData` = `<home>/profile`, RU/EN (371 ключ),
-  панель «Диск и временные файлы». Артефакты `release-dist/` (не в git) — [`ui/README.md`](../ui/README.md).
-- **Проверено (сессии 125–127):** `npx tsc --noEmit` 0; `npm run build` OK; RU/EN 371/371 (guard);
-  `node --test bridge-core.test.cjs` 27/27; `session.py tests` 184 OK (skipped 56, Python 3.10);
-  `SMOKE_ALL_OK` на упакованном EXE (3 профиля в `%TEMP%`); NSIS `/S /D=` и деинсталлятор `/S` rc=0.
-  Владелец прошёл GUI-сценарий 0.2.0: собрал и установил слой `0.48.359212013` с третьей станцией (колесо 27).
-- **Не проверено:** GUI Build/Install/Rollback без базовых станций, сетевой `install_python` с нуля, правка
-  базовых станций (`replace`). **Ступень 3** — [`KONCHELGA_ROADMAP.md`](KONCHELGA_ROADMAP.md), «Текущая стена (13)».
+  чистый сток 1.0.2, официальный `vicerpf` v0.13.0, `editor_library.json`, 24 стоковые иконки), мастер
+  `CONNECT SIX RADIO EDITOR` из 5 шагов с live-проверкой, `userData` = `<home>/profile`, RU/EN,
+  панель «Диск и временные файлы». `prepare-runtime.mjs` проверяет чистоту стока; `release-dist/` — [`ui/README.md`](../ui/README.md).
+- **Проверено (сессии 125–128):** `npx tsc --noEmit` 0; `npm run build` OK; `node --test bridge-core.test.cjs`
+  30/30; `session.py tests` 202 OK (skipped 56, Python 3.10); `prepare:runtime` OK; `repo_guard` PASS;
+  `SMOKE_ALL_OK` на упакованном EXE 0.2.0; NSIS `/S /D=` и деинсталлятор `/S` rc=0; импорт v0.47.0 → сборка
+  38 файлов, `vicerpf mod check` 0 ошибок. Владелец прошёл GUI-сценарий 0.2.0: слой `0.48.359212013` с
+  третьей станцией (колесо 27).
+- **Не проверено:** GUI сессии 128 (импорт/сборка/прослушивание) и пересборка `release-dist`; сетевой
+  `install_python` с нуля; игровой пилот ступени 3; колесо > 27. План — [`KONCHELGA_ROADMAP.md`](KONCHELGA_ROADMAP.md), «Текущая стена (13)».

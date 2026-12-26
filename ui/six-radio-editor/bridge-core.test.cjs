@@ -461,24 +461,143 @@ describe("bridge-core library() base-layer manifest", () => {
     assert.equal(r4.code, "tools_not_found");
   });
 
-  test("real repo editor_library.json is accepted (POSHLAYA MOLLY + MOBLAND)", async () => {
+  test("real repo editor_library.json is accepted (24 clean stock stations, nothing custom)", async () => {
     if (!fs.existsSync(path.join(REAL_TOOLS_DIR, "..", "editor_library.json"))) return;
     const b = createBridge({ toolsDir: REAL_TOOLS_DIR, homeDir: subdir("libhome_real") });
     const r = await b.library();
     assert.equal(r.ok, true, JSON.stringify(r));
-    assert.equal(r.base_layer.version, "0.47.0");
-    assert.deepEqual(
-      r.base_layer.stations.map((s) => s.name),
-      ["POSHLAYA MOLLY", "MOBLAND"]
-    );
-    assert.deepEqual(
-      r.base_layer.stations.map((s) => s.tracks.length),
-      [3, 3]
-    );
+    assert.equal(r.base_layer.version, "1.0.2");
+    assert.equal(r.base_layer.wheel_total, 24);
+    assert.equal(r.base_layer.wheel_proven_total, 27);
+    assert.equal(r.base_layer.stations.length, 24);
+    assert.deepEqual(r.base_layer.stations.map((s) => s.tracks.length), new Array(24).fill(0));
+    const wheels = r.base_layer.stations.map((s) => s.wheel_pos);
+    assert.deepEqual(wheels, [...wheels].sort((a, b2) => a - b2));
+    const names = r.base_layer.stations.map((s) => s.name);
+    for (const banned of ["POSHLAYA MOLLY", "MOBLAND", "KONCHELGA"]) assert.ok(!names.includes(banned), banned);
+    assert.ok(names.includes("AfroBank FM"));
+    const repoRoot = path.resolve(REAL_TOOLS_DIR, "..", "..", "..");
+    const iconsExtracted = fs.existsSync(path.join(repoRoot, "work", "stock-icons"));
     for (const s of r.base_layer.stations) {
-      assert.match(s.icon, /^data:image\/png;base64,/);
-      assert.ok(s.icon.length > 1000);
+      if (iconsExtracted) {
+        assert.match(s.icon, /^data:image\/png;base64,/, s.name);
+        assert.ok(s.icon.length > 1000, s.name);
+      } else {
+        assert.equal(s.icon, null, "stock icons live in work/stock-icons (gitignored) or runtime assets");
+      }
     }
+  });
+});
+
+describe("bridge-core import (listImportCandidates / importLayerStations / awcPreview)", () => {
+  const STUB_PY = [
+    "import json, os, sys",
+    "argv = sys.argv[1:]",
+    "cmd = argv[0]",
+    "def opt(name, default=None):",
+    "    return argv[argv.index(name) + 1] if name in argv else default",
+    "if cmd == 'list-import-candidates':",
+    "    print(json.dumps({'ok': True, 'command': cmd, 'args': argv, 'candidates': [{'layer_dir': 'C:/x/layer', 'name': 'Konchelga FM native demo', 'version': '0.48.1', 'kind': 'vodka_package', 'modified': 1.5}]}))",
+    "elif cmd == 'import-layer':",
+    "    layer = opt('--layer'); store = opt('--store-dir'); stock = opt('--stock-staging')",
+    "    print(json.dumps({'ok': True, 'command': cmd, 'layer_dir': layer, 'store_dir': store, 'stock_staging': stock, 'stations_found': 1, 'tracks_found': 1, 'stations': [{'sourceHash': '0xEC536D31', 'name': 'X', 'tracks': [{'title': 'T', 'artist': 'A', 'durationMs': 1234, 'awcRef': 'a' * 64}]}]}))",
+    "elif cmd == 'awc-preview':",
+    "    ref = opt('--awc-ref'); pdir = opt('--preview-dir')",
+    "    mode = os.environ.get('SIX_TEST_PREVIEW_MODE', 'ok')",
+    "    if mode == 'escape':",
+    "        print(json.dumps({'ok': True, 'command': cmd, 'awcRef': ref, 'path': os.path.join(os.path.dirname(pdir), 'evil.opus'), 'bytes': 204}))",
+    "    elif mode == 'wrongref':",
+    "        os.makedirs(pdir, exist_ok=True)",
+    "        out0 = os.path.join(pdir, ref + '.opus')",
+    "        open(out0, 'wb').write(b'OggS' + bytes(200))",
+    "        print(json.dumps({'ok': True, 'command': cmd, 'awcRef': 'b' * 64, 'path': out0, 'bytes': 204}))",
+    "    elif mode == 'fail':",
+    "        print(json.dumps({'ok': False, 'command': cmd, 'code': 'imported_awc_missing', 'exitCode': 2, 'error': 'imported AWC not found in local store: ' + ref}))",
+    "    else:",
+    "        os.makedirs(pdir, exist_ok=True)",
+    "        out = os.path.join(pdir, ref + '.opus')",
+    "        open(out, 'wb').write(b'OggS' + bytes(200))",
+    "        print(json.dumps({'ok': True, 'command': cmd, 'awcRef': ref, 'path': out, 'bytes': 204, 'cache_hit': False}))",
+  ].join("\n");
+  function makeStubEnv(tag) {
+    const toolsDir = path.join(subdir(`impstub_${tag}`), "tools");
+    fs.mkdirSync(toolsDir, { recursive: true });
+    fs.writeFileSync(path.join(toolsDir, "editor_build.py"), STUB_PY, "utf8");
+    return { toolsDir, homeDir: subdir(`imphome_${tag}`) };
+  }
+  const REF = "a".repeat(64);
+
+  test("listImportCandidates validates payload and forwards --limit/--stock-staging", async () => {
+    const { toolsDir, homeDir } = makeStubEnv("list");
+    const b = createBridge({ toolsDir, homeDir, pythonPath: PYTHON || "python" });
+    const r = await b.listImportCandidates({ limit: 5 });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.candidates.length, 1);
+    assert.equal(r.candidates[0].name, "Konchelga FM native demo");
+    assert.equal(r.candidates[0].kind, "vodka_package");
+    for (const bad of [{ limit: 0 }, { limit: 51 }, { limit: 1.5 }, { limit: "5" }, { nope: 1 }]) {
+      const x = await b.listImportCandidates(bad);
+      assert.equal(x.ok, false, JSON.stringify(bad));
+      assert.equal(x.code, "invalid_payload", JSON.stringify(bad));
+    }
+  });
+
+  test("importLayerStations refuses overlaps/relative paths and forwards the local layer + store", async () => {
+    const { toolsDir, homeDir } = makeStubEnv("imp");
+    const b = createBridge({ toolsDir, homeDir, pythonPath: PYTHON || "python" });
+    const storeDir = path.join(homeDir, "state", "imported-awc");
+    const layer = subdir("imp_layer_ok");
+    for (const bad of [
+      { layerDir: "relative/layer" },
+      { layerDir: "" },
+      { layerDir: layer, extra: 1 },
+      {},
+      null,
+    ]) {
+      const x = await b.importLayerStations(bad);
+      assert.equal(x.ok, false, JSON.stringify(bad));
+      assert.equal(x.code, "invalid_payload", JSON.stringify(bad));
+    }
+    const overlap = await b.importLayerStations({ layerDir: path.join(storeDir, "nested") });
+    assert.equal(overlap.ok, false);
+    assert.equal(overlap.code, "invalid_payload");
+    assert.match(overlap.error, /overlap/);
+    const r = await b.importLayerStations({ layerDir: layer });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.layer_dir, path.resolve(layer));
+    assert.equal(r.store_dir, path.resolve(storeDir));
+    assert.equal(r.stations[0].tracks[0].awcRef, REF);
+    assert.equal(r.stations_found, 1);
+  });
+
+  test("awcPreview validates awcRef, returns base64 audio from its own cache dir and fails closed", async () => {
+    const { toolsDir, homeDir } = makeStubEnv("prev");
+    const mk = (envExtra = {}) =>
+      createBridge({ toolsDir, homeDir, pythonPath: PYTHON || "python", env: { ...process.env, ...envExtra } });
+    const b = mk();
+    for (const bad of [{ awcRef: "xyz" }, { awcRef: REF.toUpperCase() }, { awcRef: REF.slice(1) }, { awcRef: REF, x: 1 }, {}]) {
+      const x = await b.awcPreview(bad);
+      assert.equal(x.ok, false, JSON.stringify(bad));
+      assert.equal(x.code, "invalid_payload", JSON.stringify(bad));
+    }
+    const r = await b.awcPreview({ awcRef: REF });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.mime, "audio/ogg");
+    assert.equal(r.bytes, 204);
+    assert.equal(r.awcRef, REF);
+    assert.equal(r.preview_root, path.resolve(path.join(homeDir, "cache", "preview")));
+    assert.equal(Buffer.from(r.dataBase64, "base64").length, 204);
+    assert.equal(Buffer.from(r.dataBase64, "base64").subarray(0, 4).toString("ascii"), "OggS");
+
+    const esc = await mk({ SIX_TEST_PREVIEW_MODE: "escape" }).awcPreview({ awcRef: REF });
+    assert.equal(esc.ok, false);
+    assert.equal(esc.code, "preview_unsafe");
+    const wrong = await mk({ SIX_TEST_PREVIEW_MODE: "wrongref" }).awcPreview({ awcRef: REF });
+    assert.equal(wrong.ok, false);
+    assert.equal(wrong.code, "preview_unsafe");
+    const fail = await mk({ SIX_TEST_PREVIEW_MODE: "fail" }).awcPreview({ awcRef: REF });
+    assert.equal(fail.ok, false);
+    assert.match(fail.error, /not found in local store/);
   });
 });
 
@@ -1055,12 +1174,20 @@ describe("bridge-core real Python integration (isolated fake CLI + real plan)", 
   test("real editor_build.py plan accepts bridge-generated project bundle and produces pins", async (t) => {
     assert.ok(PYTHON, "Python 3.10+ required");
     assert.ok(fs.existsSync(path.join(REAL_TOOLS_DIR, "editor_build.py")));
+    const isCleanStock = (p) => {
+      try {
+        const m = JSON.parse(fs.readFileSync(path.join(p, "vicerpf-mod.json"), "utf8").replace(/^\uFEFF/, ""));
+        return m && m.version !== "0.47.0";
+      } catch {
+        return false;
+      }
+    };
     const realBase = [
       path.join(__dirname, "build-resources", "runtime", "base-layer"),
-      path.join(REPO_ROOT, "work", "base-layer-v0.47.0"),
-    ].find((p) => fs.existsSync(path.join(p, "vicerpf-mod.json")));
+      path.join(REPO_ROOT, "work", "base-layer-stock"),
+    ].find((p) => fs.existsSync(path.join(p, "vicerpf-mod.json")) && isCleanStock(p));
     if (!realBase) {
-      t.skip("base layer v0.47.0 not prepared locally (build-resources/runtime/base-layer or work/base-layer-v0.47.0)");
+      t.skip("clean stock base layer not prepared locally (build-resources/runtime/base-layer or work/base-layer-stock)");
       return;
     }
     const dir = subdir("real_plan");
@@ -1079,6 +1206,7 @@ describe("bridge-core real Python integration (isolated fake CLI + real plan)", 
     assert.equal(r.station_count, 1);
     assert.equal(r.track_count, 1);
     assert.ok(r.pins && r.pins["st-real-1"] && typeof r.pins["st-real-1"]["t1"] === "number", JSON.stringify(r.pins));
+    assert.equal(r.pins["st-real-1"]["t1"], 1003, "clean stock base: first free trackid is 1003");
     const tracks = r.project.stations[0].identity.tracks;
     assert.equal(tracks.length, 1);
     assert.equal(r.project.stations[0].nameLocales.russian, "Тест FM");

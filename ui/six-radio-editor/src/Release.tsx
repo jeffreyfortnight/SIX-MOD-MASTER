@@ -607,7 +607,12 @@ export function Release({
           {baseLayer && baseLayer.stations.length > 0 && (
             <div className="rel-base-line">
               <span>{t("rel.baseStations")}</span>
-              <b>{baseLayer.stations.map((s) => s.name).join(" · ")}</b>
+              <b>
+                {t("rel.baseLine", {
+                  n: baseLayer.wheel_total ?? baseLayer.stations.length,
+                  version: baseLayer.version,
+                })}
+              </b>
             </div>
           )}
           <div className="rel-sub">

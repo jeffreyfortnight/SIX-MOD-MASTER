@@ -1,8 +1,87 @@
-# CHANGELOG — архив (сессии 1–120)
+# CHANGELOG — архив (сессии 1–127)
 
 Архив истории сессий и прогонов проекта SIX MOD MASTER. Не читать на старте сессии: актуальные записи —
 в [CHANGELOG.md](CHANGELOG.md), снимок состояния — в [PROJECT_STATE.md](PROJECT_STATE.md).
-Текст перенесён без изменений из CHANGELOG.md при уборке сессии 127 (25.12.2026).
+Сессии 1–120 перенесены без изменений при уборке сессии 127 (25.12.2026); сессия 127 — при обновлении
+архива в сессии 128 (26.12.2026).
+
+## Сессия 127 (25.12.2026) — идеальный порядок: уборка мусора, дубликатов и мёртвого кода, актуальные документы, анти-регресс-страж и CI
+
+- **Задача владельца:** прочитать все файлы проекта; навести идеальный порядок; избавиться от мусора,
+  дубликатов, мёртвого кода и отработавших файлов; актуализировать документы и убрать лишние; порядок
+  не только локально, но и на GitHub; защитить проект от регресса; не грузить контекст мёртвой
+  информацией. Игра и VODKA не запускались и не менялись.
+- **Удалено из репозитория (мёртвое и отработавшее):**
+  - 54 одноразовых скрипта `mods/konchelga_radio/tools/` (`radio70–81`, `build_v0360/370/380/400/420`,
+    `build_dbg_tl1`, `author_track_meta`, `prep_mobland_audio`, `decode_registry`, `audit71`,
+    `timeline70`, `scale_section_markers`, `deck_timeline`, `make_mobland_icon` и др.), корневые
+    `tools/awc_audit.py`, `bank_ref_check.py`, `chain_diff.py`;
+  - 326 устаревших файлов `mods/konchelga_radio/evidence/` (старые прогоны и промежуточные JSON;
+    ключевые разборы, протоколы, сводки и архивы логов сохранены) и корневой `evidence/run53`;
+  - аудио-бинарники `mods/konchelga_radio/assets/audio/*` (18 файлов, 112 МБ: AWC/opus/mp3/m4a) сняты с
+    git (`git rm --cached`) и остаются на диске локально — `.gitignore` их исключает; в git остались
+    только `assets/data/radiostationmetadata.zmt` и иконки;
+  - лишние документы `docs/MODDING_NOTES.md`, `PLAN_B_DECODER.md`, `RADIO_PRIOR_ART.md`,
+    `RADIO_RESEARCH.md`, `RE_O1_SESSION116_CHECKPOINT.md`, `RE_O1_SESSION116_ADDENDUM2.md`;
+    `mods/konchelga_radio/konchelga.json`, `templates/native-audio-gates.example.json`,
+    `radiostationmetadata.zmt.patch.json`, `vicerpf-mod.json.example`, `ui/.../src/utils/cn.ts`;
+  - локальный мусор: `cookies.txt`, `.pytest_cache/`, временный лог тестов.
+- **Код и инструменты:** `native_author.py` получил `intern_ids(keys)` и `reloc_keys(raw)` (перенесены
+  из удалённого `radio78.py`); сборки `editor_build.py`, `build_v0410/430/440/450/460/470.py`,
+  `prerun_verify.py`, тесты используют `na.intern_ids(na.reloc_keys(...))`. Скрипты сборок требуют
+  `--src`, по умолчанию `--dst work/build/staging-vX`; пути `work/sessionNN/staging-*` заменены на
+  `work/base-layer-v0.47.0` (`editor_library.json`, `editor_adapter.py`, `editor_build.py`,
+  `bridge-core.cjs`, `prepare-runtime.mjs`); `prerun_verify.py` по умолчанию `v47`.
+  `konchelga_stream_diag.rs` — удалён мёртвый код (−196 строк, 35 Rust-тестов с `-D warnings`).
+  `work_hygiene.py` переписан: защищает `base-layer-*`, `stock-base`, `cache`, `build`, последнюю сессию и её
+  staging, `vicerpf-src`, новейшую пробу; удаление снизу вверх (`unlink`/`rmdir`).
+  `stock_integrity.py` расширен (`--base`, `validate_class14_diff`, `check_resource`,
+  `collect_problems`) + новый `test_stock_integrity.py`; новый `test_work_hygiene.py`.
+  `tools/fetch-tools.ps1` → официальный **vicerpf v0.13.0** (SHA-256 `9ba3f8a6…9df28`,
+  `tools/bin/vicerpf/vicerpf.exe`). UI: `package.json` (`name: six-radio-editor`, удалены неиспользуемые
+  `clsx`, `tailwind-merge`, `@breezystack/lamejs`, `playwright`), обновлён `package-lock.json`;
+  `pack-dist.mjs` — комментарий про `release-dist`. `.gitignore`/`.gitattributes` упрощены и
+  ужесточены (бинарники, логи, аудио, `work/`, `release-dist/`).
+- **Защита от регресса:** новый `tools/repo_guard.py` (офлайн на любом клоне): запрещённые типы
+  файлов и пути, `mods/konchelga radio/`, `assets/audio/` в git, удалённые файлы и скрипты, лимиты
+  размеров стартовых документов (AI_CONTEXT 15 КиБ, PROJECT_STATE 25, README 16, CHANGELOG 64,
+  README мода 16, probe 12, evidence 10, ui 4, ui/six-radio-editor 20, KONCHELGA_ROADMAP 120,
+  остальные `docs/*.md` 45), запрет мёртвых ссылок/упоминаний удалённых скриптов и `work/sessionNN`,
+  точный набор `docs/*.md` (7 файлов), замыкание импортов `editor_build.py` (12 модулей), паритет
+  ключей RU/EN в `i18n.tsx`, запрет демо-ассетов в `public/`, зависимости UI, синтаксис всех `.py`.
+  `tools/test_repo_guard.py` — 9 unit-тестов. CI `.github/workflows/ci.yml` (windows-latest):
+  `repo_guard`, unit-тесты `tools`, `session.py tests`, `probe_offset_audit.py`, сборка и запуск
+  Rust-тестов пробы; отдельная джоба UI: `npm ci` (без Electron-бинарника), `test:bridge`, `tsc`,
+  `npm run build`.
+- **Документы:** переписаны и сокращены до лимитов `AI_CONTEXT.md` (EN, 15 КиБ), `PROJECT_STATE.md`
+  (25 КиБ), `README.md` (16 КиБ), `ui/README.md` (4 КиБ), `ui/six-radio-editor/README.md`,
+  `mods/konchelga_radio/README.md`, `probe/README.md`, `evidence/README.md`, `docs/GAME_ENVIRONMENT.md`,
+  `docs/WORK_HYGIENE.md`, `docs/EDITOR_ADAPTER.md`, `docs/KONCHELGA_ROADMAP.md`,
+  `docs/RADIO_FULL_PICTURE.md`, `tools/README.md`, `mods/README.md`; удалены все мёртвые ссылки и
+  устаревшие пути. История сессий 1–120 вынесена в `CHANGELOG_ARCHIVE.md` (не грузится на старте).
+- **Проверено запуском:** `python tools/repo_guard.py` — PASS; `python -m unittest discover -s tools -p
+  "test_*.py"` — 9 OK; `session.py tests` (Python 3.10) — `Ran 184 tests`, OK (skipped=56);
+  `node --test bridge-core.test.cjs` — 27/27; `npx tsc --noEmit` — 0; `npm run build` — OK;
+  `probe_offset_audit.py` — 89/89 PASS; `rustc --edition=2021 -D warnings --test
+  konchelga_stream_diag.rs` — 35 passed; `session.py check` — `STATUS: OK` (слой `0.48.359212013`).
+- **CI на чистом клоне:** первый прогон GitHub Actions упал на двух тестах, зависевших от локальных папок
+  вне git: `bridge-core.test.cjs` (реальный `plan` требует `build-resources/runtime/base-layer` или
+  `work/base-layer-v0.47.0` — теперь тест пропускается, если базы нет) и `test_build_v0450/460/470`
+  (`mkdtemp` в `work/`, которого нет в свежем клоне — создают `work/` через `_work_temp`; то же в
+  `test_build_v0430/440` и `build_v0470.build_zmt_bytes`). Проверено в чистом клоне с GitHub:
+  `session.py tests` — `Ran 184 tests`, OK (skipped=88); `node --test bridge-core.test.cjs` — 26 pass,
+  1 skip; `probe_offset_audit.py` — 89/89 PASS; Rust — 35 passed. Локально: 184 OK (skipped=56), node 27/27.
+  Второй прогон вскрыл ещё две особенности раннера: рабочая папка на `D:`, а `%TEMP%` на `C:` (WinError 17
+  при переносе → fallback-удаление на месте в `_cleanup_temp_tree`), и системный Python без Pillow в
+  UI-джобе (добавлены `actions/setup-python` 3.12 и `pip install pillow`). Третий прогон: тест `setup()`
+  ждал `ready: true` в зависимости от найденных на машине ffmpeg/names — в фикстуру легаси-конфига
+  добавлены `ffmpegDir`/`namesFile`, результат детерминирован. Итог: CI на `dba223f` — оба джоба зелёные.
+- **Не делалось:** игра и VODKA не запускались; GUI Build/Install/Rollback с нуля и сетевой
+  `install_python` не перепроверялись (за владельцем); правка базовых станций — ступень 3.
+- **Резервная копия уборки (вне репозитория):** `C:\unreal_project\six-cleanup-backup` — `repo-mirror.git`,
+  `all-branches.bundle`, `removed-files/` (433 удалённых файла, включая `assets/audio/`), `removed-docs/`,
+  `planned-removals.json`, логи гейтов; удалять вручную, когда владелец сочтёт нужным.
+- **Память проекта:** обновлена (индекс и дневной лог сессии 127).
 
 ## Сессия 120 (25.12.2026) — SIX Radio Editor: ступень 2 (сборщик слоя `editor_build.py`) и Electron-мост (main-процесс); игра и VODKA не трогались
 

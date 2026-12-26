@@ -12,7 +12,7 @@ Stage 1 (single station):
   validate        strict check of archive layout, manifest fields, editor limits, PNG header, audio entries
   plan            validate + derive the deterministic game identity (labels, hashes, trackids) + check every
                   derived identifier for collisions against the current staging layer (default
-                  work/base-layer-v0.47.0 = stock + POSHLAYA MOLLY + MOBLAND)
+                  work/base-layer-stock = clean GTA VI stock layer, 24 stock wheel stations)
 
 Stage 2 planning (N stations or one multi-station project bundle "six.radio.project/1"):
   validate-project / plan-project
@@ -20,7 +20,7 @@ Stage 2 planning (N stations or one multi-station project bundle "six.radio.proj
                   plan all stations on one shared registry (stable order-independent track slugs, title
                   object labels <slug>_title_<track_slug>, pinned trackids for rebuilds, WheelPosition
                   = max(< Radio Off 99000) + 1000*k, class-14 u8 limit, wheel-capacity warning beyond the
-                  proven 26-station UI cap).
+                  proven 27-station live wheel cap).
   Layer build / verify / install / rollback lives in editor_build.py (not here); this module stays
   read-only and offline (no game run, no writes outside --json).
 
@@ -93,7 +93,22 @@ LIMITS = {
 
 AUDIO_EXTS = ("mp3", "wav", "flac", "ogg", "m4a", "opus", "aac")
 TRACK_PATH_RE = re.compile(r"^audio/\d+\.(mp3|wav|flac|ogg|m4a|opus|aac)$")
+# Optional ready-AWC track entry: manifest has "awcRef" (64 lowercase hex SHA-256 of a ready AWC
+# stored in the editor's local imported-AWC store) and path "audio/NNN.awc" (may be omitted from the
+# ZIP so bundles stay small; if embedded in the ZIP it is verified by size/SHA at build time).
+AWC_REF_PATH_RE = re.compile(r"^audio/\d+\.awc$")
+AWC_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+AUDIO_LAYOUT_RE = re.compile(r"^audio/\d+\.(mp3|wav|flac|ogg|m4a|opus|aac|awc)$")
 CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
+_LABEL_HEX_KEY_RE = re.compile(r"^0[xX]([0-9a-fA-F]{1,8})$")
+
+
+def canon_label_key(k: Any) -> str:
+    """Canonical `0xXXXXXXXX` hash key for a zldbmt JSON key (hex string or label name)."""
+    ks = str(k)
+    m = _LABEL_HEX_KEY_RE.match(ks)
+    h = int(m.group(1), 16) if m else (na.joaat(ks) & 0xFFFFFFFF)
+    return f"0x{h:08X}"
 
 # Stock resource names inside audio.rpf/core.metadata.rpf/ (stable across our layers).
 MUSIC_RES = "audio.rpf/core.metadata.rpf/721304c4e3b39fd6"
@@ -105,7 +120,11 @@ TRACKID_MIN = 1001
 TRACKID_MAX = 15102
 
 def _default_staging() -> Path:
-    """Base layer location: SIX_BASE_STAGING env -> bundled `<runtime>/base-layer` -> repo staging v0.47.0."""
+    """Base layer location: SIX_BASE_STAGING env -> bundled `<runtime>/base-layer` -> repo clean stock `base-layer-stock`.
+
+    Never falls back to `work/base-layer-v0.47.0` (which contains PM/MOBLAND): a project build must
+    start from clean stock so removed/disabled stations leave zero leftovers.
+    """
     env = os.environ.get("SIX_BASE_STAGING")
     if env and env.strip():
         p = Path(env.strip()).expanduser()
@@ -113,10 +132,10 @@ def _default_staging() -> Path:
     bundled = MOD / "base-layer"
     if (bundled / "vicerpf-mod.json").is_file():
         return bundled
-    return WORK / "base-layer-v0.47.0"
+    return WORK / "base-layer-stock"
 
 
-# Current verified layer (session 117, v0.47.0). Override with --staging or SIX_BASE_STAGING for a newer layer.
+# Clean stock GTA VI radio base (24 stock wheel stations). Override with --staging or SIX_BASE_STAGING.
 DEFAULT_STAGING = _default_staging()
 
 # Temporary AWC host used by v0.43.0..v0.47.0; the own .rpf pack is a later stage.
@@ -161,6 +180,9 @@ LOCALE_ALIASES = {
 }
 RADIO_OFF_WHEEL_POS = 99000
 CLASS14_MAX_COUNT = 255
+STOCK_WHEEL_COUNT = 24
+STOCK_CLASS14_COUNT = 141
+WHEEL_PROVEN_TOTAL = 27  # session 126: 24 stock + PM + MOBLAND + KONCHELGA = 27 on wheel without logs
 
 
 def canonical_locale(key: str) -> str | None:
@@ -575,10 +597,20 @@ def validate_source(path: Path, *, deep: bool = False, _arc: SourceArchive | Non
                 report.error("track_duration", f"{w}.durationMs must be a positive integer, got {dur!r}", w + ".durationMs")
                 dur = None
             tpath = t.get("path")
-            if not isinstance(tpath, str) or not TRACK_PATH_RE.match(tpath):
+            awc_ref = t.get("awcRef")
+            if awc_ref is not None:
+                if not isinstance(awc_ref, str) or not AWC_SHA256_RE.match(awc_ref):
+                    report.error("track_awc_ref", f"{w}.awcRef must be 64 lowercase hex chars (SHA-256), got {awc_ref!r}",
+                                 w + ".awcRef")
+                    awc_ref = None
+                if not isinstance(tpath, str) or not AWC_REF_PATH_RE.match(tpath):
+                    report.error("track_path", f"{w}.path with awcRef must match audio/<digits>.awc, got {tpath!r}",
+                                 w + ".path")
+                    tpath = None
+            elif not isinstance(tpath, str) or not TRACK_PATH_RE.match(tpath):
                 report.error("track_path", f"{w}.path must match audio/<digits>.<{'|'.join(AUDIO_EXTS)}>, got {tpath!r}", w + ".path")
                 tpath = None
-            else:
+            if tpath is not None:
                 if tpath in seen_paths:
                     report.error("track_path_dup", f"{w}.path duplicates an earlier track path: {tpath}", w + ".path")
                 seen_paths.add(tpath)
@@ -601,7 +633,8 @@ def validate_source(path: Path, *, deep: bool = False, _arc: SourceArchive | Non
             size = 0
             if tpath is not None:
                 if not arc.has(tpath):
-                    report.error("audio_missing", f"{w}.path is not present in the archive: {tpath}", tpath)
+                    if awc_ref is None:
+                        report.error("audio_missing", f"{w}.path is not present in the archive: {tpath}", tpath)
                 else:
                     referenced.add(tpath)
                     size = arc.size(tpath)
@@ -611,16 +644,19 @@ def validate_source(path: Path, *, deep: bool = False, _arc: SourceArchive | Non
                         report.error("audio_limit", f"audio entry {tpath} is {size} bytes, limit is {LIMITS['audio_bytes']}", tpath)
                     total_audio += max(size, 0)
             if len(report.errors) == ok_before and tid and title and artist and dur and tpath:
-                tracks_out.append({
+                row = {
                     "index": len(tracks_out) + 1, "id": tid, "title": title, "artist": artist,
                     "durationMs": dur, "path": tpath, "source": source, "size": size,
-                })
+                }
+                if awc_ref is not None:
+                    row["awcRef"] = awc_ref
+                tracks_out.append(row)
 
         # ---- archive layout ---------------------------------------------------
         for nm in names:
             if nm in (MANIFEST_NAME, ICON_NAME):
                 continue
-            if TRACK_PATH_RE.match(nm):
+            if AUDIO_LAYOUT_RE.match(nm):
                 if nm not in referenced:
                     report.error("audio_unreferenced", f"audio entry is not referenced by {MANIFEST_NAME}: {nm}", nm)
                 continue
@@ -918,8 +954,8 @@ class StagingRegistry:
             if not tp.is_file() or not gp.is_file():
                 raise AdapterError(f"label JSON missing in locale folder {d.name}")
             try:
-                trackid_union.update(json.loads(tp.read_text(encoding="utf-8")).keys())
-                global_union.update(json.loads(gp.read_text(encoding="utf-8")).keys())
+                trackid_union.update(canon_label_key(k) for k in json.loads(tp.read_text(encoding="utf-8")).keys())
+                global_union.update(canon_label_key(k) for k in json.loads(gp.read_text(encoding="utf-8")).keys())
             except (OSError, json.JSONDecodeError, AttributeError) as e:
                 raise AdapterError(f"cannot read labels of {d.name}: {e}") from e
             locales += 1
@@ -1239,14 +1275,18 @@ def plan_project(manifests: list[dict[str, Any]], registry: StagingRegistry, *,
     if c14_after > CLASS14_MAX_COUNT:
         report.error("class14_limit", f"class-14 station count {registry.class14_count} + {len(manifests)} = {c14_after} "
                      f"exceeds the u8 maximum {CLASS14_MAX_COUNT}", "stations")
-    # custom stations already in base (stock v0.45 class-14 base is 141; PM/MOBLAND are custom)
-    custom_in_base = max(0, registry.class14_count - 141)
-    custom_after = custom_in_base + len(manifests)
-    if custom_after > 2:
+    # Live wheel total after build = distinct wheel positions below Radio Off 99000 (stock 24 + custom).
+    wheels_after = {w for w in registry.wheel_positions if 0 < w < RADIO_OFF_WHEEL_POS}
+    for s in stations_out:
+        wp = s["identity"]["station"].get("wheel_pos")
+        if isinstance(wp, int) and 0 < wp < RADIO_OFF_WHEEL_POS:
+            wheels_after.add(wp)
+    wheel_total_after = len(wheels_after)
+    if wheel_total_after > WHEEL_PROVEN_TOTAL:
         report.warn("wheel_capacity_unproven",
-                    f"{custom_after} custom stations after build ({custom_in_base} already in base + {len(manifests)} new): "
-                    "live radio wheel is proven only up to 26 total stations (2 custom, run 61). Stations beyond "
-                    "the 26-item UI cap may not appear or be tunable in game.", "stations")
+                    f"{wheel_total_after} stations on the radio wheel after build: live radio wheel is proven up to "
+                    f"{WHEEL_PROVEN_TOTAL} total stations (session 126, without hooks). Stations beyond {WHEEL_PROVEN_TOTAL} "
+                    "may not appear or be tunable on the in-game radio wheel.", "stations")
     if not report.ok:
         # return partial project for diagnostics, mirroring stage-1 plan behavior
         return {"schema": PROJECT_SCHEMA, "stations": stations_out}, report

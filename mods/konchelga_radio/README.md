@@ -17,7 +17,8 @@
 | Дубли побеждены (ранний коммит истории `0x1733E70`, хуки v0.14.0) | **Проверено запуском** (run 63 `CLOSED VALID`: 11/11 `fix_commit`, дублей 0, `kill(2)=0`) |
 | Вторая станция MOBLAND (3 трека, иконка, ZMT 26, `class-14` 143) | **Проверено запуском** (run 61: колесо 26/26; run 62–63: полные окна треков) |
 | Сборка из GUI SIX Radio Editor (`0.48.359212013`: база v0.47.0 + KONCHELGA) | **Проверено владельцем** (сессия 126: третья станция в игре, 27 на колесе; логи не снимались) |
-| Колесо > 27 станций, правка/отключение базовых станций | **Не проверено** (ступень 3, план — `docs/KONCHELGA_ROADMAP.md`) |
+| Ступень 3: чистый сток, сборка с нуля, импорт сборок, прослушивание AWC | **Реализовано и проверено офлайн** (сессия 128: 202 теста OK, `test_stage3_stock.py`, импорт v0.47.0 → сборка 38 файлов, `mod check` 0 ошибок); **в игре не проверялось** |
+| Колесо > 27 станций, игровой пилот ступени 3 | **Не проверено** (пилот — за владельцем, план — `docs/KONCHELGA_ROADMAP.md`) |
 
 Разборы: [`evidence/run63/ANALYSIS.md`](evidence/run63/ANALYSIS.md), [`run62/ANALYSIS.md`](evidence/run62/ANALYSIS.md),
 [`run61/ANALYSIS.md`](evidence/run61/ANALYSIS.md), [`run60/ANALYSIS.md`](evidence/run60/ANALYSIS.md),
@@ -28,7 +29,17 @@
 - В VODKA — слой **`0.48.359212013`** (41 файл), собранный владельцем из SIX Radio Editor: база v0.47.0
   (POSHLAYA MOLLY + MOBLAND) + своя станция KONCHELGA. `audio.rpf` SHA
   `b6a4028268b86a20ed99c2ecefde59ae204f92108d6e161b79defb5d6d24153c`; `session.py check` → `STATUS: OK`.
-- **Базовый слой v0.47.0** (`work/base-layer-v0.47.0`, 38 файлов манифеста) — вход сборщика редактора:
+- **Чистый стоковый базовый слой 1.0.2** (`work/base-layer-stock`, 30 файлов; собирает
+  `tools/stock_base_layer.py` из игры только на чтение) — вход сборщика редактора с сессии 128:
+  стоковые `music_common`/`sounds_common`/`BankSizes`, ZMT 24 записи, 13 локалей JSON; `class-14` 141,
+  колесо 24 (1000…23000), `trackid` 1703, `table1` 4990; **без AWC/PNG и без объектов
+  PM/MOBLAND/KONCHELGA**. `editor_library.json` — 24 стоковые станции для справки, иконки 256×256 в
+  `work/stock-icons`. Сборка каждый раз идёт с нуля на этом стоке: `class-16` синтезируется
+  (`build_station_class16`), импортированные треки (`awcRef`) переиспользуют готовые AWC
+  (`retarget_awc`, без перекодирования). Импорт локальных сборок: `editor_build.py import-layer`,
+  `list-import-candidates`, `awc-preview`; готовые AWC — в `<home>/state/imported-awc`.
+- **Бывший базовый слой v0.47.0** (`work/base-layer-v0.47.0`, 38 файлов манифеста, локально) — сборщиком
+  с сессии 128 **не используется** (только как источник для проверки импорта PM/MOBLAND):
   - станция №1 **POSHLAYA MOLLY** (`0xEC536D31`, `WheelPosition` 24000, TL `0x0F1BFFD1`, `flags_byte=3`):
     budu `1003` (196.341 с) → rayskiye `1005` (138.513 с) → beamer_boy `1006` (180.094 с);
   - станция №2 **MOBLAND** (`0x657C50D8`, `WheelPosition` 25000, TL `0x45E3F4FD`, `flags_byte=3`):
@@ -78,10 +89,11 @@ TL 0x0F1BFFD1 → class-15 (наш) → class-8 (25 Б, длительность
 - `tools/` — `session.py` (жизненный цикл прогона), сборки `build_v0410/430/440/450/460/470.py`,
   генераторы `native_author.py`, `make_awc.py`, `loudness_measure.py`, `codec_recovered.py`, гейты
   `prerun_verify.py` (профили `v44`…`v47`), `stock_integrity.py`, `arity_check.py`,
-  `probe_offset_audit.py`, адаптер и сборщик редактора `editor_adapter.py` / `editor_build.py`
-  (см. [`docs/EDITOR_ADAPTER.md`](../../docs/EDITOR_ADAPTER.md)), `patches/` (патч vicerpf), тесты
-  `test_*.py` (13 файлов: `test_build_v0*`, `test_editor_*`, `test_native_author`, `test_session`,
-  `test_stock_integrity`, `test_work_hygiene`).
+  `probe_offset_audit.py`, адаптер и сборщик редактора `editor_adapter.py` / `editor_build.py`,
+  сборщик чистого стока `stock_base_layer.py` (standalone: `--verify-only`, `--library-only`;
+  см. [`docs/EDITOR_ADAPTER.md`](../../docs/EDITOR_ADAPTER.md)), `patches/` (патч vicerpf), тесты
+  `test_*.py` (14 файлов: `test_build_v0*`, `test_editor_*`, `test_stage3_stock`, `test_native_author`,
+  `test_session`, `test_stock_integrity`, `test_work_hygiene`).
 - `vise/` — `konchelga_runtime_hooks.c` v0.14.0 (26 хуков: регистрация/категория/плейлист, `stream_pick`,
   `stream_setup`, kill/eval/duration/position, `release_eval v2`, `state_wr`, `bundle_dtor`, `state_set`,
   `voice_start` + бридж `Local\KonchelgaVoiceBridge.v1`, `v_writer` + `...VWriterBridge.v1`, `resched`,
@@ -91,8 +103,8 @@ TL 0x0F1BFFD1 → class-15 (наш) → class-8 (25 Б, длительность
 - `evidence/` — отчёты, протоколы, JSON и архивы логов прогонов; индекс — [`evidence/README.md`](evidence/README.md).
 - `assets/` — `data/radiostationmetadata.zmt`, `icons/icon-poshlaya-molly.png`, `icons/icon-mobland.png`;
   `audio/` — локальные ассеты (не в git).
-- `templates/global.zldbmt.json`; `editor_library.json` — манифест базового слоя для редактора
-  (`six.radio.library/1`).
+- `templates/global.zldbmt.json`; `editor_library.json` — 24 стоковые станции GTA VI для редактора
+  (`six.radio.library/1`, `wheel_total=24`, `wheel_proven_total=27`).
 
 ## Рабочий цикл
 
@@ -100,7 +112,7 @@ TL 0x0F1BFFD1 → class-15 (наш) → class-8 (25 Б, длительность
 cd "C:\unreal_project\SIX MOD MASTER"
 python tools\repo_guard.py                              # страж репозитория и документов
 python mods\konchelga_radio\tools\session.py check      # STATUS OK
-python mods\konchelga_radio\tools\session.py tests      # Python 3.10 (Pillow, capstone): 184 теста OK
+python mods\konchelga_radio\tools\session.py tests      # Python 3.10 (Pillow, capstone): 202 теста OK (skipped=56)
 python mods\konchelga_radio\tools\probe_offset_audit.py # аудит offset'ов пробы (89 проверок)
 
 # новая сборка/проба (при закрытой игре):
@@ -110,7 +122,7 @@ python mods\konchelga_radio\tools\session.py prepare --closed --id <NN> `
 python mods\konchelga_radio\tools\session.py finish --closed --id <NN>
 
 # гигиена work/: сначала dry-run; в WorkBuddy применять проверенный список через PowerShell .NET
-python tools\work_hygiene.py --keep work/session<NN> --keep work/base-layer-v0.47.0
+python tools\work_hygiene.py --keep work/session<NN> --keep work/base-layer-stock
 ```
 
 `session.py` бэкапит активные бинарники, ставит staging (`vicerpf mod install`), включает загрузчик,

@@ -7,11 +7,14 @@ export type Track = {
   title: string;
   artist: string;
   art?: string;
+  /** Audio bytes or URL; empty string for imported ready-AWC tracks (`awcRef`). */
   file: string | Blob;
   size: number;
   format: string;
   seconds: number;
   source?: string;
+  /** Imported ready AWC (64 lowercase hex SHA-256 of the stored .awc): builder reuses it without re-encoding. */
+  awcRef?: string;
 };
 export const LOCALES = [
   "american",
@@ -202,19 +205,36 @@ export async function projectBundle(
     zip.file(`${dir}/icon.png`, cover.split(",")[1], { base64: true });
     const tracks = [];
     for (const [i, tr] of s.tracks.entries()) {
-      const ext = tr.format.toLowerCase();
-      const path = `audio/${String(i + 1).padStart(3, "0")}.${ext}`;
-      if (!/^(mp3|wav|flac|ogg|m4a|opus|aac)$/.test(ext))
-        throw Error(t("pb.trackFormat", { name: label, i: i + 1 }));
       if (!tr.title.trim())
         throw Error(t("pb.trackTitle", { name: label, i: i + 1 }));
       if (!tr.artist.trim())
         throw Error(t("pb.trackArtist", { name: label, i: i + 1 }));
       if (!(tr.seconds > 0))
         throw Error(t("pb.trackDuration", { name: label, i: i + 1 }));
+      const src = tr.source && !/[\\/]/.test(tr.source) ? tr.source : undefined;
+      if (tr.awcRef) {
+        // Imported ready AWC: the builder retargets the stored .awc; no audio bytes in the bundle.
+        if (!/^[0-9a-f]{64}$/.test(tr.awcRef))
+          throw Error(t("pb.trackFormat", { name: label, i: i + 1 }));
+        const path = `audio/${String(i + 1).padStart(3, "0")}.awc`;
+        tracks.push({
+          id: tr.id,
+          path,
+          artist: tr.artist.trim().slice(0, 100),
+          title: tr.title.trim().slice(0, 120),
+          durationMs: Math.round(tr.seconds * 1000),
+          awcRef: tr.awcRef,
+          ...(src ? { source: src } : {}),
+        });
+        totalTracks++;
+        continue;
+      }
+      const ext = tr.format.toLowerCase();
+      const path = `audio/${String(i + 1).padStart(3, "0")}.${ext}`;
+      if (!/^(mp3|wav|flac|ogg|m4a|opus|aac)$/.test(ext))
+        throw Error(t("pb.trackFormat", { name: label, i: i + 1 }));
       const data = typeof tr.file === "string" ? await load(tr.file) : tr.file;
       zip.file(`${dir}/${path}`, data);
-      const src = tr.source && !/[\\/]/.test(tr.source) ? tr.source : undefined;
       tracks.push({
         id: tr.id,
         path,
@@ -343,4 +363,50 @@ async function load(src: string) {
   const res = await fetch(src);
   if (!res.ok) throw Error();
   return res.blob();
+}
+
+/** True when the station has at least one imported ready-AWC track (no audio bytes on this PC). */
+export const hasImportedTracks = (s: Station) => s.tracks.some((x) => Boolean(x.awcRef));
+
+/**
+ * Turn a station returned by the bridge `importLayerStations` (read-only layer folder on this PC)
+ * into a normal editable project station: name + all 13 locale names, icon PNG, ordered tracks.
+ * Imported tracks keep `awcRef` (the builder retargets the stored AWC; zero re-encoding).
+ */
+export function stationFromImport(imp: {
+  name: string;
+  nameLocales?: Record<string, string>;
+  iconPngBase64?: string | null;
+  tracks: {
+    title: string;
+    artist: string;
+    durationMs: number;
+    awcRef: string;
+    size?: number;
+    originalStream?: string;
+  }[];
+}): Station {
+  const tracks: Track[] = imp.tracks.map((t) => ({
+    id: uid(),
+    title: t.title.slice(0, 120),
+    artist: t.artist.slice(0, 100),
+    file: "",
+    size: Number.isFinite(t.size) ? Number(t.size) : 0,
+    format: "AWC",
+    seconds: Math.max(0.001, t.durationMs / 1000),
+    awcRef: t.awcRef,
+    source: t.originalStream || undefined,
+  }));
+  const nameLocales = cleanLocales(
+    imp.nameLocales as Partial<Record<Locale, string>> | undefined,
+  );
+  return {
+    id: uid(),
+    name: imp.name.trim().slice(0, 36) || "Imported FM",
+    cover: imp.iconPngBase64 ? `data:image/png;base64,${imp.iconPngBase64}` : "",
+    tracks,
+    ...(Object.keys(nameLocales).length
+      ? { nameLocales: nameLocales as Partial<Record<Locale, string>> }
+      : {}),
+  };
 }

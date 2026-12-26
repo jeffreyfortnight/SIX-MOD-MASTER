@@ -5,10 +5,12 @@
  * `extraResources`, so the whole program + all its build components live in one SIX RADIO EDITOR folder):
  *   runtime/
  *     tools/                  editor_build.py + full local Python import closure (*.py only)
- *     base-layer/             verified base layer staging v0.47.0 (+ vicerpf-mod.json)
+ *     base-layer/             verified clean stock base layer 1.0.2: 30 stock files only
+ *                             (music_common / sounds_common / BankSizes / 24-item ZMT / 13 stock
+ *                             locale label pairs; zero AWC, zero PNG, zero PM/MOBLAND/KONCHELGA)
  *     vicerpf/                official vicerpf release binary (SHA256-verified) + LICENSE + notices
- *     editor_library.json     base-layer library manifest (POSHLAYA MOLLY, MOBLAND read-only cards)
- *     assets/icons/           base-layer station icons
+ *     editor_library.json     24 stock GTA VI wheel stations (read-only reference cards)
+ *     assets/stock-icons/     the game's own 256x256 PNG icons for those 24 stock stations
  *     runtime-manifest.json   bundled component versions
  *
  * Nothing here is committed to git: base-layer audio and binaries stay out of the public repo.
@@ -39,7 +41,13 @@ const VICERPF_ZIP_SHA256 = "9ba3f8a6313f943589366c3df5107cd8bef8e7ff44d7a54f8a54
 
 const BASE_STAGING_SRC = process.env.SIX_BASE_STAGING
   ? path.resolve(process.env.SIX_BASE_STAGING)
-  : path.join(REPO, "work", "base-layer-v0.47.0");
+  : path.join(REPO, "work", "base-layer-stock");
+const STOCK_ICONS_SRC = process.env.SIX_STOCK_ICONS_DIR
+  ? path.resolve(process.env.SIX_STOCK_ICONS_DIR)
+  : path.join(REPO, "work", "stock-icons");
+const STOCK_LAYER_VERSION = "1.0.2";
+const STOCK_LAYER_FILES = 30;
+const STOCK_WHEEL_STATIONS = 24;
 
 function rmDirSafe(dir, expectedParent) {
   const r = path.resolve(dir);
@@ -139,7 +147,10 @@ async function main() {
     throw new Error(`editor_build.py not found in ${SRC_TOOLS}`);
   }
   if (!fs.existsSync(path.join(BASE_STAGING_SRC, "vicerpf-mod.json"))) {
-    throw new Error(`base staging v0.47.0 not found at ${BASE_STAGING_SRC}`);
+    throw new Error(`clean stock base layer not found at ${BASE_STAGING_SRC} (run stock_base_layer.py first)`);
+  }
+  if (!fs.existsSync(STOCK_ICONS_SRC) || fs.readdirSync(STOCK_ICONS_SRC).filter((f) => f.endsWith(".png")).length !== STOCK_WHEEL_STATIONS) {
+    throw new Error(`stock icons (${STOCK_WHEEL_STATIONS} PNG) not found at ${STOCK_ICONS_SRC} (run stock_base_layer.py first)`);
   }
   fs.mkdirSync(OUT_ROOT, { recursive: true });
   rmDirSafe(OUT_RT, OUT_ROOT);
@@ -154,13 +165,32 @@ async function main() {
   }
   console.log(`copied ${pyFiles.length} Python build files into runtime/tools`);
 
-  // 2. Base layer staging
+  // 2. Clean stock base layer (verify identity before copying: never bundle a custom layer)
+  const stockMan = JSON.parse(fs.readFileSync(path.join(BASE_STAGING_SRC, "vicerpf-mod.json"), "utf8").replace(/^\uFEFF/, ""));
+  if (stockMan.name !== "Konchelga FM native demo" || stockMan.version !== STOCK_LAYER_VERSION ||
+      !Array.isArray(stockMan.files) || stockMan.files.length !== STOCK_LAYER_FILES ||
+      stockMan.files.some((f) => /\.(awc|png|zldbmt)$/i.test(f))) {
+    throw new Error(`base layer at ${BASE_STAGING_SRC} is not the clean stock layer ${STOCK_LAYER_VERSION} (name=${stockMan.name}, version=${stockMan.version}, files=${stockMan.files?.length})`);
+  }
   fs.cpSync(BASE_STAGING_SRC, path.join(OUT_RT, "base-layer"), { recursive: true });
-  console.log("copied base layer staging v0.47.0 into runtime/base-layer");
+  console.log(`copied clean stock base layer ${STOCK_LAYER_VERSION} (${STOCK_LAYER_FILES} stock files) into runtime/base-layer`);
 
-  // 3. Library manifest + icons
+  // 3. Stock station library + the game's own stock icons
   fs.copyFileSync(path.join(MOD_DIR, "editor_library.json"), path.join(OUT_RT, "editor_library.json"));
-  fs.cpSync(path.join(MOD_DIR, "assets", "icons"), path.join(OUT_RT, "assets", "icons"), { recursive: true });
+  const lib = JSON.parse(fs.readFileSync(path.join(MOD_DIR, "editor_library.json"), "utf8"));
+  const libStations = lib?.base_layer?.stations;
+  if (!Array.isArray(libStations) || libStations.length !== STOCK_WHEEL_STATIONS) {
+    throw new Error(`editor_library.json must list ${STOCK_WHEEL_STATIONS} stock stations`);
+  }
+  const outIcons = path.join(OUT_RT, "assets", "stock-icons");
+  fs.mkdirSync(outIcons, { recursive: true });
+  for (const st of libStations) {
+    const rel = String(st.icon || "");
+    const m = /^assets\/stock-icons\/([0-9a-f]{16}\.png)$/.exec(rel);
+    if (!m) throw new Error(`editor_library.json: unexpected stock icon path ${rel}`);
+    fs.copyFileSync(path.join(STOCK_ICONS_SRC, m[1]), path.join(outIcons, m[1]));
+  }
+  console.log(`copied editor_library.json (${libStations.length} stock stations) and ${libStations.length} stock icons`);
 
   // 4. Official vicerpf binary (SHA256-verified)
   const zipPath = await ensureVicerpfZip();
@@ -176,14 +206,16 @@ async function main() {
     schema: "six.radio.runtime/1",
     generatedAt: new Date().toISOString(),
     vicerpf: VICERPF_VERSION,
-    baseLayer: "0.47.0",
+    baseLayer: STOCK_LAYER_VERSION,
+    stockStations: STOCK_WHEEL_STATIONS,
+    stockIcons: libStations.length,
     pythonFiles: pyFiles,
     pythonPipPackages: ["Pillow"],
   };
   fs.writeFileSync(path.join(OUT_RT, "runtime-manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
   // Sanity check: import editor_build.py from the copied runtime with an isolated cwd and verify defaults.
-  const code = "import json, editor_build as eb, editor_adapter as ea; print(json.dumps({'vicerpf': str(eb.DEFAULT_VICERPF), 'staging': str(eb.DEFAULT_BASE_STAGING), 'ok': eb.DEFAULT_VICERPF.is_file() and (eb.DEFAULT_BASE_STAGING / 'vicerpf-mod.json').is_file()}))";
+  const code = "import json, editor_build as eb, editor_adapter as ea; print(json.dumps({'vicerpf': str(eb.DEFAULT_VICERPF), 'staging': str(eb.DEFAULT_BASE_STAGING), 'stockWheel': ea.STOCK_WHEEL_COUNT, 'stockProven': ea.WHEEL_PROVEN_TOTAL, 'ok': eb.DEFAULT_VICERPF.is_file() and (eb.DEFAULT_BASE_STAGING / 'vicerpf-mod.json').is_file()}))";
   const env = { ...process.env };
   delete env.SIX_VICERPF;
   delete env.SIX_BASE_STAGING;
@@ -211,7 +243,8 @@ async function main() {
   if (out === null) throw lastErr;
   const check = JSON.parse(out.trim().split(/\r?\n/).pop());
   if (!check.ok || path.resolve(check.vicerpf) !== path.resolve(outV, "vicerpf.exe") ||
-      path.resolve(check.staging) !== path.resolve(OUT_RT, "base-layer")) {
+      path.resolve(check.staging) !== path.resolve(OUT_RT, "base-layer") ||
+      check.stockWheel !== STOCK_WHEEL_STATIONS || check.stockProven !== 27) {
     throw new Error("standalone runtime self-check failed: " + out);
   }
   // Remove any __pycache__ if Python still wrote bytecode.

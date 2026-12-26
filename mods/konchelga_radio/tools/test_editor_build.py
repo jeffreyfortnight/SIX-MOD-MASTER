@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Tests for editor_build (SIX Radio Editor -> Konchelga Radio stage 2 builder / install / rollback).
+"""Tests for editor_build (SIX Radio Editor -> Konchelga Radio stage 3 builder / install / rollback).
 
-Fast unit tests run everywhere. The plan tests need the v0.47.0 base staging layer. The end-to-end
-build test needs base staging + ffmpeg + patched vicerpf and is skipped unless all three exist
-(set SIX_EDITOR_BUILD_IT=0 to force-skip it, e.g. on a slow/disk-tight machine).
+Fast unit tests run everywhere. The plan tests need the clean stock base staging layer
+(work/base-layer-stock). The end-to-end build test needs base staging + ffmpeg + patched vicerpf
+and is skipped unless all three exist (set SIX_EDITOR_BUILD_IT=0 to force-skip it, e.g. on a
+slow/disk-tight machine). The AWC gate fixture is produced by the builder's own encoder and
+skipped when ffmpeg is absent.
 """
 from __future__ import annotations
 
@@ -127,27 +129,37 @@ class CleanTracklistTests(unittest.TestCase):
             eb.build_clean_direct_tl([], 178)
 
 
-@unittest.skipUnless(STAGING_OK, f"staging layer not present: {STAGING}")
+@unittest.skipUnless(FFMPEG is not None, "ffmpeg required to generate an AWC fixture")
 class AwcGateTests(unittest.TestCase):
-    """Real staged stock-format AWC (budu, 256k/640 B) must pass its gates and fail wrong ids."""
+    """An AWC produced by the builder's encoder (256k/640 B, MK_TRACKID 1003) passes its gates
+    and fails closed on a wrong trackid or stream."""
 
-    AWC = STAGING / eb.AWC_DIR_REL / "budu_tvoim_pesikom.awc"
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        tmp = Path(cls._tmp.name)
+        wav = make_tone_wav(tmp / "gate_tone.wav", seconds=2.4)
+        cls.raw, cls.enc = eb.encode_track_awc(wav, "gate_fixture", 1003, cache_dir=tmp / "cache",
+                                               ffmpeg=FFMPEG, tmp_dir=tmp / "enc_tmp")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
 
     def test_gates_pass_for_matching_stream_and_trackid(self):
-        raw = self.AWC.read_bytes()
-        g = eb.check_awc_gates(raw, "budu_tvoim_pesikom", 1003)
+        g = eb.check_awc_gates(self.raw, "gate_fixture", 1003)
         self.assertEqual(g["packet_min"], 640)
         self.assertEqual(g["packet_max"], 640)
         self.assertEqual(g["over_gate"], 0)
         self.assertEqual(g["mk_trackid"], 1003)
         self.assertEqual(len(g["cue"]), 7)
+        self.assertGreater(g["duration_ms"], 1500)
 
     def test_gates_fail_closed_on_wrong_trackid_or_stream(self):
-        raw = self.AWC.read_bytes()
         with self.assertRaises(eb.BuildFailure):
-            eb.check_awc_gates(raw, "budu_tvoim_pesikom", 1004)
+            eb.check_awc_gates(self.raw, "gate_fixture", 1004)
         with self.assertRaises(eb.BuildFailure):
-            eb.check_awc_gates(raw, "rayskiye_tsvety", 1003)
+            eb.check_awc_gates(self.raw, "other_stream", 1003)
         with self.assertRaises(Exception):
             eb.check_awc_gates(b"\x00" * 64, "x", 1)
 
@@ -294,13 +306,14 @@ class PlanLayerTests(unittest.TestCase):
         rep = eb.plan_layer([z], base_staging=STAGING)
         self.assertTrue(rep["ok"], rep["issues"])
         self.assertEqual((rep["station_count"], rep["track_count"]), (2, 3))
-        self.assertEqual(rep["pins"], {"st-1": {"t1": 1013, "t2": 1014}, "st-2": {"t1": 1018}})
+        self.assertEqual(rep["pins"], {"st-1": {"t1": 1003, "t2": 1005}, "st-2": {"t1": 1006}})
         s1, s2 = rep["project"]["stations"]
         self.assertEqual([s1["identity"]["station"]["wheel_pos"], s2["identity"]["station"]["wheel_pos"]],
-                         [26000, 27000])
+                         [24000, 25000])
         self.assertEqual(s1["nameLocales"], {"russian": "Ночной Драйв"})
         codes = {i["code"] for i in rep["issues"]}
-        self.assertIn("wheel_capacity_unproven", codes)  # 3rd+ custom station is beyond proven 26-wheel
+        # 24 stock + 2 project stations = 26 on the wheel, within the proven 27 (session 126)
+        self.assertNotIn("wheel_capacity_unproven", codes)
         self.assertEqual(rep["adapter_version"], ea.STAGE2_ADAPTER_VERSION)
 
     def test_plan_layer_errors_are_structured(self):
@@ -325,7 +338,7 @@ class PlanLayerTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         data = json.loads(buf.getvalue())
         self.assertTrue(data["ok"])
-        self.assertEqual(data["pins"]["st-1"]["t1"], 1013)
+        self.assertEqual(data["pins"]["st-1"]["t1"], 1003)
         self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["pins"], data["pins"])
 
 
@@ -361,8 +374,8 @@ class BuildIntegrationTests(unittest.TestCase):
         self.assertTrue(rep1["ok"], rep1.get("error"))
         self.assertTrue(rep1["mod_check"]["ok"], rep1["mod_check"])
         self.assertEqual((rep1["audio"]["cache_hits"], rep1["audio"]["cache_misses"]), (0, 3))
-        self.assertEqual(rep1["music_common"]["class14"]["count_after"], 145)
-        self.assertEqual(rep1["zmt"]["items_after"], 28)
+        self.assertEqual(rep1["music_common"]["class14"]["count_after"], 143)  # 141 stock + 2
+        self.assertEqual(rep1["zmt"]["items_after"], 26)  # 24 stock + 2
         man = json.loads((out1 / eb.MAN).read_text(encoding="utf-8"))
         self.assertEqual(man["version"], rep1["version"])
         self.assertEqual(len(man["files"]), rep1["tree"]["files_count"])
@@ -372,9 +385,9 @@ class BuildIntegrationTests(unittest.TestCase):
             self.assertAlmostEqual(t["output_loudness"]["I"], eb.TARGET_I, delta=eb.I_TOL + 0.01)
             self.assertLessEqual(t["output_loudness"]["TP"], eb.TP_CEIL + 0.05)
         pins = rep1["pins"]
-        self.assertEqual(pins, {"st-1": {"t1": 1013, "t2": 1014}, "st-2": {"t1": 1018}})
+        self.assertEqual(pins, {"st-1": {"t1": 1003, "t2": 1005}, "st-2": {"t1": 1006}})
         self.assertEqual({(t["stationId"], t["track_id"]): t["trackid"] for t in rep1["audio"]["tracks"]},
-                         {("st-1", "t1"): 1013, ("st-1", "t2"): 1014, ("st-2", "t1"): 1018})
+                         {("st-1", "t1"): 1003, ("st-1", "t2"): 1005, ("st-2", "t1"): 1006})
 
         b2 = make_project_zip(self.tmp, self._stations(v2=True), name="b2.zip")
         out2 = self.tmp / "staging2"
@@ -387,8 +400,8 @@ class BuildIntegrationTests(unittest.TestCase):
             self.assertEqual(t2["trackid"], t["trackid"])
             self.assertEqual(t2["sha256"], t["sha256"])  # unchanged source -> byte-identical AWC
             self.assertEqual(t2["stream"], t["stream"])
-        self.assertEqual(by_key[("st-1", "t3")]["trackid"], 1020)
-        self.assertEqual(by_key[("st-2", "t4")]["trackid"], 1022)
+        self.assertEqual(by_key[("st-1", "t3")]["trackid"], 1008)
+        self.assertEqual(by_key[("st-2", "t4")]["trackid"], 1010)
         # TL rows follow the new playlist order, hashes stay the per-track hashes
         m = ea.na.Meta((out2 / eb.MUSIC).read_bytes(), "check")
         for st in rep2["project"]["stations"]:

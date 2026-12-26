@@ -28,12 +28,15 @@ export function Player({
   playing,
   setPlaying,
   select,
+  resolvePreview,
 }: {
   tracks: Track[];
   track?: Track;
   playing: boolean;
   setPlaying: (v: boolean) => void;
   select: (id: string) => void;
+  /** Optional: resolve audio for imported ready-AWC tracks (no audio bytes stored in the browser). */
+  resolvePreview?: (track: Track) => Promise<Blob | null>;
 }) {
   const { t } = useI18n();
   const audio = useRef<HTMLAudioElement>(null),
@@ -44,6 +47,7 @@ export function Player({
     [loop, repeat] = useState(false),
     [error, fail] = useState(false);
   const [peaks, setPeaks] = useState<number[]>([]);
+  const [loadedId, setLoadedId] = useState("");
   const length = track?.seconds || 0;
   function step(dir: number) {
     if (!track) return;
@@ -61,16 +65,17 @@ export function Player({
     seek(0);
     fail(false);
     setPeaks([]);
+    setLoadedId("");
+    let cancel = false;
+    let objectUrl: string | null = null;
     if (!track) {
       a.removeAttribute("src");
       a.load();
       return;
     }
-    const file = track.file;
-    const src = typeof file === "string" ? file : URL.createObjectURL(file);
-    a.src = src;
-    let cancel = false;
-    if (track.size < 16000000 && track.seconds < 420)
+    const current = track;
+    const decodePeaks = (src: string, sizeBytes: number, seconds: number) => {
+      if (!(sizeBytes < 16000000 && seconds < 420)) return;
       fetch(src)
         .then((r) => r.arrayBuffer())
         .then((b) => new OfflineAudioContext(1, 1, 10000).decodeAudioData(b))
@@ -89,15 +94,51 @@ export function Player({
           setPeaks(values.map((x) => x / max));
         })
         .catch(() => {});
+    };
+    const applyBlob = (blob: Blob) => {
+      objectUrl = URL.createObjectURL(blob);
+      a.src = objectUrl;
+      setLoadedId(current.id);
+      decodePeaks(objectUrl, blob.size, current.seconds);
+    };
+    const file = current.file;
+    if (file instanceof Blob) {
+      applyBlob(file);
+    } else if (typeof file === "string" && file) {
+      a.src = file;
+      setLoadedId(current.id);
+      decodePeaks(file, current.size, current.seconds);
+    } else if (current.awcRef && resolvePreview) {
+      resolvePreview(current)
+        .then((blob) => {
+          if (cancel) return;
+          if (!blob) {
+            fail(true);
+            setPlaying(false);
+            return;
+          }
+          applyBlob(blob);
+        })
+        .catch(() => {
+          if (cancel) return;
+          fail(true);
+          setPlaying(false);
+        });
+    } else if (current.awcRef) {
+      fail(true);
+    } else {
+      a.removeAttribute("src");
+      a.load();
+    }
     return () => {
       cancel = true;
       a.pause();
-      if (typeof file !== "string") URL.revokeObjectURL(src);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [track?.id]);
   useEffect(() => {
     const a = audio.current!;
-    if (playing && track) {
+    if (playing && track && loadedId === track.id) {
       fail(false);
       a.play().catch((e) => {
         if (e.name !== "AbortError") {
@@ -106,7 +147,7 @@ export function Player({
         }
       });
     } else a.pause();
-  }, [playing, track?.id]);
+  }, [playing, track?.id, loadedId]);
   useEffect(() => {
     audio.current!.volume = mute ? 0 : volume;
     localStorage.sixVolume = String(volume);
